@@ -5,7 +5,7 @@ name: 比較を同時に回す（作業ブランチ用）
 # 結果（data/ml の変わったファイル）を作業ブランチに commit する。.github/ml-matrix.txt を変えて push すると起動する
 on:
   push:
-    branches: [claude/overseas-horse-rating-fix-c1iuvv]
+    branches: [claude/overseas-horse-rating-fix-c1iuvv, claude/dazzling-sagan-cqb556]
     paths: [.github/ml-matrix.txt]
   workflow_dispatch:
 
