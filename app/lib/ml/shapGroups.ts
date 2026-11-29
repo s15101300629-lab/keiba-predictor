@@ -145,13 +145,13 @@ export function groupShap(features: string[], phi: number[]): GroupContribution[
 }
 
 /**
- * SHAP の寄与（log-odds）を、AIスコア（3着以内確率の出走馬の中での偏差値）の「点」に直す。
+ * SHAP の寄与（log-odds）を、AIスコア（勝率の出走馬の中での偏差値。2026-11-28 までは3着以内確率）の「点」に直す。
  * 内訳を全部足すと、AIスコア − 50 にぴったり一致する（確率の pt を足すのとは違い、近似ではない）。
  *   AIスコア − 50 = 10 × (p_i − 平均) ÷ 標準偏差、p_i − 平均 = Σ_j (p_i − p_j) ÷ 頭数
  *   2頭の確率の差 p_i − p_j = s_ij × (L_i − L_j)。s_ij はその2頭の間の傾き（確率の差 ÷ log-odds の差。同じなら p(1−p)）
  *   L_i − L_j = Σ_項目 (φ_ik − φ_jk)（合計3にそろえる補正は全馬同じなので消える）
  *   → 項目 k の点 = 10 ÷ (頭数 × 標準偏差) × Σ_j s_ij × (φ_ik − φ_jk)
- * phis：出走馬ごとの SHAP（features と同じ並び）、probs：画面に出す3着以内確率（同じ馬の並び）.
+ * phis：出走馬ごとの SHAP（features と同じ並び）、probs：画面に出す確率（AIスコアのもと＝勝率。同じ馬の並び）.
  */
 export function scorePoints(phis: number[][], probs: number[]): number[][] {
   const n = probs.length;

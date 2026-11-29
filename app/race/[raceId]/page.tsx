@@ -572,13 +572,22 @@ function strengthsOf(categories: CategoryRank[]) {
   };
 }
 
-/** AIスコア＝3着以内確率の、出走馬の中での偏差値（平均50・標準偏差10）。全馬同じ確率なら50 */
+/** AIスコアのもとの確率：勝率（2026-11-29、依頼者の判断。それまでは3着以内確率）。勝率がないとき（勝率モデルなし）は3着以内確率 */
+const scoreProb = (p: Prediction) => p.winProbability ?? p.probability;
+
+/** AIスコア＝勝率の、出走馬の中での偏差値（平均50・標準偏差10）。全馬同じ確率なら50 */
 function scoreDeviations(horses: Horse[]): Map<string, number> {
   const rows = horses.filter((h) => h.prediction);
-  const ps = rows.map((h) => h.prediction!.probability);
+  const ps = rows.map((h) => scoreProb(h.prediction!));
   const mean = ps.reduce((s, x) => s + x, 0) / (ps.length || 1);
   const sd = Math.sqrt(ps.reduce((s, x) => s + (x - mean) * (x - mean), 0) / (ps.length || 1));
-  return new Map(rows.map((h) => [h.horseId, sd > 0 ? 50 + 10 * (h.prediction!.probability - mean) / sd : 50]));
+  return new Map(rows.map((h, i) => [h.horseId, sd > 0 ? 50 + 10 * (ps[i] - mean) / sd : 50]));
+}
+
+/** AIスコアの順位（勝率の高い順。1から） */
+function scoreRanks(horses: Horse[]): Map<string, number> {
+  const rows = horses.filter((h) => h.prediction).sort((a, b) => scoreProb(b.prediction!) - scoreProb(a.prediction!));
+  return new Map(rows.map((h, i) => [h.horseId, i + 1]));
 }
 
 /** 偏差値をバーの長さ（%）に：20→0%、80→100%（平均50は真ん中） */
@@ -608,19 +617,20 @@ function probabilityTier(rank: number | undefined) {
   return rank <= 3 ? " tier-top" : rank <= 6 ? " tier-mid" : "";
 }
 
-function OverallHorseCard({ horse, categories, mark, odds, score, onOpen, shapState }: {
+function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onOpen, shapState }: {
   horse: Horse; total: number; categories: CategoryRank[]; mark: string;
-  odds: HorseOdds | null; score: number | null;
+  odds: HorseOdds | null; score: number | null; scoreRank: number | undefined;
   onOpen: () => void; shapState: ShapState;
 }) {
   const prediction = horse.prediction;
-  const probability = prediction ? prediction.probability * 100 : null;
+  const probability = prediction ? scoreProb(prediction) * 100 : null; // 行と札に出す確率は勝率（AIスコアのもと）
   const probabilityText = probability === null ? "算出不可" : probability.toFixed(1) + "%";
+  const top3Text = prediction ? (prediction.probability * 100).toFixed(1) + "%" : "算出不可";
   const entry = horse.raceEntry;
   const { strong, weak } = strengthsOf(categories);
   const heavy = prediction?.heavyNote && (prediction.heavyNote.applied || prediction.heavyNote.show) ? prediction.heavyNote : null;
 
-  return <details className={"prediction-horse-details" + probabilityTier(prediction?.rank)} onToggle={(event) => { if (event.currentTarget.open) onOpen(); }}>
+  return <details className={"prediction-horse-details" + probabilityTier(scoreRank)} onToggle={(event) => { if (event.currentTarget.open) onOpen(); }}>
     <summary className="prediction-horse-summary ai-row">
       <HorseNumberBadge entry={entry} />
       <span className="horse-main">
@@ -631,7 +641,7 @@ function OverallHorseCard({ horse, categories, mark, odds, score, onOpen, shapSt
       <span className="ai-odds">
         {odds?.win != null ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}
       </span>
-      <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、3着以内確率 " + probabilityText}>
+      <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、勝率 " + probabilityText}>
         <span className="ai-score-num"><strong>{score === null ? "-" : Math.round(score)}</strong>
           <small>{probability === null ? "-" : (probability < 10 ? probability.toFixed(1) : Math.round(probability)) + "%"}</small></span>
         <span className="ai-score-track">
@@ -648,9 +658,9 @@ function OverallHorseCard({ horse, categories, mark, odds, score, onOpen, shapSt
           <small>{[odds?.win != null ? odds.win.toFixed(1) + "倍 " + (odds.popularity ?? "-") + "番人気" : null, entry?.sexAge, entry?.jockey,
             entry?.carriedWeight != null ? entry.carriedWeight.toFixed(1) + "kg" : null].filter(Boolean).join(" / ")}</small>
           {prediction && prediction.winProbability != null && prediction.top2Probability != null &&
-            <small>勝率 {(prediction.winProbability * 100).toFixed(1)}% ・ 連対率 {(prediction.top2Probability * 100).toFixed(1)}% ・ 3着以内 {probabilityText}</small>}
+            <small>勝率 {(prediction.winProbability * 100).toFixed(1)}% ・ 連対率 {(prediction.top2Probability * 100).toFixed(1)}% ・ 3着以内 {top3Text}</small>}
         </div>
-        <span className="ai-detail-score"><small>AIスコア</small><strong>{score === null ? "-" : Math.round(score)}</strong><small>3着内 {probability === null ? "-" : probability.toFixed(1) + "%"}</small></span>
+        <span className="ai-detail-score"><small>AIスコア</small><strong>{score === null ? "-" : Math.round(score)}</strong><small>勝率 {probability === null ? "-" : probability.toFixed(1) + "%"}</small></span>
       </div>
       {/* 各観点のスコア（AIスコアの内訳）の表は 2026-11-25 にやめた（依頼者の指示）。プラス・マイナス評価ポイントは、行を開いたときに /api/shap で計算して出す */}
       {!horse.prediction?.shapGroups && <ShapStatus state={shapState} onRetry={onOpen} />}
@@ -860,7 +870,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
           </table>
         </div>
         <p>{years.join("・")}年の全レース（前年までで学習したAIで印を付け、確定オッズで計算）の平均。基準は、同じくらいの人気の馬を全部買ったときの複勝回収率。</p>
-        <p>◎ 勝率1位（割高なら次点）／○ 残りでAIスコア1位／▲ 勝率上位4頭のうち単勝の妙味が一番／☆ 6番人気以下で、人気薄専用のAI（182項目＋オッズ）の3着以内確率がオッズから見た確率の1.2倍以上／△ 残りでAIスコア6位以内／消 3番人気以内で割高。▲☆△消は複数頭に付くことがある。</p>
+        <p>◎ 勝率1位（割高なら次点）／○ 残りで3着以内確率1位／▲ 勝率上位4頭のうち単勝の妙味が一番／☆ 6番人気以下で、人気薄専用のAI（182項目＋オッズ）の3着以内確率がオッズから見た確率の1.2倍以上／△ 残りで3着以内確率6位以内／消 3番人気以内で割高。▲☆△消は複数頭に付くことがある。</p>
         <p className="bet-warn">☆は人気の割に来やすく、基準より複勝回収率が高かった（2024〜2026年、確定オッズ）が、100%を安定して超えてはいない。消は3番人気以内の馬全体（3着内率 約53%）よりはっきり走っていない。</p>
       </details>}
     </>}
@@ -957,8 +967,9 @@ export default function RaceDetailPage() {
   // AIスコアの内訳（SHAP）：内訳を開いたときにだけ /api/shap で計算する。同じ入力のあいだは使い回す
   const [shap, setShap] = useState<{ key: string; groups: Record<string, ShapGroupsData> } | null>(null);
   const [shapState, setShapState] = useState<ShapState>("idle");
-  const shapRows = useMemo(() => rawHorses.filter((h) => h.prediction?.inputRow && h.prediction.probability > 0)
-    .map((h) => ({ key: h.horseId, inputRow: h.prediction!.inputRow!, probability: h.prediction!.probability })), [rawHorses]);
+  // AIスコアの内訳は勝率のモデルの SHAP（2026-11-29 から。AIスコアが勝率の偏差値になったため）。画面に出す勝率を送る
+  const shapRows = useMemo(() => rawHorses.filter((h) => h.prediction?.inputRow && (h.prediction.winProbability ?? 0) > 0)
+    .map((h) => ({ key: h.horseId, inputRow: h.prediction!.inputRow!, probability: h.prediction!.winProbability! })), [rawHorses]);
   const shapKey = useMemo(() => JSON.stringify(shapRows), [shapRows]);
   const shapCache = useRef(new Map<string, Record<string, ShapGroupsData>>());
   const loadShap = useCallback(async () => {
@@ -1030,9 +1041,10 @@ export default function RaceDetailPage() {
     }
     return out;
   }, [horses, factorScores, conditions?.distanceMeters, conditions?.venue]);
+  const ranksByScore = useMemo(() => scoreRanks(horses), [horses]);
   const sortedHorses = useMemo(() => [...horses].sort((a, b) => predSort === "prob"
-    ? (a.prediction?.rank ?? 999) - (b.prediction?.rank ?? 999)
-    : (a.raceEntry?.horseNumber ?? 999) - (b.raceEntry?.horseNumber ?? 999)), [horses, predSort]);
+    ? (ranksByScore.get(a.horseId) ?? 999) - (ranksByScore.get(b.horseId) ?? 999)
+    : (a.raceEntry?.horseNumber ?? 999) - (b.raceEntry?.horseNumber ?? 999)), [horses, predSort, ranksByScore]);
   const horseOdds = useMemo(() => horseOddsOf(horses.map((h) => ({ id: h.horseId, num: oddsNum(h.raceEntry) })), odds), [odds, horses]);
   // 発走時刻（日本時間）。オッズの取り直しのすすめ（案9）に使う
   const startAt = conditions?.date && conditions.startTime ? new Date(`${conditions.date}T${conditions.startTime.padStart(5, "0")}:00+09:00`) : null;
@@ -1157,16 +1169,17 @@ export default function RaceDetailPage() {
               mark={marks[horse.horseId] ?? ""}
               odds={horseOdds.get(horse.horseId) ?? null}
               score={scores.get(horse.horseId) ?? null}
+              scoreRank={ranksByScore.get(horse.horseId)}
               categories={categoryRanks.get(horse.horseId) ?? []}
               onOpen={() => void loadShap()} shapState={shapState} />)}
-            <p className="ai-legend"><b>AIスコア</b>＝AIが出した3着以内に入る確率を、出走馬の中での偏差値にしたもの（平均50。差が大きいほど抜けている）。線は平均の50。確率（%）は行を押すと出る。</p></>}
+            <p className="ai-legend"><b>AIスコア</b>＝AIが出した勝率を、出走馬の中での偏差値にしたもの（平均50。差が大きいほど抜けている）。線は平均の50。小さい数字は勝率。</p></>}
             <details className="model-note">
               <summary>このAI予想について</summary>
-              <p>機械学習（LightGBM）で、3着以内に入る確率を出している。人気・オッズはAIスコアには使っていない。
+              <p>機械学習（LightGBM）で、勝率・連対率・3着以内に入る確率を出している。AIスコアは勝率から。人気・オッズはAIスコアには使っていない。
                 学習データ：JRA成績表 〜{data.ml?.dataUntil ?? "-"}。
                 {data.ml?.goingSource === "user" ? `想定馬場「${conditions.going}」で計算。` : data.ml?.goingAssumed ? "馬場状態が未発表のため「良」として計算。" : ""}
                 {data.ml?.bodyWeightAssumed ? "馬体重が未発表の馬は、前走の馬体重・増減0として計算。" : ""}
-                {data.ml?.metrics ? `${data.ml.metrics.testYear}年の検証：AIスコア上位3頭の3着内率 ${(Math.round(data.ml.metrics.raceTop3Hit * 1000) / 10)}%。` : ""}</p>
+                {data.ml?.metrics ? `${data.ml.metrics.testYear}年の検証：3着以内確率の上位3頭の3着内率 ${(Math.round(data.ml.metrics.raceTop3Hit * 1000) / 10)}%。` : ""}</p>
             </details>
           </section>
         </> : <p className="state-panel">AI予想は利用できない（モデル未学習、または対象外のレース）。</p>}

@@ -1,6 +1,7 @@
 // AIスコアの内訳（観点ごとの点。SHAP）を、内訳を開いたときにだけ計算する（2026-11-25、表示を速くするため）。
 // 前はレース詳細の API がレースを開くたびに全馬の SHAP を計算していた（18頭で約0.6秒。ページをためた後は待ち時間の約6割）。
-// 画面は、レース詳細の API が返す各馬の本体の入力（inputRow。☆の /api/longshot と同じ）と 3着以内確率を送る。
+// 画面は、レース詳細の API が返す各馬の本体の入力（inputRow。☆の /api/longshot と同じ）と勝率を送る。
+// 2026-11-29 から AIスコアは勝率の偏差値なので、内訳も勝率のモデル（model_win.json）の SHAP で出す（それまでは3着以内のモデル）。
 // 観点の点（scorePoints）と順位は出走馬全部の SHAP を比べて出すので、1頭の内訳でもレースの全馬の分を計算する。結果はためて使い回す
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -16,12 +17,12 @@ type Row = { key: string; inputRow: (number | null)[]; probability: number };
 export type ShapGroupOut = { group: string; phi: number; points: number; top: { name: string; phi: number; points: number; value: number | null }[] };
 
 let modelPromise: Promise<Model> | null = null;
-const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model.json"), "utf8").then((t) => JSON.parse(t) as Model));
-// メリハリの補正の T（calibration.json の top3。レース詳細の API と同じ。なければ 1）。画面の確率は σ(T × 木の log-odds) を合計3にそろえたものなので、
+const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
+// メリハリの補正の T（calibration.json の win。レース詳細の API と同じ。なければ 1）。画面の勝率は σ(T × 木の log-odds) を合計1にそろえたものなので、
 // SHAP（木の log-odds の内訳）に T を掛けてから点に直すと、全観点の点の合計が AIスコア − 50 にぴったり一致する（2026-11-29。前は約 1/T 倍だった）
 let tPromise: Promise<number> | null = null;
 const loadT = () => (tPromise ??= readFile(path.join(process.cwd(), "data", "ml", "calibration.json"), "utf8")
-  .then((t) => { const v = (JSON.parse(t) as { top3?: number }).top3; return typeof v === "number" && v > 0 ? v : 1; }).catch(() => 1));
+  .then((t) => { const v = (JSON.parse(t) as { win?: number }).win; return typeof v === "number" && v > 0 ? v : 1; }).catch(() => 1));
 
 // 同じ入力（同じレース・同じ入力の行）の結果をためる（新しいものから 50 件）
 const cache = new Map<string, Record<string, ShapGroupOut[]>>();
