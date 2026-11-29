@@ -1,4 +1,7 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-11-29：☆を入れた組み合わせの比較（2024〜2026年、確定の払戻）
-python star_combos.py
+# 2026-11-29：コースと脚質の相性（compare_style_fit.py。今の229項目に 案A・B・C を足す）
+python compare_style_fit.py 今
+python compare_style_fit.py A
+python compare_style_fit.py B
+python compare_style_fit.py C
