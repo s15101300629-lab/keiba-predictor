@@ -16,8 +16,8 @@ const EXACT: Record<string, ShapGroup> = {
   prize_1st: "レース条件", field_form_mean: "レース条件", field_nige_cands: "レース条件", field_front: "レース条件", field_front_ratio: "レース条件",
   weight: "馬体・斤量・年齢", age: "馬体・斤量・年齢", sex: "馬体・斤量・年齢", body_weight: "馬体・斤量・年齢", body_weight_diff: "馬体・斤量・年齢",
   n_prior: "調子", days_since_last: "レース間隔", g_layoff: "レース間隔",
-  dist_change: "前走距離", fit_change: "前走距離", fit_change_n: "前走距離",
-  surface_change: "前走からの変化", weight_change: "前走からの変化", jockey_change: "前走からの変化",
+  dist_change: "前走距離", fit_change: "条件適性", fit_change_n: "条件適性", // 距離の延長・短縮の得意さは相性（2026-11-29、依頼者の判断）
+  surface_change: "条件適性", weight_change: "前走からの変化", jockey_change: "前走からの変化", // 芝ダ替わりも相性。斤量・不利は状態
   last1_victim: "前走からの変化", victim_n5: "前走からの変化",
   pos_last_mean: "ポジション", rel_pos_rank: "ポジション", pos_std: "ポジション",
 };
