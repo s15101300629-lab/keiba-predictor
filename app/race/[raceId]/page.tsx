@@ -745,7 +745,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
     return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
   };
   const scores = useMemo(() => scoreDeviations(horses), [horses]);
-  // 案5：☆の馬のワイド ◎-☆・○-☆
+  // 案5：☆の馬のワイド ◎-☆・○-☆、3連複 ◎○-☆
   const stars = useMemo(() => starTickets(planHorses, marks, horseOdds, odds), [planHorses, marks, horseOdds, odds]);
   const extraAvg = (kind: string) => {
     const xs = extras ? Object.values(extras).map((y) => y[kind]).filter(Boolean) : [];
@@ -796,13 +796,13 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
             的中したレース {pct(betAvg(plan.type, "hit_rate"))}・回収率 {pct(betAvg(plan.type, "roi"))}</p>}
         </details>)}
         {stars.length > 0 && <details className="mark-bet-card star-bets">
-          <summary><b>☆の馬の買い目</b><span>{stars.length}点</span><span className="mark-bet-hit">ワイド</span></summary>
-          <p className="bet-note">☆は人気の割に来やすい穴。ワイドで◎・○と組む。</p>
+          <summary><b>☆の馬の買い目</b><span>{stars.length}点</span><span className="mark-bet-hit">ワイド・3連複</span></summary>
+          <p className="bet-note">☆は人気の割に来やすい穴。ワイドで◎・○と組み、3連複は◎・○と3頭で組む。</p>
           <ul className="star-bet-list">
             <li className="star-bet-row star-bet-heading"><span>券種</span><span>買い目</span><span>オッズ</span><span>過去成績</span></li>
             {stars.map((st) => <li key={st.label} className="star-bet-row">
               <span className="star-bet-type">{st.type}</span>
-              <span className="mark-bet-combo">{st.label.replace(/^ワイド\s*/, "")}</span>
+              <span className="mark-bet-combo">{st.label.replace(/^(ワイド|3連複)\s*/, "")}</span>
               <span className="mark-bet-odds">{st.odds ?? "-"}</span>
               <span className="star-bet-history">{extraAvg(st.kind) ?? "-"}</span>
             </li>)}

@@ -95,9 +95,9 @@ export function betLists(plans: BetPlans, odds: PlanOdds | null, mode: "prob" | 
   });
 }
 
-export type StarTicket = { label: string; kind: "ワイド◎-☆" | "ワイド○-☆"; type: "ワイド"; key: string; odds: string | null };
+export type StarTicket = { label: string; kind: "ワイド◎-☆" | "ワイド○-☆" | "3連複◎○-☆"; type: "ワイド" | "3連複"; key: string; odds: string | null };
 
-/** 案5：☆の馬のワイド ◎-☆・○-☆（複勝は 2026-11-29 に依頼者の指示でやめた）. */
+/** 案5：☆の馬のワイド ◎-☆・○-☆と、3連複 ◎○-☆（2026-11-29 から。star_combos.py）。複勝は 2026-11-29 に依頼者の指示でやめた. */
 export function starTickets(hs: PlanHorse[], marks: Map<string, MarkResult>, horseOdds: Map<string, HorseOddsInfo>, odds: PlanOdds | null): StarTicket[] {
   const numOf = (m: AiMark) => hs.find((h) => marks.get(h.id)?.mark === m)?.num ?? null;
   const fmt = (o: { min: number; max: number | null } | null | undefined) => (o ? o.min.toFixed(1) + (o.max ? "〜" + o.max.toFixed(1) : "") + "倍" : null);
@@ -109,6 +109,11 @@ export function starTickets(hs: PlanHorse[], marks: Map<string, MarkResult>, hor
       if (m == null) continue;
       const k = [m, n].sort((a, b) => a - b).join("-");
       out.push({ label: `ワイド ${top}${m}-☆${n}`, kind: `ワイド${top}-☆`, type: "ワイド", key: k, odds: fmt(comboOdds(odds, "ワイド", k)) });
+    }
+    const a = numOf("◎"), b = numOf("○");
+    if (a != null && b != null) {
+      const k = [a, b, n].sort((x, y) => x - y).join("-");
+      out.push({ label: `3連複 ◎${a}-○${b}-☆${n}`, kind: "3連複◎○-☆", type: "3連複", key: k, odds: fmt(comboOdds(odds, "3連複", k)) });
     }
     return out;
   });

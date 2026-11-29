@@ -916,7 +916,13 @@ function loadMlAssets() {
       const bets2Ready = !!bets2 && Object.values(bets2.years).every((v) => v["案1・ハービル（決まった点数）"]);
       // 前の年で決めたクラスを見送る形は3年中1年で悪化したので、新馬だけ（依頼者の判断）
       const betsSkipClasses = ["新馬"];
-      const betsExtras = bets2Ready ? Object.fromEntries(Object.entries(bets2!.years).map(([y, v]) => [y, v["案5"]])) : null;
+      // ☆の3連複◎○-☆（2026-11-29 から）は star_combos.py の結果
+      const starCombos = await readFile(path.join(dir, "star_combos.json"), "utf8").then((text) => JSON.parse(text) as {
+        years: Record<string, { bets: Record<string, { points: number; hit_rate_per_point: number; roi: number }> }> }).catch(() => null);
+      const betsExtras = bets2Ready ? Object.fromEntries(Object.entries(bets2!.years).map(([y, v]) => {
+        const trio = starCombos?.years[y]?.bets["3連複◎○-☆（1点）"];
+        return [y, { ...(v["案5"] as object), ...(trio ? { "3連複◎○-☆": { points: trio.points, hit_rate: trio.hit_rate_per_point, roi: trio.roi } } : {}) }];
+      })) : null;
       const betsEvidence = bets2Ready
         ? Object.fromEntries(Object.entries(bets2!.years).map(([y, v]) => [y, v["案1・ハービル（決まった点数）"]]))
         : await readFile(path.join(dir, "mark_bets_backtest.json"), "utf8").then((text) => {

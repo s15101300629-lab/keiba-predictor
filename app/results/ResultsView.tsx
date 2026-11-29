@@ -17,7 +17,7 @@ export type BetRace = {
 export type BetDay = { date: string; races: BetRace[] };
 
 const BET_TYPES = ["ワイド", "馬連", "馬単", "3連複", "3連単"];
-const STAR_KINDS = ["ワイド◎-☆", "ワイド○-☆"];
+const STAR_KINDS = ["ワイド◎-☆", "ワイド○-☆", "3連複◎○-☆"];
 const MARKS = ["◎", "○", "▲", "☆", "△", "消"];
 const yen = (x: number) => x.toLocaleString("ja-JP") + "円";
 
@@ -35,7 +35,7 @@ function betStats(races: BetRace[], mode: "prob" | "ev") {
   });
   const stars = STAR_KINDS.map((k) => {
     const ts = races.flatMap((r) => r.stars.filter((x) => x.kind === k));
-    return { type: k.startsWith("複勝") ? "複勝" : "ワイド", label: k.replace("☆", " ☆").replace("複勝 ☆", "☆の複勝"), racesN: ts.length, points: ts.length, hitRaces: ts.filter((x) => x.hit).length,
+    return { type: k.startsWith("3連複") ? "3連複" : "ワイド", label: k.replace("☆", " ☆").replace("複勝 ☆", "☆の複勝"), racesN: ts.length, points: ts.length, hitRaces: ts.filter((x) => x.hit).length,
       ret: ts.reduce((s, x) => s + x.pay, 0) };
   });
   return { rows, stars };
