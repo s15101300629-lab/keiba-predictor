@@ -131,7 +131,7 @@ type HorseOdds = { win: number | null; place: { min: number; max: number | null 
 type FactorScore = { label: string; score: number; starts: number; rate: number; rank: number; rankedCount: number };
 type CategoryRank = { label: string; rank: number | null; total: number; detail: string; score?: number; points?: number; type?: string | null;
   dev?: number; // 観点の偏差値（出走馬の中で、その観点の点を平均50・標準偏差10に直したもの）
-  sub?: CategoryRank[] }; // sub：4つのまとまり（強さ など）の中の細かい観点
+  sub?: CategoryRank[] }; // sub：大きなまとまり（能力指数・レース相性など）の中の細かい観点
 
 // 型の名前は脚質だけ出す。ラップタイプは、200m ごとの個別のラップがないと加速型と持続型を分けられないので名前は出さず、
 // 観点の中身に終いの加速の数字だけ出す（依頼者の判断、2026-11-22）
@@ -679,9 +679,9 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
   </details>;
 }
 
-/** 4つのまとまりの中身：細かい観点ごとの点・順位と、押すとその中の主な項目 */
+/** まとまりの中身：細かい観点ごとの点・順位と、押すとその中の主な項目 */
 function SubGroupList({ c }: { c: CategoryRank }) {
-  if (!c.sub?.length) return null;
+  if (!c.sub?.length || c.sub.length === 1) return null; // 中身が1つ（血統・騎手）は、まとまりの説明に中身を出す
   return <ul className="factor-list ai-ranks sub-groups">
     {c.sub.map((s) => <li key={s.label}>
       <details className={s.rank !== null && s.rank <= 3 && s.total >= 4 ? "top" : ""}>
@@ -701,6 +701,7 @@ function BigGroupChips({ labels, categories }: { labels: string[]; categories: C
     const c = categories.find((x) => x.label === label);
     return <details key={label}>
       <summary><span>{label}{c?.rank != null ? `（${c.rank}位/${c.total}頭・偏差値${Math.round(c.dev ?? 50)}・影響${signedPoints(c.points ?? 0)}）` : ""}</span></summary>
+      {c && c.sub?.length === 1 && <p>{c.detail}</p>}
       {c && <SubGroupList c={c} />}
     </details>;
   })}</div>;
@@ -742,7 +743,7 @@ function FactorView({ horses, categoryRanks, factor, onFactor, shapState, onRetr
         </details>
       </li>)}
     </ul>
-    <p className="ai-ranks-note">大きい数字＝その観点の偏差値（出走馬の中で平均50）。小さい数字＝AIスコアへの影響の点（4つとレース条件の分を足すと AIスコアの「50との差」）。偏差値は観点ごとに広げているので、観点どうしの重さは影響の点で比べる。高い順。押すと中の細かい観点、さらに押すと主な項目が出る。
+    <p className="ai-ranks-note">大きい数字＝その観点の偏差値（出走馬の中で平均50）。小さい数字＝AIスコアへの影響の点（全部のまとまりとレース条件の分を足すと AIスコアの「50との差」）。偏差値は観点ごとに広げているので、観点どうしの重さは影響の点で比べる。高い順。押すと中の細かい観点、さらに押すと主な項目が出る。
       上がり・ラップタイプの中身には、近5走の本物の上がり3F（netkeiba）から見た終いの加速の度合いを出す。</p>
   </section>;
 }
@@ -889,7 +890,7 @@ export default function RaceDetailPage() {
   const [activeTab, setActiveTab] = useState<"detail" | "prediction" | "marks">("detail");
   const [predSort, setPredSort] = useState<"number" | "prob">("number");
   const [predView, setPredView] = useState<"horse" | "factor">("horse");
-  const [factor, setFactor] = useState<string>("強さ");
+  const [factor, setFactor] = useState<string>("能力指数");
   const [assumedGoing, setAssumedGoing] = useState(""); // 馬場未発表時に想定する馬場（空 = 想定なし）
   const [storedOdds, setOdds] = useState<OddsData | null>(null);
   // 枠順の確定前に取ったオッズ（仮の番号）は、確定後は別の馬に付いてしまうので使わない（取り直す）。drawn がない古い保存分は確定後に取ったものとみなす
@@ -996,7 +997,7 @@ export default function RaceDetailPage() {
     const base = buildCategoryRanks(horses, factorScores, conditions?.distanceMeters ?? null, conditions?.venue ?? null);
     const oldDetail = (horseId: string, label: string) => base.get(horseId)?.find((c) => c.label === label && c.detail !== NO_DATA)?.detail ?? null;
     const abilityText: Record<string, (p: Prediction) => string | null> = {
-      能力指数: (p) => p.ability?.ab != null ? "近走（同じ芝ダ）の能力指数の直近加重平均 " + (p.ability.ab >= 0 ? "+" : "") + p.ability.ab.toFixed(2) + "（その日の馬場差・斤量を補正したタイム指数。1000mあたりの秒）" : null,
+      補正タイム指数: (p) => p.ability?.ab != null ? "近走（同じ芝ダ）の能力指数の直近加重平均 " + (p.ability.ab >= 0 ? "+" : "") + p.ability.ab.toFixed(2) + "（その日の馬場差・斤量を補正したタイム指数。1000mあたりの秒）" : null,
       "上がり・ラップタイプ": (p) => [p.ability?.agari != null ? "近走の推定上がり3F が、そのレースの平均より " + Math.abs(p.ability.agari).toFixed(2) + "秒" + (p.ability.agari >= 0 ? "速い" : "遅い") + "（直近加重平均。成績表の隊列から推定）" : null,
         p.lapType ? `終いの加速：近${p.lapType.runs}走の上がり3F は、それより前より 200m あたり ${Math.abs(p.lapType.accel).toFixed(2)}秒${p.lapType.accel >= 0 ? "速い" : "遅い"}（最後のコーナーは平均で前から${Math.round(p.lapType.last4 * 100)}%の位置。netkeiba の上り）` : null].filter(Boolean).join(" / ") || null,
       条件適性: (p) => p.ability?.cond != null ? "能力指数に、今回の距離・競馬場・馬場での得意不得意を足した値 " + (p.ability.cond >= 0 ? "+" : "") + p.ability.cond.toFixed(2) : null,
@@ -1025,7 +1026,7 @@ export default function RaceDetailPage() {
       for (const c of items) c.dev = sd > 1e-9 ? 50 + 10 * ((c.points ?? 0) - m) / sd : 50;
     };
     for (const g of SHAP_GROUPS) setDev([...fine.values()].flatMap((l) => l.filter((c) => c.label === g)));
-    // 画面は4つのまとまり（app/lib/ml/shapGroups.ts の BIG_GROUP_OF）。点は中の細かい観点の点の合計、順位はその点の順
+    // 画面は大きなまとまり（app/lib/ml/shapGroups.ts の BIG_GROUP_OF）。点は中の細かい観点の点の合計、順位はその点の順
     const out = new Map<string, CategoryRank[]>();
     for (const big of BIG_GROUPS) {
       const subs = subGroupsOf(big);
@@ -1034,7 +1035,7 @@ export default function RaceDetailPage() {
       for (const v of vals) {
         const list = out.get(v.id) ?? [];
         list.push({ label: big, rank: 1 + vals.filter((x) => x.points > v.points).length, total: vals.length,
-          detail: `AIスコアへの影響 ${signedPoints(v.points)}（${v.sub.map((c) => c.label).join("・")}の合計）`, points: v.points, sub: v.sub });
+          detail: v.sub.length === 1 ? v.sub[0].detail : `AIスコアへの影響 ${signedPoints(v.points)}（${v.sub.map((c) => c.label).join("・")}の合計）`, points: v.points, sub: v.sub });
         out.set(v.id, list);
       }
       setDev([...out.values()].flatMap((l) => l.filter((c) => c.label === big)));
