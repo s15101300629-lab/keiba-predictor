@@ -907,3 +907,6 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .sub-groups summary { padding: 6px 2px; font-size: 13px; }
 .sub-groups .rank-bar { flex: 0 0 52%; }
 .sub-groups .rank-bar b { font-size: 15px; }
+/* 観点の偏差値と、小さく AIスコアへの影響の点（2026-11-29） */
+.ai-ranks .rank-bar b.dev-num { flex: 0 0 52px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.ai-ranks .rank-bar b.dev-num small { margin: 0; font-size: 10px; font-weight: 400; color: var(--muted); }
