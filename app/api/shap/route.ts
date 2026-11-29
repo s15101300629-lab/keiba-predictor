@@ -17,6 +17,11 @@ export type ShapGroupOut = { group: string; phi: number; points: number; top: { 
 
 let modelPromise: Promise<Model> | null = null;
 const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model.json"), "utf8").then((t) => JSON.parse(t) as Model));
+// メリハリの補正の T（calibration.json の top3。レース詳細の API と同じ。なければ 1）。画面の確率は σ(T × 木の log-odds) を合計3にそろえたものなので、
+// SHAP（木の log-odds の内訳）に T を掛けてから点に直すと、全観点の点の合計が AIスコア − 50 にぴったり一致する（2026-11-29。前は約 1/T 倍だった）
+let tPromise: Promise<number> | null = null;
+const loadT = () => (tPromise ??= readFile(path.join(process.cwd(), "data", "ml", "calibration.json"), "utf8")
+  .then((t) => { const v = (JSON.parse(t) as { top3?: number }).top3; return typeof v === "number" && v > 0 ? v : 1; }).catch(() => 1));
 
 // 同じ入力（同じレース・同じ入力の行）の結果をためる（新しいものから 50 件）
 const cache = new Map<string, Record<string, ShapGroupOut[]>>();
@@ -27,17 +32,17 @@ export async function POST(request: Request) {
   try { body = await request.json(); } catch { return NextResponse.json({ ok: false, error: "JSON が読めない" }, { status: 400 }); }
   const rows = body.rows ?? [];
   if (!rows.length) return NextResponse.json({ ok: false, error: "rows がない" }, { status: 400 });
-  const model = await loadModel();
+  const [model, T] = await Promise.all([loadModel(), loadT()]);
   if (rows.some((r) => !Array.isArray(r.inputRow) || r.inputRow.length !== model.features.length || !(r.probability > 0))) {
     // モデルが変わった後に、前の入力が送られてきたとき（画面のためた結果）。取り直してもらう
     return NextResponse.json({ ok: false, error: "入力の項目の数がモデルと合わない（レースを更新してから開き直す）" }, { status: 409 });
   }
-  const key = createHash("sha1").update(JSON.stringify([model.trees.length, rows])).digest("hex");
+  const key = createHash("sha1").update(JSON.stringify([model.trees.length, T, rows])).digest("hex");
   let groups = cache.get(key);
   const hit = !!groups;
   if (!groups) {
     const feats = rows.map((r) => Object.fromEntries(model.features.map((name, k) => [name, r.inputRow[k] ?? Number.NaN])));
-    const phis = feats.map((f) => treeShap(model, f));
+    const phis = feats.map((f) => treeShap(model, f).map((x) => x * T));
     const pts = scorePoints(phis, rows.map((r) => r.probability));
     groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i]).map((g) => ({
       group: g.group, phi: g.phi, points: g.points,
