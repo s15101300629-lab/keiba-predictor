@@ -624,6 +624,7 @@ netkeiba（`db.netkeiba.com` など）は UTF-8 で配信されている。`fetc
 - store：`jockeys` は最終日の3年＋70日前から（前年の1月より後に乗った騎手だけ）、全騎手の集計 `jk3Global`、系統の集計 `line`（最終日の前の日までの base・最終日の分 last・種牡馬→父の father）。アプリは最終日より後のレースで base＋last、それ以前は base（近似）
 - 一致テスト：最終日より前のレースの bff_* は Python の値をそのまま使う（`lineOverride`）。最終日のレースと答え合わせの日（parity_day）は TS で計算して比べる。アプリは netkeiba の血統表の父・母父の ID（`sireId`・`bmsId`）を使う
 - 観点：jk3_・jc_（乗り替わりの向き）は「騎手」、bff_ は「血統」、baba_・course_letter は「レース条件」（jc_・baba_・course_letter はどの観点にも入っていなかった）
+- 再学習の結果（2026-11-29 13:37 JST に main に保存、run 46219702181。store の最終日 11/23）：2026年の検証 AUC 0.80431→0.80443、logloss 0.41499→0.41488、上位3頭の的中率 51.42→51.45%（人気順 53.13%）。木 1502→1688本。一致テスト（434行）OK
 
 ## 人気薄の検証（2026-11-22、`longshot_eval.py` → `data/ml/longshot_eval.json`。182項目、年ごとに前年までで学習、確定オッズ）
 
