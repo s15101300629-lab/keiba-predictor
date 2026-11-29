@@ -549,7 +549,7 @@ footer span { letter-spacing:0; }
 .ai-points h4 { margin: 0; font-size: 14px; }
 .ai-points p { margin: 2px 0 8px; color: var(--muted); font-size: 10px; }
 .ai-points div { display: flex; flex-wrap: wrap; gap: 6px; }
-.ai-points span { padding: 5px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
+.ai-points .big-chips > details > summary > span { padding: 5px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
 .ai-ranks h4 { margin: 14px 0 4px; font-size: 14px; color: var(--text-sub); }
 .ai-ranks details { border-bottom: 1px dashed var(--line); }
 .ai-ranks summary { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 4px; list-style: none; cursor: pointer; font-size: 14px; font-weight: 700; }
@@ -895,3 +895,15 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 
 
 .entry-row .entry-body-weight { font-size: 12px; white-space: nowrap; text-align: right; }
+
+/* 4つのまとまり（強さ・相性・状態・人）の中身（2026-11-29） */
+.ai-points .big-chips { display: flex; flex-direction: column; gap: 6px; }
+.big-chips > details > summary { list-style: none; cursor: pointer; }
+.big-chips > details > summary::-webkit-details-marker { display: none; }
+.big-chips > details > summary > span { display: inline-block; }
+.big-chips > details > summary > span::after { content: " ▾"; color: var(--muted); font-weight: 400; }
+.big-chips > details[open] > summary > span::after { content: " ▴"; }
+.sub-groups { margin: 4px 0 8px 8px; padding-left: 8px; border-left: 2px solid var(--line); }
+.sub-groups summary { padding: 6px 2px; font-size: 13px; }
+.sub-groups .rank-bar { flex: 0 0 52%; }
+.sub-groups .rank-bar b { font-size: 15px; }
