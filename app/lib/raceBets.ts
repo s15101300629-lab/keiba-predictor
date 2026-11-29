@@ -95,15 +95,15 @@ export function betLists(plans: BetPlans, odds: PlanOdds | null, mode: "prob" | 
   });
 }
 
-export type StarTicket = { label: string; kind: "複勝☆" | "ワイド◎-☆" | "ワイド○-☆"; type: "複勝" | "ワイド"; key: string; odds: string | null };
+export type StarTicket = { label: string; kind: "ワイド◎-☆" | "ワイド○-☆"; type: "ワイド"; key: string; odds: string | null };
 
-/** 案5：☆の馬の複勝と、ワイド ◎-☆・○-☆. */
+/** 案5：☆の馬のワイド ◎-☆・○-☆（複勝は 2026-11-29 に依頼者の指示でやめた）. */
 export function starTickets(hs: PlanHorse[], marks: Map<string, MarkResult>, horseOdds: Map<string, HorseOddsInfo>, odds: PlanOdds | null): StarTicket[] {
   const numOf = (m: AiMark) => hs.find((h) => marks.get(h.id)?.mark === m)?.num ?? null;
   const fmt = (o: { min: number; max: number | null } | null | undefined) => (o ? o.min.toFixed(1) + (o.max ? "〜" + o.max.toFixed(1) : "") + "倍" : null);
   return hs.filter((h) => marks.get(h.id)?.mark === "☆").flatMap((h) => {
     const n = h.num;
-    const out: StarTicket[] = [{ label: `複勝 ☆${n}`, kind: "複勝☆", type: "複勝", key: String(n), odds: fmt(horseOdds.get(h.id)?.place) }];
+    const out: StarTicket[] = [];
     for (const top of ["◎", "○"] as const) {
       const m = numOf(top);
       if (m == null) continue;

@@ -17,7 +17,7 @@ export type BetRace = {
 export type BetDay = { date: string; races: BetRace[] };
 
 const BET_TYPES = ["ワイド", "馬連", "馬単", "3連複", "3連単"];
-const STAR_KINDS = ["複勝☆", "ワイド◎-☆", "ワイド○-☆"];
+const STAR_KINDS = ["ワイド◎-☆", "ワイド○-☆"];
 const MARKS = ["◎", "○", "▲", "☆", "△", "消"];
 const yen = (x: number) => x.toLocaleString("ja-JP") + "円";
 
