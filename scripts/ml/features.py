@@ -129,7 +129,14 @@ FEATURES_BEFORE_BABA = list(FEATURES)  # 馬場の細かい値・乗り替わり
 BABA_FEATURES = ["baba_cushion", "baba_moist", "baba_moist_rel", "course_letter"]
 # 乗り替わりの向き（compare_jockey_dir.py の「全部」。3年とも logloss 改善、2026-11-24）。前走の騎手と今回の騎手の3着内率の差（同じ騎手なら 0）
 JOCKEY_DIR_FEATURES = ["jc_prev_top3_py", "jc_delta_py", "jc_delta_ty"]
-FEATURES = FEATURES + BABA_FEATURES + JOCKEY_DIR_FEATURES
+# 騎手のコース実績・血統の系統×コース（compare_jockey_line.py の C。3年とも logloss 改善、2026-11-29 に依頼者の判断で採用）
+# jk3_*：騎手の直近3年（レースの日の3年前の同じ日から前日まで）の同じコース・同じ競馬場×芝ダの騎乗数と3着内率（少ないほど見込みに寄せる）、見込みとの比
+# bff_*：父の父（母父は母父の父）ごとの、同じ芝ダでの強さ・同じコース／競馬場×芝ダでの得意さ（2018年〜の走。血統は 2019年〜のレースの分）
+JK3_FEATURES = ["jk3_course_n", "jk3_course_top3", "jk3_course_aff", "jk3_venue_n", "jk3_venue_top3", "jk3_venue_aff"]
+LINE_FEATURES = ["bff_f_str", "bff_f_course_aff", "bff_f_venue_aff", "bff_f_course_n", "bff_mf_str", "bff_mf_course_aff", "bff_mf_venue_aff"]
+FEATURES = FEATURES + BABA_FEATURES + JOCKEY_DIR_FEATURES + JK3_FEATURES + LINE_FEATURES
+JL_K = 30.0  # 少ない数を見込みに寄せる強さ（騎乗・走の数で 30 回分）
+LINE_FROM = "2018-01-01"  # 系統の集計に使う走（compare_jockey_line.py の比較と同じ範囲）
 STRONG_AB_SLOPE, STRONG_AB_INTERCEPT = 4.074320892848245, -2.911852114339949  # 能力指数 ~ 相手の調子の平均（全走で1本の直線。ラベルは使わない）
 PEDIGREE_FEATURES = ["ped_heavy", "ped_wet", "ped_top3", "ped_dist", *PEDIGREE2_FEATURES]  # runner_features.csv から読む列
 TRAIN_RANK = {"A": 4, "B": 3, "C": 2, "D": 1}
@@ -1359,6 +1366,184 @@ EXTRA_RUNS: dict[str, list[dict]] = {}
 EXTRA_RUNS_RACES: set[str] | None = None
 
 
+def jk3_window_start(d: str) -> str:
+    """レースの日の3年前の同じ日（2/29 も文字列のまま）."""
+    return f"{int(d[:4]) - 3:04d}{d[4:]}"
+
+
+def _cum_index(pairs: list[tuple[str, int]]) -> tuple[list[str], list[int]]:
+    pairs.sort()
+    cum = [0]
+    for _, t in pairs:
+        cum.append(cum[-1] + t)
+    return [d for d, _ in pairs], cum
+
+
+def add_jk3_features(rows: list[dict], hist: "History") -> None:
+    """騎手の直近3年のコース実績（JK3_FEATURES）。app/lib/ml/features.ts の jk3Features と同じ."""
+    import bisect
+    own: dict[tuple, list] = defaultdict(list)
+    glob: dict[tuple, list] = defaultdict(list)
+    for jk, rides in hist.jockeys.items():
+        for r in rides:
+            for key in (("all",), ("c", r["venue"], r["surface"], r["distance"]), ("v", r["venue"], r["surface"])):
+                own[(jk,) + key].append((r["date"], r["top3"]))
+                glob[key].append((r["date"], r["top3"]))
+    own_i = {k: _cum_index(v) for k, v in own.items()}
+    glob_i = {k: _cum_index(v) for k, v in glob.items()}
+
+    def cnt(table, key, lo, hi):
+        e = table.get(key)
+        if not e:
+            return 0, 0.0
+        dates, cum = e
+        a, b = bisect.bisect_left(dates, lo), bisect.bisect_left(dates, hi)
+        return b - a, float(cum[b] - cum[a])
+
+    for r in rows:
+        jk = norm_jockey(r.get("jockey"))
+        if not jk:
+            r.update({k: NAN for k in JK3_FEATURES})
+            continue
+        hi, lo = r["date"], jk3_window_start(r["date"])
+        gn, gt = cnt(glob_i, ("all",), lo, hi)
+        g = gt / gn if gn else NAN
+        jn, jt = cnt(own_i, (jk, "all"), lo, hi)
+        j = (jt + JL_K * g) / (jn + JL_K)
+        for tag, key in (("course", ("c", r["venue"], r["surface"], r["distance"])), ("venue", ("v", r["venue"], r["surface"]))):
+            cn, ct = cnt(glob_i, key, lo, hi)
+            c = (ct + JL_K * g) / (cn + JL_K)
+            exp = j * c / g
+            n, t = cnt(own_i, (jk,) + key, lo, hi)
+            sv = (t + JL_K * exp) / (n + JL_K)
+            r[f"jk3_{tag}_n"] = float(n)
+            r[f"jk3_{tag}_top3"] = sv
+            r[f"jk3_{tag}_aff"] = sv / exp if exp > 0 else NAN
+
+
+def load_line_father(data_root: Path) -> tuple[dict, dict]:
+    """全馬の血統（父・母父の ID）と、種牡馬の ID → その父の ID（重賞の4代血統表と全馬の血統から）."""
+    ped = data_root.parent / "pedigree"
+    try:
+        allh = json.loads((ped / "all" / "horses.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}, {}
+    try:
+        graded = json.loads((ped / "horses.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        graded = {}
+    par: dict[str, str] = {}
+    for h in graded.values():
+        anc = {a["position"]: a for a in h.get("ancestors", [])}
+        for pos, a in anc.items():
+            if a.get("horseId") and anc.get(pos + "F", {}).get("horseId"):
+                par[a["horseId"]] = anc[pos + "F"]["horseId"]
+    for hid, v in allh.items():
+        f = (v.get("F") or [None])[0]
+        if f:
+            par.setdefault(hid, f)
+    return allh, par
+
+
+def line_key(side: str, group: str, key: tuple) -> str:
+    """store の line のキー（features.ts の lineKey と同じ）。side は "ALL"・"f"・"mf"."""
+    return "|".join([side, group, *(str(x) for x in key)])
+
+
+def add_line_features(rows: list[dict], data_root: Path, hist: "History") -> None:
+    """系統（父の父）×コース（LINE_FEATURES）。日付順に、前の日までの集計で計算してからその日の分を足す。
+    hist.line_base（最終日の前まで）・hist.line_last（最終日の分）・hist.line_father をアプリ用 store に残す。features.ts の lineFeatures と同じ."""
+    allh, par = load_line_father(data_root)
+    try:
+        rh = json.loads((data_root.parent / "pedigree" / "all" / "race_horses.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        rh = {}
+    used: set[str] = set()
+    for r in rows:
+        r.update({k: NAN for k in LINE_FEATURES})
+        um = r.get("umaban")
+        hid = None
+        if r["race_id"] in rh:
+            hid = rh[r["race_id"]].get(str(int(um))) if um == um and um is not None else None
+        else:
+            hid = r.get("horse_id")
+        h = allh.get(hid) if hid else None
+        r["sire_id"] = (h.get("F") or [None])[0] if h else None
+        r["bms_id"] = (h.get("MF") or [None])[0] if h else None
+        r["_lg"] = {"f": par.get(r["sire_id"]) if r["sire_id"] else None, "mf": par.get(r["bms_id"]) if r["bms_id"] else None}
+        for sid in (r["sire_id"], r["bms_id"]):
+            if sid:
+                used.add(sid)
+    cnt: dict[str, list] = defaultdict(lambda: [0, 0])
+    last_day: dict[str, list] = defaultdict(lambda: [0, 0])
+    sel = sorted((r for r in rows if r["date"] >= LINE_FROM), key=lambda r: r["date"])
+    final = sel[-1]["date"] if sel else None
+    i = 0
+    while i < len(sel):
+        d = sel[i]["date"]
+        j = i
+        while j < len(sel) and sel[j]["date"] == d:
+            j += 1
+        day = sel[i:j]
+        for r in day:
+            line_values(r, r["_lg"], cnt)
+        for r in day:
+            for k in line_keys(r):
+                c = cnt[k]
+                c[0] += 1
+                c[1] += r["label"]
+                if d == final:
+                    e = last_day[k]
+                    e[0] += 1
+                    e[1] += r["label"]
+        i = j
+    for r in rows:
+        r.pop("_lg", None)
+    base = {k: [v[0] - last_day.get(k, [0, 0])[0], v[1] - last_day.get(k, [0, 0])[1]] for k, v in cnt.items()}
+    hist.line_base = {k: v for k, v in base.items() if v[0]}
+    hist.line_last = {k: v for k, v in last_day.items()}
+    hist.line_father = {s: par[s] for s in sorted(used) if s in par}
+
+
+def line_keys(r: dict) -> list[str]:
+    keys = [("s", r["surface"]), ("c", r["venue"], r["surface"], r["distance"]), ("v", r["venue"], r["surface"])]
+    out = [line_key("ALL", "", k) for k in keys]
+    for side in ("f", "mf"):
+        g = r["_lg"][side]
+        if g:
+            out += [line_key(side, g, k) for k in keys]
+    return out
+
+
+def line_values(r: dict, groups: dict, get) -> None:
+    """get：キー → [走の数, 3着以内]（なければ [0, 0]）。r に LINE_FEATURES を入れる."""
+    def g0(k):
+        v = get.get(k) if hasattr(get, "get") else None
+        return v if v else [0, 0]
+    sk, ck, vk = ("s", r["surface"]), ("c", r["venue"], r["surface"], r["distance"]), ("v", r["venue"], r["surface"])
+    sa = g0(line_key("ALL", "", sk))
+    if not sa[0]:
+        return
+    s_all = sa[1] / sa[0]
+    ca, va = g0(line_key("ALL", "", ck)), g0(line_key("ALL", "", vk))
+    c_all = (ca[1] + JL_K * s_all) / (ca[0] + JL_K)
+    v_all = (va[1] + JL_K * s_all) / (va[0] + JL_K)
+    for side in ("f", "mf"):
+        gname = groups.get(side)
+        if not gname:
+            continue
+        gs = g0(line_key(side, gname, sk))
+        s_g = (gs[1] + JL_K * s_all) / (gs[0] + JL_K)
+        st = s_g / s_all
+        r[f"bff_{side}_str"] = st
+        for lv, key, base in (("course", ck, c_all), ("venue", vk, v_all)):
+            e = g0(line_key(side, gname, key))
+            exp = st * base
+            r[f"bff_{side}_{lv}_aff"] = ((e[1] + JL_K * exp) / (e[0] + JL_K)) / exp
+            if side == "f" and lv == "course":
+                r["bff_f_course_n"] = float(e[0])
+
+
 def build_dataset(data_root: Path) -> tuple[list[dict], History]:
     """全平地レースの出走馬1頭=1行。label=3着以内. 戻り値の History は全期間分."""
     races = load_races(data_root)
@@ -1413,7 +1598,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                 jockey_target.append(jockey_world_target(h.get("jockey"), race["date"][:4]) if jm else None)
                 ctx.append((runs[-1] if runs else None, norm_jockey(h.get("jockey"))))
                 f.update({
-                    "race_id": race["race_id"], "date": race["date"], "horse": h["horse"], "turn": race["turn"], "sband": race["sband"],
+                    "race_id": race["race_id"], "date": race["date"], "horse": h["horse"], "horse_id": h.get("horse_id"), "turn": race["turn"], "sband": race["sband"],
                     "finish": h["finish"], "popularity": h.get("popularity"), "jockey": h.get("jockey"), "trainer": h.get("trainer"),
                     "owner": h.get("owner"), "breeder": h.get("breeder"), "label": 1 if h["finish"] is not None and h["finish"] <= 3 else 0,
                 })
@@ -1437,4 +1622,6 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
         for race in same_day:  # 当日のレースは翌日以降の履歴としてだけ使う
             hist.add_race(race)
         update_ratings(hist, same_day)
+    add_jk3_features(rows, hist)
+    add_line_features(rows, data_root, hist)
     return rows, hist

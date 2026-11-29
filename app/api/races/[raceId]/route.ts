@@ -1214,6 +1214,7 @@ async function getRace(
     };
     const pedigreeRecords: (StallionRecord | null)[][] = horses.map(() => []);
     const pedigreeOlder: (StallionRecord | null)[][] = horses.map(() => []); // 3年前までの成績（血統の pb_recent_top3 用）
+    const lineIds: { sire: string | null; bms: string | null }[] = horses.map(() => ({ sire: null, bms: null })); // 系統×コース（lineFeatures）の父・母父の ID
     let nextIndex = 0;
 
     async function worker() {
@@ -1233,6 +1234,10 @@ async function getRace(
             fetchHtml(pedigreeUrl, 2592000, false).catch(() => null),
           ]);
           const pedigree = pedigreePage?.ok ? extractPedigree(pedigreePage.html) : null;
+          lineIds[index] = {
+            sire: pedigree?.ancestors.find((item) => item.position === "F")?.horseId ?? null,
+            bms: pedigree?.ancestors.find((item) => item.position === "MF")?.horseId ?? null,
+          };
           pedigreeRecords[index] = await Promise.all(PEDIGREE_SOURCES.map((source) => {
             const ancestor = pedigree?.ancestors.find((item) => item.position === source.position);
             return ancestor?.horseId ? loadStallion(ancestor.horseId, source.role, ancestor.name) : Promise.resolve(null);
@@ -1358,6 +1363,7 @@ async function getRace(
           pedigree: pedigreeModelValues(pedigreeRecords[index] ?? [], surfaceName, raceConditions.distanceMeters,
             raceConditions.going ?? "良", pedigreeOlder[index] ?? []),
           trainRank: TRAIN_RANK[(entry?.horseNumber != null ? training.get(entry.horseNumber)?.rank : null) ?? ""] ?? null,
+          sireId: lineIds[index]?.sire ?? null, bmsId: lineIds[index]?.bms ?? null,
           // 馬主・生産者（netkeiba の馬のプロフィール。名前は features.ts の normOwner で成績表の書き方にそろえる）
           owner: (results[index] as { profile?: { label: string; value: string }[] | null }).profile?.find((p) => p.label === "馬主")?.value ?? null,
           breeder: (results[index] as { profile?: { label: string; value: string }[] | null }).profile?.find((p) => p.label.startsWith("生産者"))?.value ?? null,
