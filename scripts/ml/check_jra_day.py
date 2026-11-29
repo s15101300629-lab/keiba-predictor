@@ -469,7 +469,7 @@ def save_bet_inputs(date, days, rows, rid, raw3, extra_raw, model, mpath) -> Non
                            "win": float(extra_raw["win"][i]) if "win" in extra_raw else None,
                            "x": [None if (v is None or (isinstance(v, float) and math.isnan(v))) else float(v) for v in x],
                            # 一致テスト（parity_day.ts）用：アプリと同じ入力から TS で計算し直して、項目ごとに比べる
-                           "meta": {k: rows[i].get(k) for k in ("jockey", "trainer", "owner", "breeder")},
+                           "meta": {k: rows[i].get(k) for k in ("jockey", "trainer", "owner", "breeder", "sire_id", "bms_id")},
                            # 外国馬（海外の厩舎）と、足した海外の走（store.horses と同じ形）。アプリと同じ扱いを TS で確かめるため
                            **({"foreign": True} if features.is_foreign_trainer(rows[i].get("trainer")) else {}),
                            **({"extra": [store_run(x) for x in features.EXTRA_RUNS[rows[i]["horse"]] if x["date"] < date]}

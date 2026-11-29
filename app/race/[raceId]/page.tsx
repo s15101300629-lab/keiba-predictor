@@ -207,11 +207,14 @@ function formatRaceDate(date: string | null) {
   const weekday = ["日", "月", "火", "水", "木", "金", "土"][new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
   return `${+m[2]}/${+m[3]}（${weekday}）`;
 }
-function formatOddsFetchedAt(timestamp: string | null) {
+// 取得した時刻（秒まで。同じ分に押しても取り直したと分かるように）と、netkeiba のオッズの集計時刻（○時○分時点）
+function formatOddsFetchedAt(timestamp: string | null, officialTime: string | null = null) {
   if (!timestamp) return "オッズ未取得";
-  return "オッズ取得：" + new Date(timestamp).toLocaleString("ja-JP", {
-    timeZone: "Asia/Tokyo", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  const fetched = "オッズ取得：" + new Date(timestamp).toLocaleString("ja-JP", {
+    timeZone: "Asia/Tokyo", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
   });
+  const hm = officialTime?.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*$/);
+  return fetched + (hm ? `（${Number(hm[1])}:${hm[2]} 時点のオッズ）` : "");
 }
 
 // 今年の騎手成績: 同じ競馬場の3着内率を、騎乗数が少ないほど今年全体の3着内率に寄せる
@@ -1037,7 +1040,8 @@ export default function RaceDetailPage() {
           <div className="race-info-footer">
             <div className="race-info-meta">
               {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
-              <span>{formatOddsFetchedAt(odds?.fetchedAt ?? null)}{refreshing && " ・ 最新情報を確認中"}</span>
+              <span>{formatOddsFetchedAt(odds?.fetchedAt ?? null, odds?.officialTime ?? null)}{refreshing && " ・ 最新情報を確認中"}</span>
+              {oddsState === "error" && <span className="bet-warn" role="alert">オッズの取り直しに失敗した（表示は前に取った分）：{oddsError}</span>}
             </div>
             <button type="button" className="refresh-button" onClick={() => void loadOdds()} disabled={oddsState === "loading"}>
               {oddsState === "loading" ? <span className="loading-spinner" aria-hidden="true" /> : "↻"} オッズ取得

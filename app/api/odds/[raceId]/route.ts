@@ -68,12 +68,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ rac
     try {
       const json = await fetchType(raceId, type);
       const odds = json.data?.odds ?? {};
-      result.officialTime ??= json.data?.official_datetime ?? null;
       if (type === 1) {
+        // 集計時刻は単勝・複勝のものを使う（券種ごとに少しずれることがあるため）
+        result.officialTime = json.data?.official_datetime ?? result.officialTime;
         result.status = json.status ?? null;
         result.win = parseTable(odds["1"]);
         result.place = parseTable(odds["2"]);
       } else {
+        result.officialTime ??= json.data?.official_datetime ?? null;
         (result as unknown as Record<string, Record<string, Odds>>)[name] = parseTable(odds[String(type)]);
       }
     } catch (error) {

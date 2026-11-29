@@ -130,11 +130,22 @@ def build_store(hist, last_date: str) -> dict:
     year_start = last_date[:4] + "-01-01"
     prev_year_start = str(int(last_date[:4]) - 1) + "-01-01"
     jockeys = {}
+    # 騎手の直近3年（JK3_FEATURES）のため、最終日の3年前より70日前から残す（一致テストで最終日の60日前までのレースも計算するため）。
+    # 騎乗が最終日の前年の1月より前で終わっている騎手は、アプリでは使わないので入れない（全騎手の集計は jk3Global に別に入れる）
+    jk3_from = (date.fromisoformat(last_date) - timedelta(days=3 * 366 + 70)).isoformat()
+    jk3_global: dict[str, dict[str, list[int]]] = {}
     for name, rides in hist.jockeys.items():
-        # 年明け直後でも今年の集計ができるよう、前年分も残す
-        sel = [[r["date"], r["venue"], r["surface"], r["distance"], r["top3"]] for r in rides if r["date"] >= prev_year_start]
+        sel = [[r["date"], r["venue"], r["surface"], r["distance"], r["top3"]] for r in rides if r["date"] >= jk3_from]
         if sel and sel[-1][0] >= prev_year_start:
             jockeys[name] = sel
+        for r in rides:
+            if r["date"] < jk3_from:
+                continue
+            for key in ("all", f"c|{r['venue']}|{r['surface']}|{r['distance']}", f"v|{r['venue']}|{r['surface']}"):
+                c = jk3_global.setdefault(key, {}).setdefault(r["date"], [0, 0])
+                c[0] += 1
+                c[1] += r["top3"]
+    jk3_global_out = {k: [[d, n, t] for d, (n, t) in sorted(v.items())] for k, v in jk3_global.items()}
     trainers = {name: [[r["date"], r["venue"], r["top3"]] for r in entries if r["date"] >= prev_year_start]
                 for name, entries in hist.trainers.items()}
     trainers = {k: v for k, v in trainers.items() if v}
@@ -162,6 +173,12 @@ def build_store(hist, last_date: str) -> dict:
                       hist.elos.get((name, 1), 1500.0), hist.elos_n.get((name, 1), 0)] for name in horses}
     return {"lastDate": last_date, "yearStart": year_start, "horses": horses, "jockeys": jockeys, "people": people, "c4": c4, "ratings": ratings,
             "babaMean": features.BABA_MEAN,
+            # 騎手の直近3年の全騎手の集計："all"・"c|競馬場|芝ダ|距離"・"v|競馬場|芝ダ" → [[日付, 騎乗数, 3着以内], ...]（features.py の add_jk3_features）
+            "jk3Global": jk3_global_out,
+            # 系統（父の父）×コース（features.py の add_line_features）：base＝最終日の前の日までの [走の数, 3着以内]、last＝最終日の分、
+            # father＝種牡馬の ID → その父の ID。キーは features.line_key
+            "line": {"lastDate": last_date, "base": getattr(hist, "line_base", {}), "last": getattr(hist, "line_last", {}),
+                     "father": getattr(hist, "line_father", {})},
             "trainers": trainers, "names": names,
             "runFields": ["date", "venue", "surface", "distance", "going", "field", "finish", "timeDiff", "pace", "posFirst", "posLast",
                           "prize", "weight", "jockey", "trainer", "tidx", "victim",
@@ -262,6 +279,7 @@ def main() -> None:
     sample_contrib = final.predict(matrix(sample), pred_contrib=True)  # SHAP（LightGBM の TreeSHAP。最後の列は全体の平均）
     parity = [{"race_id": r["race_id"], "date": r["date"], "horse": r["horse"], "turn": r["turn"], "sband": r["sband"],
                "owner": r["owner"], "breeder": r["breeder"], "jockey": r["jockey"], "trainer": r["trainer"],
+               "sire_id": r.get("sire_id"), "bms_id": r.get("bms_id"),
                "features": {f: (None if isinstance(r[f], float) and math.isnan(r[f]) else r[f]) for f in FEATURES},
                "pred": float(p), "shap": [round(float(x), 10) for x in c]} for r, p, c in zip(sample, sample_pred, sample_contrib)]
     (OUT / "parity.json").write_text(json.dumps(parity, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

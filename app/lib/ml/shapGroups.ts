@@ -31,6 +31,8 @@ const PREFIX: [string, ShapGroup][] = [
   ["pos_", "脚質"], ["nige_", "脚質"], ["senko_", "脚質"], ["hp_", "脚質"], ["sp_", "脚質"], ["field_", "脚質"], ["pace_", "脚質"],
   ["prize_ratio", "出走レースレベル"], ["rel_prize", "出走レースレベル"], ["rank_prize", "出走レースレベル"], ["lv_", "出走レースレベル"], ["h2h_", "出走レースレベル"],
   ["jockey_", "騎手"], ["trainer_", "調教師"], ["owner_", "馬主・生産者"], ["breeder_", "馬主・生産者"], ["ped_", "血統"], ["pb_", "血統"], ["train_rank", "調教"], ["abd_", "能力指数"], ["abn_", "能力指数"],
+  // 2026-11-29：騎手のコース実績（3年）・系統×コース。乗り替わりの向き（jc_）・馬場（baba_・course_letter）はどの観点にも入っていなかったので足した
+  ["jk3_", "騎手"], ["jc_", "騎手"], ["bff_", "血統"], ["baba_", "レース条件"], ["course_letter", "レース条件"],
 ];
 
 /** 馬ごとの観点として出さない（出走馬の全員で同じ値の項目。寄与の差は他の項目との組み合わせから出るだけで、馬の良し悪しを表さない） */
@@ -43,6 +45,10 @@ export function shapGroupOf(feature: string): ShapGroup | null {
 
 // 中身の表示用の、項目の短い名前（ないものは項目名のまま）
 const LABELS: Record<string, string> = {
+  jk3_course_n: "騎手の同じコースの騎乗数（3年）", jk3_course_top3: "騎手の同じコースの3着内率（3年）", jk3_course_aff: "騎手の同じコースの得意さ（3年）",
+  jk3_venue_n: "騎手の同じ競馬場の騎乗数（3年）", jk3_venue_top3: "騎手の同じ競馬場の3着内率（3年）", jk3_venue_aff: "騎手の同じ競馬場の得意さ（3年）",
+  bff_f_str: "父系（父の父）の強さ", bff_f_course_aff: "父系のこのコースの得意さ", bff_f_venue_aff: "父系のこの競馬場の得意さ", bff_f_course_n: "父系のこのコースの走数",
+  bff_mf_str: "母父系（母父の父）の強さ", bff_mf_course_aff: "母父系のこのコースの得意さ", bff_mf_venue_aff: "母父系のこの競馬場の得意さ",
   ab_wmean: "能力指数（近走の直近加重平均）", ab_best: "能力指数（近走の最高）", ab_last: "能力指数（前走）", ab_trend: "能力指数の傾き",
   ab_wmean_rank: "能力指数の出走馬の中の順位", ab_wmean_dmax: "能力指数の、出走馬の最高との差", ab_wmean_dmean: "能力指数の、出走馬の平均との差",
   ab_wmean_d3: "能力指数の、3番手との差", ab_wmean_dtop3: "能力指数の、上位3頭との差", ab_best_dmax: "最高の能力指数の、出走馬の最高との差",

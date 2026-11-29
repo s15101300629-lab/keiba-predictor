@@ -34,6 +34,10 @@ export type Store = {
   // 能力指数 → レーティングの初めの値の式（芝ダ別。rating_init.json）
   ratingInit?: Record<string, { elom: [number, number]; elos: [number, number] }> | null;
   foreignTrainingRuns?: number; // 学習データの外国馬の走の数（画面の注意。jockey_career.json）
+  // 騎手の直近3年の全騎手の集計（jk3Features）："all"・"c|競馬場|芝ダ|距離"・"v|競馬場|芝ダ" → [[日付, 騎乗数, 3着以内], ...]
+  jk3Global?: Record<string, [string, number, number][]>;
+  // 系統（父の父）×コース（lineFeatures）：base＝最終日の前の日まで、last＝最終日の分の [走の数, 3着以内]。father＝種牡馬の ID → その父の ID
+  line?: { lastDate: string; base: Record<string, [number, number]>; last: Record<string, [number, number]>; father: Record<string, string> };
 };
 
 export type RaceInput = {
@@ -102,6 +106,10 @@ export type RunnerInput = {
   wbrr?: { elom: number; elos: [number, number] } | null;
   owner?: string | null; // 馬主（netkeiba のプロフィール）
   breeder?: string | null; // 生産者（netkeiba のプロフィール「生産者(産地)」。産地の括弧は normOwner で取る）
+  sireId?: string | null; // 父・母父の netkeiba の ID（系統×コースの lineFeatures）
+  bmsId?: string | null;
+  // 系統×コースの値をそのまま使う（一致テストで、store の最終日より前のレースを比べるとき。store には最終日の集計しかないため）
+  lineOverride?: Record<string, number> | null;
 };
 
 const HEAD_COUNT_NOTE = /[（(][0-9０-９]+頭[）)]/g;
@@ -813,6 +821,8 @@ export function runnerFeatures(store: Store, race: RaceInput, runner: RunnerInpu
     }
   }
   jockeyDir(store, race, f, lastJockey, runner.jockeyKey);
+  Object.assign(f, jk3Features(store, race, runner.jockeyKey));
+  Object.assign(f, runner.lineOverride ?? lineFeatures(store, race, runner.sireId ?? null, runner.bmsId ?? null));
   // 馬場の細かい値（features.py の baba_features）
   const b = race.baba;
   const turf = race.surface === 0;
@@ -822,6 +832,91 @@ export function runnerFeatures(store: Store, race: RaceInput, runner: RunnerInpu
   f.baba_moist = moist ?? NaN;
   f.baba_moist_rel = moist != null && mean != null ? moist - mean : NaN;
   f.course_letter = turf && b?.course != null ? b.course : NaN;
+  return f;
+}
+
+const JL_K = 30; // features.py の JL_K
+export const JK3_FEATURES = ["jk3_course_n", "jk3_course_top3", "jk3_course_aff", "jk3_venue_n", "jk3_venue_top3", "jk3_venue_aff"];
+export const LINE_FEATURES = ["bff_f_str", "bff_f_course_aff", "bff_f_venue_aff", "bff_f_course_n", "bff_mf_str", "bff_mf_course_aff", "bff_mf_venue_aff"];
+const pyStr = (v: number | null | undefined) => (v === null || v === undefined ? "None" : String(v)); // Python の str()（距離は整数）
+
+/** 騎手の直近3年のコース実績（features.py の add_jk3_features と同じ）. */
+export function jk3Features(store: Store, race: RaceInput, jockeyKey: string | null): Features {
+  const f: Features = {};
+  if (!jockeyKey) { for (const k of JK3_FEATURES) f[k] = NaN; return f; }
+  const hi = race.date;
+  const lo = `${String(Number(hi.slice(0, 4)) - 3).padStart(4, "0")}${hi.slice(4)}`;
+  const glob = (key: string): [number, number] => {
+    let n = 0;
+    let t = 0;
+    for (const e of store.jk3Global?.[key] ?? []) if (e[0] >= lo && e[0] < hi) { n += e[1]; t += e[2]; }
+    return [n, t];
+  };
+  const rides = (store.jockeys[jockeyKey] ?? []).filter((r) => r[0] >= lo && r[0] < hi);
+  const own = (cond: (r: (typeof rides)[number]) => boolean): [number, number] => {
+    let n = 0;
+    let t = 0;
+    for (const r of rides) if (cond(r)) { n += 1; t += r[4]; }
+    return [n, t];
+  };
+  const [gn, gt] = glob("all");
+  const g = gn ? gt / gn : NaN;
+  const [jn, jt] = own(() => true);
+  const j = (jt + JL_K * g) / (jn + JL_K);
+  const levels: [string, string, (r: (typeof rides)[number]) => boolean][] = [
+    ["course", `c|${race.venue}|${race.surface}|${pyStr(race.distance)}`, (r) => r[1] === race.venue && r[2] === race.surface && r[3] === race.distance],
+    ["venue", `v|${race.venue}|${race.surface}`, (r) => r[1] === race.venue && r[2] === race.surface],
+  ];
+  for (const [tag, key, cond] of levels) {
+    const [cn, ct] = glob(key);
+    const c = (ct + JL_K * g) / (cn + JL_K);
+    const exp = (j * c) / g;
+    const [n, t] = own(cond);
+    const sv = (t + JL_K * exp) / (n + JL_K);
+    f[`jk3_${tag}_n`] = n;
+    f[`jk3_${tag}_top3`] = sv;
+    f[`jk3_${tag}_aff`] = exp > 0 ? sv / exp : NaN;
+  }
+  return f;
+}
+
+/** 系統（父の父）×コース（features.py の add_line_features・line_values と同じ）。store の最終日より後のレースは最終日の分も足す. */
+export function lineFeatures(store: Store, race: RaceInput, sireId: string | null, bmsId: string | null): Features {
+  const f: Features = {};
+  for (const k of LINE_FEATURES) f[k] = NaN;
+  const L = store.line;
+  if (!L) return f;
+  const withLast = race.date > L.lastDate;
+  const get = (k: string): [number, number] => {
+    const b = L.base[k];
+    const l = withLast ? L.last[k] : undefined;
+    return [(b?.[0] ?? 0) + (l?.[0] ?? 0), (b?.[1] ?? 0) + (l?.[1] ?? 0)];
+  };
+  const key = (side: string, g: string, parts: (number | string)[]) => [side, g, ...parts.map(String)].join("|");
+  const sk = ["s", race.surface];
+  const ck = ["c", race.venue, race.surface, pyStr(race.distance)];
+  const vk = ["v", race.venue, race.surface];
+  const sa = get(key("ALL", "", sk));
+  if (!sa[0]) return f;
+  const sAll = sa[1] / sa[0];
+  const ca = get(key("ALL", "", ck));
+  const va = get(key("ALL", "", vk));
+  const cAll = (ca[1] + JL_K * sAll) / (ca[0] + JL_K);
+  const vAll = (va[1] + JL_K * sAll) / (va[0] + JL_K);
+  for (const [side, sid] of [["f", sireId], ["mf", bmsId]] as const) {
+    const gname = sid ? L.father[sid] : undefined;
+    if (!gname) continue;
+    const gs = get(key(side, gname, sk));
+    const sG = (gs[1] + JL_K * sAll) / (gs[0] + JL_K);
+    const st = sG / sAll;
+    f[`bff_${side}_str`] = st;
+    for (const [lv, k, base] of [["course", ck, cAll], ["venue", vk, vAll]] as const) {
+      const e = get(key(side, gname, k));
+      const exp = st * base;
+      f[`bff_${side}_${lv}_aff`] = ((e[1] + JL_K * exp) / (e[0] + JL_K)) / exp;
+      if (side === "f" && lv === "course") f.bff_f_course_n = e[0];
+    }
+  }
   return f;
 }
 
