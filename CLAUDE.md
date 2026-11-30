@@ -690,6 +690,8 @@ npx tsx scripts/ml/pedigree_features.ts && (cd scripts/ml && python train_stack.
   - 9/26〜11/29 を `day-bets-backfill.yml` で作り直した（11/23 までは prev、11/28・29 は今の本番。画面の day_check は 11/21〜）。前後の比較は `day_fix_report.py` → `data/ml/day_fix_report.json`
   - 前→後（604→600レース、障害4を除く）：AI 上位3頭の3着内率 51.8→51.4%（人気順 52.8%）、AI 1位の勝率 32.6→31.2%、新馬（100レース）の AI 1位の勝率 34.0→26.0%・◎の勝率 30→29%、血統のある割合 0.90→1.00、新馬の馬主の今年の出走数 1着馬 119・2着以下 1.8 → 249・158、買い目の回収率 確率順 76.6→75.9%・期待値順 91.7→98.4%
 - 指示2：`/api/odds` が取るたびに Supabase の `odds_snapshots`（`supabase/odds_snapshots.sql`）に after() で保存。環境変数 `SUPABASE_URL`・`SUPABASE_SERVICE_ROLE_KEY` があるときだけ。容量のため3連単は入れない（1回 約20KB。`SUPABASE_ODDS_TRIFECTA=1` で入れる）、同じ集計時刻は1行
+  - 2026-11-30 15時ごろ main に入れた（/api/odds の保存・`odds-snapshot.yml`＝開催日 9:05・14:20 JST に発走15分前・5分前の単勝・複勝を取る・`supabase/odds_snapshots.sql`）。Secrets（GitHub）と Vercel の環境変数は依頼者が入れる
 - 指示3・4：`compare_marks_v2.py` → `data/ml/marks_v2.json`・`buy_filter.json`（ml-matrix）
 - 指示5：`compare_rules.py`（seed 42・1・2 の平均、レース単位のブートストラップ 1,000回で差の 95% の範囲）。`run base`／`run まとまり` → `data/ml/rules/`、`summary` → `rules/summary.json`
+  - 結果：要る＝PEOPLE（+0.00045）・RATING（+0.00031）。外すと良い＝C4（−0.00017、範囲 −0.00034〜−0.000002）。ほかの7つは差なし。依頼者の判断（2026-11-30）：外さない
 - 指示6：jra-van.jp はこのセッションから接続できない（DNS で止まる）。検索では Data Lab 月額 2,090円（税込）、坂路・ウッドの調教データあり（ウッドは 2021-11 から Data Lab で提供）、取得は Windows の JV-Link
