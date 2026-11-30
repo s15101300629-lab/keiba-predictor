@@ -1,0 +1,406 @@
+{
+ "note": "特徴量の比較の新しい決まり（2026-11-30、第三者レビューの指示5）と、採用済みのまとまりを1つずつ外す比較.\n\n    cd scripts/ml && python compare_rules.py run base          # 今の229項目 → data/ml/rules/base.npz\n    cd scripts/ml && python compare_rules.py run PEOPLE        # PEOPLE_FEATURES を外す → data/ml/rules/PEOPLE.npz\n    cd scripts/ml && python compare_rules.py summary           # → data/ml/rules/summary.json（lightgbm は要らない）\n\n決まり（これからの比較 compare_*.py もこれに合わせる。関数 evaluate_seeds・bootstrap_diff を使う）\n1. seed を3つ（42・1・2）変えて学習し、平均で比べる（行ごとの logloss を3本で平均）\n2. 2024〜2026年（前年までで学習。2026-11-21 以降は使わない）をレース単位で 1,000回選び直し、logloss の差の 95% の範囲を出す。\n   範囲が0をまたがないときだけ「効いた」（外すと悪くなる＝要る、外すと良くなる＝要らない）",
+ "base_logloss": 0.414183,
+ "groups": {
+  "PEOPLE": {
+   "n_dropped": 12,
+   "logloss_without": 0.414634,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": 0.00059,
+     "ci95": [
+      0.000176,
+      0.001044
+     ],
+     "significant": true
+    },
+    "2025": {
+     "diff": 0.000424,
+     "ci95": [
+      -1.7e-05,
+      0.000864
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": 0.000326,
+     "ci95": [
+      -9.7e-05,
+      0.000748
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": 0.000451,
+     "ci95": [
+      0.000176,
+      0.000697
+     ],
+     "significant": true
+    }
+   },
+   "verdict": "外すと悪くなる（要る）"
+  },
+  "SIMILAR_COND": {
+   "n_dropped": 10,
+   "logloss_without": 0.414233,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": 0.000149,
+     "ci95": [
+      -0.000169,
+      0.000473
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": 0.000213,
+     "ci95": [
+      -9.4e-05,
+      0.00051
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": -0.000248,
+     "ci95": [
+      -0.00054,
+      6.5e-05
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": 4.9e-05,
+     "ci95": [
+      -0.00013,
+      0.000218
+     ],
+     "significant": false
+    }
+   },
+   "verdict": "差なし（外しても悪くならない）"
+  },
+  "C4": {
+   "n_dropped": 4,
+   "logloss_without": 0.414012,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": -0.000129,
+     "ci95": [
+      -0.000417,
+      0.000182
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": -0.000146,
+     "ci95": [
+      -0.000415,
+      0.000136
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": -0.000247,
+     "ci95": [
+      -0.000536,
+      4.6e-05
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": -0.000171,
+     "ci95": [
+      -0.000337,
+      -2e-06
+     ],
+     "significant": true
+    }
+   },
+   "verdict": "外すと良くなる（要らない）"
+  },
+  "RATING": {
+   "n_dropped": 10,
+   "logloss_without": 0.414493,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": 0.00025,
+     "ci95": [
+      -0.000123,
+      0.000663
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": 0.000542,
+     "ci95": [
+      0.000228,
+      0.000897
+     ],
+     "significant": true
+    },
+    "2026": {
+     "diff": 0.000113,
+     "ci95": [
+      -0.00026,
+      0.000474
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": 0.00031,
+     "ci95": [
+      0.000115,
+      0.00051
+     ],
+     "significant": true
+    }
+   },
+   "verdict": "外すと悪くなる（要る）"
+  },
+  "ABDIST": {
+   "n_dropped": 8,
+   "logloss_without": 0.41421,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": -5e-05,
+     "ci95": [
+      -0.000409,
+      0.000248
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": 0.000142,
+     "ci95": [
+      -0.00013,
+      0.000436
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": -2e-05,
+     "ci95": [
+      -0.000322,
+      0.000295
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": 2.6e-05,
+     "ci95": [
+      -0.000142,
+      0.000209
+     ],
+     "significant": false
+    }
+   },
+   "verdict": "差なし（外しても悪くならない）"
+  },
+  "PEDIGREE2": {
+   "n_dropped": 5,
+   "logloss_without": 0.414315,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": 0.000185,
+     "ci95": [
+      -0.000101,
+      0.000489
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": 0.000267,
+     "ci95": [
+      -1.2e-05,
+      0.000553
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": -8.2e-05,
+     "ci95": [
+      -0.000388,
+      0.000204
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": 0.000131,
+     "ci95": [
+      -3.5e-05,
+      0.000308
+     ],
+     "significant": false
+    }
+   },
+   "verdict": "差なし（外しても悪くならない）"
+  },
+  "BABA": {
+   "n_dropped": 4,
+   "logloss_without": 0.41405,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": -0.000109,
+     "ci95": [
+      -0.000399,
+      0.00021
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": -0.000148,
+     "ci95": [
+      -0.000421,
+      0.000125
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": -0.000142,
+     "ci95": [
+      -0.000405,
+      0.000138
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": -0.000133,
+     "ci95": [
+      -0.000308,
+      2.5e-05
+     ],
+     "significant": false
+    }
+   },
+   "verdict": "差なし（外しても悪くならない）"
+  },
+  "JOCKEY_DIR": {
+   "n_dropped": 3,
+   "logloss_without": 0.414164,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": -7.2e-05,
+     "ci95": [
+      -0.000411,
+      0.000236
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": -8.9e-05,
+     "ci95": [
+      -0.000354,
+      0.000209
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": 0.000118,
+     "ci95": [
+      -0.000156,
+      0.000389
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": -2e-05,
+     "ci95": [
+      -0.000182,
+      0.000147
+     ],
+     "significant": false
+    }
+   },
+   "verdict": "差なし（外しても悪くならない）"
+  },
+  "JK3": {
+   "n_dropped": 6,
+   "logloss_without": 0.414301,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": 2e-05,
+     "ci95": [
+      -0.000317,
+      0.000354
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": 0.000201,
+     "ci95": [
+      -0.000145,
+      0.00054
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": 0.000133,
+     "ci95": [
+      -0.000199,
+      0.000479
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": 0.000118,
+     "ci95": [
+      -9.2e-05,
+      0.000313
+     ],
+     "significant": false
+    }
+   },
+   "verdict": "差なし（外しても悪くならない）"
+  },
+  "LINE": {
+   "n_dropped": 7,
+   "logloss_without": 0.414126,
+   "diff_without_minus_base": {
+    "2024": {
+     "diff": -0.000172,
+     "ci95": [
+      -0.000493,
+      0.000155
+     ],
+     "significant": false
+    },
+    "2025": {
+     "diff": 0.000145,
+     "ci95": [
+      -0.000182,
+      0.000476
+     ],
+     "significant": false
+    },
+    "2026": {
+     "diff": -0.00016,
+     "ci95": [
+      -0.00048,
+      0.000172
+     ],
+     "significant": false
+    },
+    "all": {
+     "diff": -5.7e-05,
+     "ci95": [
+      -0.000244,
+      0.00013
+     ],
+     "significant": false
+    }
+   },
+   "verdict": "差なし（外しても悪くならない）"
+  }
+ },
+ "not_worse_when_dropped": [
+  "SIMILAR_COND",
+  "C4",
+  "ABDIST",
+  "PEDIGREE2",
+  "BABA",
+  "JOCKEY_DIR",
+  "JK3",
+  "LINE"
+ ]
+}

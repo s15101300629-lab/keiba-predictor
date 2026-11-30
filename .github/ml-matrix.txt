@@ -2,15 +2,4 @@
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
 # 2026-11-30：指示3・4（印の決め方の案・買うレースと券種を絞る）
 python compare_marks_v2.py
-# 2026-11-30：指示5（seed 3本・ブートストラップ。採用済みのまとまりを1つずつ外す）。終わったら compare_rules.py summary をこちらで
-python compare_rules.py run base
-python compare_rules.py run PEOPLE
-python compare_rules.py run SIMILAR_COND
-python compare_rules.py run C4
-python compare_rules.py run RATING
-python compare_rules.py run ABDIST
-python compare_rules.py run PEDIGREE2
-python compare_rules.py run BABA
-python compare_rules.py run JOCKEY_DIR
-python compare_rules.py run JK3
-python compare_rules.py run LINE
+# 2026-11-30 再：1回目は3年合計の集計で落ちた（直した）

@@ -144,7 +144,9 @@ def summarize(recs: list[tuple[int, float, int]], rng, n_races_all: int | None =
 
 def main() -> None:
     bv.PRED_YEARS = ["2022", "2023", "2024", "2025", "2026"]
+    cal = (OUT / "calibration.json").read_bytes()  # prepare() は本番の calibration.json を書き直すので、元に戻す
     d = prepare()
+    (OUT / "calibration.json").write_bytes(cal)
     year, gs, odds = d["year"], d["gs"], d["odds"]
     logit = lambda p: np.log(np.clip(p, 1e-9, 1 - 1e-9) / (1 - np.clip(p, 1e-9, 1 - 1e-9)))  # noqa: E731
     pop = popularity(d)
@@ -242,7 +244,7 @@ def main() -> None:
         for v in variants:
             ym[v] = {"marks": {m: stats(sel & (mk_all[v] == m), d, mkt_cal, sel) for m in MARKS},
                      "bets": {t: summarize(r, rng) for t, r in bets_v[v].items()}}
-            allb = [tuple(np.sum([r[t] for t in TYPES], axis=0)) for r in zip(*[bets_v[v][t] for t in TYPES])] if bets_v[v] else []
+            allb = [tuple(np.sum(r, axis=0)) for r in zip(*[bets_v[v][t] for t in TYPES])] if bets_v[v] else []
             ym[v]["bets"]["全券種"] = summarize(allb, rng)
             tot_marks[v]["sel"].append((sel & True, mk_all[v], mkt_cal))
             for t, r in bets_v[v].items():
