@@ -69,8 +69,9 @@ def snapshot(rid: str, minutes: int) -> None:
     row = {"race_id": rid, "fetched_at": now.isoformat(), "fetched_at_jst": now.strftime("%Y-%m-%d %H:%M:%S"),
            "official_time": (j.get("data") or {}).get("official_datetime"), "status": j.get("status"),
            "source": f"actions-{minutes}", "win": win, "place": place}
-    url, key = os.environ["SUPABASE_URL"].rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-    r = requests.post(f"{url}/rest/v1/odds_snapshots", headers={"apikey": key, "Authorization": f"Bearer {key}",
+    url, key = os.environ["SUPABASE_URL"].strip().rstrip("/"), os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
+    auth = {"Authorization": f"Bearer {key}"} if key.startswith("eyJ") else {}  # 新しい形の鍵（sb_secret_…）は JWT ではないので apikey だけ
+    r = requests.post(f"{url}/rest/v1/odds_snapshots", headers={"apikey": key, **auth,
                                                                  "Content-Type": "application/json", "Prefer": "return=minimal"},
                       data=json.dumps(row), timeout=20)
     print(rid, f"{minutes}分前", row["fetched_at_jst"], len(win), "頭", "保存" if r.ok else f"失敗 {r.status_code} {r.text[:200]}", flush=True)
