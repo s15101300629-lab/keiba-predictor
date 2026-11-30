@@ -28524,6 +28524,15 @@
   "warnings": [],
   "unknown_glyphs": {}
  },
+ "2026-5kyoto8": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto8.pdf",
+  "date": "2026-11-29",
+  "sha256": "63ae27e87bab696dd9ea7e57c0f369c0dd6eda1e0efa8ea7c9c6312ce6b3bc7e",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {}
+ },
  "2026-5tokyo1": {
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo1.pdf",
   "date": "2026-11-07",
@@ -28582,6 +28591,15 @@
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo7.pdf",
   "date": "2026-11-28",
   "sha256": "65db0a1b8b38654e4d75d32df79c7a846dffd349a5a3f66efc06f07588ff8335",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {}
+ },
+ "2026-5tokyo8": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo8.pdf",
+  "date": "2026-11-29",
+  "sha256": "d3d88f00841dad4a1f868af0e98d8fc953726af8c191748c018c25c1b7b7bd63",
   "races": 12,
   "parser_version": "3",
   "warnings": [],
