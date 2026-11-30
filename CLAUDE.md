@@ -682,3 +682,14 @@ npx tsx scripts/ml/pedigree_features.ts && (cd scripts/ml && python train_stack.
 
 - クラウドのセッションで Node から外部に通信するときは `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt` を付ける。
 - ローカルで起動するには環境変数 `APP_PASSWORD` と `AUTH_SECRET` が必要（`middleware.ts` のログイン）。
+
+## 第三者レビューの指示1〜6（2026-11-30 開始、作業ブランチ `claude/amazing-albattani-g0ud4e`。main は未反映）
+
+- 指示1 答え合わせの入力の直し（`check_jra_day.py`）：障害を名前（ジャンプ・障害）でも外す／11/22 までの保存分の馬ID を netkeiba のレース結果（db.netkeiba.com/race/ID/）で補う／前の走がない馬の馬主・生産者は1着馬も含めて netkeiba の馬のページ（アプリと同じ）、取れなければ欠け（`data/jra-results/netkeiba/日付.json` にためる）／血統は結果ページの馬ID から `pedigree_all_features.ts --results`（足りない馬は `collect_upcoming_pedigree.ts --results` が netkeiba の血統表を取る）
+  - JRA の結果ページは約2か月分しか残らない（11/30 時点で 10/3 から）。9/26・9/27 は保存分に netkeiba の分だけ足した
+  - 9/26〜11/29 を `day-bets-backfill.yml` で作り直した（11/23 までは prev、11/28・29 は今の本番。画面の day_check は 11/21〜）。前後の比較は `day_fix_report.py` → `data/ml/day_fix_report.json`
+  - 前→後（604→600レース、障害4を除く）：AI 上位3頭の3着内率 51.8→51.4%（人気順 52.8%）、AI 1位の勝率 32.6→31.2%、新馬（100レース）の AI 1位の勝率 34.0→26.0%・◎の勝率 30→29%、血統のある割合 0.90→1.00、新馬の馬主の今年の出走数 1着馬 119・2着以下 1.8 → 249・158、買い目の回収率 確率順 76.6→75.9%・期待値順 91.7→98.4%
+- 指示2：`/api/odds` が取るたびに Supabase の `odds_snapshots`（`supabase/odds_snapshots.sql`）に after() で保存。環境変数 `SUPABASE_URL`・`SUPABASE_SERVICE_ROLE_KEY` があるときだけ。容量のため3連単は入れない（1回 約20KB。`SUPABASE_ODDS_TRIFECTA=1` で入れる）、同じ集計時刻は1行
+- 指示3・4：`compare_marks_v2.py` → `data/ml/marks_v2.json`・`buy_filter.json`（ml-matrix）
+- 指示5：`compare_rules.py`（seed 42・1・2 の平均、レース単位のブートストラップ 1,000回で差の 95% の範囲）。`run base`／`run まとまり` → `data/ml/rules/`、`summary` → `rules/summary.json`
+- 指示6：jra-van.jp はこのセッションから接続できない（DNS で止まる）。検索では Data Lab 月額 2,090円（税込）、坂路・ウッドの調教データあり（ウッドは 2021-11 から Data Lab で提供）、取得は Windows の JV-Link
