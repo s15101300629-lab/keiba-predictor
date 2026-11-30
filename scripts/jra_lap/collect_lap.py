@@ -32,7 +32,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "jra-lap"
-PDF_DIR = OUT / "pdf"
+PDF_DIR = OUT / ".tmp" / "pdf"   # 読むときだけ置く（git には入れない。読み直すときは JRA から取り直す）
 BASE = "https://www.jra.go.jp/datafile/seiseki/laptime/"
 UA = {"User-Agent": "data-collector/1.0"}
 VENUES = {"sapporo": "01", "hakodate": "02", "fukushima": "03", "niigata": "04", "tokyo": "05",

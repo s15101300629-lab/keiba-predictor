@@ -1,11 +1,12 @@
 name: JRA 各馬ラップタイム
 
-# 毎日 18:07 JST に、JRA の「各馬ラップタイム（PDF）」（G1 だけ。原則レース翌日に載る）の新しいものを取り、
-# 表を読んで data/jra-lap/{年}.json と PDF（data/jra-lap/pdf）を main に保存する（2026-11-30、依頼者の指示）。
+# 日・月・火曜の 18:07 JST に、JRA の「各馬ラップタイム（PDF）」（G1 だけ。原則レース翌日に載る）の新しいものを取り、
+# 表を読んで data/jra-lap/{年}.json を main に保存する（2026-11-30、依頼者の指示）。PDF は保存しない。
+# 平日の G1（ホープフルS など）の分は、次の日曜に取る
 # アプリは出馬表の馬の詳細に、前に走った G1 のラップ・最高速度を出す（表示だけ。モデルの入力ではない）
 on:
   schedule:
-    - cron: "7 9 * * *"
+    - cron: "7 9 * * 0,1,2"
   workflow_dispatch:
     inputs:
       years:
@@ -37,7 +38,7 @@ jobs:
 
       - name: Commit
         run: |
-          git add data/jra-lap/*.json data/jra-lap/pdf
+          git add data/jra-lap/*.json
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0
