@@ -92,10 +92,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ rac
 // 容量（無料枠 500MB）のため：3連単は入れない（1回 約90KB。ほかの券種は合わせて約20KB）。SUPABASE_ODDS_TRIFECTA=1 で入れる。
 // 同じレース・同じ集計時刻（official_time）の行がもうあれば足さない（何度押しても同じオッズは1行）
 async function saveSnapshot(r: OddsResponse) {
-  const url = process.env.SUPABASE_URL?.replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return;
-  const headers = { apikey: key, Authorization: `Bearer ${key}` };
+  // 貼り付けた値の前後の空白・改行は取る。新しい形の鍵（sb_secret_…）は JWT ではないので apikey だけで送る（Authorization は JWT 形式の古い service_role のときだけ）
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) { console.error("[odds_snapshots] 環境変数 SUPABASE_URL・SUPABASE_SERVICE_ROLE_KEY がない"); return; }
+  const headers: Record<string, string> = { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}) };
   if (r.officialTime) {
     try {
       const q = `${url}/rest/v1/odds_snapshots?select=id&race_id=eq.${r.raceId}&official_time=eq.${encodeURIComponent(r.officialTime)}&limit=1`;
@@ -116,6 +117,7 @@ async function saveSnapshot(r: OddsResponse) {
       signal: AbortSignal.timeout(10000),
     });
     if (!res.ok) console.error("[odds_snapshots]", res.status, (await res.text()).slice(0, 200));
+    else console.log("[odds_snapshots] 保存", r.raceId, jst);
   } catch (error) {
     console.error("[odds_snapshots]", error instanceof Error ? error.message : error);
   }
