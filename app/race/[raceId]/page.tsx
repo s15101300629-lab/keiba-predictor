@@ -4,7 +4,7 @@ import type { JraLapRun } from "@/app/lib/jraLap";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { MarkBetType } from "@/app/lib/markBets";
-import { betLists, comboOdds, horseOddsOf, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
+import { betLists, comboOdds, HIGH_PROB, horseOddsOf, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
 import { BIG_GROUPS, featureLabel, HIDDEN_GROUPS, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
@@ -782,7 +782,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
   const pct = (x: number | null) => (x == null ? "-" : Math.round(x * 100) + "%");
   const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m));
   const betPlans = useMemo(() => planBets(planHorses, marks, horseOdds, odds, values, valueCoef), [planHorses, marks, horseOdds, odds, values, valueCoef]);
-  const [betMode, setBetMode] = useState<"prob" | "ev">("prob");
+  const [betMode, setBetMode] = useState<"prob" | "ev" | "high">("high");
   const betOdds = (t: MarkBetType, key: string): string | null => {
     const o = comboOdds(odds, t, key);
     return o ? o.min.toFixed(1) + (o.max ? "〜" + o.max.toFixed(1) : "") + "倍" : null;
@@ -826,15 +826,16 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
         {/* 案3：AI が弱いクラス（新馬）は見送りを勧める */}
         {raceClass && skipClasses.includes(raceClass) && <p className="bet-skip">見送り推奨：{raceClass}のレースは、過去の買い目の回収率が全体より低い（AI が弱い）</p>}
         <div className="sort-toggle mark-bet-mode" role="group" aria-label="買い目の選び方">
+          <button type="button" className={betMode === "high" ? "active" : ""} onClick={() => setBetMode("high")}>確率が高い</button>
           <button type="button" className={betMode === "prob" ? "active" : ""} onClick={() => setBetMode("prob")}>確率順</button>
           <button type="button" className={betMode === "ev" ? "active" : ""} onClick={() => setBetMode("ev")} disabled={!odds}>期待値順</button>
         </div>
-        <p className="bet-note">印の付いた馬（消を除く）の組み合わせから、{betMode === "prob" ? "当たる確率の高い順" : "期待値（当たる確率×オッズ。ワイドは下限のオッズ）の高い順。確率がとても低い組は除く（確率順の最後の買い目の 1/3 未満）"}。1点100円。
+        <p className="bet-note">印の付いた馬（消を除く）の組み合わせから、{betMode === "high" ? "券種ごとに、当たる確率が次の値以上の組だけ（ワイド40%・馬連15%・馬単8.5%・3連複10%・3連単5%。点数はレース次第で、ない券種は該当なし）" : betMode === "prob" ? "当たる確率の高い順" : "期待値（当たる確率×オッズ。ワイドは下限のオッズ）の高い順。確率がとても低い組は除く（確率順の最後の買い目の 1/3 未満）"}。1点100円。
           {betPlans.usedCombined ? "確率は AI と市場を合わせた3着以内確率から計算。" : <b className="bet-warn">オッズがないので、AI の3着以内確率だけで計算。</b>}
           {betPlans.pooled.length > 0 && <b className="bet-warn">{betPlans.pooled.join("・")}は、その券種のオッズとも合わせた確率（未検証）。</b>}</p>
         {betListsNow.map((plan) => <details key={plan.type} className="mark-bet-card">
           <summary><b>{plan.type}</b><span>{plan.tickets.length}点</span><span className="mark-bet-hit">どれか当たる確率 <b>{plan.tickets.length ? pct(plan.hitProb) : "-"}</b></span></summary>
-          {plan.tickets.length === 0 ? <p className="bet-note">{plan.type === "馬単" ? "馬単はオッズを取っていないので、期待値の順は出せない。" : "オッズのある買い目がない。"}</p> :
+          {plan.tickets.length === 0 ? <p className="bet-note">{betMode === "high" ? `該当なし（確率が${Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上の組がない）。` : plan.type === "馬単" ? "馬単はオッズを取っていないので、期待値の順は出せない。" : "オッズのある買い目がない。"}</p> :
           <ul>{plan.tickets.map((tk) => <li key={tk.key + tk.nums.join(">")}>
             <span className="mark-bet-combo">{tk.nums.map((n, i) => <span key={i}>{i > 0 && <i>{plan.type === "馬単" || plan.type === "3連単" ? "→" : "-"}</i>}
               <small>{tk.marks[i] ?? ""}</small>{n}</span>)}</span>
@@ -842,6 +843,8 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
             <span className="mark-bet-odds">{betOdds(plan.type, tk.key) ?? (plan.type === "馬単" ? "オッズなし" : "-")}
               {tk.ev != null && <small className={tk.ev >= 1 ? "ev-hi" : ""}>期待値 {tk.ev.toFixed(2)}</small>}</span>
           </li>)}</ul>}
+          {betMode === "high" && <p className="bet-note">過去（2024〜2026年）に確率が{Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上だった買い目：1点あたり
+            的中率 {Math.round(HIGH_PROB[plan.type].hit * 1000) / 10}%・回収率 {pct(HIGH_PROB[plan.type].roi)}</p>}
           {betMode === "prob" && betAvg(plan.type, "hit_rate") != null && <p className="bet-note">過去（{betYears.join("・")}年の平均、1レース平均 {betAvg(plan.type, "points_per_race")?.toFixed(1)}点）：
             的中したレース {pct(betAvg(plan.type, "hit_rate"))}・回収率 {pct(betAvg(plan.type, "roi"))}</p>}
         </details>)}
@@ -858,7 +861,8 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
             </li>)}
           </ul>
         </details>}
-        <p className="bet-note">{betMode === "prob" ? <>当たる確率を優先した買い目で、<b className="bet-warn">回収率は過去どの券種も 70〜80% 台（100% は超えていない）</b>。</>
+        <p className="bet-note">{betMode === "high" ? <>当たる確率が高い買い目だけを出す。確率の見積もりは実際の的中率とよく合っていたが、確率が高い組は人気の組で払戻が安いため、<b className="bet-warn">回収率は過去どの券種も 85〜90% 前後（100% は超えていない）</b>。</>
+          : betMode === "prob" ? <>当たる確率を優先した買い目で、<b className="bet-warn">回収率は過去どの券種も 70〜80% 台（100% は超えていない）</b>。</>
           : <><b className="bet-warn">期待値順は過去の成績を確かめていない</b>（全部の組の過去のオッズを持っていないため）。期待値が1を超えていても、確率の見込みのずれでそう見えているだけのことが多い。</>}
           馬単のオッズは取得していない。確率は勝率から1着・2着・3着を順に決める見込み（2着・3着は勝率を少し平らにして計算する Benter の補正）。期待値＝確率×オッズ（1を超えると、見込みどおりなら買うほど得）。</p>
       </div>}
