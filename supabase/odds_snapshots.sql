@@ -1,5 +1,6 @@
 -- オッズを取った時刻と値（2026-11-30、第三者レビューの指示2）。/api/odds/[raceId] が取るたびに1行足す。
 -- 確定オッズではなく「買う時点のオッズ」で☆・消・▲と期待値順の買い目を決め直して検証するため。
+-- 容量の目安：1行 約20KB（3連単なし。jsonb は圧縮されるのでもう少し小さい）。1日 36レース×3回で約2MB、1年 約200MB
 -- Supabase の SQL Editor で1回だけ実行する。アプリは環境変数 SUPABASE_URL・SUPABASE_SERVICE_ROLE_KEY があるときだけ保存する
 create table if not exists odds_snapshots (
   id bigserial primary key,

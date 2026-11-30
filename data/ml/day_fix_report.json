@@ -1,0 +1,66 @@
+{
+ "before": {
+  "all": {
+   "races": 604,
+   "ai_top3_hit": 0.5177,
+   "pop_top3_hit": 0.5281,
+   "ai1_win": 0.3262,
+   "ai1_top3": 0.6556,
+   "logloss": 0.4182,
+   "ped_coverage": 0.896,
+   "hon_win": 0.3195,
+   "hon_races": 604,
+   "owner_n_y_winner": 118.9,
+   "owner_n_y_others": 1.8
+  },
+  "shinba": {
+   "races": 100,
+   "ai_top3_hit": 0.5133,
+   "pop_top3_hit": 0.5667,
+   "ai1_win": 0.34,
+   "ai1_top3": 0.69,
+   "logloss": 0.43,
+   "ped_coverage": 0.826,
+   "hon_win": 0.3,
+   "hon_races": 100,
+   "owner_n_y_winner": 118.9,
+   "owner_n_y_others": 1.8
+  },
+  "bets_return": {
+   "prob": 0.7663,
+   "ev": 0.917
+  }
+ },
+ "after": {
+  "all": {
+   "races": 600,
+   "ai_top3_hit": 0.5139,
+   "pop_top3_hit": 0.5278,
+   "ai1_win": 0.3117,
+   "ai1_top3": 0.6483,
+   "logloss": 0.4174,
+   "ped_coverage": 1.0,
+   "hon_win": 0.3167,
+   "hon_races": 600,
+   "owner_n_y_winner": 248.9,
+   "owner_n_y_others": 157.9
+  },
+  "shinba": {
+   "races": 100,
+   "ai_top3_hit": 0.5,
+   "pop_top3_hit": 0.5667,
+   "ai1_win": 0.26,
+   "ai1_top3": 0.64,
+   "logloss": 0.4282,
+   "ped_coverage": 1.0,
+   "hon_win": 0.29,
+   "hon_races": 100,
+   "owner_n_y_winner": 248.9,
+   "owner_n_y_others": 157.9
+  },
+  "bets_return": {
+   "prob": 0.759,
+   "ev": 0.9835
+  }
+ }
+}
