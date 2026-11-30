@@ -1,0 +1,41 @@
+name: 発走前のオッズを保存
+
+# 2026-11-30（指示2）：開催日に、各レースの発走15分前と5分前の単勝・複勝オッズを netkeiba から取り、Supabase の odds_snapshots に保存する。
+# 1つのジョブは6時間までなので、午前（9:05 JST 起動。14:30 より前に取るもの）と午後（14:20 JST 起動。14:30 以降）に分ける。
+# 開催のない日は開催一覧を1回見て終わる。GitHub の時刻指定の起動は数分〜十数分遅れることがあるので、起動したら決めた時刻まで待って取る。
+# 必要な Secrets：SUPABASE_URL・SUPABASE_SERVICE_ROLE_KEY。時刻指定の起動は main にあるときだけ動く
+on:
+  schedule:
+    - cron: "5 0 * * *"    # 9:05 JST
+    - cron: "20 5 * * *"   # 14:20 JST
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "am（14:30 より前）／pm（14:30 以降）"
+        required: false
+        default: "am"
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Snapshot
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          part="${{ github.event.inputs.part }}"
+          if [ -z "$part" ]; then
+            if [ "${{ github.event.schedule }}" = "20 5 * * *" ]; then part=pm; else part=am; fi
+          fi
+          if [ "$part" = "pm" ]; then python scripts/odds/odds_snapshot.py --from 14:30 --to 23:59
+          else python scripts/odds/odds_snapshot.py --from 00:00 --to 14:30; fi
