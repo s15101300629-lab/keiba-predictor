@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
+import { jraLapRuns, type JraLapRun } from "@/app/lib/jraLap";
 import path from "node:path";
 import { cleanText, decodeEntities, extractPedigree, extractTables } from "@/app/lib/netkeiba";
 import { fetchJraBaba, fetchJraBabaDetail } from "@/app/lib/jraBaba";
@@ -1297,6 +1298,11 @@ async function getRace(
       Array.from({ length: workerCount }, () => worker())
     );
     phase.horses = performance.now() - tHorses;
+    // JRA の各馬ラップタイム（G1 だけ。data/jra-lap）。表示だけに使う
+    await Promise.all(results.map(async (item) => {
+      const perf = (item as { performances?: { values: Record<string, string> }[] } | undefined)?.performances;
+      if (item && perf?.length) (item as { jraLaps?: JraLapRun[] }).jraLaps = await jraLapRuns(perf);
+    }));
 
     // --- 血統適性・調子偏差値（表示用）・AI予測 ---
     const surfaceName = raceConditions.surface === "芝" || raceConditions.surface === "ダート" ? raceConditions.surface : null;

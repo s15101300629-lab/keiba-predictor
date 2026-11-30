@@ -597,6 +597,12 @@ footer span { letter-spacing:0; }
 .entry-run-finish.place-2 b, .entry-run-finish.place-3 b { color: var(--accent); }
 .entry-blood { margin: 10px 0 2px; font-size: 12px; color: var(--text-sub); }
 .entry-sub { margin: 2px 0 8px; font-size: 11px; color: var(--muted); }
+.jra-lap-run { padding: 6px 0 2px; border-bottom: 1px dashed var(--line); }
+.jra-lap-title { margin: 0 0 6px; font-size: 12px; }
+.jra-lap-title small { color: var(--muted); font-size: 10px; margin-left: 4px; }
+.jra-lap-title b { margin-left: 8px; color: var(--accent); }
+.jra-lap-table th, .jra-lap-table td { padding: 5px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.jra-lap-run .entry-sub { margin: 4px 0; line-height: 1.5; }
 
 /* ===== 買い目（2026-11-21：おすすめ1パターン） ===== */
 .simple-plan { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
