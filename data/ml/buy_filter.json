@@ -1,0 +1,775 @@
+{
+ "note": "指示4。印は今のまま（backtest_marks の B）。1点100円・確定の払戻。新馬と 2026-11-21 以降は除く",
+ "years": {
+  "2024": {
+   "races": 2880,
+   "hon_win_threshold": {
+    "全券種": 0.42,
+    "ワイド・馬連": 0.22
+   },
+   "cases": {
+    "今（全レース・5券種20点）": {
+     "races": 2880,
+     "points": 57600,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.5892,
+     "roi": 0.7818,
+     "roi_95": [
+      0.731,
+      0.832
+     ],
+     "share_of_races": 1.0
+    },
+    "1 ワイド・馬連だけ（各3点）": {
+     "races": 2880,
+     "points": 17280,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5865,
+     "roi": 0.8094,
+     "roi_95": [
+      0.773,
+      0.846
+     ],
+     "share_of_races": 1.0
+    },
+    "1 ワイドだけ（3点）": {
+     "races": 2880,
+     "points": 8640,
+     "points_per_race": 3.0,
+     "race_hit_rate": 0.584,
+     "roi": 0.8247,
+     "roi_95": [
+      0.794,
+      0.859
+     ],
+     "share_of_races": 1.0
+    },
+    "1 馬連だけ（3点）": {
+     "races": 2880,
+     "points": 8640,
+     "points_per_race": 3.0,
+     "race_hit_rate": 0.351,
+     "roi": 0.7941,
+     "roi_95": [
+      0.745,
+      0.841
+     ],
+     "share_of_races": 1.0
+    },
+    "2 ◎が1番人気でない（5券種20点）": {
+     "races": 994,
+     "points": 19880,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.5262,
+     "roi": 0.7684,
+     "roi_95": [
+      0.673,
+      0.868
+     ],
+     "share_of_races": 0.345
+    },
+    "2 合わせた◎の勝率≥0.42（5券種20点）": {
+     "races": 648,
+     "points": 12960,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.7469,
+     "roi": 0.8048,
+     "roi_95": [
+      0.735,
+      0.879
+     ],
+     "share_of_races": 0.225
+    },
+    "2 消がある（5券種20点）": {
+     "races": 233,
+     "points": 4660,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.4635,
+     "roi": 0.6834,
+     "roi_95": [
+      0.457,
+      0.996
+     ],
+     "share_of_races": 0.081
+    },
+    "2 ☆がいる（5券種20点）": {
+     "races": 1668,
+     "points": 33360,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.557,
+     "roi": 0.7585,
+     "roi_95": [
+      0.695,
+      0.826
+     ],
+     "share_of_races": 0.579
+    },
+    "2 ◎が1番人気でない（ワイド・馬連 各3点）": {
+     "races": 994,
+     "points": 5964,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5231,
+     "roi": 0.7854,
+     "roi_95": [
+      0.72,
+      0.855
+     ],
+     "share_of_races": 0.345
+    },
+    "2 合わせた◎の勝率≥0.22（ワイド・馬連 各3点）": {
+     "races": 2079,
+     "points": 12474,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.6325,
+     "roi": 0.8138,
+     "roi_95": [
+      0.772,
+      0.853
+     ],
+     "share_of_races": 0.722
+    },
+    "2 消がある（ワイド・馬連 各3点）": {
+     "races": 233,
+     "points": 1398,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.4635,
+     "roi": 0.7536,
+     "roi_95": [
+      0.593,
+      0.948
+     ],
+     "share_of_races": 0.081
+    },
+    "2 ☆がいる（ワイド・馬連 各3点）": {
+     "races": 1668,
+     "points": 10008,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5528,
+     "roi": 0.8025,
+     "roi_95": [
+      0.748,
+      0.852
+     ],
+     "share_of_races": 0.579
+    },
+    "3 ☆：ワイド◎-☆": {
+     "races": 1668,
+     "points": 2604,
+     "points_per_race": 1.56,
+     "race_hit_rate": 0.0881,
+     "roi": 0.8426,
+     "roi_95": [
+      0.689,
+      1.006
+     ],
+     "share_of_races": 0.579
+    },
+    "3 ☆：ワイド○-☆": {
+     "races": 1668,
+     "points": 2604,
+     "points_per_race": 1.56,
+     "race_hit_rate": 0.0689,
+     "roi": 0.7003,
+     "roi_95": [
+      0.559,
+      0.854
+     ],
+     "share_of_races": 0.579
+    },
+    "3 ☆：3連複◎○-☆": {
+     "races": 1668,
+     "points": 2604,
+     "points_per_race": 1.56,
+     "race_hit_rate": 0.0294,
+     "roi": 0.9863,
+     "roi_95": [
+      0.679,
+      1.335
+     ],
+     "share_of_races": 0.579
+    },
+    "3 ☆の買い目全部": {
+     "races": 1668,
+     "points": 7812,
+     "points_per_race": 4.68,
+     "race_hit_rate": 0.1277,
+     "roi": 0.843,
+     "roi_95": [
+      0.678,
+      1.034
+     ],
+     "share_of_races": 0.579
+    }
+   }
+  },
+  "2025": {
+   "races": 2903,
+   "hon_win_threshold": {
+    "全券種": 0.42,
+    "ワイド・馬連": 0.42
+   },
+   "cases": {
+    "今（全レース・5券種20点）": {
+     "races": 2903,
+     "points": 58060,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.577,
+     "roi": 0.7747,
+     "roi_95": [
+      0.727,
+      0.822
+     ],
+     "share_of_races": 1.0
+    },
+    "1 ワイド・馬連だけ（各3点）": {
+     "races": 2903,
+     "points": 17418,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5742,
+     "roi": 0.8039,
+     "roi_95": [
+      0.769,
+      0.842
+     ],
+     "share_of_races": 1.0
+    },
+    "1 ワイドだけ（3点）": {
+     "races": 2903,
+     "points": 8709,
+     "points_per_race": 3.0,
+     "race_hit_rate": 0.5715,
+     "roi": 0.8102,
+     "roi_95": [
+      0.778,
+      0.844
+     ],
+     "share_of_races": 1.0
+    },
+    "1 馬連だけ（3点）": {
+     "races": 2903,
+     "points": 8709,
+     "points_per_race": 3.0,
+     "race_hit_rate": 0.3465,
+     "roi": 0.7975,
+     "roi_95": [
+      0.752,
+      0.843
+     ],
+     "share_of_races": 1.0
+    },
+    "2 ◎が1番人気でない（5券種20点）": {
+     "races": 985,
+     "points": 19700,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.5249,
+     "roi": 0.7608,
+     "roi_95": [
+      0.663,
+      0.87
+     ],
+     "share_of_races": 0.339
+    },
+    "2 合わせた◎の勝率≥0.42（5券種20点）": {
+     "races": 657,
+     "points": 13140,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.7306,
+     "roi": 0.8447,
+     "roi_95": [
+      0.769,
+      0.921
+     ],
+     "share_of_races": 0.226
+    },
+    "2 消がある（5券種20点）": {
+     "races": 262,
+     "points": 5240,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.4962,
+     "roi": 0.8694,
+     "roi_95": [
+      0.635,
+      1.11
+     ],
+     "share_of_races": 0.09
+    },
+    "2 ☆がいる（5券種20点）": {
+     "races": 1660,
+     "points": 33200,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.5506,
+     "roi": 0.7978,
+     "roi_95": [
+      0.735,
+      0.869
+     ],
+     "share_of_races": 0.572
+    },
+    "2 ◎が1番人気でない（ワイド・馬連 各3点）": {
+     "races": 985,
+     "points": 5910,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5218,
+     "roi": 0.787,
+     "roi_95": [
+      0.717,
+      0.855
+     ],
+     "share_of_races": 0.339
+    },
+    "2 合わせた◎の勝率≥0.42（ワイド・馬連 各3点）": {
+     "races": 657,
+     "points": 3942,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.7291,
+     "roi": 0.8493,
+     "roi_95": [
+      0.794,
+      0.908
+     ],
+     "share_of_races": 0.226
+    },
+    "2 消がある（ワイド・馬連 各3点）": {
+     "races": 262,
+     "points": 1572,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.4962,
+     "roi": 0.9194,
+     "roi_95": [
+      0.76,
+      1.093
+     ],
+     "share_of_races": 0.09
+    },
+    "2 ☆がいる（ワイド・馬連 各3点）": {
+     "races": 1660,
+     "points": 9960,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5476,
+     "roi": 0.8263,
+     "roi_95": [
+      0.776,
+      0.878
+     ],
+     "share_of_races": 0.572
+    },
+    "3 ☆：ワイド◎-☆": {
+     "races": 1660,
+     "points": 2616,
+     "points_per_race": 1.58,
+     "race_hit_rate": 0.1078,
+     "roi": 1.0838,
+     "roi_95": [
+      0.895,
+      1.299
+     ],
+     "share_of_races": 0.572
+    },
+    "3 ☆：ワイド○-☆": {
+     "races": 1660,
+     "points": 2616,
+     "points_per_race": 1.58,
+     "race_hit_rate": 0.0765,
+     "roi": 0.9396,
+     "roi_95": [
+      0.743,
+      1.131
+     ],
+     "share_of_races": 0.572
+    },
+    "3 ☆：3連複◎○-☆": {
+     "races": 1660,
+     "points": 2616,
+     "points_per_race": 1.58,
+     "race_hit_rate": 0.0331,
+     "roi": 1.4769,
+     "roi_95": [
+      0.889,
+      2.212
+     ],
+     "share_of_races": 0.572
+    },
+    "3 ☆の買い目全部": {
+     "races": 1660,
+     "points": 7848,
+     "points_per_race": 4.73,
+     "race_hit_rate": 0.1512,
+     "roi": 1.1667,
+     "roi_95": [
+      0.896,
+      1.474
+     ],
+     "share_of_races": 0.572
+    }
+   }
+  },
+  "2026": {
+   "races": 2590,
+   "hon_win_threshold": {
+    "全券種": 0.42,
+    "ワイド・馬連": 0.42
+   },
+   "cases": {
+    "今（全レース・5券種20点）": {
+     "races": 2590,
+     "points": 51800,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.5714,
+     "roi": 0.7685,
+     "roi_95": [
+      0.718,
+      0.821
+     ],
+     "share_of_races": 1.0
+    },
+    "1 ワイド・馬連だけ（各3点）": {
+     "races": 2590,
+     "points": 15540,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5691,
+     "roi": 0.785,
+     "roi_95": [
+      0.747,
+      0.824
+     ],
+     "share_of_races": 1.0
+    },
+    "1 ワイドだけ（3点）": {
+     "races": 2590,
+     "points": 7770,
+     "points_per_race": 3.0,
+     "race_hit_rate": 0.5664,
+     "roi": 0.8008,
+     "roi_95": [
+      0.767,
+      0.837
+     ],
+     "share_of_races": 1.0
+    },
+    "1 馬連だけ（3点）": {
+     "races": 2590,
+     "points": 7770,
+     "points_per_race": 3.0,
+     "race_hit_rate": 0.3375,
+     "roi": 0.7693,
+     "roi_95": [
+      0.72,
+      0.823
+     ],
+     "share_of_races": 1.0
+    },
+    "2 ◎が1番人気でない（5券種20点）": {
+     "races": 861,
+     "points": 17220,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.4959,
+     "roi": 0.6973,
+     "roi_95": [
+      0.608,
+      0.796
+     ],
+     "share_of_races": 0.332
+    },
+    "2 合わせた◎の勝率≥0.42（5券種20点）": {
+     "races": 516,
+     "points": 10320,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.7364,
+     "roi": 0.7979,
+     "roi_95": [
+      0.72,
+      0.878
+     ],
+     "share_of_races": 0.199
+    },
+    "2 消がある（5券種20点）": {
+     "races": 209,
+     "points": 4180,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.3732,
+     "roi": 0.8094,
+     "roi_95": [
+      0.57,
+      1.118
+     ],
+     "share_of_races": 0.081
+    },
+    "2 ☆がいる（5券種20点）": {
+     "races": 1696,
+     "points": 33920,
+     "points_per_race": 20.0,
+     "race_hit_rate": 0.5501,
+     "roi": 0.7659,
+     "roi_95": [
+      0.697,
+      0.837
+     ],
+     "share_of_races": 0.655
+    },
+    "2 ◎が1番人気でない（ワイド・馬連 各3点）": {
+     "races": 861,
+     "points": 5166,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.4913,
+     "roi": 0.6798,
+     "roi_95": [
+      0.618,
+      0.75
+     ],
+     "share_of_races": 0.332
+    },
+    "2 合わせた◎の勝率≥0.42（ワイド・馬連 各3点）": {
+     "races": 516,
+     "points": 3096,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.7364,
+     "roi": 0.8227,
+     "roi_95": [
+      0.761,
+      0.885
+     ],
+     "share_of_races": 0.199
+    },
+    "2 消がある（ワイド・馬連 各3点）": {
+     "races": 209,
+     "points": 1254,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.3684,
+     "roi": 0.6714,
+     "roi_95": [
+      0.509,
+      0.849
+     ],
+     "share_of_races": 0.081
+    },
+    "2 ☆がいる（ワイド・馬連 各3点）": {
+     "races": 1696,
+     "points": 10176,
+     "points_per_race": 6.0,
+     "race_hit_rate": 0.5466,
+     "roi": 0.7876,
+     "roi_95": [
+      0.738,
+      0.836
+     ],
+     "share_of_races": 0.655
+    },
+    "3 ☆：ワイド◎-☆": {
+     "races": 1696,
+     "points": 2915,
+     "points_per_race": 1.72,
+     "race_hit_rate": 0.1114,
+     "roi": 0.9114,
+     "roi_95": [
+      0.768,
+      1.061
+     ],
+     "share_of_races": 0.655
+    },
+    "3 ☆：ワイド○-☆": {
+     "races": 1696,
+     "points": 2915,
+     "points_per_race": 1.72,
+     "race_hit_rate": 0.0814,
+     "roi": 0.7732,
+     "roi_95": [
+      0.608,
+      0.973
+     ],
+     "share_of_races": 0.655
+    },
+    "3 ☆：3連複◎○-☆": {
+     "races": 1696,
+     "points": 2915,
+     "points_per_race": 1.72,
+     "race_hit_rate": 0.0324,
+     "roi": 0.7165,
+     "roi_95": [
+      0.496,
+      0.989
+     ],
+     "share_of_races": 0.655
+    },
+    "3 ☆の買い目全部": {
+     "races": 1696,
+     "points": 8745,
+     "points_per_race": 5.16,
+     "race_hit_rate": 0.1604,
+     "roi": 0.8004,
+     "roi_95": [
+      0.659,
+      0.952
+     ],
+     "share_of_races": 0.655
+    }
+   }
+  }
+ },
+ "total": {
+  "今（全レース・5券種20点）": {
+   "races": 8373,
+   "points": 167460,
+   "points_per_race": 20.0,
+   "race_hit_rate": 0.5795,
+   "roi": 0.7752,
+   "roi_95": [
+    0.748,
+    0.804
+   ]
+  },
+  "1 ワイド・馬連だけ（各3点）": {
+   "races": 8373,
+   "points": 50238,
+   "points_per_race": 6.0,
+   "race_hit_rate": 0.5769,
+   "roi": 0.8,
+   "roi_95": [
+    0.779,
+    0.821
+   ]
+  },
+  "1 ワイドだけ（3点）": {
+   "races": 8373,
+   "points": 25119,
+   "points_per_race": 3.0,
+   "race_hit_rate": 0.5742,
+   "roi": 0.8123,
+   "roi_95": [
+    0.792,
+    0.831
+   ]
+  },
+  "1 馬連だけ（3点）": {
+   "races": 8373,
+   "points": 25119,
+   "points_per_race": 3.0,
+   "race_hit_rate": 0.3453,
+   "roi": 0.7876,
+   "roi_95": [
+    0.758,
+    0.816
+   ]
+  },
+  "2 ◎が1番人気でない（5券種20点）": {
+   "races": 2840,
+   "points": 56800,
+   "points_per_race": 20.0,
+   "race_hit_rate": 0.5165,
+   "roi": 0.7442,
+   "roi_95": [
+    0.685,
+    0.804
+   ]
+  },
+  "2 合わせた◎の勝率": {
+   "races": 5073,
+   "points": 55932,
+   "points_per_race": 11.03,
+   "race_hit_rate": 0.6935,
+   "roi": 0.819,
+   "roi_95": [
+    0.789,
+    0.851
+   ]
+  },
+  "2 消がある（5券種20点）": {
+   "races": 704,
+   "points": 14080,
+   "points_per_race": 20.0,
+   "race_hit_rate": 0.4489,
+   "roi": 0.79,
+   "roi_95": [
+    0.644,
+    0.955
+   ]
+  },
+  "2 ☆がいる（5券種20点）": {
+   "races": 5024,
+   "points": 100480,
+   "points_per_race": 20.0,
+   "race_hit_rate": 0.5525,
+   "roi": 0.774,
+   "roi_95": [
+    0.736,
+    0.816
+   ]
+  },
+  "2 ◎が1番人気でない（ワイド・馬連 各3点）": {
+   "races": 2840,
+   "points": 17040,
+   "points_per_race": 6.0,
+   "race_hit_rate": 0.513,
+   "roi": 0.7539,
+   "roi_95": [
+    0.715,
+    0.793
+   ]
+  },
+  "2 消がある（ワイド・馬連 各3点）": {
+   "races": 704,
+   "points": 4224,
+   "points_per_race": 6.0,
+   "race_hit_rate": 0.4474,
+   "roi": 0.7909,
+   "roi_95": [
+    0.694,
+    0.896
+   ]
+  },
+  "2 ☆がいる（ワイド・馬連 各3点）": {
+   "races": 5024,
+   "points": 30144,
+   "points_per_race": 6.0,
+   "race_hit_rate": 0.549,
+   "roi": 0.8053,
+   "roi_95": [
+    0.776,
+    0.833
+   ]
+  },
+  "3 ☆：ワイド◎-☆": {
+   "races": 5024,
+   "points": 8135,
+   "points_per_race": 1.62,
+   "race_hit_rate": 0.1025,
+   "roi": 0.9448,
+   "roi_95": [
+    0.849,
+    1.047
+   ]
+  },
+  "3 ☆：ワイド○-☆": {
+   "races": 5024,
+   "points": 8135,
+   "points_per_race": 1.62,
+   "race_hit_rate": 0.0756,
+   "roi": 0.8034,
+   "roi_95": [
+    0.709,
+    0.906
+   ]
+  },
+  "3 ☆：3連複◎○-☆": {
+   "races": 5024,
+   "points": 8135,
+   "points_per_race": 1.62,
+   "race_hit_rate": 0.0316,
+   "roi": 1.0474,
+   "roi_95": [
+    0.807,
+    1.292
+   ]
+  },
+  "3 ☆の買い目全部": {
+   "races": 5024,
+   "points": 24405,
+   "points_per_race": 4.86,
+   "race_hit_rate": 0.1465,
+   "roi": 0.9318,
+   "roi_95": [
+    0.812,
+    1.074
+   ]
+  }
+ }
+}
