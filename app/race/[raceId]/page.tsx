@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { JraLapRun } from "@/app/lib/jraLap";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { MarkBetType } from "@/app/lib/markBets";
@@ -114,6 +115,7 @@ type Horse = {
   pedigreeAptitude?: PedigreeAptitude | null;
   profile: { label: string; value: string }[] | null;
   performances: { values: Record<string, string> }[]; historyReturned: number;
+  jraLaps?: JraLapRun[];
   performanceStats?: PerformanceStats;
   courseFrame?: CourseFrame;
 };
@@ -513,6 +515,7 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate }: {
           </div>;
         })}
       </div>}
+      {(horse.jraLaps?.length ?? 0) > 0 && <JraLapBlock runs={horse.jraLaps!} />}
       <p className="entry-blood">父 <b>{sire || "-"}</b>　母 {pedigree?.dam ?? "-"}　母父 {damsire || "-"}</p>
       <p className="entry-sub">{[entry?.bodyWeight != null ? "馬体重 " + entry.bodyWeight + "kg" : null, entry?.trainer ? "調教師 " + entry.trainer : null,
         odds?.place ? "複勝 " + odds.place.min.toFixed(1) + (odds.place.max ? "〜" + odds.place.max.toFixed(1) : "") + "倍" : null].filter(Boolean).join("　")}</p>
@@ -1187,4 +1190,36 @@ export default function RaceDetailPage() {
       </section>}
     </>}
   </main>;
+}
+
+/** JRA の各馬ラップタイム（G1 だけ。トラッキングシステムの計測）。前に走った G1 の 200m ごとのラップ・最高速度 */
+function JraLapBlock({ runs }: { runs: JraLapRun[] }) {
+  const f = (x: number | null) => (x == null ? "-" : x.toFixed(1));
+  const rk = (r: number | null, n: number) => (r == null ? "" : `（${r}位/${n}）`);
+  return <div className="entry-runs jra-lap">
+    <h4>G1 のラップ（JRA 計測）</h4>
+    {runs.map((run) => {
+      // 終いの形：残り800〜400m の2ハロンと、最後の2ハロン
+      const mid2 = run.last4f != null && run.last2f != null ? run.last4f - run.last2f : null;
+      return <div className="jra-lap-run" key={run.raceId}>
+        <p className="jra-lap-title">{run.date.slice(2)} {run.raceName} <small>{run.distance} {run.going}</small>
+          <b>{run.finish ?? "-"}着</b><small>/{run.field}頭</small></p>
+        <div className="history-table-wrap">
+          <table className="history-table jra-lap-table">
+            <thead><tr>{run.lapDistances.map((d, i) => <th key={i}>{d ?? "-"}</th>)}</tr></thead>
+            <tbody><tr>{run.laps.map((x, i) => <td key={i}>{f(x)}</td>)}</tr></tbody>
+          </table>
+        </div>
+        <p className="entry-sub">
+          前半3F {f(run.first3f)}　上がり3F {f(run.last3f)}{rk(run.rank.last3f, run.field)}
+          　残り800〜400m {f(mid2)} → 最後の400m {f(run.last2f)}{rk(run.rank.last2f, run.field)}
+        </p>
+        <p className="entry-sub">
+          最高速度 前半 {f(run.vmaxFront)}km/h{rk(run.rank.vmaxFront, run.field)}　後半 {f(run.vmaxBack)}km/h{rk(run.rank.vmaxBack, run.field)}
+          {run.behindAt600 != null && <>　残り600mで先頭から {f(run.behindAt600)}秒</>}
+        </p>
+        {!run.checked && <p className="entry-sub">※読み取りの確かめで食い違いがあったレース</p>}
+      </div>;
+    })}
+  </div>;
 }
