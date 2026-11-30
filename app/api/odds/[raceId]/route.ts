@@ -93,7 +93,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ rac
 // 同じレース・同じ集計時刻（official_time）の行がもうあれば足さない（何度押しても同じオッズは1行）
 async function saveSnapshot(r: OddsResponse) {
   // 貼り付けた値の前後の空白・改行は取る。新しい形の鍵（sb_secret_…）は JWT ではないので apikey だけで送る（Authorization は JWT 形式の古い service_role のときだけ）
-  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, ""); // Data API の画面の「…/rest/v1」の形で入れてもよい
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) { console.error("[odds_snapshots] 環境変数 SUPABASE_URL・SUPABASE_SERVICE_ROLE_KEY がない"); return; }
   const headers: Record<string, string> = { apikey: key, ...(key.startsWith("eyJ") ? { Authorization: `Bearer ${key}` } : {}) };
