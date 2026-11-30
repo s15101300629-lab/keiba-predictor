@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import csv
 import itertools
+import re
 import json
 import sys
 from pathlib import Path
@@ -314,7 +315,7 @@ def buy(recs, prev_recs, rng, tot) -> dict:
         cases[f"3 ☆：{k}"] = [r["star_bets"][k] for r in recs if k in r["star_bets"]]
     cases["3 ☆の買い目全部"] = [tuple(np.sum(list(r["star_bets"].values()), axis=0)) for r in recs if r["star_bets"]]
     for k, v in cases.items():
-        key_ = k.split("≥")[0] if "≥" in k else k  # しきい値の数字は年で変わるので、合計は名前をそろえる
+        key_ = re.sub(r"≥[\d.]+", "≥t", k)  # しきい値の数字は年で変わるので、合計は名前をそろえる（券種の違いは残す）
         tot.setdefault(key_, []).extend(v)
     out["cases"] = {k: summarize(v, rng, n) for k, v in cases.items()}
     return out
