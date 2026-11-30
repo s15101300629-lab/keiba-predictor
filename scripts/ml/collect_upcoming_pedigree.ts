@@ -2,6 +2,7 @@
 // 産駒成績を、レース前に取ってファイルに入れる（2026-11-25、依頼者の指示）。
 // アプリ（レース詳細 API）は種牡馬の成績をまずこのファイルから読み、ないものだけ netkeiba から取るので、表示が速くなる。
 //   npx tsx scripts/ml/collect_upcoming_pedigree.ts [YYYYMMDD ...]   # 日付を省くと、日本時間の今日から4日分
+//   npx tsx scripts/ml/collect_upcoming_pedigree.ts --results 2026-11-29,...  # 答え合わせ用：JRA の結果ページの保存分（data/jra-results）の出走馬（2026-11-30）
 // 取るもの：開催一覧（日ごと）→ 出馬表（レースごと）→ data/pedigree/all/horses.json にない馬の血統表 → 足りない種牡馬の成績（2ページずつ）。
 // 1回に取るのは「予測する出走馬」の分だけ（依頼者の方針）。馬の血統（horses.json）も一緒に保存する（毎週の再学習の collect_all_pedigree.ts と同じ形）
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -49,7 +50,9 @@ const uniq = <T>(xs: T[]) => [...new Set(xs)];
 
 async function main() {
   const args = process.argv.slice(2).filter((a) => /^\d{8}$/.test(a));
-  const dates = args.length ? args : jstDates(4);
+  const ri = process.argv.indexOf("--results");
+  const resultDates = ri >= 0 ? (process.argv[ri + 1] ?? "").split(",").filter(Boolean) : null;
+  const dates = resultDates ? [] : args.length ? args : jstDates(4);
   const horseFile = path.join(PED, "all", "horses.json");
   const stallionFile = path.join(PED, "stallions.json");
   const horses = readJson<Record<string, CompactPedigree | null>>(horseFile, {});
@@ -76,7 +79,14 @@ async function main() {
       if (h && (graded || row.includes("海外"))) overseasCheck.push(h[1]);
     }
   }
-  writeJson(path.join(ROOT, "data/overseas/upcoming_overseas.json"), { dates, horses: uniq(overseasCheck) });
+  if (resultDates) {
+    for (const date of resultDates) {
+      const file = path.join(ROOT, "data/jra-results", `${date}.json`);
+      for (const day of readJson<{ days: { races: { surface: string; results: { horse_id?: string | null }[] }[] }[] }>(file, { days: [] }).days)
+        for (const race of day.races)
+          if (["芝", "ダート"].includes(race.surface)) horseIds.push(...race.results.map((h) => h.horse_id).filter((x): x is string => !!x));
+    }
+  } else writeJson(path.join(ROOT, "data/overseas/upcoming_overseas.json"), { dates, horses: uniq(overseasCheck) });
   const runners = uniq(horseIds);
   const horseTodo = runners.filter((id) => !horses[id]);
   console.log(`horses: ${runners.length} runners, ${horseTodo.length} pedigrees to fetch`);

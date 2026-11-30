@@ -4,10 +4,12 @@ name: 買い方の成績の過去分（作業ブランチ用）
 # 6時間の上限に収まらなかったので、日付を分けて同時に回す。各ジョブは、結果ページを取り直して（払戻を入れる）、
 # 2025年までのデータだけのモデル一式（data/ml/prev）で予測の入力を作り、data/jra-results と data/ml/day_check/inputs を commit する。
 # commit しないファイル（血統の表など）が変わっていると pull --rebase が失敗するので --autostash を付ける（2026-11-25、1回目はこれで何も残らなかった）
+# 2026-11-30（指示1）：答え合わせの入力の直し（障害・馬ID・新馬の馬主・血統）のあと、9/26〜11/29 を作り直す。
+#   11/23 までは prev の一式、11/28・11/29 は今の本番（store の最終日 11/23 なので答えを見ていない）。AI成績の画面の day_check/日付.json（11/21〜）も作り直す
 # 全部終わったら day_bets.ts --all で data/ml/day_bets を作って commit する。このファイルを変えて push すると起動する
 on:
   push:
-    branches: [claude/nice-feynman-qgk2q6]
+    branches: [claude/amazing-albattani-g0ud4e]
     paths: [.github/workflows/day-bets-backfill.yml]
   workflow_dispatch:
 
@@ -36,6 +38,7 @@ jobs:
           - "2026-11-08 2026-11-14"
           - "2026-11-15 2026-11-21"
           - "2026-11-22 2026-11-23"
+          - "2026-11-28 2026-11-29"
     steps:
       - uses: actions/checkout@v4
       - run: git pull -q --rebase origin "${GITHUB_REF_NAME}"
@@ -56,7 +59,9 @@ jobs:
         run: |
           for d in ${{ matrix.dates }}; do
             python check_jra_day.py "$d" --resave || true
-            python check_jra_day.py "$d" --saved --inputs-only --model=../../data/ml/prev/model.json || true
+            if [[ "$d" > "2026-11-23" ]]; then m=../../data/ml/model.json; else m=../../data/ml/prev/model.json; fi
+            if [[ "$d" < "2026-11-21" ]]; then only=--inputs-only; else only=; fi
+            python check_jra_day.py "$d" --saved $only --model=$m || true
           done
       - name: Commit
         if: always()
@@ -64,7 +69,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for d in ${{ matrix.dates }}; do
-            for f in "data/jra-results/$d.json" "data/ml/day_check/inputs/$d.json.gz"; do if [ -e "$f" ]; then git add "$f"; fi; done
+            for f in "data/jra-results/$d.json" "data/jra-results/netkeiba/$d.json" "data/ml/day_check/inputs/$d.json.gz" "data/ml/day_check/$d.json" "data/jra-odds/$d.json.gz"; do if [ -e "$f" ]; then git add "$f"; fi; done
           done
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -q -m "day-bets: inputs ${{ matrix.dates }}"
@@ -76,6 +81,8 @@ jobs:
           name: inputs-${{ strategy.job-index }}
           path: |
             data/jra-results/*.json
+            data/jra-results/netkeiba/*.json
+            data/ml/day_check/*.json
             data/ml/day_check/inputs/*.json.gz
           if-no-files-found: ignore
 

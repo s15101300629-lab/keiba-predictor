@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
 
@@ -83,5 +83,29 @@ export async function GET(_request: Request, { params }: { params: Promise<{ rac
     }
   }));
   result.ok = Object.keys(result.win).length > 0;
+  if (result.ok) after(() => saveSnapshot(result));
   return NextResponse.json(result, { status: result.ok ? 200 : 502, headers: { "Cache-Control": "no-store" } });
+}
+
+// 取ったオッズを Supabase の odds_snapshots に1行足す（2026-11-30、指示2。表は supabase/odds_snapshots.sql）。
+// 画面を待たせないように、返したあとに保存する（after）。環境変数がなければ何もしない。失敗してもオッズの表示には影響しない
+async function saveSnapshot(r: OddsResponse) {
+  const url = process.env.SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return;
+  const jst = new Date(new Date(r.fetchedAt).getTime() + 9 * 3600_000).toISOString().replace("T", " ").slice(0, 19);
+  try {
+    const res = await fetch(`${url.replace(/\/$/, "")}/rest/v1/odds_snapshots`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({
+        race_id: r.raceId, fetched_at: r.fetchedAt, fetched_at_jst: jst, official_time: r.officialTime, status: r.status, source: "app",
+        win: r.win, place: r.place, umaren: r.umaren, wide: r.wide, trio: r.trio, trifecta: r.trifecta,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!res.ok) console.error("[odds_snapshots]", res.status, (await res.text()).slice(0, 200));
+  } catch (error) {
+    console.error("[odds_snapshots]", error instanceof Error ? error.message : error);
+  }
 }

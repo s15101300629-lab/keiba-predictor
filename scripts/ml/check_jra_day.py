@@ -11,8 +11,10 @@
 成績表 PDF は翌日に出るので、それまでの「当日の答え合わせ」用。学習には使わない（学習は翌日の PDF で ml-train.yml が行う）。
 - 結果ページは POST（cname）で開く。開催中の競馬場の「全レース」ページ（pw01ses01…）を読む
 - 成績表と同じ形（data/jra-seiseki/json の races）に直し、一時フォルダで既存の成績表に足して build_dataset する。予測は今の data/ml/model.json
-- 結果ページにないもの：単勝オッズ（人気だけ）、2着以下の馬主・生産牧場、不利（被害馬）。今のモデルは馬主などを使っていない
-- 血統（ped_*）は、同じ馬の前の走の値を使う（同じ芝ダで距離が一番近い走。父などの成績はレース前年までなので同じ年なら同じ）。初出走の馬は欠損
+- 結果ページにないもの：2着以下の馬主・生産牧場、不利（被害馬）。馬主・生産牧場は成績表の前の走から、前の走がない馬（新馬など）は
+  1着馬も含めて netkeiba の馬のページ（アプリと同じ）から入れる（2026-11-30。それまでは1着馬だけ入る答えの漏れがあった）
+- 血統（ped_*・pb_*）は結果ページの馬ID から data/pedigree/all（なければ netkeiba の血統表）で、アプリと同じ計算（2026-11-30。
+  それまでは同じ馬の前の走の値で、初出走は欠損）。障害は名前（ジャンプ・障害）でも外す
 """
 
 from __future__ import annotations
@@ -85,10 +87,20 @@ def sex_age(sa: str) -> tuple[str | None, int | None]:
     return ("セ" if m[1] in ("せん", "セ") else m[1]), int(m[2])
 
 
+def is_jump(race: dict) -> bool:
+    """障害レース：コースの表記に「障害」がない障害の重賞（清秋ジャンプS・東京ハイジャンプ・京都ジャンプS など。「芝」「芝内外」と書かれる）も外す（2026-11-30）.
+    名前に「ジャンプ」「障害」、または 3000m 超の芝で回り（右・左・直線）の表記がない."""
+    name, course = race.get("race_name") or "", race.get("course") or ""
+    return (race.get("surface") == "障害" or "ジャンプ" in name or "障害" in name
+            or (race.get("surface") == "芝" and (race.get("distance") or 0) > 3000 and not re.search(r"[右左直]", course)))
+
+
 def repair_results(days: list[dict]) -> None:
-    """保存済みの結果の直し：せん馬の性別「せ」→「セ」、年齢がなければ馬ID の先頭4けた（生まれた年）から（JRA の年齢＝年−生まれた年）."""
+    """保存済みの結果の直し：せん馬の性別「せ」→「セ」、年齢がなければ馬ID の先頭4けた（生まれた年）から（JRA の年齢＝年−生まれた年）、障害の判定."""
     for day in days:
         for r in day["races"]:
+            if is_jump(r):
+                r["surface"] = "障害"
             for h in r["results"]:
                 if h.get("sex") == "せ":
                     h["sex"] = "セ"
@@ -136,6 +148,8 @@ def parse_race(block: str, date: str, venue_code: str) -> dict | None:
             "agari": num(text(cell.get("f_time", ""))),
         })
     foot = text(block[block.find("</tbody>"):])
+    if is_jump({"race_name": name, "course": course, "surface": surface, "distance": dist}):
+        surface = "障害"
     lm = re.search(r"ハロンタイム ([\d. \-]+?) 上り", foot)
     laps = [float(x) for x in re.findall(r"\d+\.\d", lm[1])] if lm else None
     l3 = re.search(r"3F ([\d.]+)", foot)
@@ -368,11 +382,7 @@ def overseas_runs(perf: list[dict], venue_map: bool = True) -> list[dict]:
 
 def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
     """海外の走がありそうな馬だけ netkeiba の戦績を取る：成績表にその日より前の走がない馬（新馬戦を除く。外国馬など）と、G3 以上のレースの出走馬."""
-    known = set()
-    for fp in (DATA / "json").glob("*/*.json"):
-        for r in json.loads(fp.read_text(encoding="utf-8"))["races"]:
-            if (r.get("date") or "") < date:
-                known.update(features.clean_horse_name(h["horse"]) for h in r["results"])
+    known = known_horses(date)
     out: dict[str, list[dict]] = {}
     for day in days:
         for r in day["races"]:
@@ -392,9 +402,95 @@ def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
     return out
 
 
+NK_DIR = RAW / "netkeiba"  # 日付.json：netkeiba から取った馬ID（レース→馬番→馬ID）と馬主・生産者（馬ID→）。取り直さないため
+
+
+def nk_get(url: str) -> str | None:
+    """netkeiba のページ（UTF-8）。User-Agent はブラウザのふりをしない（collect_training.py と同じ）。1秒間隔."""
+    for attempt in range(3):
+        try:
+            time.sleep(1)
+            res = requests.get(url, headers={"User-Agent": "data-collector/1.0"}, timeout=30)
+            if res.status_code == 404:
+                return None
+            if res.ok:
+                return res.content.decode("utf-8", "replace")
+        except requests.RequestException:
+            pass
+        time.sleep(5 * (attempt + 1))
+    print("netkeiba failed", url, file=sys.stderr, flush=True)
+    return None
+
+
+def fill_from_netkeiba(days: list[dict], date: str) -> None:
+    """netkeiba で、結果ページにない分を補う（2026-11-30、第三者レビューの指示1）。結果は days の各馬に書く（save_raw で保存される）
+    1. 馬ID：11/22 までに保存した日は結果ページの馬ID を読めていなかった。netkeiba のレース結果ページ（db.netkeiba.com/race/ID/）の馬番→馬ID
+    2. 前の走（成績表）がない馬（新馬など）の馬主・生産者：アプリと同じ netkeiba の馬のページ（db.sp.netkeiba.com/horse/ID/）。
+       結果ページには1着馬の分しかなく、1着馬だけ馬主の成績が入る「答えの漏れ」になっていた。取れないときは nk_owner を None（欠け）"""
+    nk_file = NK_DIR / f"{date}.json"  # 日ごとに分ける（日付を分けて同時に回すジョブがぶつからないように）
+    cache = json.loads(nk_file.read_text(encoding="utf-8")) if nk_file.exists() else {"race_horses": {}, "profiles": {}}
+    n_id = n_prof = 0
+    for day in days:
+        for r in day["races"]:
+            if r["surface"] not in ("芝", "ダート") or all(h.get("horse_id") for h in r["results"]):
+                continue
+            m = cache["race_horses"].get(r["race_id"])
+            if m is None:
+                t = nk_get(f"https://db.netkeiba.com/race/{r['race_id']}/") or ""
+                m = {}
+                for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+                    tds = [text(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
+                    hm = re.search(r"/horse/(\d{10})", tr)
+                    if hm and len(tds) > 2 and tds[2].isdigit():
+                        m[tds[2]] = hm[1]
+                if m:
+                    cache["race_horses"][r["race_id"]] = m
+            for h in r["results"]:
+                if not h.get("horse_id") and m.get(str(h["umaban"])):
+                    h["horse_id"] = m[str(h["umaban"])]
+                    n_id += 1
+    known = known_horses(date)
+    for day in days:
+        for r in day["races"]:
+            if r["surface"] not in ("芝", "ダート"):
+                continue
+            for h in r["results"]:
+                if features.clean_horse_name(h["horse"]) in known or h.get("status") in ("取消", "除外"):
+                    continue
+                hid = h.get("horse_id")
+                prof = cache["profiles"].get(hid) if hid else None
+                if hid and prof is None:
+                    t = nk_get(f"https://db.sp.netkeiba.com/horse/{hid}/")
+                    prof = {}
+                    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", t or "", re.S):
+                        c = [text(x) for x in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.S)]
+                        if len(c) >= 2 and c[0] == "馬主":
+                            prof["owner"] = c[1]
+                        elif len(c) >= 2 and c[0].startswith("生産者"):
+                            prof["breeder"] = c[1]
+                    if prof:
+                        cache["profiles"][hid] = prof
+                        n_prof += 1
+                h["nk_owner"], h["nk_breeder"] = (prof or {}).get("owner"), (prof or {}).get("breeder")
+    NK_DIR.mkdir(parents=True, exist_ok=True)
+    nk_file.write_text(json.dumps(cache, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"netkeiba：馬ID を補った {n_id} 頭、馬主・生産者を取った {n_prof} 頭", file=sys.stderr, flush=True)
+
+
+def known_horses(date: str) -> set[str]:
+    """成績表に、その日より前の走がある馬名."""
+    known = set()
+    for fp in (DATA / "json").glob("*/*.json"):
+        for r in json.loads(fp.read_text(encoding="utf-8"))["races"]:
+            if (r.get("date") or "") < date:
+                known.update(features.clean_horse_name(h["horse"]) for h in r["results"])
+    return known
+
+
 def fill_owner_breeder(days: list[dict], date: str) -> None:
     """結果ページには2着以下の馬主・生産牧場がない。成績表の同じ馬名の、その日より前の一番新しい走から補う
-    （空のままだと「初めて見る馬主・生産牧場」として計算され、学習データとずれる）."""
+    （空のままだと「初めて見る馬主・生産牧場」として計算され、学習データとずれる）.
+    前の走がない馬（新馬など）は、1着馬も含めて全頭 netkeiba の馬主・生産者（fill_from_netkeiba の nk_owner。なければ欠け）にそろえる（2026-11-30）."""
     last: dict[str, tuple[str, str | None, str | None]] = {}
     last_bw: dict[str, tuple[str, int]] = {}
     for fp in (DATA / "json").glob("*/*.json"):
@@ -406,7 +502,7 @@ def fill_owner_breeder(days: list[dict], date: str) -> None:
                     last[name] = (d, h.get("owner"), h.get("breeder"))
                 if h.get("body_weight") and d < date and (name not in last_bw or d >= last_bw[name][0]):
                     last_bw[name] = (d, h["body_weight"])
-    n = m = nb = 0
+    n = m = nb = nn = 0
     for day in days:
         for r in day["races"]:
             for h in r["results"]:
@@ -417,13 +513,17 @@ def fill_owner_breeder(days: list[dict], date: str) -> None:
                     h["body_weight"] = last_bw[h["horse"]][1] if h["horse"] in last_bw else DEBUT_BODY_WEIGHT.get(h.get("sex") or "", 476)
                     h["body_weight_diff"] = None if debut else 0  # 新馬は成績表と同じく増減なし（11/22 までに保存した日は新馬の馬体重が欠けている）
                     nb += 1
+                if h["horse"] not in last:  # 前の走がない：1着馬の結果ページの馬主も使わない（2着以下と同じ扱いにする）
+                    h["owner"], h["breeder"] = h.get("nk_owner"), h.get("nk_breeder")
+                    nn += h["owner"] is not None
+                    m += 1
+                    continue
                 if h.get("owner"):
                     continue
                 m += 1
-                if h["horse"] in last:
-                    _, h["owner"], h["breeder"] = last[h["horse"]]
-                    n += 1
-    print(f"馬主・生産牧場を前の走から補った: {n} / {m} 頭（残りは初出走など）。馬体重を補った: {nb} 頭", file=sys.stderr, flush=True)
+                _, h["owner"], h["breeder"] = last[h["horse"]]
+                n += 1
+    print(f"馬主・生産牧場を前の走から補った: {n} 頭、netkeiba から {nn} 頭（対象 {m} 頭）。馬体重を補った: {nb} 頭", file=sys.stderr, flush=True)
 
 
 def save_raw(date: str, days: list[dict]) -> None:
@@ -537,6 +637,44 @@ def fill_course_letter(days: list[dict], date: str) -> None:
     print(f"使用コースを成績表から入れた: {n} / {len(days)} 競馬場", file=sys.stderr)
 
 
+def results_pedigree(date: str, tmp: Path) -> list[str] | None:
+    """その日の出走馬の血統の特徴量の行（runner_features.csv と同じ列）。足りない馬の血統表・種牡馬は netkeiba から取る（2026-11-30）."""
+    import subprocess
+    root = Path(__file__).resolve().parents[2]
+    out = tmp / "results_features.csv"
+    env = {**os.environ, "NODE_USE_ENV_PROXY": "1"}
+    try:
+        if "--no-pedigree-fetch" not in sys.argv:
+            subprocess.run(["npx", "tsx", "scripts/ml/collect_upcoming_pedigree.ts", "--results", date], cwd=root, env=env, check=True)
+        subprocess.run(["npx", "tsx", "scripts/ml/pedigree_all_features.ts", "--results", date, "--out", str(out)], cwd=root, env=env, check=True)
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        print("血統の計算に失敗（前の走の値で代える）:", e, file=sys.stderr, flush=True)
+        return None
+    rows = out.read_text(encoding="utf-8").splitlines()[1:]
+    print(f"血統：結果ページの馬ID から {len(rows)} 行", file=sys.stderr, flush=True)
+    return rows
+
+
+def previous_run_pedigree(lines: list[str], flat: list[dict]) -> list[str]:
+    """前の形：同じ馬の前の走の値（同じ芝ダで距離が一番近い走）。初出走は欠け."""
+    seen: dict[str, list] = {}
+    meta = {}
+    for d in (DATA / "json").glob("*/*.json"):
+        for r in json.loads(d.read_text(encoding="utf-8"))["races"]:
+            meta[r.get("race_id")] = (r.get("surface"), r.get("distance") or 0, r.get("date") or "")
+    for ln in lines[1:]:
+        v = ln.split(",")
+        seen.setdefault(v[2], []).append(v)
+    add = []
+    for r in flat:
+        for h in r["results"]:
+            cands = [v for v in seen.get(h["horse_id"] or "", []) if meta.get(v[0], (None,))[0] == r["surface"]]
+            if cands:
+                best = min(cands, key=lambda v: (abs(meta[v[0]][1] - r["distance"]), "".join(reversed(meta[v[0]][2]))))
+                add.append(",".join([r["race_id"], str(h["umaban"])] + best[2:]))
+    return add
+
+
 def main() -> None:
     if "--backfill" in sys.argv:
         backfill()
@@ -549,17 +687,27 @@ def main() -> None:
     date = args[0] if args else datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
     if "--resave" in sys.argv:  # 結果ページを取り直して保存し直すだけ（解析を直したとき。予測はしない）
         days = fetch_day(date)
+        if not days and (RAW / f"{date}.json").exists():  # 結果ページが消えた古い日（約2か月より前）：保存分に netkeiba の分だけ足す
+            days = json.loads((RAW / f"{date}.json").read_text(encoding="utf-8"))["days"]
+            repair_results(days)
         if days:
+            fill_from_netkeiba(days, date)
             save_raw(date, days)
             print(date, sum(len(d["races"]) for d in days), "races resaved", file=sys.stderr)
         return
     if "--saved" in sys.argv:  # 保存済みの結果ページの中身から予測し直す（取り直さない）
         days = json.loads((RAW / f"{date}.json").read_text(encoding="utf-8"))["days"]
+        repair_results(days)
+        if any(not h.get("horse_id") for d in days for r in d["races"] if r["surface"] in ("芝", "ダート") for h in r["results"]) \
+                or not any("nk_owner" in h for d in days for r in d["races"] for h in r["results"]):
+            fill_from_netkeiba(days, date)
+            save_raw(date, days)
     else:
         days = fetch_day(date)
         if not days:
             print(f"{date}: 結果ページなし", file=sys.stderr)
             return
+        fill_from_netkeiba(days, date)
         save_raw(date, days)
     days = copy.deepcopy(days)
     repair_results(days)
@@ -618,23 +766,13 @@ def main() -> None:
     ped_src = DATA.parent / "pedigree" / "all" / "runner_features.csv"
     (tmp / "pedigree" / "all").mkdir(parents=True)
     lines = ped_src.read_text(encoding="utf-8").splitlines()
-    head = lines[0].split(",")
-    seen: dict[str, list] = {}
-    meta = {}
-    for d in (DATA / "json").glob("*/*.json"):
-        for r in json.loads(d.read_text(encoding="utf-8"))["races"]:
-            meta[r.get("race_id")] = (r.get("surface"), r.get("distance") or 0, r.get("date") or "")
-    for ln in lines[1:]:
-        v = ln.split(",")
-        seen.setdefault(v[2], []).append(v)
-    add = []
-    for r in flat:
-        for h in r["results"]:
-            cands = [v for v in seen.get(h["horse_id"] or "", []) if meta.get(v[0], (None,))[0] == r["surface"]]
-            if cands:
-                best = min(cands, key=lambda v: (abs(meta[v[0]][1] - r["distance"]), "".join(reversed(meta[v[0]][2]))))
-                add.append(",".join([r["race_id"], str(h["umaban"])] + best[2:]))
-    (tmp / "pedigree" / "all" / "runner_features.csv").write_text("\n".join(lines + add) + "\n", encoding="utf-8")
+    ids_today = {r["race_id"] for r in flat}
+    add = results_pedigree(date, tmp)
+    if add is not None:  # 結果ページの馬ID から全馬の血統（data/pedigree/all。なければ netkeiba の血統表を取る。アプリと同じ pedigreeModelValues）
+        lines = [ln for ln in lines if ln.split(",", 1)[0] not in ids_today] + add
+    else:  # 計算できなかったとき（node がないなど）：前の形＝同じ馬の前の走の値
+        lines = lines + previous_run_pedigree(lines, flat)
+    (tmp / "pedigree" / "all" / "runner_features.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     rows, _ = build_dataset(root)
     ids = {r["race_id"] for r in flat}
