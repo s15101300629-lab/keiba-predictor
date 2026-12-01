@@ -374,9 +374,25 @@ def is_nar_venue(venue: str) -> bool:
     return bool(venue) and any(v in venue for v in NAR_VENUES) and not any(v in venue for v in JRA_VENUES)
 
 
-def nar_runs(perf: list[dict]) -> list[dict]:
+_NAR_ENRICH: dict | None = None
+
+
+def nar_enrich() -> dict:
+    """data/nar/runs.json（nar_enrich.py）：馬ID → 日付 → 能力指数・タイム指数・上がりの指標など. なければ空."""
+    global _NAR_ENRICH
+    if _NAR_ENRICH is None:
+        p = Path(__file__).resolve().parents[2] / "data" / "nar" / "runs.json"
+        _NAR_ENRICH = json.loads(p.read_text(encoding="utf-8"))["runs"] if p.exists() and os.environ.get("NAR_ENRICH", "1") != "0" else {}
+    return _NAR_ENRICH
+
+
+NAR_ENRICH_KEYS = ("time_diff", "ab", "tidx", "ag_dev", "ag_rank", "early_gap", "fade", "pos_first", "pos_last")
+
+
+def nar_runs(perf: list[dict], horse_id: str | None = None) -> list[dict]:
     """netkeiba の戦績のうち地方の交流重賞を、features.History.add_race の過去走と同じ形にする（アプリの narRuns と同じ値）.
-    着順・頭数・着差・馬場・距離・斤量・通過はそのまま。タイム指数・能力指数・競馬場（0）・ペース・騎手は不明扱い。地方の一般競走は足さない"""
+    着順・頭数・着差・馬場・距離・斤量・通過はそのまま。競馬場（0）・ペース・騎手は不明扱い。地方の一般競走は足さない。
+    data/nar/runs.json にその走があれば、タイム差・能力指数・タイム指数・上がりの指標・通過をその値にする（2026-12-01。NAR_ENRICH=0 で使わない）"""
     out = []
     for v in perf:
         if not is_nar_venue(v.get("開催", "")):
@@ -412,6 +428,9 @@ def nar_runs(perf: list[dict]) -> list[dict]:
             "jockey": None, "tidx": None, "trainer": None, "victim": 0, "ab": None, **{k: None for k in features.AGARI_KEYS},
             "turn": None, "sband": None, "race_id": None, "c_straight": None, "c_elev": None, "form_at": None, "tm5_at": None,
         })
+        x = nar_enrich().get(horse_id or "", {}).get(date)
+        if x:
+            out[-1].update({k: x[k] for k in NAR_ENRICH_KEYS if x.get(k) is not None})
     return out
 
 
@@ -438,7 +457,7 @@ def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
                 # 見積もり（overseas.py。racedb の1着賞金・着差、主要国以外は格を1つ下げる、能力指数・タイム指数の式）
                 runs = [overseas.improve(r, r["ov_venue"], r["ov_name"], h["horse_id"], h.get("sex")) for r in overseas_runs(perf)]
                 # 地方の交流重賞（2026-12-01、アプリの narRuns と同じ。取った戦績から足す）
-                nar = nar_runs(perf)
+                nar = nar_runs(perf, h["horse_id"])
                 if nar:
                     n_nar += 1
                     m_nar += len(nar)

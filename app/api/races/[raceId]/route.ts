@@ -349,7 +349,16 @@ function isNarVenue(venue: string): boolean {
 }
 /** netkeiba の戦績のうち地方の交流重賞を、store.horses と同じ形の過去走にする（scripts/ml/check_jra_day.py の nar_runs と同じ値）.
  * 着順・頭数・着差・馬場・距離・斤量・通過はそのまま。タイム指数・能力指数・競馬場（0＝JRA のどこでもない）・ペース・騎手は不明扱い */
-function narRuns(performances: { values: Record<string, string> }[]): Store["horses"][string] {
+// 交流重賞の走の見積もり（scripts/ml/nar_enrich.py → data/nar/runs.json。2026-12-01）：馬ID → 日付 → タイム差・能力指数・タイム指数・上がりの指標・通過
+type NarEnrich = Record<string, Record<string, { time_diff: number | null; ab: number | null; tidx: number | null; ag_dev: number | null;
+  ag_rank: number | null; early_gap: number | null; fade: number | null; pos_first: number | null; pos_last: number | null }>>;
+let narEnrichData: Promise<NarEnrich> | null = null;
+function loadNarEnrich(): Promise<NarEnrich> {
+  narEnrichData ??= readFile(path.join(process.cwd(), "data", "nar", "runs.json"), "utf8")
+    .then((t) => (JSON.parse(t) as { runs: NarEnrich }).runs).catch(() => ({}));
+  return narEnrichData;
+}
+function narRuns(performances: { values: Record<string, string> }[], horseId = "", enrich: NarEnrich = {}): Store["horses"][string] {
   const runs: Store["horses"][string] = [];
   for (const p of performances) {
     const v = p.values;
@@ -366,10 +375,14 @@ function narRuns(performances: { values: Record<string, string> }[]): Store["hor
     const timeDiff = finish < 0 ? -1 : finish === 1 ? 0 : (v["着差"] ?? "").trim() !== "" && Number.isFinite(margin) ? Math.max(0, margin) : -1;
     const pos = (v["通過"] ?? "").split("-").map(Number).filter((x) => x > 0);
     const weight = Number(v["斤量"]);
+    // netkeiba のレース結果から見積もった値があれば使う（check_jra_day.nar_runs と同じ）
+    const x = enrich[horseId]?.[date];
+    const pick = (a: number | null | undefined, d: number) => (a ?? d);
     runs.push([
       date, 0, course[1] === "芝" ? 0 : 1, Number(course[2]), OVERSEAS_GOING[(v["馬場"] ?? "").slice(0, 1)] ?? -1, field,
-      finish, timeDiff, -1, pos.length ? pos[0] : -1, pos.length ? pos[pos.length - 1] : -1, prize,
-      Number.isFinite(weight) && weight > 0 ? weight : null, -1, -1, null, 0, null,
+      finish, pick(x?.time_diff, timeDiff), -1, pick(x?.pos_first, pos.length ? pos[0] : -1), pick(x?.pos_last, pos.length ? pos[pos.length - 1] : -1), prize,
+      Number.isFinite(weight) && weight > 0 ? weight : null, -1, -1, x?.tidx ?? null, 0, x?.ab ?? null,
+      x?.ag_dev ?? null, x?.ag_rank ?? null, x?.early_gap ?? null, x?.fade ?? null,
     ]);
   }
   return runs;
@@ -1377,7 +1390,7 @@ async function getRace(
         fieldSize: activeIdx.length,
         prize1stMan: extractFirstPrize(race.html),
       };
-      const overseasInfo = await loadOverseas();
+      const [overseasInfo, narEnrich] = await Promise.all([loadOverseas(), loadNarEnrich()]);
       const tFeat = performance.now();
       // 海外の走（香港の区間タイムをその場で取ることがあるので、先にまとめて作る）
       const overseasList = await Promise.all(horses.map((horse, index) => overseasRuns(
@@ -1391,7 +1404,7 @@ async function getRace(
         const performances = (results[index] as { performances?: { values: Record<string, string> }[] }).performances ?? [];
         const overseas = overseasList[index];
         // 地方の交流重賞（2026-12-01）。netkeiba の戦績は取得済みなので、追加の取得はしない
-        const nar = narRuns(performances).filter((r) => r[0] < raceConditions.date!);
+        const nar = narRuns(performances, horse.horseId, narEnrich).filter((r) => r[0] < raceConditions.date!);
         const assumedBodyWeight = entry?.bodyWeight == null
           ? previousBodyWeight(performances, raceConditions.date!) ?? DEBUT_BODY_WEIGHT[sexAge?.[1] ?? ""] ?? DEBUT_BODY_WEIGHT["牡"]
           : null;

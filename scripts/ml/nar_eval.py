@@ -84,7 +84,7 @@ def main() -> None:
         for x in r["runners"]:
             if x["horseId"] not in nar or x["umaban"] not in by_umaban:
                 continue
-            runs = nar_runs(nar[x["horseId"]]["rows"])
+            runs = nar_runs(nar[x["horseId"]]["rows"], x["horseId"])
             name = by_umaban[x["umaban"]]
             if runs:
                 extra[name] = runs
@@ -131,7 +131,8 @@ def main() -> None:
                         "target_mean_p": round(float(p[t].mean()), 4), "target_actual": round(float(yy[t].mean()), 4)}
         out["years"][ty] = res
         print(ty, json.dumps(res, ensure_ascii=False), file=sys.stderr, flush=True)
-    (OUT / "nar_eval.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    import os  # NAR_ENRICH=0：見積もりなし（2026-12-01 の最初の形）→ nar_eval.json、見積もりあり → nar_eval_enriched.json
+    (OUT / ("nar_eval.json" if os.environ.get("NAR_ENRICH") == "0" else "nar_eval_enriched.json")).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
