@@ -416,13 +416,15 @@ def nar_runs(perf: list[dict]) -> list[dict]:
 
 
 def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
-    """海外の走がありそうな馬だけ netkeiba の戦績を取る：成績表にその日より前の走がない馬（新馬戦を除く。外国馬など）と、G3 以上のレースの出走馬."""
+    """海外の走がありそうな馬だけ netkeiba の戦績を取る：成績表にその日より前の走がない馬（新馬戦を除く。外国馬など）と、G3 以上のレースの出走馬.
+    取った戦績の地方の交流重賞（nar_runs）も足す（2026-12-01）。G3 未満のレースの馬は取らないので、アプリと違ってその馬の地方の走は入らない"""
     known = set()
     for fp in (DATA / "json").glob("*/*.json"):
         for r in json.loads(fp.read_text(encoding="utf-8"))["races"]:
             if (r.get("date") or "") < date:
                 known.update(features.clean_horse_name(h["horse"]) for h in r["results"])
     out: dict[str, list[dict]] = {}
+    n_nar = m_nar = 0
     for day in days:
         for r in day["races"]:
             if r["surface"] not in ("芝", "ダート"):
@@ -435,9 +437,14 @@ def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
                 perf = netkeiba_performances(h["horse_id"])
                 # 見積もり（overseas.py。racedb の1着賞金・着差、主要国以外は格を1つ下げる、能力指数・タイム指数の式）
                 runs = [overseas.improve(r, r["ov_venue"], r["ov_name"], h["horse_id"], h.get("sex")) for r in overseas_runs(perf)]
-                if runs:
-                    out[h["horse"]] = runs
-    print(f"海外の走を足した馬: {len(out)} 頭（{sum(len(v) for v in out.values())} 走）", file=sys.stderr, flush=True)
+                # 地方の交流重賞（2026-12-01、アプリの narRuns と同じ。取った戦績から足すだけで、取る馬は増やさない）
+                nar = nar_runs(perf)
+                if nar:
+                    n_nar += 1
+                    m_nar += len(nar)
+                if runs or nar:
+                    out[h["horse"]] = runs + nar
+    print(f"海外・地方の交流重賞の走を足した馬: {len(out)} 頭（{sum(len(v) for v in out.values())} 走、うち地方 {n_nar} 頭・{m_nar} 走）", file=sys.stderr, flush=True)
     return out
 
 
