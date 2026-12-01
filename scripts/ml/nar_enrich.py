@@ -128,11 +128,11 @@ def main() -> None:
                     x["ab"] = round(c + rel - k * ((h.get("weight") or 55.0) - 55.0), 4)
                     x["tidx"] = round(x["ab"] + k * ((h.get("weight") or 55.0) - 55.0), 4)
                     n_ab += 1
-                if h.get("agari") and m is not None:
+                if h.get("agari") and m is not None and last3:  # 4つそろうときだけ（JRA の走と同じ。ラップがないレースは上がりの指標なし）
                     x["ag_dev"] = round(m - h["agari"], 4)
                     x["ag_rank"] = round((1 + srt.index(h["agari"])) / len(ag), 4)
                     x["early_gap"] = round(h["time"] - h["agari"] - e0, 4)
-                    x["fade"] = round(h["agari"] - last3, 4) if last3 else None
+                    x["fade"] = round(h["agari"] - last3, 4)
             out[h["horse_id"]][r["date"]] = x
     meta = {"note": "地方の交流重賞の走の見積もり（scripts/ml/nar_enrich.py）", "k": round(k, 5), "fit": {"a": round(float(a), 5), "b": round(float(b), 5),
             "races": len(xs), "resid_sd": round(float(resid.std()), 4)}, "races": len(nar), "runs_with_ab": n_ab}
