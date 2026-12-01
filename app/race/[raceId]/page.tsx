@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { JraLapRun } from "@/app/lib/jraLap";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
+import type { OddsMove } from "@/app/lib/oddsMove";
 import type { MarkBetType } from "@/app/lib/markBets";
 import { betLists, comboOdds, HIGH_PROB, horseOddsOf, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
@@ -457,8 +458,18 @@ const BAND_NAMES: Record<string, string> = { "-1400": "〜1400m", "-1800": "〜1
 const bandText = (rates: Record<string, number>) =>
   Object.entries(rates).map(([band, rate]) => `${BAND_NAMES[band] ?? band} ${Math.round(rate * 100)}%`).join("・");
 
-function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate }: {
-  horse: Horse; mark: string; onMarkChange: (horseId: string, mark: string) => void; odds: HorseOdds | null; raceDate: string | null;
+// 人気の急な変化（2026-12-01）。勝つ確率（単勝オッズから、合計1にそろえたもの）が何%から何%に変わったかと、比べた2つの時刻
+const shortJst = (s: string) => { const m = s.match(/^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/); return m ? `${Number(m[1])}/${Number(m[2])} ${m[3]}` : s; };
+function OddsMoveTag({ move }: { move: OddsMove | undefined }) {
+  if (!move) return null;
+  const pct = (x: number) => (x * 100).toFixed(1) + "%";
+  return <small className={"odds-move " + move.kind}>
+    <b>{move.kind === "up" ? "↑人気急上昇" : "↓人気急降下"}</b>（{pct(move.from)}→{pct(move.to)}・{shortJst(move.fromAt)}→{shortJst(move.toAt)}）
+  </small>;
+}
+
+function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate, move }: {
+  horse: Horse; mark: string; onMarkChange: (horseId: string, mark: string) => void; odds: HorseOdds | null; raceDate: string | null; move?: OddsMove;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -491,6 +502,7 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate }: {
       <span className="horse-main">
         <b>{horse.name}</b>
         <small>{[entry?.sexAge, entry?.jockey, entry?.carriedWeight != null ? String(entry.carriedWeight) : null].filter(Boolean).join("・")}</small>
+        <OddsMoveTag move={move} />
       </span>
       <span className="entry-body-weight">{displayBodyWeight(horse, raceDate) != null ? <><b>{displayBodyWeight(horse, raceDate)}kg</b><small>馬体重</small></> : ""}</span>
       <span className="ai-odds">{odds?.win ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}</span>
@@ -620,10 +632,10 @@ function probabilityTier(rank: number | undefined) {
   return rank <= 3 ? " tier-top" : rank <= 6 ? " tier-mid" : "";
 }
 
-function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onOpen, shapState }: {
+function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onOpen, shapState, move }: {
   horse: Horse; total: number; categories: CategoryRank[]; mark: string;
   odds: HorseOdds | null; score: number | null; scoreRank: number | undefined;
-  onOpen: () => void; shapState: ShapState;
+  onOpen: () => void; shapState: ShapState; move?: OddsMove;
 }) {
   const prediction = horse.prediction;
   const probability = prediction ? scoreProb(prediction) * 100 : null; // 行と札に出す確率は勝率（AIスコアのもと）
@@ -639,6 +651,7 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
       <span className="horse-main">
         <b>{mark && <span className="horse-mark">{mark}</span>}{horse.name}</b>
         <small>{entry?.jockey ?? ""}</small>
+        <OddsMoveTag move={move} />
         {prediction?.foreign && <small><span className="foreign-tag">外国馬</span></small>}
       </span>
       <span className="ai-odds">
@@ -962,6 +975,29 @@ export default function RaceDetailPage() {
     } else void load(false);
   }, [raceId, load]);
 
+  // 人気の急な変化：odds_snapshots の一番早いオッズと一番新しいオッズの比較（/api/odds-move）。レース詳細とは別に、出馬表が出たあとに読む。
+  // 読めないときは何も出さない。オッズを取り直したら、その行が保存されるのを少し待って読み直す
+  const [oddsMoves, setOddsMoves] = useState<Record<string, OddsMove>>({});
+  const loadOddsMoves = useCallback(async () => {
+    try {
+      const res = await fetch("/api/odds-move/" + raceId + "?t=" + Date.now(), { cache: "no-store" });
+      const json = await res.json() as { ok: boolean; moves?: Record<string, OddsMove> };
+      if (json.ok && json.moves) setOddsMoves(json.moves);
+    } catch { /* 出さない */ }
+  }, [raceId]);
+  const movesLoadedRef = useRef(false);
+  useEffect(() => {
+    if (!data || movesLoadedRef.current) return;
+    movesLoadedRef.current = true;
+    void loadOddsMoves();
+  }, [data, loadOddsMoves]);
+  useEffect(() => {
+    if (!storedOdds?.fetchedAt || !movesLoadedRef.current) return;
+    const t = setTimeout(() => void loadOddsMoves(), 3000);
+    return () => clearTimeout(t);
+  }, [storedOdds?.fetchedAt, loadOddsMoves]);
+  const moveOf = (h: Horse) => h.raceEntry?.horseNumber != null ? oddsMoves[String(h.raceEntry.horseNumber)] : undefined;
+
   // レースを開いたら、出馬表が出たあとにオッズを1回自動で取る（再取得は画面上部のボタン）
   const autoOddsRef = useRef(false);
   useEffect(() => {
@@ -1135,7 +1171,7 @@ export default function RaceDetailPage() {
       </div>
       {activeTab === "detail" && <div role="tabpanel">
         <section className="detail-section">
-          {horses.map((horse) => <HorseDetailCard key={horse.horseId} horse={horse} odds={horseOdds.get(horse.horseId) ?? null} raceDate={conditions.date}
+          {horses.map((horse) => <HorseDetailCard key={horse.horseId} horse={horse} odds={horseOdds.get(horse.horseId) ?? null} raceDate={conditions.date} move={moveOf(horse)}
             mark={marks[horse.horseId] ?? ""} onMarkChange={handleMarkChange} />)}
         </section>
       </div>}
@@ -1172,7 +1208,7 @@ export default function RaceDetailPage() {
               </div>}
             </div>
             {predView === "factor" && <FactorView horses={horses} categoryRanks={categoryRanks} factor={factor} onFactor={setFactor} shapState={shapState} onRetry={() => void loadShap()} />}
-            {predView === "horse" && <>{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse}
+            {predView === "horse" && <>{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse} move={moveOf(horse)}
               total={predictedCount}
               mark={marks[horse.horseId] ?? ""}
               odds={horseOdds.get(horse.horseId) ?? null}

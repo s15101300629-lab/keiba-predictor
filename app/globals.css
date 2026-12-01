@@ -916,3 +916,9 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 /* 観点の偏差値と、小さく AIスコアへの影響の点（2026-11-29） */
 .ai-ranks .rank-bar b.dev-num { flex: 0 0 52px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
 .ai-ranks .rank-bar b.dev-num small { margin: 0; font-size: 10px; font-weight: 400; color: var(--muted); }
+
+/* 人気の急な変化（2026-12-01）。勝つ確率の変化と、比べた2つの時刻 */
+.odds-move, .horse-main .odds-move { display: block; font-size: 10.5px; line-height: 1.35; color: var(--muted); }
+.odds-move b, .horse-main .odds-move b { font-weight: 800; font-size: inherit; display: inline; }
+.odds-move.up b { color: #f07a6a; }
+.odds-move.down b { color: #7ab0f0; }
