@@ -1,4 +1,8 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-11-29：☆を入れた組み合わせの比較（2024〜2026年、確定の払戻）
-python star_combos.py
+# 2026-12-01：出走レースレベルを相手の強さで定義する比較（A〜D を別々に。組み合わせは結果を見てから）
+python compare_race_level.py 今
+python compare_race_level.py A
+python compare_race_level.py B
+python compare_race_level.py C
+python compare_race_level.py D
