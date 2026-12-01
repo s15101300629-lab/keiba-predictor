@@ -458,14 +458,16 @@ const BAND_NAMES: Record<string, string> = { "-1400": "〜1400m", "-1800": "〜1
 const bandText = (rates: Record<string, number>) =>
   Object.entries(rates).map(([band, rate]) => `${BAND_NAMES[band] ?? band} ${Math.round(rate * 100)}%`).join("・");
 
-// 人気の急な変化（2026-12-01）。勝つ確率（単勝オッズから、合計1にそろえたもの）が何%から何%に変わったかと、比べた2つの時刻
-const shortJst = (s: string) => { const m = s.match(/^\d{4}-(\d{2})-(\d{2}) (\d{2}:\d{2})/); return m ? `${Number(m[1])}/${Number(m[2])} ${m[3]}` : s; };
-function OddsMoveTag({ move }: { move: OddsMove | undefined }) {
-  if (!move) return null;
-  const pct = (x: number) => (x * 100).toFixed(1) + "%";
-  return <small className={"odds-move " + move.kind}>
-    <b>{move.kind === "up" ? "↑人気急上昇" : "↓人気急降下"}</b>（{pct(move.from)}→{pct(move.to)}・{shortJst(move.fromAt)}→{shortJst(move.toAt)}）
-  </small>;
+// 人気の急な変化（2026-12-01）：文字は足さず、馬の行の枠の色で出す（急上昇＝赤・急降下＝青。依頼者の指示）
+const moveClass = (move: OddsMove | undefined) => move ? " odds-move-" + move.kind : "";
+const moveTitle = (move: OddsMove | undefined) => move ? (move.kind === "up" ? "人気急上昇" : "人気急降下") : undefined;
+function OddsMoveLegend({ moves }: { moves: Record<string, OddsMove> }) {
+  const kinds = new Set(Object.values(moves).map((m) => m.kind));
+  if (!kinds.size) return null;
+  return <p className="odds-move-legend">
+    {kinds.has("up") && <span className="up">赤い枠＝人気急上昇</span>}
+    {kinds.has("down") && <span className="down">青い枠＝人気急降下</span>}
+  </p>;
 }
 
 function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate, move }: {
@@ -496,13 +498,12 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate, move }: {
   const pedigreeRows = (pedigree?.ancestors ?? []).filter((ancestor) => ancestor.generation <= 3);
   const recent = histories.slice(0, 5);
   const v = (run: { values: Record<string, string> }, key: string) => run.values[key] ?? "";
-  return <details className="horse-detail" onToggle={(event) => setExpanded(event.currentTarget.open)}>
+  return <details className={"horse-detail" + moveClass(move)} title={moveTitle(move)} onToggle={(event) => setExpanded(event.currentTarget.open)}>
     <summary className="horse-summary entry-row">
       <HorseNumberBadge entry={entry} />
       <span className="horse-main">
         <b>{horse.name}</b>
         <small>{[entry?.sexAge, entry?.jockey, entry?.carriedWeight != null ? String(entry.carriedWeight) : null].filter(Boolean).join("・")}</small>
-        <OddsMoveTag move={move} />
       </span>
       <span className="entry-body-weight">{displayBodyWeight(horse, raceDate) != null ? <><b>{displayBodyWeight(horse, raceDate)}kg</b><small>馬体重</small></> : ""}</span>
       <span className="ai-odds">{odds?.win ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}</span>
@@ -645,13 +646,12 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
   const { strong, weak } = strengthsOf(categories);
   const heavy = prediction?.heavyNote && (prediction.heavyNote.applied || prediction.heavyNote.show) ? prediction.heavyNote : null;
 
-  return <details className={"prediction-horse-details" + probabilityTier(scoreRank)} onToggle={(event) => { if (event.currentTarget.open) onOpen(); }}>
+  return <details className={"prediction-horse-details" + probabilityTier(scoreRank) + moveClass(move)} title={moveTitle(move)} onToggle={(event) => { if (event.currentTarget.open) onOpen(); }}>
     <summary className="prediction-horse-summary ai-row">
       <HorseNumberBadge entry={entry} />
       <span className="horse-main">
         <b>{mark && <span className="horse-mark">{mark}</span>}{horse.name}</b>
         <small>{entry?.jockey ?? ""}</small>
-        <OddsMoveTag move={move} />
         {prediction?.foreign && <small><span className="foreign-tag">外国馬</span></small>}
       </span>
       <span className="ai-odds">
@@ -1171,6 +1171,7 @@ export default function RaceDetailPage() {
       </div>
       {activeTab === "detail" && <div role="tabpanel">
         <section className="detail-section">
+          <OddsMoveLegend moves={oddsMoves} />
           {horses.map((horse) => <HorseDetailCard key={horse.horseId} horse={horse} odds={horseOdds.get(horse.horseId) ?? null} raceDate={conditions.date} move={moveOf(horse)}
             mark={marks[horse.horseId] ?? ""} onMarkChange={handleMarkChange} />)}
         </section>
@@ -1208,7 +1209,7 @@ export default function RaceDetailPage() {
               </div>}
             </div>
             {predView === "factor" && <FactorView horses={horses} categoryRanks={categoryRanks} factor={factor} onFactor={setFactor} shapState={shapState} onRetry={() => void loadShap()} />}
-            {predView === "horse" && <>{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse} move={moveOf(horse)}
+            {predView === "horse" && <><OddsMoveLegend moves={oddsMoves} />{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse} move={moveOf(horse)}
               total={predictedCount}
               mark={marks[horse.horseId] ?? ""}
               odds={horseOdds.get(horse.horseId) ?? null}
