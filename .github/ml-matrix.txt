@@ -1,8 +1,6 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-01：出走レースレベルを相手の強さで定義する比較（A〜D を別々に。組み合わせは結果を見てから）
-python compare_race_level.py 今
-python compare_race_level.py A
-python compare_race_level.py B
-python compare_race_level.py C
-python compare_race_level.py D
+# 2026-12-01：出走レースレベルの追加の案（Aw・Bw＝全部の過去走で古いほど軽く、E＝重みを付けた直接対決）。今・A〜D は前の起動で回している
+python compare_race_level.py Aw
+python compare_race_level.py Bw
+python compare_race_level.py E

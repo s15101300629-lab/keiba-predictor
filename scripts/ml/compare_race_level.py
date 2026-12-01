@@ -19,6 +19,7 @@ D 結果と合わせる：近5走それぞれで、先着した相手のレー�
 from __future__ import annotations
 
 import bisect
+from datetime import date
 import json
 import math
 import sys
@@ -42,7 +43,18 @@ A = ["rl_elo_mean5", "rl_elo_max5", "rl_elo3_mean5", "rl_elo3_max5", "rl_elo_mea
 B = ["rl_ab_mean5", "rl_ab_max5", "rl_ab3_mean5", "rl_ab3_max5", "rl_ab_mean5_rank", "rl_ab_mean5_z"]
 C = ["rl_after_n5", "rl_after_top3_5"]
 D = ["rl_beat_max_mean5", "rl_beat_max_max5", "rl_beat_mean5", "rl_lost_mean5"]
-GROUPS = {"A": A, "B": B, "C": C, "D": D}
+# 2026-12-01 追加（依頼者の案）
+# Aw・Bw：A・B を全部の過去走に広げる（古いほど軽く。1年ごとに重みを半分）
+AW = ["rl_elo_wall", "rl_elo3_wall", "rl_elo_wall_rank", "rl_elo_wall_z"]
+BW = ["rl_ab_wall", "rl_ab3_wall", "rl_ab_wall_rank", "rl_ab_wall_z"]
+# E：重みを付けた直接対決（全部の過去走で、今回の出走馬と同じレースを走ったもの）
+#   重み＝古さ（1年ごとに半分）× 条件の近さ（芝ダが違えば 0.3、距離の差 600m ごとに 1/e）
+#   e_w：重みの合計、e_ahead：重み付きの先着率、e_margin：重み付きの着差（相手の勝ち馬との差 − 自分、±2秒で頭打ち）、
+#   e_adj：重み付きの「先着 − 当時の調子から見た見込み」、e_ahead_lv：さらにそのレースの相手のレーティング（上位3頭）で重くした先着率
+#   e_opp_net：今回の相手ごとの（重み付きの先着率 − 0.5）の合計（多くの相手に先着しているか）
+E_COLS = ["e_w", "e_ahead", "e_margin", "e_adj", "e_ahead_lv", "e_opp_net"]
+GROUPS = {"A": A, "B": B, "C": C, "D": D, "Aw": AW, "Bw": BW, "E": E_COLS}
+HALF_LIFE = 365.0
 
 
 def ok(v) -> bool:
@@ -57,6 +69,10 @@ def mean(xs):
 def top3_mean(xs):
     xs = sorted([x for x in xs if ok(x)], reverse=True)[:3]
     return sum(xs) / len(xs) if xs else NAN
+
+
+def days(a: str, b: str) -> float:
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
 
 
 def order(f):
@@ -90,6 +106,9 @@ def extras(all_rows: list[dict], hist, rows: list[dict]) -> dict[str, list[float
         cache[key] = v
         return v
 
+    today: dict[str, set] = defaultdict(set)
+    for r in rows:
+        today[r["race_id"]].add(r["horse"])
     E: dict[str, list[float]] = defaultdict(list)
     for i, r in enumerate(rows):
         runs = [x for x in hist.horses.get(r["horse"], []) if x["date"] < r["date"]][-RUNS:]
@@ -114,6 +133,52 @@ def extras(all_rows: list[dict], hist, rows: list[dict]) -> dict[str, list[float
                 if b > a:
                     n += b - a
                     t += c[b] - c[a]
+        # Aw・Bw：全部の過去走、古いほど軽く
+        allruns = [x for x in hist.horses.get(r["horse"], []) if x["date"] < r["date"]]
+        acc = {k: [0.0, 0.0] for k in ("elo", "elo3", "ab", "ab3")}
+        for x in allruns:
+            w = 0.5 ** (days(x["date"], r["date"]) / HALF_LIFE)
+            v = level(x["race_id"], r["horse"], x["finish"])
+            for name, kk in (("elo", 0), ("elo3", 1), ("ab", 2), ("ab3", 3)):
+                if ok(v[kk]):
+                    acc[name][0] += w * v[kk]
+                    acc[name][1] += w
+        for name in acc:
+            E[f"rl_{name}_wall"].append(acc[name][0] / acc[name][1] if acc[name][1] else NAN)
+        # E：重みを付けた直接対決
+        field = today.get(r["race_id"], set())
+        sw = sa = sm = smw = sj = slw = sla = 0.0
+        per_opp: dict[str, list[float]] = defaultdict(lambda: [0.0, 0.0])
+        for x in allruns:
+            others = [(o, run) for o, run in hist.by_race.get(x["race_id"], []) if o != r["horse"] and o in field]
+            if not others:
+                continue
+            w = 0.5 ** (days(x["date"], r["date"]) / HALF_LIFE)
+            w *= (1.0 if x["surface"] == r["surface"] else 0.3) * math.exp(-abs((x["distance"] or 0) - (r["distance"] or 0)) / 600.0)
+            lv = level(x["race_id"], r["horse"], x["finish"])[1]
+            lw = min(2.0, max(0.5, 1.0 + ((lv - 1520.0) / 40.0 if ok(lv) else 0.0)))
+            for o, run in others:
+                if x["finish"] is None and run["finish"] is None:
+                    continue
+                won = 1.0 if order(x["finish"]) < order(run["finish"]) else 0.0
+                fh, fo = x.get("form_at"), run.get("form_at")
+                exp_ = 0.5 if fh is None or fo is None else 1 / (1 + math.exp(-features.FORM_SCALE * (fh - fo)))
+                sw += w
+                sa += w * won
+                sj += w * (won - exp_)
+                slw += w * lw
+                sla += w * lw * won
+                if x["time_diff"] is not None and run["time_diff"] is not None:
+                    sm += w * max(-2.0, min(2.0, run["time_diff"] - x["time_diff"]))
+                    smw += w
+                per_opp[o][0] += w * won
+                per_opp[o][1] += w
+        E["e_w"].append(sw)
+        E["e_ahead"].append(sa / sw if sw else NAN)
+        E["e_margin"].append(sm / smw if smw else NAN)
+        E["e_adj"].append(sj / sw if sw else NAN)
+        E["e_ahead_lv"].append(sla / slw if slw else NAN)
+        E["e_opp_net"].append(sum(a / b - 0.5 for a, b in per_opp.values() if b > 0) if per_opp else 0.0)
         E["rl_after_n5"].append(float(n))
         E["rl_after_top3_5"].append(t / n if n else NAN)
         if i % 50000 == 0:
@@ -122,7 +187,7 @@ def extras(all_rows: list[dict], hist, rows: list[dict]) -> dict[str, list[float
     by_race = defaultdict(list)
     for i, r in enumerate(rows):
         by_race[r["race_id"]].append(i)
-    for base in ("rl_elo_mean5", "rl_ab_mean5"):
+    for base in ("rl_elo_mean5", "rl_ab_mean5", "rl_elo_wall", "rl_ab_wall"):
         rank, z = [NAN] * len(rows), [NAN] * len(rows)
         for idx in by_race.values():
             vals = [E[base][i] for i in idx if ok(E[base][i])]
@@ -162,7 +227,7 @@ def main() -> None:
     print("rows", len(rows), file=sys.stderr, flush=True)
     cols = [] if arg in ("今", "--check") else [c for g in arg.split("+") for c in GROUPS[g]]
     E = extras(all_rows, hist, rows) if arg == "--check" or cols else {}
-    summary = summarize({k: E[k] for k in (cols or (A + B + C + D))}) if E else {}
+    summary = summarize({k: E[k] for k in (cols or (A + B + C + D + AW + BW + E_COLS))}) if E else {}
     if arg == "--check":
         print(json.dumps(summary, ensure_ascii=False, indent=1))
         return

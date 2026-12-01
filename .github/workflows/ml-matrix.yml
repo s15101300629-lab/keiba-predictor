@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ml-matrix
+  group: ml-matrix-${{ github.run_id }}  # 2026-12-01：前の比較が終わるのを待たずに同時に回す（作業ブランチ）
   cancel-in-progress: false
 
 jobs:
