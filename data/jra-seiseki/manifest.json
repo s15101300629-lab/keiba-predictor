@@ -28604,5 +28604,14 @@
   "parser_version": "3",
   "warnings": [],
   "unknown_glyphs": {}
+ },
+ "2026-5tokyo9": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5tokyo9.pdf",
+  "date": "2026-11-30",
+  "sha256": "bd059961d3e0cd84995a557b88971c6e3c5cd20516223e6971639499119eb21f",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {}
  }
 }
