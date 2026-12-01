@@ -898,7 +898,6 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 
 /* 外国馬の表示 */
 .foreign-tag { color: var(--accent, #d4af37); font-weight: 700; }
-.nar-note { margin: 6px 0; font-size: 0.8rem; color: var(--accent, #d4af37); }
 
 
 .entry-row .entry-body-weight { font-size: 12px; white-space: nowrap; text-align: right; }

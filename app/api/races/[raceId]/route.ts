@@ -340,41 +340,6 @@ async function overseasRuns(performances: { values: Record<string, string> }[], 
   return runs;
 }
 
-// --- 地方の交流重賞（成績表にない）を過去走として足す（2026-12-01、依頼者の指示。チャンピオンズC のミッキーファイトなど）---
-// 学習データには地方の走がないので、効き方は scripts/ml/nar_eval.py で確かめる。地方の一般競走は足さない。
-// 格（レース名の (JpnI)〜(JpnIII)・(GI)〜(GIII)）→ JRA の同じ格の1着賞金の中央値（OVERSEAS_PRIZE と同じ値）
-const NAR_GRADE: [RegExp, number][] = [[/\((?:JpnIII|GIII|G3)\)/, 4100], [/\((?:JpnII|GII|G2)\)/, 5700], [/\((?:JpnI|GI|G1)\)/, 17000]];
-function isNarVenue(venue: string): boolean {
-  return !!venue && NAR_VENUES.some((v) => venue.includes(v)) && !JRA_VENUES.some((v) => venue.includes(v));
-}
-/** netkeiba の戦績のうち地方の交流重賞を、store.horses と同じ形の過去走にする（scripts/ml/check_jra_day.py の nar_runs と同じ値）.
- * 着順・頭数・着差・馬場・距離・斤量・通過はそのまま。タイム指数・能力指数・競馬場（0＝JRA のどこでもない）・ペース・騎手は不明扱い */
-function narRuns(performances: { values: Record<string, string> }[]): Store["horses"][string] {
-  const runs: Store["horses"][string] = [];
-  for (const p of performances) {
-    const v = p.values;
-    if (!isNarVenue(v["開催"] ?? "")) continue;
-    const prize = NAR_GRADE.find(([re]) => re.test(v["レース名"] ?? ""))?.[1];
-    if (prize === undefined) continue;
-    const date = (v["日付"] ?? "").replace(/\//g, "-");
-    const course = (v["距離"] ?? "").match(/^(芝|ダ)(\d+)/);
-    const field = Number(v["頭数"]);
-    const fin = (v["着順"] ?? "").trim();
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !course || !(field > 1) || /^(取|除)/.test(fin)) continue;
-    const finish = /^\d+$/.test(fin) && Number(fin) > 0 ? Number(fin) : -1;
-    const margin = Number(v["着差"]);
-    const timeDiff = finish < 0 ? -1 : finish === 1 ? 0 : (v["着差"] ?? "").trim() !== "" && Number.isFinite(margin) ? Math.max(0, margin) : -1;
-    const pos = (v["通過"] ?? "").split("-").map(Number).filter((x) => x > 0);
-    const weight = Number(v["斤量"]);
-    runs.push([
-      date, 0, course[1] === "芝" ? 0 : 1, Number(course[2]), OVERSEAS_GOING[(v["馬場"] ?? "").slice(0, 1)] ?? -1, field,
-      finish, timeDiff, -1, pos.length ? pos[0] : -1, pos.length ? pos[pos.length - 1] : -1, prize,
-      Number.isFinite(weight) && weight > 0 ? weight : null, -1, -1, null, 0, null,
-    ]);
-  }
-  return runs;
-}
-
 // 馬体重の発表前に使う値（初出走馬の性別ごとの中央値。学習データ 2020年〜）
 const DEBUT_BODY_WEIGHT: Record<string, number> = { "牡": 476, "牝": 448, "セ": 468 };
 
@@ -1390,8 +1355,6 @@ async function getRace(
         // （前走の馬体重がない馬は、学習データの初出走馬の性別ごとの中央値。scripts/ml/eval_body_weight.py で検証）
         const performances = (results[index] as { performances?: { values: Record<string, string> }[] }).performances ?? [];
         const overseas = overseasList[index];
-        // 地方の交流重賞（2026-12-01）。netkeiba の戦績は取得済みなので、追加の取得はしない
-        const nar = narRuns(performances).filter((r) => r[0] < raceConditions.date!);
         const assumedBodyWeight = entry?.bodyWeight == null
           ? previousBodyWeight(performances, raceConditions.date!) ?? DEBUT_BODY_WEIGHT[sexAge?.[1] ?? ""] ?? DEBUT_BODY_WEIGHT["牡"]
           : null;
@@ -1408,7 +1371,7 @@ async function getRace(
           age: sexAge ? Number(sexAge[2]) : null, sex: sexAge?.[1] ?? null,
           bodyWeight: entry?.bodyWeight ?? assumedBodyWeight,
           bodyWeightDiff: entry?.bodyWeight == null ? 0 : entry?.bodyWeightChange ?? null,
-          extraRuns: nar.length ? [...overseas, ...nar] : overseas,
+          extraRuns: overseas,
           pedigree: pedigreeModelValues(pedigreeRecords[index] ?? [], surfaceName, raceConditions.distanceMeters,
             raceConditions.going ?? "良", pedigreeOlder[index] ?? []),
           trainRank: TRAIN_RANK[(entry?.horseNumber != null ? training.get(entry.horseNumber)?.rank : null) ?? ""] ?? null,
@@ -1418,7 +1381,7 @@ async function getRace(
           breeder: (results[index] as { profile?: { label: string; value: string }[] | null }).profile?.find((p) => p.label.startsWith("生産者"))?.value ?? null,
         };
         const features = runnerFeatures(ml.store, raceInput, runner);
-        return { jockeyKey, trainerKey, features, runner, horseKey, foreign, estimated: [] as string[], bodyWeightAssumed: assumedBodyWeight !== null, overseasRuns: overseas.length, narRuns: nar.length };
+        return { jockeyKey, trainerKey, features, runner, horseKey, foreign, estimated: [] as string[], bodyWeightAssumed: assumedBodyWeight !== null, overseasRuns: overseas.length };
       });
       // JRA で乗ったことがない外国人騎手：JRA-VAN Ver.World の海外主要G1の成績（runnerFeatures が _jockey_missing を付けた馬だけ）
       await Promise.all(rows.map(async (row, i) => {
@@ -1489,7 +1452,7 @@ async function getRace(
           probability: probs[i], baseProbability: baseProbs[i], pedigreeIncluded: useStack, rank: rank + 1,
           winProbability: winProbs[i], top2Probability: top2Probs[i], baseWinProbability: baseWinProbs[i],
           heavyNote: heavyNotes[i],
-          modelFormDeviation: num(f.form_dev), priorRuns: f.n_prior, overseasRuns: rows[i].overseasRuns, narRuns: rows[i].narRuns,
+          modelFormDeviation: num(f.form_dev), priorRuns: f.n_prior, overseasRuns: rows[i].overseasRuns,
           // 外国馬：学習データの外国馬の走の数（注意の表示）と、日本馬の中央値などで埋めた項目（補足の表の「推定」）
           foreign: rows[i].foreign ? { estimated: rows[i].estimated, trainingRuns: ml.store.foreignTrainingRuns ?? null, values: Object.fromEntries(
             ["elom", "elos", "jockey_n", "jockey_top3", "trainer_n", "trainer_top3", "owner_n_y", "owner_top3_y", "breeder_n_y", "breeder_top3_y"].map((k) => [k, num(f[k])])) } : null,
