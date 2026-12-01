@@ -366,6 +366,55 @@ def overseas_runs(perf: list[dict], venue_map: bool = True) -> list[dict]:
     return out
 
 
+# 地方の交流重賞（2026-12-01）。格 → JRA の同じ格の1着賞金の中央値（アプリの NAR_GRADE と同じ）
+NAR_GRADE = [(r"\((?:JpnIII|GIII|G3)\)", 4100), (r"\((?:JpnII|GII|G2)\)", 5700), (r"\((?:JpnI|GI|G1)\)", 17000)]
+
+
+def is_nar_venue(venue: str) -> bool:
+    return bool(venue) and any(v in venue for v in NAR_VENUES) and not any(v in venue for v in JRA_VENUES)
+
+
+def nar_runs(perf: list[dict]) -> list[dict]:
+    """netkeiba の戦績のうち地方の交流重賞を、features.History.add_race の過去走と同じ形にする（アプリの narRuns と同じ値）.
+    着順・頭数・着差・馬場・距離・斤量・通過はそのまま。タイム指数・能力指数・競馬場（0）・ペース・騎手は不明扱い。地方の一般競走は足さない"""
+    out = []
+    for v in perf:
+        if not is_nar_venue(v.get("開催", "")):
+            continue
+        prize = next((p for pat, p in NAR_GRADE if re.search(pat, v.get("レース名") or "")), None)
+        if prize is None:
+            continue
+        date = (v.get("日付") or "").replace("/", "-")
+        course = re.match(r"^(芝|ダ)(\d+)", v.get("距離") or "")
+        try:
+            field = int(v.get("頭数") or "")
+        except ValueError:
+            field = 0
+        fin = (v.get("着順") or "").strip()
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", date) or not course or field <= 1 or re.match(r"^(取|除)", fin):
+            continue
+        finish = int(fin) if fin.isdigit() and int(fin) > 0 else None
+        try:
+            margin = float((v.get("着差") or "").strip())
+        except ValueError:
+            margin = None
+        td = None if finish is None else 0.0 if finish == 1 else (max(0.0, margin) if margin is not None and math.isfinite(margin) else None)
+        pos = [int(x) for x in (v.get("通過") or "").split("-") if x.isdigit() and int(x) > 0]
+        try:
+            weight = float(v.get("斤量") or "")
+        except ValueError:
+            weight = None
+        out.append({
+            "date": date, "venue": 0, "surface": 0 if course[1] == "芝" else 1, "distance": int(course[2]),
+            "going": OVERSEAS_GOING.get((v.get("馬場") or "")[:1]), "field": field, "finish": finish, "time_diff": td,
+            "pace": None, "pos_first": pos[0] if pos else None, "pos_last": pos[-1] if pos else None, "prize": prize,
+            "weight": weight if weight and weight > 0 else None,
+            "jockey": None, "tidx": None, "trainer": None, "victim": 0, "ab": None, **{k: None for k in features.AGARI_KEYS},
+            "turn": None, "sband": None, "race_id": None, "c_straight": None, "c_elev": None, "form_at": None, "tm5_at": None,
+        })
+    return out
+
+
 def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
     """海外の走がありそうな馬だけ netkeiba の戦績を取る：成績表にその日より前の走がない馬（新馬戦を除く。外国馬など）と、G3 以上のレースの出走馬."""
     known = set()

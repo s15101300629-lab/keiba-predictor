@@ -83,7 +83,7 @@ type Prediction = {
   inputRow?: (number | null)[]; // 人気薄専用の2段目（☆）の入力
   // 各観点（SHAP）。points：AIスコアの点（全観点を足すと AIスコア − 50。app/lib/ml/shapGroups.ts の scorePoints）
   shapGroups?: { group: string; phi: number; points?: number; top: { name: string; phi: number; points?: number; value: number | null }[] }[];
-  rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; training?: { rank: string | null; critic: string | null } | null;
+  rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; narRuns?: number; training?: { rank: string | null; critic: string | null } | null;
   // 外国馬（海外の厩舎）：埋めた項目（estimated）・その値（values）・学習データの外国馬の走の数（2026-11-26）
   foreign?: { estimated: string[]; trainingRuns: number | null; values: Record<string, number | null> } | null;
   heavyNote: {
@@ -678,6 +678,7 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
         </div>
         <span className="ai-detail-score"><small>AIスコア</small><strong>{score === null ? "-" : Math.round(score)}</strong><small>勝率 {probability === null ? "-" : probability.toFixed(1) + "%"}</small></span>
       </div>
+      {(prediction?.narRuns ?? 0) > 0 && <p className="nar-note">地方交流重賞{prediction!.narRuns}走を過去走に追加（効き方は未検証）</p>}
       {/* 各観点のスコア（AIスコアの内訳）の表は 2026-11-25 にやめた（依頼者の指示）。プラス・マイナス評価ポイントは、行を開いたときに /api/shap で計算して出す */}
       {!horse.prediction?.shapGroups && <ShapStatus state={shapState} onRetry={onOpen} />}
       {strong.length > 0 && <section className="ai-points plus">
