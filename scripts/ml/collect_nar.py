@@ -78,9 +78,22 @@ def targets() -> dict[str, str]:
     return out
 
 
+def targets_from_races() -> dict[str, str]:
+    """--from-races（2026-12-02、検証を広げる）：data/nar/races.json の交流重賞の出走馬のうち、成績表（JRA）に名前がある馬."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import features  # noqa: PLC0415
+    names = set()
+    for fp in (ROOT / "data" / "jra-seiseki" / "json").glob("*/*.json"):
+        for r in json.loads(fp.read_text(encoding="utf-8"))["races"]:
+            names.update(features.clean_horse_name(x["horse"]) for x in r["results"])
+    races = json.loads((ROOT / "data" / "nar" / "races.json").read_text(encoding="utf-8"))
+    return {x["horse_id"]: features.clean_horse_name(x["horse"]) for r in races.values() for x in r["runners"]
+            if x.get("horse_id") and features.clean_horse_name(x["horse"]) in names}
+
+
 def main() -> None:
     done = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
-    todo = {k: v for k, v in targets().items() if k not in done}
+    todo = {k: v for k, v in (targets_from_races() if "--from-races" in sys.argv else targets()).items() if k not in done}
     print(f"取る馬: {len(todo)}（済み {len(done)}）", file=sys.stderr, flush=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     for i, (hid, name) in enumerate(todo.items(), 1):

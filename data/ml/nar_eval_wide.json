@@ -1,0 +1,241 @@
+{
+ "note": "交流重賞の走がある馬の、その後の JRA の全平地レース。学習は地方の走なしの表。logloss は合計3にそろえた後。before＝足す前、plain＝今の main（能力指数などは空欄）、enriched＝見積もりあり",
+ "horses": 668,
+ "races": 693,
+ "years": {
+  "2024": {
+   "races": 247,
+   "before": {
+    "target": {
+     "n": 479,
+     "logloss": 0.42948,
+     "auc": 0.7558,
+     "mean_p": 0.2027,
+     "actual": 0.2025
+    },
+    "target_dirt": {
+     "n": 386,
+     "logloss": 0.43523,
+     "auc": 0.7509,
+     "mean_p": 0.2134,
+     "actual": 0.2073
+    },
+    "target_turf": {
+     "n": 93,
+     "logloss": 0.4056,
+     "auc": 0.7717,
+     "mean_p": 0.1585,
+     "actual": 0.1828
+    },
+    "race_logloss": 0.42695,
+    "top3_hit": 0.4426
+   },
+   "plain": {
+    "target": {
+     "n": 479,
+     "logloss": 0.42429,
+     "auc": 0.7656,
+     "mean_p": 0.2099,
+     "actual": 0.2025
+    },
+    "target_dirt": {
+     "n": 386,
+     "logloss": 0.4285,
+     "auc": 0.7645,
+     "mean_p": 0.222,
+     "actual": 0.2073
+    },
+    "target_turf": {
+     "n": 93,
+     "logloss": 0.40682,
+     "auc": 0.7717,
+     "mean_p": 0.1596,
+     "actual": 0.1828
+    },
+    "race_logloss": 0.42616,
+    "top3_hit": 0.4467
+   },
+   "enriched": {
+    "target": {
+     "n": 479,
+     "logloss": 0.42182,
+     "auc": 0.7705,
+     "mean_p": 0.2072,
+     "actual": 0.2025
+    },
+    "target_dirt": {
+     "n": 386,
+     "logloss": 0.42515,
+     "auc": 0.7717,
+     "mean_p": 0.2187,
+     "actual": 0.2073
+    },
+    "target_turf": {
+     "n": 93,
+     "logloss": 0.408,
+     "auc": 0.7701,
+     "mean_p": 0.1594,
+     "actual": 0.1828
+    },
+    "race_logloss": 0.4257,
+    "top3_hit": 0.444
+   }
+  },
+  "2025": {
+   "races": 256,
+   "before": {
+    "target": {
+     "n": 477,
+     "logloss": 0.4153,
+     "auc": 0.7936,
+     "mean_p": 0.2099,
+     "actual": 0.2096
+    },
+    "target_dirt": {
+     "n": 391,
+     "logloss": 0.44002,
+     "auc": 0.7687,
+     "mean_p": 0.2158,
+     "actual": 0.2174
+    },
+    "target_turf": {
+     "n": 86,
+     "logloss": 0.30291,
+     "auc": 0.8967,
+     "mean_p": 0.183,
+     "actual": 0.1744
+    },
+    "race_logloss": 0.42512,
+    "top3_hit": 0.4766
+   },
+   "plain": {
+    "target": {
+     "n": 477,
+     "logloss": 0.41283,
+     "auc": 0.7992,
+     "mean_p": 0.2177,
+     "actual": 0.2096
+    },
+    "target_dirt": {
+     "n": 391,
+     "logloss": 0.43626,
+     "auc": 0.7762,
+     "mean_p": 0.226,
+     "actual": 0.2174
+    },
+    "target_turf": {
+     "n": 86,
+     "logloss": 0.30631,
+     "auc": 0.893,
+     "mean_p": 0.18,
+     "actual": 0.1744
+    },
+    "race_logloss": 0.42459,
+    "top3_hit": 0.4753
+   },
+   "enriched": {
+    "target": {
+     "n": 477,
+     "logloss": 0.41085,
+     "auc": 0.8011,
+     "mean_p": 0.2144,
+     "actual": 0.2096
+    },
+    "target_dirt": {
+     "n": 391,
+     "logloss": 0.43379,
+     "auc": 0.7784,
+     "mean_p": 0.2218,
+     "actual": 0.2174
+    },
+    "target_turf": {
+     "n": 86,
+     "logloss": 0.3065,
+     "auc": 0.8911,
+     "mean_p": 0.1805,
+     "actual": 0.1744
+    },
+    "race_logloss": 0.4239,
+    "top3_hit": 0.4727
+   }
+  },
+  "2026": {
+   "races": 190,
+   "before": {
+    "target": {
+     "n": 363,
+     "logloss": 0.41316,
+     "auc": 0.8052,
+     "mean_p": 0.2235,
+     "actual": 0.2176
+    },
+    "target_dirt": {
+     "n": 303,
+     "logloss": 0.41772,
+     "auc": 0.809,
+     "mean_p": 0.2313,
+     "actual": 0.2244
+    },
+    "target_turf": {
+     "n": 60,
+     "logloss": 0.39017,
+     "auc": 0.7922,
+     "mean_p": 0.1844,
+     "actual": 0.1833
+    },
+    "race_logloss": 0.43082,
+    "top3_hit": 0.4491
+   },
+   "plain": {
+    "target": {
+     "n": 363,
+     "logloss": 0.41303,
+     "auc": 0.809,
+     "mean_p": 0.2329,
+     "actual": 0.2176
+    },
+    "target_dirt": {
+     "n": 303,
+     "logloss": 0.4168,
+     "auc": 0.8166,
+     "mean_p": 0.2417,
+     "actual": 0.2244
+    },
+    "target_turf": {
+     "n": 60,
+     "logloss": 0.394,
+     "auc": 0.7718,
+     "mean_p": 0.1886,
+     "actual": 0.1833
+    },
+    "race_logloss": 0.43079,
+    "top3_hit": 0.4526
+   },
+   "enriched": {
+    "target": {
+     "n": 363,
+     "logloss": 0.41366,
+     "auc": 0.8075,
+     "mean_p": 0.2298,
+     "actual": 0.2176
+    },
+    "target_dirt": {
+     "n": 303,
+     "logloss": 0.41708,
+     "auc": 0.8156,
+     "mean_p": 0.238,
+     "actual": 0.2244
+    },
+    "target_turf": {
+     "n": 60,
+     "logloss": 0.39639,
+     "auc": 0.7662,
+     "mean_p": 0.188,
+     "actual": 0.1833
+    },
+    "race_logloss": 0.43097,
+    "top3_hit": 0.4561
+   }
+  }
+ }
+}
