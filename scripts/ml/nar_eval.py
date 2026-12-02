@@ -94,7 +94,7 @@ def main_wide() -> None:
     for tag in ("plain", "enriched"):
         rows = build(variants[tag], target_races)
         assert [(r["race_id"], r["horse"]) for r in rows] == [(m[1], m[2]) for m in meta]
-        Xs[tag] = np.array([[r[f] for f in features.FEATURES] for r in rows], dtype=np.float64)
+        Xs[tag] = np.array([[r[f] for f in features.FEATURES[:X0.shape[1]]] for r in rows], dtype=np.float64)  # 表（nar_base.npz）と同じ列（2026-12-02 に足した RL_FEATURES は最後なので外れる）
         del rows
         print("作った", tag, file=sys.stderr, flush=True)
     year = np.array([m[0][:4] for m in meta])
