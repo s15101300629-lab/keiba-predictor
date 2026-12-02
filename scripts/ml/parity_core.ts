@@ -5,7 +5,7 @@ import { treeShap } from "../../app/lib/ml/shap.ts";
 
 export type Row = { race_id: string; date: string; horse: string; foreign?: boolean; extra?: Store["horses"][string]; shap?: number[]; owner?: string | null; breeder?: string | null; sire_id?: string | null; bms_id?: string | null; turn?: number | null; sband?: number | null; jockey: string | null; trainer: string | null; features: Record<string, number | null>; pred: number };
 export type Mismatch = { race_id: string; horse: string; name: string; python: number | null; ts: number };
-export type ParityResult = { rows: number; failures: number; worstFeature: number; worstPred: number; worstShap: number; mismatches: Mismatch[] };
+export type ParityResult = { rows: number; failures: number; worstFeature: number; worstPred: number; worstShap: number; mismatches: Mismatch[]; skippedOld: string[] };
 
 const num = (v: number | null) => (v === null ? null : v);
 // ratingsFromStore：store のレーティングをそのまま使う（その日が store の最終日より後のとき。外国馬のレーティングの初めの値も確かめる）
@@ -15,6 +15,7 @@ let worstPred = 0;
 let worstShap = 0;
 let failures = 0;
 const mismatches: Mismatch[] = [];
+const skippedOld: string[] = [];
 const byRace = new Map<string, Row[]>();
 for (const row of rows) byRace.set(row.race_id, [...(byRace.get(row.race_id) ?? []), row]);
 for (const raceRows of byRace.values()) {
@@ -60,8 +61,15 @@ for (const raceRows of byRace.values()) {
   addOpponentFeatures(raceStore, race, computed, keys);
   fillForeignLevel(computed, runners);
   addSimilarCondFeatures(raceStore, race, computed, keys);
+  // 前走が store の範囲（最終日の 1,100日前）より古い馬（何年も休んでいた馬）は、前走の相手が store に入っていないので、
+  // 前走レベル（lv_*）はアプリでも計算できない（2026-12-02 に見つかった、前からある限界）。その馬は lv_* と予測・SHAP を比べない
+  const oldLimit = new Date(Date.parse(store.lastDate) - 1100 * 86400000).toISOString().slice(0, 10);
   raceRows.forEach((row, i) => {
+    const prior = (raceStore.horses[keys[i]] ?? []).filter((r) => r[0] < row.date);
+    const oldPrev = prior.length > 0 && prior[prior.length - 1][0] < oldLimit;
+    if (oldPrev) { skippedOld.push(`${row.race_id} ${row.horse}`); if (!quiet) console.log(`skip lv_*: ${row.race_id} ${row.horse}（前走 ${prior[prior.length - 1][0]}）`); }
     for (const name of model.features) {
+      if (oldPrev && name.startsWith("lv_")) continue;
       const expected = row.features[name];
       const actual = computed[i][name];
       const same = expected === null ? Number.isNaN(actual) : Math.abs(actual - expected) <= 1e-9;
@@ -78,6 +86,7 @@ for (const raceRows of byRace.values()) {
         if (Math.abs(predictProbability(model, swapped) - row.pred) > 1e-9) console.log(`split ${row.horse} ${name} py=${base[name]} ts=${computed[i][name]}`);
       }
     }
+    if (oldPrev) return;
     worstPred = Math.max(worstPred, dp);
     if (row.shap) { // SHAP（TreeSHAP）も Python（LightGBM の pred_contrib）と比べる
       const phi = treeShap(model, computed[i]);
@@ -85,5 +94,5 @@ for (const raceRows of byRace.values()) {
     }
   });
 }
-return { rows: rows.length, failures, worstFeature, worstPred, worstShap, mismatches };
+return { rows: rows.length, failures, worstFeature, worstPred, worstShap, mismatches, skippedOld };
 }
