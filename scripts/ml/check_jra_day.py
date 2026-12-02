@@ -434,6 +434,34 @@ def nar_runs(perf: list[dict], horse_id: str | None = None) -> list[dict]:
     return out
 
 
+def update_nar_races(perfs: dict[str, list[dict]]) -> None:
+    """取った戦績に、data/nar/races.json にない交流重賞があれば netkeiba のレース結果を取り、見積もり（nar_enrich.py）を作り直す
+    （2026-12-02。アプリ・答え合わせが読む data/nar/runs.json を新しい交流重賞に広げる）. NAR_UPDATE=0 で取らない"""
+    if os.environ.get("NAR_UPDATE", "1") == "0":
+        return
+    global _NAR_ENRICH
+    import collect_nar_races  # noqa: PLC0415
+    path = Path(__file__).resolve().parents[2] / "data" / "nar" / "races.json"
+    done = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    new = sorted({rid for rows in perfs.values() for row in rows if (rid := collect_nar_races.race_id(row)) and rid not in done})
+    if not new:
+        return
+    print(f"新しい交流重賞のレース結果を取る: {len(new)}", file=sys.stderr, flush=True)
+    for rid in new:
+        try:
+            res = requests.get(f"https://db.netkeiba.com/race/{rid}/", headers={"User-Agent": "data-collector/1.0"}, timeout=30)
+        except requests.RequestException:
+            res = None
+        time.sleep(collect_nar_races.WAIT)
+        r = collect_nar_races.parse(res.content.decode("utf-8", "replace")) if res is not None and res.ok else None
+        if r and r["runners"]:
+            done[rid] = {"date": f"{rid[:4]}-{rid[6:8]}-{rid[8:10]}", **r}
+    path.write_text(json.dumps(done, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    import nar_enrich  # noqa: PLC0415
+    nar_enrich.main()
+    _NAR_ENRICH = None
+
+
 def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
     """その日の出走馬（新馬戦を除く）の netkeiba の戦績を取り、海外の走と地方の交流重賞（nar_runs）を足す.
     アプリ（route.ts）は全出走馬の戦績から足すので、それにそろえる（2026-12-01、依頼者の指示。それまでは G3 以上のレースの出走馬と
@@ -441,6 +469,7 @@ def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
     out: dict[str, list[dict]] = {}
     perf_cache: dict[str, list[dict]] = {}
     n_nar = m_nar = 0
+    targets = []
     for day in days:
         for r in day["races"]:
             if r["surface"] not in ("芝", "ダート"):
@@ -453,16 +482,19 @@ def overseas_runs_for(days: list[dict], date: str) -> dict[str, list[dict]]:
                     continue
                 if h["horse_id"] not in perf_cache:
                     perf_cache[h["horse_id"]] = netkeiba_performances(h["horse_id"])
-                perf = perf_cache[h["horse_id"]]
-                # 見積もり（overseas.py。racedb の1着賞金・着差、主要国以外は格を1つ下げる、能力指数・タイム指数の式）
-                runs = [overseas.improve(r, r["ov_venue"], r["ov_name"], h["horse_id"], h.get("sex")) for r in overseas_runs(perf)]
-                # 地方の交流重賞（2026-12-01、アプリの narRuns と同じ。取った戦績から足す）
-                nar = nar_runs(perf, h["horse_id"])
-                if nar:
-                    n_nar += 1
-                    m_nar += len(nar)
-                if runs or nar:
-                    out[h["horse"]] = runs + nar
+                targets.append((r, h))
+    update_nar_races(perf_cache)
+    for r, h in targets:
+        perf = perf_cache[h["horse_id"]]
+        # 見積もり（overseas.py。racedb の1着賞金・着差、主要国以外は格を1つ下げる、能力指数・タイム指数の式）
+        runs = [overseas.improve(r, r["ov_venue"], r["ov_name"], h["horse_id"], h.get("sex")) for r in overseas_runs(perf)]
+        # 地方の交流重賞（2026-12-01、アプリの narRuns と同じ。取った戦績から足す）
+        nar = nar_runs(perf, h["horse_id"])
+        if nar:
+            n_nar += 1
+            m_nar += len(nar)
+        if runs or nar:
+            out[h["horse"]] = runs + nar
     print(f"海外・地方の交流重賞の走を足した馬: {len(out)} 頭（{sum(len(v) for v in out.values())} 走、うち地方 {n_nar} 頭・{m_nar} 走）。戦績を取った馬 {len(perf_cache)} 頭", file=sys.stderr, flush=True)
     return out
 
