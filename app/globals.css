@@ -548,6 +548,10 @@ footer span { letter-spacing:0; }
 .ai-points.minus { background: #1d2430; }
 .ai-points h4 { margin: 0; font-size: 14px; }
 .ai-points p { margin: 2px 0 8px; color: var(--muted); font-size: 10px; }
+.ai-breakdown { margin: 8px 0; }
+.ai-breakdown h4 { margin: 0; font-size: 14px; }
+.ai-breakdown > p { margin: 2px 0 4px; color: var(--muted); font-size: 10px; }
+.ai-ranks .rank-bar b.dev-num small { white-space: nowrap; }
 .ai-points div { display: flex; flex-wrap: wrap; gap: 6px; }
 .ai-points .big-chips > details > summary > span { padding: 5px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
 .ai-ranks h4 { margin: 14px 0 4px; font-size: 14px; color: var(--text-sub); }
