@@ -5,7 +5,7 @@ name: 比較を同時に回す（作業ブランチ用）
 # 結果（data/ml の変わったファイル）を作業ブランチに commit する。.github/ml-matrix.txt を変えて push すると起動する
 on:
   push:
-    branches: [claude/overseas-horse-rating-fix-c1iuvv, claude/dazzling-sagan-cqb556]
+    branches: [claude/overseas-horse-rating-fix-c1iuvv, claude/dazzling-sagan-cqb556, claude/risky-favorites-dual-marks-d3rlgn]
     paths: [.github/ml-matrix.txt]
   workflow_dispatch:
 
@@ -65,6 +65,9 @@ jobs:
         uses: ./.github/actions/dataset
       - name: Run
         working-directory: scripts/ml
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: bash -c "${{ matrix.task }}" < /dev/null
       - name: Commit
         if: always()

@@ -1,4 +1,5 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-11-29：☆を入れた組み合わせの比較（2024〜2026年、確定の払戻）
-python star_combos.py
+# 2026-12-02：危ない人気馬の判定と印の2通り（2024〜2026年、確定の払戻）・発走前のオッズの件数
+python risky_favorites.py
+python odds_snapshot_count.py
