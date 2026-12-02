@@ -2,7 +2,7 @@
 // 観点の順位＝出走馬の中で、その観点がAIスコアを押し上げた量の順。モデルに入っていない観点は出さない。
 
 export const SHAP_GROUPS = [
-  "補正タイム指数", "レーティング", "タイム指数", "出走レースレベル", "上がり・ラップタイプ", "脚質", "ポジション", "調子", "レース間隔", "前走距離",
+  "タイム指数", "レーティング", "出走レースレベル", "上がり", "脚質", "ポジション", "調子", "レース間隔", "前走距離",
   "条件適性", "枠順", "騎手", "調教師", "馬主・生産者", "血統", "調教", "馬体・斤量・年齢", "前走からの変化", "レース条件",
 ] as const;
 export type ShapGroup = (typeof SHAP_GROUPS)[number];
@@ -23,28 +23,30 @@ const EXACT: Record<string, ShapGroup> = {
 };
 const PREFIX: [string, ShapGroup][] = [
   ["c4_", "ポジション"], ["elom", "レーティング"], ["elos", "レーティング"],
-  ["cond_ab", "補正タイム指数"], ["fit_", "条件適性"], ["surface_", "条件適性"], ["dist_", "条件適性"], ["venue_", "条件適性"], ["wet_", "条件適性"],
-  ["sim_", "条件適性"], ["band_", "条件適性"], ["sc_ab", "補正タイム指数"], ["sc_strong_ab", "補正タイム指数"], ["sc_fin", "条件適性"], ["sc_", "条件適性"], ["scp_ab", "補正タイム指数"], ["scp_", "条件適性"],
-  ["ab_", "補正タイム指数"], ["tidx_", "タイム指数"], ["rel_tidx", "タイム指数"], ["rank_tidx", "タイム指数"],
-  ["ag_", "上がり・ラップタイプ"], ["early_gap", "上がり・ラップタイプ"], ["fade_", "上がり・ラップタイプ"],
+  ["cond_ab", "タイム指数"], ["fit_", "条件適性"], ["surface_", "条件適性"], ["dist_", "条件適性"], ["venue_", "条件適性"], ["wet_", "条件適性"],
+  ["sim_", "条件適性"], ["band_", "条件適性"], ["sc_ab", "タイム指数"], ["sc_strong_ab", "タイム指数"], ["sc_fin", "条件適性"], ["sc_", "条件適性"], ["scp_ab", "タイム指数"], ["scp_", "条件適性"],
+  ["ab_", "タイム指数"], ["tidx_", "タイム指数"], ["rel_tidx", "タイム指数"], ["rank_tidx", "タイム指数"],
+  ["ag_", "上がり"], ["early_gap", "上がり"], ["fade_", "上がり"],
   ["form_", "調子"], ["last1_", "調子"], ["g_", "調子"],
   ["pos_", "脚質"], ["nige_", "脚質"], ["senko_", "脚質"], ["hp_", "脚質"], ["sp_", "脚質"], ["field_", "脚質"], ["pace_", "脚質"],
   ["prize_ratio", "出走レースレベル"], ["rel_prize", "出走レースレベル"], ["rank_prize", "出走レースレベル"], ["lv_", "出走レースレベル"], ["h2h_", "出走レースレベル"], ["rl_", "出走レースレベル"],
-  ["jockey_", "騎手"], ["trainer_", "調教師"], ["owner_", "馬主・生産者"], ["breeder_", "馬主・生産者"], ["ped_", "血統"], ["pb_", "血統"], ["train_rank", "調教"], ["abd_", "補正タイム指数"], ["abn_", "補正タイム指数"],
+  ["jockey_", "騎手"], ["trainer_", "調教師"], ["owner_", "馬主・生産者"], ["breeder_", "馬主・生産者"], ["ped_", "血統"], ["pb_", "血統"], ["train_rank", "調教"], ["abd_", "タイム指数"], ["abn_", "タイム指数"],
   // 2026-11-29：騎手のコース実績（3年）・系統×コース。乗り替わりの向き（jc_）・馬場（baba_・course_letter）はどの観点にも入っていなかったので足した
   ["jk3_", "騎手"], ["jc_", "騎手"], ["bff_", "血統"], ["baba_", "レース条件"], ["course_letter", "レース条件"],
 ];
 
 /**
  * 画面の大きなまとまり（2026-11-29、依頼者の指示）。モデル・SHAP・点の計算は細かい観点（SHAP_GROUPS）のまま。
- * まとまりの点＝中の細かい観点の点の合計（点は足し算なので、全部のまとまりの「50との差」を足すと AIスコアの「50との差」−レース条件の分）。
+ * まとまりの点＝中の細かい観点の点の合計（点は足し算なので、全部のまとまりの「50との差」を足すと AIスコアの「50との差」−レース条件・レーティングの分）。
  * 強さ系の項目どうしで効き目を分け合っていて、細かい観点ごとの点がわかりにくいため、画面では大きなまとまりで見せる。
  */
 // 2026-11-29 に名前を変えた（依頼者）：強さ→能力指数、今回の条件との相性→レース相性、血統・騎手は外に出して1つずつ。中の「能力指数」は「補正タイム指数」に
 export const BIG_GROUPS = ["能力指数", "レース相性", "血統", "騎手", "状態", "人"] as const;
 export type BigGroup = (typeof BIG_GROUPS)[number];
 export const BIG_GROUP_OF: Record<ShapGroup, BigGroup | null> = {
-  調子: "能力指数", 補正タイム指数: "能力指数", レーティング: "能力指数", タイム指数: "能力指数", 出走レースレベル: "能力指数", "上がり・ラップタイプ": "能力指数",
+  // 2026-12-02（依頼者）：補正前のタイム指数は表示しない（補正タイム指数に合わせ、名前を「タイム指数」に）。レーティングは画面から外す（モデルには入っている）
+  調子: "能力指数", タイム指数: "能力指数", 出走レースレベル: "能力指数", 上がり: "能力指数",
+  レーティング: null,
   条件適性: "レース相性", 脚質: "レース相性", ポジション: "レース相性", 枠順: "レース相性",
   血統: "血統",
   騎手: "騎手",
@@ -56,7 +58,7 @@ export const BIG_GROUP_OF: Record<ShapGroup, BigGroup | null> = {
 export const subGroupsOf = (big: BigGroup): ShapGroup[] => SHAP_GROUPS.filter((g) => BIG_GROUP_OF[g] === big);
 
 /** 馬ごとの観点として出さない（出走馬の全員で同じ値の項目。寄与の差は他の項目との組み合わせから出るだけで、馬の良し悪しを表さない） */
-export const HIDDEN_GROUPS: readonly string[] = ["レース条件"];
+export const HIDDEN_GROUPS: readonly string[] = ["レース条件", "レーティング"];
 
 export function shapGroupOf(feature: string): ShapGroup | null {
   if (EXACT[feature]) return EXACT[feature];
@@ -69,10 +71,10 @@ const LABELS: Record<string, string> = {
   jk3_venue_n: "騎手の同じ競馬場の騎乗数（3年）", jk3_venue_top3: "騎手の同じ競馬場の3着内率（3年）", jk3_venue_aff: "騎手の同じ競馬場の得意さ（3年）",
   bff_f_str: "父系（父の父）の強さ", bff_f_course_aff: "父系のこのコースの得意さ", bff_f_venue_aff: "父系のこの競馬場の得意さ", bff_f_course_n: "父系のこのコースの走数",
   bff_mf_str: "母父系（母父の父）の強さ", bff_mf_course_aff: "母父系のこのコースの得意さ", bff_mf_venue_aff: "母父系のこの競馬場の得意さ",
-  ab_wmean: "能力指数（近走の直近加重平均）", ab_best: "能力指数（近走の最高）", ab_last: "能力指数（前走）", ab_trend: "能力指数の傾き",
-  ab_wmean_rank: "能力指数の出走馬の中の順位", ab_wmean_dmax: "能力指数の、出走馬の最高との差", ab_wmean_dmean: "能力指数の、出走馬の平均との差",
-  ab_wmean_d3: "能力指数の、3番手との差", ab_wmean_dtop3: "能力指数の、上位3頭との差", ab_best_dmax: "最高の能力指数の、出走馬の最高との差",
-  tidx_mean5: "タイム指数（近5走平均）", tidx_best5: "タイム指数（近5走最高）", tidx_last1: "タイム指数（前走）",
+  ab_wmean: "タイム指数（近走の直近加重平均）", ab_best: "タイム指数（近走の最高）", ab_last: "タイム指数（前走）", ab_trend: "タイム指数の傾き",
+  ab_wmean_rank: "タイム指数の出走馬の中の順位", ab_wmean_dmax: "タイム指数の、出走馬の最高との差", ab_wmean_dmean: "タイム指数の、出走馬の平均との差",
+  ab_wmean_d3: "タイム指数の、3番手との差", ab_wmean_dtop3: "タイム指数の、上位3頭との差", ab_best_dmax: "最高のタイム指数の、出走馬の最高との差",
+  tidx_mean5: "補正前のタイム指数（近5走平均）", tidx_best5: "補正前のタイム指数（近5走最高）", tidx_last1: "補正前のタイム指数（前走）",
   ag_dev_wmean: "推定上がりの速さ（直近加重平均）", ag_dev_best: "推定上がりの速さ（最高）", ag_rank_wmean: "推定上がりの順位",
   form_dev: "調子偏差値", form_raw: "調子（近5走）", form_finish_mean: "近5走の着順", form_time_mean: "近5走の勝ち馬との差",
   last1_finish_c: "前走の着順", last1_time_c: "前走の勝ち馬との差", n_prior: "過去の出走数", days_since_last: "前走からの間隔",
@@ -82,13 +84,13 @@ const LABELS: Record<string, string> = {
   pos_first_mean: "最初のコーナーの位置", pos_last_mean: "最後のコーナーの位置", nige_rate: "逃げた割合", senko_rate: "先行した割合",
   rel_pos_rank: "出走馬の中の位置取りの順位", field_front_ratio: "先行馬の割合",
   prize_ratio_last: "クラスの上下（前走比）", prize_ratio_mean5: "クラスの上下（近5走比）", rel_prize_ratio_mean5: "クラスの、出走馬平均との差",
-  lv_field_form: "前走の相手の調子", lv_field_tidx: "前走の相手のタイム指数", h2h_ahead: "今回の相手への先着率",
+  lv_field_form: "前走の相手の調子", lv_field_tidx: "前走の相手の補正前のタイム指数", h2h_ahead: "今回の相手への先着率",
   jockey_top3: "騎手の今年の3着内率", jockey_venue_top3: "騎手の同じ競馬場の3着内率", jockey_course_top3: "騎手の同じコースの3着内率", jockey_top3_py: "騎手の前年の3着内率",
   trainer_top3: "調教師の今年の3着内率", trainer_venue_top3: "調教師の同じ競馬場の3着内率", trainer_top3_py: "調教師の前年の3着内率",
   owner_top3_y: "馬主の今年の3着内率", owner_top3_py: "馬主の前年の3着内率", breeder_top3_y: "生産者の今年の3着内率", breeder_top3_py: "生産者の前年の3着内率",
-  abd_w: "能力指数（今回の距離に近い走ほど重く見た平均）", abd_w_rank: "距離で重み付けした能力指数の順位", abd_w_dmax: "距離で重み付けした能力指数の、出走馬の最高との差",
-  abd_w_d3: "距離で重み付けした能力指数の、3番手との差", abn_w: "能力指数（今回の距離 ±400m の走の平均）", abn_w_rank: "近い距離の能力指数の順位",
-  abn_w_dmax: "近い距離の能力指数の、出走馬の最高との差", abn_w_d3: "近い距離の能力指数の、3番手との差",
+  abd_w: "タイム指数（今回の距離に近い走ほど重く見た平均）", abd_w_rank: "距離で重み付けしたタイム指数の順位", abd_w_dmax: "距離で重み付けしたタイム指数の、出走馬の最高との差",
+  abd_w_d3: "距離で重み付けしたタイム指数の、3番手との差", abn_w: "タイム指数（今回の距離 ±400m の走の平均）", abn_w_rank: "近い距離のタイム指数の順位",
+  abn_w_dmax: "近い距離のタイム指数の、出走馬の最高との差", abn_w_d3: "近い距離のタイム指数の、3番手との差",
   pb_band_top3: "血統の今回の芝ダ×距離での3着内率", pb_going_top3: "血統の今回の芝ダ×馬場での3着内率", pb_win: "血統の今回の芝ダでの勝率",
   pb_recent_top3: "血統の直近3年の3着内率", pb_f_band_top3: "父の今回の芝ダ×距離での3着内率",
   ped_top3: "血統の今回の芝ダでの3着内率", ped_dist: "血統の距離の得意さ", ped_heavy: "血統の道悪倍率", ped_wet: "血統の稍重〜不良の倍率",
@@ -102,10 +104,10 @@ const LABELS: Record<string, string> = {
   pace_hi_n: "ハイペースの走数", pace_sl_n: "スローペースの走数", lv_after_n: "前走の相手のその後の出走数", sim_straight_n: "直線の長さが近いコースの出走数",
   band_straight_n: "直線が同じ区分のコースの出走数", band_straight_top3: "直線が同じ区分のコースの3着内率", band_elev_n: "高低差が同じ区分のコースの出走数",
   band_elev_top3: "高低差が同じ区分のコースの3着内率", band_both_n: "直線・高低差が同じ区分のコースの出走数", sc_n: "似た条件の出走数", scp_n: "似た条件（ペースまで）の出走数",
-  ab_std: "能力指数のばらつき", ab_n: "能力指数のある走の数", ab_wmean_z: "能力指数の出走馬の中の偏差", ab_wmean_fstd: "出走馬の能力指数のばらつき",
-  ab_best_rank: "最高の能力指数の順位", ab_best_z: "最高の能力指数の偏差", ab_best_dmean: "最高の能力指数の、出走馬の平均との差",
-  ab_wmean_top3_gap: "上位3頭の抜け具合", ab_wmean_close: "能力指数の近い馬の数",
-  rel_tidx_mean5: "タイム指数の、出走馬平均との差", rank_tidx_mean5: "タイム指数の順位", rel_tidx_best5: "最高タイム指数の、出走馬平均との差", rank_tidx_best5: "最高タイム指数の順位",
+  ab_std: "タイム指数のばらつき", ab_n: "タイム指数のある走の数", ab_wmean_z: "タイム指数の出走馬の中の偏差", ab_wmean_fstd: "出走馬のタイム指数のばらつき",
+  ab_best_rank: "最高のタイム指数の順位", ab_best_z: "最高のタイム指数の偏差", ab_best_dmean: "最高のタイム指数の、出走馬の平均との差",
+  ab_wmean_top3_gap: "上位3頭の抜け具合", ab_wmean_close: "タイム指数の近い馬の数",
+  rel_tidx_mean5: "補正前のタイム指数の、出走馬平均との差", rank_tidx_mean5: "補正前のタイム指数の順位", rel_tidx_best5: "補正前の最高タイム指数の、出走馬平均との差", rank_tidx_best5: "補正前の最高タイム指数の順位",
   ag_rank_best: "推定上がりの最高の順位", early_gap_wmean: "600m地点の差", early_gap_best: "600m地点の差（最高）", fade_wmean: "先頭のラップとの差", fade_best: "先頭のラップとの差（最高）",
   ag_dev_wmean_rank: "推定上がりの出走馬の中の順位", ag_dev_wmean_z: "推定上がりの偏差", ag_dev_wmean_dmean: "推定上がりの、出走馬平均との差", ag_dev_wmean_dmax: "推定上がりの、最高との差", ag_dev_wmean_fstd: "出走馬の推定上がりのばらつき",
   g_last2: "直近2走の伸び", g_m3_m10: "近3走と近10走の差", g_last_best: "前走と最高の差", g_up_streak: "連続で良くなった数", g_layoff: "休み明けの変化",
@@ -113,8 +115,8 @@ const LABELS: Record<string, string> = {
   cond_ab_d3: "今回の条件での能力の、3番手との差", cond_ab_dtop3: "今回の条件での能力の、上位3頭との差", cond_ab_top3_gap: "今回の条件での上位3頭の抜け具合", cond_ab_close: "今回の条件で能力の近い馬の数",
   surface_n: "同じ芝ダの出走数", dist_n: "近い距離の出走数", venue_n: "同じ競馬場の出走数", wet_n: "稍重以上の出走数",
   sim_straight_top3: "直線の長さが近いコースの3着内率", band_both_top3: "直線・高低差が同じ区分のコースの3着内率",
-  sc_top3: "似た条件（距離・馬場・ペース）の3着内率", sc_ab_best: "似た条件での最高の能力指数", sc_ab_mean: "似た条件での能力指数の平均", sc_fin_best: "似た条件での最高の着順", sc_strong: "似た条件で強い相手と走った数", sc_strong_ab: "似た条件で強い相手と走ったときの能力指数",
-  scp_top3: "似た条件（ペースまで）の3着内率", scp_ab_best: "似た条件（ペースまで）での最高の能力指数",
+  sc_top3: "似た条件（距離・馬場・ペース）の3着内率", sc_ab_best: "似た条件での最高のタイム指数", sc_ab_mean: "似た条件でのタイム指数の平均", sc_fin_best: "似た条件での最高の着順", sc_strong: "似た条件で強い相手と走った数", sc_strong_ab: "似た条件で強い相手と走ったときのタイム指数",
+  scp_top3: "似た条件（ペースまで）の3着内率", scp_ab_best: "似た条件（ペースまで）での最高のタイム指数",
   hp_top3: "ハイペースでの3着内率", sp_top3: "スローペースでの3着内率", pace_hi: "ハイペースでの能力の差", pace_sl: "スローペースでの能力の差", pos_std: "位置取りのばらつき",
   field_nige_cands: "出走馬の逃げ候補の数", field_front: "出走馬の先行馬の数",
   rank_prize_ratio_mean5: "クラスの順位", field_form_mean: "出走馬全体の調子", lv_after_top3: "前走の相手のその後の3着内率", lv_beaten_form: "前走で先着した相手の調子", lv_lost_form: "前走で先着された相手の調子",
