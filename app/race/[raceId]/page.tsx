@@ -136,8 +136,11 @@ type CategoryRank = { label: string; rank: number | null; total: number; detail:
   dev?: number; // 観点の偏差値（出走馬の中で、その観点の点を平均50・標準偏差10に直したもの）
   sub?: CategoryRank[] }; // sub：大きなまとまり（能力指数・レース相性など）の中の細かい観点
 
-// 型の名前は脚質だけ出す。ラップタイプは、200m ごとの個別のラップがないと加速型と持続型を分けられないので名前は出さず、
-// 観点の中身に終いの加速の数字だけ出す（依頼者の判断、2026-11-22）
+// 型の名前は脚質だけ出す。ラップタイプは、200m ごとの個別のラップがないと加速型と持続型を分けられないので名前は出さず、終いの加速の数字だけ出す（依頼者の判断、2026-11-22）。
+// 2026-12-02（依頼者）：ラップタイプはモデルの入力ではないので観点（点）から外し、馬の行を開いたところに参考情報として出す（lapTypeText）
+const lapTypeText = (p: Prediction | null | undefined) => p?.lapType
+  ? `近${p.lapType.runs}走の上がり3F は、それより前より 200m あたり ${Math.abs(p.lapType.accel).toFixed(2)}秒${p.lapType.accel >= 0 ? "速い" : "遅い"}（最後のコーナーは平均で前から${Math.round(p.lapType.last4 * 100)}%の位置。netkeiba の上り）`
+  : null;
 const typeOf = (group: string, p: Prediction) => (group === "脚質" ? p.pace?.style ?? null : null);
 
 const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -678,6 +681,7 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
         </div>
         <span className="ai-detail-score"><small>AIスコア</small><strong>{score === null ? "-" : Math.round(score)}</strong><small>勝率 {probability === null ? "-" : probability.toFixed(1) + "%"}</small></span>
       </div>
+      {lapTypeText(prediction) && <p className="nar-note">ラップタイプ（参考・点なし）：{lapTypeText(prediction)}</p>}
       {(prediction?.narRuns ?? 0) > 0 && <p className="nar-note">地方交流重賞{prediction!.narRuns}走を過去走に追加（効き方は未検証）</p>}
       {/* 各観点のスコア（AIスコアの内訳）の表は 2026-11-25 にやめた（依頼者の指示）。プラス・マイナス評価ポイントは、行を開いたときに /api/shap で計算して出す */}
       {!horse.prediction?.shapGroups && <ShapStatus state={shapState} onRetry={onOpen} />}
@@ -733,7 +737,7 @@ function ShapStatus({ state, onRetry }: { state: ShapState; onRetry: () => void 
   return <p className="missing-note"><span className="loading-spinner" aria-hidden="true" /> 評価ポイントを計算中…（出走馬全部を比べるので、最初の1回だけ1秒ほどかかる）</p>;
 }
 
-/** 観点別：観点を選ぶと、全馬をその観点の偏差値のバーで並べる（偏差値の高い順）。脚質・ラップタイプは型の名前も出す. */
+/** 観点別：観点を選ぶと、全馬をその観点の偏差値のバーで並べる（偏差値の高い順）。脚質は型の名前も出す. */
 function FactorView({ horses, categoryRanks, factor, onFactor, shapState, onRetry }: {
   horses: Horse[]; categoryRanks: Map<string, CategoryRank[]>; factor: string; onFactor: (f: string) => void;
   shapState: ShapState; onRetry: () => void;
@@ -761,7 +765,7 @@ function FactorView({ horses, categoryRanks, factor, onFactor, shapState, onRetr
       </li>)}
     </ul>
     <p className="ai-ranks-note">大きい数字＝その観点の偏差値（出走馬の中で平均50）。小さい数字＝AIスコアへの影響の点（全部のまとまりとレース条件の分を足すと AIスコアの「50との差」）。偏差値は観点ごとに広げているので、観点どうしの重さは影響の点で比べる。高い順。押すと中の細かい観点、さらに押すと主な項目が出る。
-      上がり・ラップタイプの中身には、近5走の本物の上がり3F（netkeiba）から見た終いの加速の度合いを出す。</p>
+      レーティングはモデルには入っているが、観点としては出さない。ラップタイプは点のない参考情報として、馬の行を開いたところに出す。</p>
   </section>;
 }
 
@@ -1041,9 +1045,8 @@ export default function RaceDetailPage() {
     const base = buildCategoryRanks(horses, factorScores, conditions?.distanceMeters ?? null, conditions?.venue ?? null);
     const oldDetail = (horseId: string, label: string) => base.get(horseId)?.find((c) => c.label === label && c.detail !== NO_DATA)?.detail ?? null;
     const abilityText: Record<string, (p: Prediction) => string | null> = {
-      補正タイム指数: (p) => p.ability?.ab != null ? "近走（同じ芝ダ）の能力指数の直近加重平均 " + (p.ability.ab >= 0 ? "+" : "") + p.ability.ab.toFixed(2) + "（その日の馬場差・斤量を補正したタイム指数。1000mあたりの秒）" : null,
-      "上がり・ラップタイプ": (p) => [p.ability?.agari != null ? "近走の推定上がり3F が、そのレースの平均より " + Math.abs(p.ability.agari).toFixed(2) + "秒" + (p.ability.agari >= 0 ? "速い" : "遅い") + "（直近加重平均。成績表の隊列から推定）" : null,
-        p.lapType ? `終いの加速：近${p.lapType.runs}走の上がり3F は、それより前より 200m あたり ${Math.abs(p.lapType.accel).toFixed(2)}秒${p.lapType.accel >= 0 ? "速い" : "遅い"}（最後のコーナーは平均で前から${Math.round(p.lapType.last4 * 100)}%の位置。netkeiba の上り）` : null].filter(Boolean).join(" / ") || null,
+      タイム指数: (p) => p.ability?.ab != null ? "近走（同じ芝ダ）のタイム指数の直近加重平均 " + (p.ability.ab >= 0 ? "+" : "") + p.ability.ab.toFixed(2) + "（その日の馬場差・斤量を補正したタイム指数。1000mあたりの秒）" : null,
+      上がり: (p) => p.ability?.agari != null ? "近走の推定上がり3F が、そのレースの平均より " + Math.abs(p.ability.agari).toFixed(2) + "秒" + (p.ability.agari >= 0 ? "速い" : "遅い") + "（直近加重平均。成績表の隊列から推定）" : null,
       条件適性: (p) => p.ability?.cond != null ? "能力指数に、今回の距離・競馬場・馬場での得意不得意を足した値 " + (p.ability.cond >= 0 ? "+" : "") + p.ability.cond.toFixed(2) : null,
     };
     const OLD: Record<string, string> = { 騎手: "騎手", 調子: "調子", 血統: "血統" };
