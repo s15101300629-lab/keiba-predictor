@@ -1,4 +1,9 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-02：出走レースレベル。2年良くなった Aw・Bw・C をまとめた形（依頼者の指示。結果は目安）
-python compare_race_level.py Aw+Bw+C
+# 2026-12-02：能力指数の「2番手との差」（依頼者の指示）。3着以内・連対・勝ち
+python compare_d2.py 今 top3
+python compare_d2.py d2 top3
+python compare_d2.py 今 top2
+python compare_d2.py d2 top2
+python compare_d2.py 今 win
+python compare_d2.py d2 win
