@@ -1,5 +1,9 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-03：人気薄の検証を今のモデル（239項目）で出し直す（依頼者の指示）
-python longshot_eval.py
-python longshot10_eval.py
+# 2026-12-03：古いままだった結果を今のモデル（239項目）で出し直す（依頼者の判断）
+python drift.py build
+python backtest_mark_bets.py
+python backtest_bets2.py
+python star_combos.py
+python backtest_years.py
+python diagnose.py
