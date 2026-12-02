@@ -1,4 +1,5 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-02：展開から見た脚質の有利さ（依頼者の指示、案2）。基準は d2/今_top3.json（同じ評価）
-python compare_tenkai.py tk
+# 2026-12-03：人気薄の検証を今のモデル（239項目）で出し直す（依頼者の指示）
+python longshot_eval.py
+python longshot10_eval.py
