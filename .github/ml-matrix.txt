@@ -1,9 +1,6 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-02：能力指数の「2番手との差」（依頼者の指示）。3着以内・連対・勝ち
-python compare_d2.py 今 top3
-python compare_d2.py d2 top3
-python compare_d2.py 今 top2
-python compare_d2.py d2 top2
-python compare_d2.py 今 win
-python compare_d2.py d2 win
+# 2026-12-02：距離を問わない良の成績（依頼者の指示）。基準は d2/今_top3.json（同じ評価）
+python compare_going.py good
+python compare_going.py same
+python compare_going.py good+same
