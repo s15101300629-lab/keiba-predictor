@@ -12,6 +12,9 @@ export type Store = {
   horses: Record<string, [string, number, number, number | null, number, number, number, number, number, number, number,
     number | null, number | null, number, number, number | null, number?,
     (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?,
+    (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?,
+    // 30〜35：出走レースレベル（2026-12-02）。rlElo・rlElo3・rlAb・rlAb3（その走の他の馬のレース前のレーティング・能力指数の平均・上位3頭の平均）、
+    // afterN・afterTop3（その走の他の馬が、その走のあと store の最終日までに走った数・3着以内の数）
     (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?][]>;
   names?: string[]; // 騎手・調教師名の一覧
   // [date, venue, surface, distance, top3]
@@ -110,6 +113,8 @@ export type RunnerInput = {
   bmsId?: string | null;
   // 系統×コースの値をそのまま使う（一致テストで、store の最終日より前のレースを比べるとき。store には最終日の集計しかないため）
   lineOverride?: Record<string, number> | null;
+  // rl_after_* の値をそのまま使う（一致テストで、store の最終日以前のレースを比べるとき。store には最終日までの数しかないため）
+  rlAfterOverride?: Record<string, number> | null;
 };
 
 const HEAD_COUNT_NOTE = /[（(][0-9０-９]+頭[）)]/g;
@@ -757,6 +762,8 @@ export function runnerFeatures(store: Store, race: RaceInput, runner: RunnerInpu
   f.umaban_ratio = Number.isNaN(f.umaban) ? NaN : f.umaban / race.fieldSize;
   Object.assign(f, horseFeatures(store, race, runner.horse, runner.extraRuns));
   Object.assign(f, c4Features(store, race, horseRuns(store, runner.horse, runner.extraRuns).filter((r) => r[0] < race.date)));
+  Object.assign(f, rlFeatures(race, horseRuns(store, runner.horse, runner.extraRuns).filter((r) => r[0] < race.date)));
+  if (runner.rlAfterOverride) Object.assign(f, runner.rlAfterOverride);
   const rt = store.ratings?.[runner.horse];
   f.elom = rt?.[0] ?? 1500; f.elom_n = rt?.[1] ?? 0;
   f.elos = rt?.[race.surface === 0 ? 2 : 4] ?? 1500; f.elos_n = rt?.[race.surface === 0 ? 3 : 5] ?? 0;
@@ -1006,6 +1013,60 @@ export function fillForeignLevel(rows: Features[], runners: RunnerInput[]): stri
 }
 
 /** レーティングの、出走馬の中での順位÷頭数・偏差・最高との差（scripts/ml/features.py の add_rating_field と同じ。足す前に小さい順に並べる）. */
+// 出走レースレベル（2026-12-02。scripts/ml/features.py の RL_FEATURES・rl_features・add_rl_field と同じ）
+const RL_RUNS = 20;
+const RL_TAU = 365 / Math.LN2; // 重み exp(−日数 ÷ RL_TAU)＝1年で半分
+const FORM_RUNS_RL = 5;
+/** runs は今回より前の走（古い順）。rl_after_* は store に入れた「最終日までの数」を足す（最終日より後のレースで Python と同じ値）. */
+function rlFeatures(race: RaceInput, runs: Store["horses"][string]): Features {
+  const f: Features = {};
+  const sel = runs.slice(-RL_RUNS);
+  ([["rl_elo", 30], ["rl_elo3", 31], ["rl_ab", 32], ["rl_ab3", 33]] as const).forEach(([key, idx]) => {
+    let s = 0;
+    let ws = 0;
+    for (const x of sel) {
+      const v = x[idx];
+      if (v === null || v === undefined) continue;
+      const w = Math.exp(-daysBetween(x[0], race.date) / RL_TAU);
+      s += w * v;
+      ws += w;
+    }
+    f[key + "_wall"] = ws ? s / ws : NaN;
+  });
+  let n = 0;
+  let t = 0;
+  for (const x of runs.slice(-FORM_RUNS_RL)) {
+    if (x[24] === null || x[24] === undefined || x[34] === null || x[34] === undefined) continue;
+    n += x[34];
+    t += x[35] ?? 0;
+  }
+  f.rl_after_n5 = n;
+  f.rl_after_top3_5 = n ? t / n : NaN;
+  return f;
+}
+function addRlField(rows: Features[]): void {
+  for (const key of ["rl_elo_wall", "rl_ab_wall"]) {
+    const vals = rows.map((r) => r[key]).filter((v) => !Number.isNaN(v)).sort((a, b) => a - b);
+    if (!vals.length) {
+      for (const r of rows) { r[key + "_rank"] = NaN; r[key + "_z"] = NaN; }
+      continue;
+    }
+    let sum = 0;
+    for (const v of vals) sum += v;
+    const m = sum / vals.length;
+    const sq = vals.map((v) => (v - m) * (v - m)).sort((a, b) => a - b);
+    let ss = 0;
+    for (const v of sq) ss += v;
+    const sd = Math.sqrt(ss / vals.length);
+    for (const r of rows) {
+      const v = r[key];
+      if (Number.isNaN(v)) { r[key + "_rank"] = NaN; r[key + "_z"] = NaN; continue; }
+      r[key + "_rank"] = (1 + vals.filter((o) => o > v).length) / rows.length;
+      r[key + "_z"] = sd > 0 ? (v - m) / sd : 0;
+    }
+  }
+}
+
 function addRatingField(rows: Features[]): void {
   for (const name of ["elom", "elos"]) {
     const vals = rows.map((r) => r[name]).sort((a, b) => a - b);
@@ -1029,6 +1090,7 @@ function addRatingField(rows: Features[]): void {
 /** 出走馬全体の先行力（逃げ候補・先行馬の頭数）と、その中での位置取りの順位. */
 export function addFieldFeatures(rows: Features[]): void {
   addRatingField(rows);
+  addRlField(rows);
   const nige = rows.filter((r) => !Number.isNaN(r.nige_rate) && r.nige_rate >= NIGE_CAND_RATE).length;
   const front = rows.filter((r) => !Number.isNaN(r.pos_first_mean) && r.pos_first_mean <= FRONT_RATIO).length;
   const known = rows.map((r) => r.pos_first_mean).filter((v) => !Number.isNaN(v));

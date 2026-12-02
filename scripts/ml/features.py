@@ -136,6 +136,16 @@ JK3_FEATURES = ["jk3_course_n", "jk3_course_top3", "jk3_course_aff", "jk3_venue_
 LINE_FEATURES = ["bff_f_str", "bff_f_course_aff", "bff_f_venue_aff", "bff_f_course_n", "bff_mf_str", "bff_mf_course_aff", "bff_mf_venue_aff"]
 FEATURES = FEATURES + BABA_FEATURES + JOCKEY_DIR_FEATURES + JK3_FEATURES + LINE_FEATURES
 JL_K = 30.0  # 少ない数を見込みに寄せる強さ（騎乗・走の数で 30 回分）
+# 出走レースレベル（2026-12-02、依頼者の判断で採用。compare_race_level.py の Aw+Bw+C）。各走の「そのレースの他の馬の、レース前の
+# レーティング（elom）・能力指数（ab_wmean）の平均・上位3頭の平均」（run の rl_elo・rl_elo3・rl_ab・rl_ab3。store にも入れる）を使う
+# - rl_elo_wall・rl_elo3_wall・rl_ab_wall・rl_ab3_wall：近20走の、古いほど軽い（1年ごとに半分）加重平均。_rank・_z は出走馬の中の順位÷頭数・偏差
+# - rl_after_n5・rl_after_top3_5：近5走の他の馬が、その走のあと今回の前日までに走った数と3着以内の割合
+RL_FEATURES = ["rl_elo_wall", "rl_elo3_wall", "rl_elo_wall_rank", "rl_elo_wall_z", "rl_ab_wall", "rl_ab3_wall", "rl_ab_wall_rank", "rl_ab_wall_z",
+               "rl_after_n5", "rl_after_top3_5"]
+FEATURES = FEATURES + RL_FEATURES
+RL_RUNS = 20
+RL_TAU = 365.0 / math.log(2)  # 重み exp(−日数 ÷ RL_TAU)＝1年で半分
+RL_KEYS = ("rl_elo", "rl_elo3", "rl_ab", "rl_ab3")
 LINE_FROM = "2018-01-01"  # 系統の集計に使う走（compare_jockey_line.py の比較と同じ範囲）
 STRONG_AB_SLOPE, STRONG_AB_INTERCEPT = 4.074320892848245, -2.911852114339949  # 能力指数 ~ 相手の調子の平均（全走で1本の直線。ラベルは使わない）
 PEDIGREE_FEATURES = ["ped_heavy", "ped_wet", "ped_top3", "ped_dist", *PEDIGREE2_FEATURES]  # runner_features.csv から読む列
@@ -652,6 +662,7 @@ class History:
         self.course_waku: dict[tuple, dict[int, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
         self.course_waku_events: dict[tuple, list[tuple]] = defaultdict(list)  # アプリ用 store の元
         self.by_race: dict[str, list[tuple[str, dict]]] = defaultdict(list)
+        self.cum: dict[str, tuple[list[str], list[int]]] = defaultdict(lambda: ([], [0]))
         self.people: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])  # ("owner"|"breeder", 名前, 年) → [出走数, 3着以内]
         self.people_days: dict[tuple, dict[str, list[int]]] = defaultdict(dict)  # ("owner"|"breeder", 名前) → 日付 → [出走数, 3着以内]（アプリ用 store の元）  # race_id → [(馬名, その走)]（前走レベル・直接対決用）
 
@@ -668,7 +679,7 @@ class History:
                 "trainer": norm_jockey(h.get("trainer")), "victim": h.get("victim", 0),
                 "ab": h.get("ab"), **{k: h.get(k) for k in AGARI_KEYS}, "turn": race["turn"], "sband": race["sband"],
                 "race_id": race["race_id"], "c_straight": race["c_straight"], "c_elev": race["c_elev"],
-                "form_at": h.get("form_at"), "tm5_at": h.get("tm5_at"),
+                "form_at": h.get("form_at"), "tm5_at": h.get("tm5_at"), **{k: h.get(k) for k in RL_KEYS},
             }
             top3 = 1 if h["finish"] is not None and h["finish"] <= 3 else 0
             tr = norm_jockey(h.get("trainer"))  # 表記ゆれ吸収は騎手と同じ
@@ -681,6 +692,9 @@ class History:
                 cw[1] += top3
                 self.course_waku_events[key].append((race["date"], h["waku"], top3))
             self.horses[h["horse"]].append(run)
+            cd, ct = self.cum[h["horse"]]  # 出走レースレベル（rl_after_*）：日付と3着以内の累積
+            cd.append(race["date"])
+            ct.append(ct[-1] + top3)
             self.by_race[race["race_id"]].append((h["horse"], run))
             if run["pos_last"] and run["field"] and run["field"] > 1 and run["finish"] is not None:
                 b = min(C4_BINS - 1, int((run["pos_last"] - 1) / run["field"] * C4_BINS))
@@ -1101,6 +1115,72 @@ def runner_features(race: dict, runner: dict, horse_runs: list[dict], jockey_rid
     f.update(jockey_dir_features(f, last, jk, race, jockeys_all))
     f.update(race.get("baba") or {k: NAN for k in BABA_FEATURES})
     return f
+
+
+def rl_features(runs: list[dict], race: dict, horse: str, hist) -> dict:
+    """出走レースレベル（RL_FEATURES のうち出走馬の中の比較以外）. runs は今回より前の走（古い順。成績表にない走も含む）.
+    app/lib/ml/features.ts の rlFeatures と同じ（あちらは rl_after_* を store に入れた数から作る）"""
+    import bisect
+    f: dict[str, float] = {}
+    sel = runs[-RL_RUNS:]
+    for key in RL_KEYS:
+        s = ws = 0.0
+        for x in sel:
+            v = x.get(key)
+            if v is None:
+                continue
+            w = math.exp(-days_between(x["date"], race["date"]) / RL_TAU)
+            s += w * v
+            ws += w
+        f[key + "_wall"] = s / ws if ws else NAN
+    n = t = 0
+    for x in runs[-FORM_RUNS:]:
+        if not x.get("race_id"):
+            continue
+        for o, _ in hist.by_race.get(x["race_id"], []):
+            if o == horse:
+                continue
+            ds, cs = hist.cum[o]
+            a, b = bisect.bisect_right(ds, x["date"]), bisect.bisect_left(ds, race["date"])
+            if b > a:
+                n += b - a
+                t += cs[b] - cs[a]
+    f["rl_after_n5"] = float(n)
+    f["rl_after_top3_5"] = t / n if n else NAN
+    return f
+
+
+def add_rl_field(rows: list[dict]) -> None:
+    """rl_elo_wall・rl_ab_wall の、出走馬の中の順位÷頭数・偏差（小さい順に並べて足す＝TS と同じ順）."""
+    for key in ("rl_elo_wall", "rl_ab_wall"):
+        vals = sorted(r[key] for r in rows if not math.isnan(r[key]))
+        if not vals:
+            for r in rows:
+                r[key + "_rank"] = r[key + "_z"] = NAN
+            continue
+        m = sum(vals) / len(vals)
+        sd = math.sqrt(sum(sorted((v - m) * (v - m) for v in vals)) / len(vals))
+        for r in rows:
+            v = r[key]
+            if math.isnan(v):
+                r[key + "_rank"] = r[key + "_z"] = NAN
+            else:
+                r[key + "_rank"] = (1 + sum(1 for o in vals if o > v)) / len(rows)
+                r[key + "_z"] = (v - m) / sd if sd > 0 else 0.0
+
+
+def race_level_values(rows: list[dict]) -> list[dict]:
+    """そのレースの各馬について、他の馬のレース前の elom・ab_wmean の平均・上位3頭の平均（後のレースの rl_* で使う。store と同じ桁）."""
+    out = []
+    for i in range(len(rows)):
+        d = {}
+        for key, name in (("elom", "rl_elo"), ("ab_wmean", "rl_ab")):
+            xs = sorted(r[key] for j, r in enumerate(rows) if j != i and not math.isnan(r[key]))
+            d[name] = round(sum(xs) / len(xs), 6) if xs else None
+            top = xs[-3:]
+            d[name + "3"] = round(sum(top) / len(top), 6) if top else None
+        out.append(d)
+    return out
 
 
 def add_field_features(rows: list[dict]) -> None:
@@ -1571,6 +1651,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                                     hist.trainers.get(norm_jockey(h.get("trainer")), []), {k: list(v) for k, v in course.items()} if course else None,
                                     hist.people, hist.jockeys)
                 f.update(c4_features(hist.c4, race, runs))
+                f.update(rl_features(runs, race, h["horse"], hist))
                 f.update({"elom": hist.elom.get(h["horse"], 1500.0), "elom_n": hist.elom_n.get(h["horse"], 0),
                           "elos": hist.elos.get((h["horse"], race["surface"]), 1500.0), "elos_n": hist.elos_n.get((h["horse"], race["surface"]), 0)})
                 fo = (FOREIGN_FIX["rating"] or FOREIGN_FIX["people"]) and is_foreign_trainer(h.get("trainer"))
@@ -1611,10 +1692,13 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
             add_form_deviation(race_rows)
             add_field_features(race_rows)
             add_rating_field(race_rows)
+            add_rl_field(race_rows)
             add_opponent_features(race_rows, [h["horse"] for h in race["runners"]], race, hist.horses, hist.by_race)
             if FOREIGN_FIX["people"] and any(foreign):
                 fill_foreign_level(race_rows, foreign)
             similar_cond_features(race_rows, [h["horse"] for h in race["runners"]], race, hist.horses)
+            for h, lv in zip(race["runners"], race_level_values(race_rows)):  # 後のレースの出走レースレベル
+                h.update(lv)
             for f, h in zip(race_rows, race["runners"]):  # 後のレースの前走レベル・直接対決で使う「そのときの調子・タイム指数」
                 h["form_at"] = None if math.isnan(f["form_raw"]) else round(f["form_raw"], 6)
                 h["tm5_at"] = None if math.isnan(f["tidx_mean5"]) else round(f["tidx_mean5"], 6)

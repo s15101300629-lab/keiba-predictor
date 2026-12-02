@@ -48,6 +48,8 @@ for (const raceRows of byRace.values()) {
     // 系統×コースは store に最終日の集計しかないので、最終日より前のレースは Python の値をそのまま使う（最終日・それより後のレースは TS で計算して比べる）
     lineOverride: store.line && row.date < store.line.lastDate
       ? Object.fromEntries(LINE_FEATURES.map((k) => [k, row.features[k] ?? NaN])) : null,
+    // 出走レースレベルの rl_after_* は store に最終日までの数しかないので、最終日以前のレースは Python の値をそのまま使う
+    rlAfterOverride: row.date <= store.lastDate ? { rl_after_n5: row.features.rl_after_n5 ?? NaN, rl_after_top3_5: row.features.rl_after_top3_5 ?? NaN } : null,
     pedigree: Object.fromEntries(["ped_heavy", "ped_wet", "ped_top3", "ped_dist", "pb_band_top3", "pb_going_top3", "pb_win", "pb_recent_top3", "pb_f_band_top3"]
       .map((k) => [k, num(row.features[k])])),
   }));

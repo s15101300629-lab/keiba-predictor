@@ -113,6 +113,20 @@ def build_store(hist, last_date: str) -> dict:
             names.append(name)
         return name_index[name]
 
+    import bisect
+
+    def after(name: str, r: dict) -> tuple[int, int]:
+        """出走レースレベル（rl_after_*）：その走の他の馬が、その走のあと最終日までに走った数と3着以内の数."""
+        n = t = 0
+        for o, _ in hist.by_race.get(r["race_id"], []):
+            if o == name:
+                continue
+            ds, cs = hist.cum[o]
+            a = bisect.bisect_right(ds, r["date"])
+            n += len(ds) - a
+            t += cs[-1] - cs[a]
+        return n, t
+
     for name, runs in hist.horses.items():
         if runs and runs[-1]["date"] >= cutoff_long:
             if runs[-1]["date"] < cutoff:
@@ -126,7 +140,8 @@ def build_store(hist, last_date: str) -> dict:
                              r["prize"], r["weight"], idx(r["jockey"]), idx(r["trainer"]), r["tidx"], r["victim"],
                              r["ab"], r["ag_dev"], r["ag_rank"], r["early_gap"], r["fade"], r["turn"], r["sband"],
                              int(r["race_id"]), r["c_straight"], r["c_elev"],
-                             r["form_at"], r["tm5_at"], None if math.isnan(r.get("opp_form", float("nan"))) else r["opp_form"]] for r in runs]
+                             r["form_at"], r["tm5_at"], None if math.isnan(r.get("opp_form", float("nan"))) else r["opp_form"],
+                             r.get("rl_elo"), r.get("rl_elo3"), r.get("rl_ab"), r.get("rl_ab3"), *after(name, r)] for r in runs]
     year_start = last_date[:4] + "-01-01"
     prev_year_start = str(int(last_date[:4]) - 1) + "-01-01"
     jockeys = {}
@@ -183,7 +198,7 @@ def build_store(hist, last_date: str) -> dict:
             "runFields": ["date", "venue", "surface", "distance", "going", "field", "finish", "timeDiff", "pace", "posFirst", "posLast",
                           "prize", "weight", "jockey", "trainer", "tidx", "victim",
                           "ab", "agDev", "agRank", "earlyGap", "fade", "turn", "sband",
-                          "raceId", "cStraight", "cElev", "formAt", "tm5At", "oppForm"],
+                          "raceId", "cStraight", "cElev", "formAt", "tm5At", "oppForm", "rlElo", "rlElo3", "rlAb", "rlAb3", "afterN", "afterTop3"],
             "rideFields": ["date", "venue", "surface", "distance", "top3"]}
 
 
