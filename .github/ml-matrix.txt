@@ -1,11 +1,5 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-03：季節（夏競馬・冬）とペース別の勝率の比較
-python compare_season.py 今 top3
-python compare_season.py S1 top3
-python compare_season.py S2 top3
-python compare_season.py S1+S2 top3
-python compare_season.py PW top3
-python compare_season.py 今 win
-python compare_season.py S1+S2 win
-python compare_season.py PW win
+# 2026-12-03：季節・ペース別勝率（run 47061575254 で実行中）に続けて、馬ごとの枠の得意・苦手の比較。基準は season/今_top3.json
+python compare_waku.py W1
+python compare_waku.py W2
