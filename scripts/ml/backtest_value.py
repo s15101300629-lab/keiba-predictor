@@ -32,7 +32,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from features import FEATURES, build_dataset  # noqa: E402
+from features import FEATURES, build_dataset, clean_horse_name  # noqa: E402
 from train import DATA, OUT, PARAMS, TRAIN_FROM, matrix  # noqa: E402
 
 PRED_YEARS = ["2023", "2024", "2025", "2026"]  # 2023 は 2024年の閾値・合わせ方を決めるためだけに使う
@@ -61,7 +61,8 @@ def race_info() -> dict:
                     win[p["combo"][0]] = p["payout"]
                 if p.get("type") == "複勝" and len(p.get("combo") or []) == 1:
                     place[p["combo"][0]] = p["payout"]
-            horses = {r["horse"]: (r.get("umaban"), r.get("odds")) for r in race.get("results") or []}
+            # 馬名は学習の行と同じ形にする（「（12頭）」付き・外国馬の英名付き。2026-12-03 に気づいた：そろえないと約5%のレースがオッズなしで落ちていた）
+            horses = {clean_horse_name(r["horse"]): (r.get("umaban"), r.get("odds")) for r in race.get("results") or []}
             out[race["race_id"]] = {"horses": horses, "win": win, "place": place}
     return out
 

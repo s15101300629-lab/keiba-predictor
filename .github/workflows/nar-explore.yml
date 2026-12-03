@@ -1,0 +1,31 @@
+name: 地方競馬のページの形を調べる（作業ブランチ用）
+
+# 2026-12-01：www.keiba.go.jp はクラウドのセッションから取れないので、Actions で取って作業ブランチに保存する
+on:
+  push:
+    branches: [claude/add-nar-graded-races-4gibi9]
+    paths: [scripts/nar/explore.py, .github/workflows/nar-explore.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/nar/explore.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/nar/explore
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -q -m "data: 地方競馬のページの形（調べる用）"
+          for i in 1 2 3 4 5; do git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 10)); done

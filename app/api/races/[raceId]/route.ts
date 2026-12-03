@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
+import { jraLapRuns, type JraLapRun } from "@/app/lib/jraLap";
 import path from "node:path";
 import { cleanText, decodeEntities, extractPedigree, extractTables } from "@/app/lib/netkeiba";
 import { fetchJraBaba, fetchJraBabaDetail } from "@/app/lib/jraBaba";
@@ -339,6 +340,54 @@ async function overseasRuns(performances: { values: Record<string, string> }[], 
   return runs;
 }
 
+// --- 地方の交流重賞（成績表にない）を過去走として足す（2026-12-01、依頼者の指示。チャンピオンズC のミッキーファイトなど）---
+// 学習データには地方の走がないので、効き方は scripts/ml/nar_eval.py で確かめる。地方の一般競走は足さない。
+// 格（レース名の (JpnI)〜(JpnIII)・(GI)〜(GIII)）→ JRA の同じ格の1着賞金の中央値（OVERSEAS_PRIZE と同じ値）
+const NAR_GRADE: [RegExp, number][] = [[/\((?:JpnIII|GIII|G3)\)/, 4100], [/\((?:JpnII|GII|G2)\)/, 5700], [/\((?:JpnI|GI|G1)\)/, 17000]];
+function isNarVenue(venue: string): boolean {
+  return !!venue && NAR_VENUES.some((v) => venue.includes(v)) && !JRA_VENUES.some((v) => venue.includes(v));
+}
+/** netkeiba の戦績のうち地方の交流重賞を、store.horses と同じ形の過去走にする（scripts/ml/check_jra_day.py の nar_runs と同じ値）.
+ * 着順・頭数・着差・馬場・距離・斤量・通過はそのまま。タイム指数・能力指数・競馬場（0＝JRA のどこでもない）・ペース・騎手は不明扱い */
+// 交流重賞の走の見積もり（scripts/ml/nar_enrich.py → data/nar/runs.json。2026-12-01）：馬ID → 日付 → タイム差・能力指数・タイム指数・上がりの指標・通過
+type NarEnrich = Record<string, Record<string, { time_diff: number | null; ab: number | null; tidx: number | null; ag_dev: number | null;
+  ag_rank: number | null; early_gap: number | null; fade: number | null; pos_first: number | null; pos_last: number | null }>>;
+let narEnrichData: Promise<NarEnrich> | null = null;
+function loadNarEnrich(): Promise<NarEnrich> {
+  narEnrichData ??= readFile(path.join(process.cwd(), "data", "nar", "runs.json"), "utf8")
+    .then((t) => (JSON.parse(t) as { runs: NarEnrich }).runs).catch(() => ({}));
+  return narEnrichData;
+}
+function narRuns(performances: { values: Record<string, string> }[], horseId = "", enrich: NarEnrich = {}): Store["horses"][string] {
+  const runs: Store["horses"][string] = [];
+  for (const p of performances) {
+    const v = p.values;
+    if (!isNarVenue(v["開催"] ?? "")) continue;
+    const prize = NAR_GRADE.find(([re]) => re.test(v["レース名"] ?? ""))?.[1];
+    if (prize === undefined) continue;
+    const date = (v["日付"] ?? "").replace(/\//g, "-");
+    const course = (v["距離"] ?? "").match(/^(芝|ダ)(\d+)/);
+    const field = Number(v["頭数"]);
+    const fin = (v["着順"] ?? "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !course || !(field > 1) || /^(取|除)/.test(fin)) continue;
+    const finish = /^\d+$/.test(fin) && Number(fin) > 0 ? Number(fin) : -1;
+    const margin = Number(v["着差"]);
+    const timeDiff = finish < 0 ? -1 : finish === 1 ? 0 : (v["着差"] ?? "").trim() !== "" && Number.isFinite(margin) ? Math.max(0, margin) : -1;
+    const pos = (v["通過"] ?? "").split("-").map(Number).filter((x) => x > 0);
+    const weight = Number(v["斤量"]);
+    // netkeiba のレース結果から見積もった値があれば使う（check_jra_day.nar_runs と同じ）
+    const x = enrich[horseId]?.[date];
+    const pick = (a: number | null | undefined, d: number) => (a ?? d);
+    runs.push([
+      date, 0, course[1] === "芝" ? 0 : 1, Number(course[2]), OVERSEAS_GOING[(v["馬場"] ?? "").slice(0, 1)] ?? -1, field,
+      finish, pick(x?.time_diff, timeDiff), -1, pick(x?.pos_first, pos.length ? pos[0] : -1), pick(x?.pos_last, pos.length ? pos[pos.length - 1] : -1), prize,
+      Number.isFinite(weight) && weight > 0 ? weight : null, -1, -1, x?.tidx ?? null, 0, x?.ab ?? null,
+      x?.ag_dev ?? null, x?.ag_rank ?? null, x?.early_gap ?? null, x?.fade ?? null,
+    ]);
+  }
+  return runs;
+}
+
 // 馬体重の発表前に使う値（初出走馬の性別ごとの中央値。学習データ 2020年〜）
 const DEBUT_BODY_WEIGHT: Record<string, number> = { "牡": 476, "牝": 448, "セ": 468 };
 
@@ -348,9 +397,10 @@ const DEBUT_BODY_WEIGHT: Record<string, number> = { "牡": 476, "牝": 448, "セ
  * 加速の度合い＝（上がり3F より前の 200m あたり）−（上がり3F の 200m あたり）。プラスなら終いに加速している。
  * レース日より前の近5走（1000m を超える平地・タイムと上り・通過がある走）の平均。区切りは JRA の結果ページの 2026年9〜11月の約7,200走の3等分
  * （加速 0.35秒以上・−0.28秒以下）。加速が大きい走のうち、最後のコーナーが前半分なら加速型、後ろ半分なら終い伸び型
+ * pre・fin：200m あたりのタイム（上がり3F の前・上がり3F）の近5走平均。出馬表に出す（2026-12-03）
  */
-function lapType(performances: { values: Record<string, string> }[], raceDate: string): { type: string; accel: number; last4: number; runs: number } | null {
-  const sel: { accel: number; last4: number }[] = [];
+function lapType(performances: { values: Record<string, string> }[], raceDate: string): { type: string; accel: number; last4: number; runs: number; pre: number; fin: number } | null {
+  const sel: { accel: number; last4: number; pre: number; fin: number }[] = [];
   for (const p of performances) {
     const v = p.values;
     const date = (v["日付"] ?? "").replace(/\//g, "-");
@@ -362,14 +412,17 @@ function lapType(performances: { values: Record<string, string> }[], raceDate: s
     const field = Number(v["頭数"]);
     if (!(dist > 1000) || !t || !(agari > 0) || !corners.length || !(field > 1)) continue;
     const time = Number(t[1] ?? 0) * 60 + Number(t[2]) + Number(t[3]) / 10;
-    sel.push({ accel: (time - agari) / ((dist - 600) / 200) - agari / 3, last4: corners[corners.length - 1] / field });
+    const pre = (time - agari) / ((dist - 600) / 200);
+    sel.push({ accel: pre - agari / 3, last4: corners[corners.length - 1] / field, pre, fin: agari / 3 });
     if (sel.length >= 5) break;
   }
   if (!sel.length) return null;
   const accel = sel.reduce((a, x) => a + x.accel, 0) / sel.length;
   const last4 = sel.reduce((a, x) => a + x.last4, 0) / sel.length;
   const type = accel >= 0.35 ? (last4 <= 0.5 ? "加速型" : "終い伸び型") : accel <= -0.28 ? "失速型" : "持続型";
-  return { type, accel, last4, runs: sel.length };
+  const pre = sel.reduce((a, x) => a + x.pre, 0) / sel.length;
+  const fin = sel.reduce((a, x) => a + x.fin, 0) / sel.length;
+  return { type, accel, last4, runs: sel.length, pre, fin };
 }
 
 function previousBodyWeight(performances: { values: Record<string, string> }[], raceDate: string): number | null {
@@ -916,7 +969,13 @@ function loadMlAssets() {
       const bets2Ready = !!bets2 && Object.values(bets2.years).every((v) => v["案1・ハービル（決まった点数）"]);
       // 前の年で決めたクラスを見送る形は3年中1年で悪化したので、新馬だけ（依頼者の判断）
       const betsSkipClasses = ["新馬"];
-      const betsExtras = bets2Ready ? Object.fromEntries(Object.entries(bets2!.years).map(([y, v]) => [y, v["案5"]])) : null;
+      // ☆の3連複◎○-☆（2026-11-29 から）は star_combos.py の結果
+      const starCombos = await readFile(path.join(dir, "star_combos.json"), "utf8").then((text) => JSON.parse(text) as {
+        years: Record<string, { bets: Record<string, { points: number; hit_rate_per_point: number; roi: number }> }> }).catch(() => null);
+      const betsExtras = bets2Ready ? Object.fromEntries(Object.entries(bets2!.years).map(([y, v]) => {
+        const trio = starCombos?.years[y]?.bets["3連複◎○-☆（1点）"];
+        return [y, { ...(v["案5"] as object), ...(trio ? { "3連複◎○-☆": { points: trio.points, hit_rate: trio.hit_rate_per_point, roi: trio.roi } } : {}) }];
+      })) : null;
       const betsEvidence = bets2Ready
         ? Object.fromEntries(Object.entries(bets2!.years).map(([y, v]) => [y, v["案1・ハービル（決まった点数）"]]))
         : await readFile(path.join(dir, "mark_bets_backtest.json"), "utf8").then((text) => {
@@ -1106,9 +1165,7 @@ async function getRace(
   const { raceId } = await context.params;
   const searchParams = new URL(_request.url).searchParams;
   const summaryOnly = searchParams.get("summary") === "1";
-  const forceRefresh = searchParams.get("refresh") === "1";
-  // weights=1：出馬表だけ取り直す（オッズの取得のあとに、発表された馬体重を予想に入れるため。ほかのページはためた分を使う）
-  const refreshEntries = forceRefresh || searchParams.get("weights") === "1";
+  // レース情報は画面を開いたときに取得し、外部ページのキャッシュを利用する。
 
   if (!/^\d{12}$/.test(raceId)) {
     return NextResponse.json(
@@ -1121,10 +1178,17 @@ async function getRace(
     const raceUrl =
       `https://race.netkeiba.com/race/shutuba.html?race_id=${raceId}`;
     const tRace = performance.now();
-    const [race, trainingPage] = await Promise.all([
-      fetchHtml(raceUrl, 3600, refreshEntries),
-      fetchHtml(`https://race.netkeiba.com/race/oikiri.html?race_id=${raceId}`, 3600, forceRefresh).catch(() => null),
+    // 出馬表は短くためる（枠順の確定前に取った「馬番なし」のページを1時間残さない）
+    const [race0, trainingPage] = await Promise.all([
+      fetchHtml(raceUrl, 60, false),
+      fetchHtml(`https://race.netkeiba.com/race/oikiri.html?race_id=${raceId}`, 3600, false).catch(() => null),
     ]);
+    let race = race0;
+    // 馬番が空の馬がいれば、ためたページを使わず取り直す（枠順の確定を反映する）
+    if (race.ok && extractRaceEntries(race.html).some((e) => !e.scratched && e.horseNumber === null)) {
+      const fresh = await fetchHtml(raceUrl, 60, true).catch(() => null);
+      if (fresh?.ok) race = fresh;
+    }
     const training = trainingPage?.ok ? parseTrainingPage(trainingPage.html) : new Map<number, { rank: string | null; critic: string | null }>();
 
     if (!race.ok) {
@@ -1143,7 +1207,7 @@ async function getRace(
     const raceConditions = extractRaceConditions(race.html, raceId);
     // 天候・馬場は JRA の馬場情報（同じ競馬場・同じ開催日のもの）から取る（app/lib/jraBaba.ts。10分ためる）
     const tJra = performance.now();
-    const jraPages = await fetchJraBaba(forceRefresh).catch(() => []);
+    const jraPages = await fetchJraBaba(false).catch(() => []);
     phase.jra = performance.now() - tJra;
     const jra = jraPages.find((b) => b && raceConditions.venue && b.venue === raceConditions.venue && b.date === raceConditions.date) ?? null;
     const jraGoing = jra ? (raceConditions.surface === "ダート" ? jra.dirt : jra.turf) : null;
@@ -1196,9 +1260,9 @@ async function getRace(
           const stored = (await loadStoredStallions())[stallionId];
           if (stored && usable(stored)) { count("種牡馬（手元のファイル）"); return stored; }
           const cached = liveStallions.get(stallionId);
-          if (!forceRefresh && cached && Date.now() - cached.at < LIVE_STALLION_MS && usable(cached.raw)) { count("種牡馬（サーバーにためた分）"); return cached.raw; }
+          if (cached && Date.now() - cached.at < LIVE_STALLION_MS && usable(cached.raw)) { count("種牡馬（サーバーにためた分）"); return cached.raw; }
           const url = (type: number) => `https://db.netkeiba.com/horse/sire/${stallionId}/?syusai=10&mode=1&type=${type}`;
-          const [going, distance] = await Promise.all([1, 2].map((type) => fetchHtml(url(type), 604800, forceRefresh).catch(() => null)));
+          const [going, distance] = await Promise.all([1, 2].map((type) => fetchHtml(url(type), 604800, false).catch(() => null)));
           const parsed = parseStallionPages(stallionId, name, {
             going: going?.ok ? going.html : null, distance: distance?.ok ? distance.html : null,
           }, new Date().toISOString().slice(0, 10));
@@ -1216,6 +1280,7 @@ async function getRace(
     };
     const pedigreeRecords: (StallionRecord | null)[][] = horses.map(() => []);
     const pedigreeOlder: (StallionRecord | null)[][] = horses.map(() => []); // 3年前までの成績（血統の pb_recent_top3 用）
+    const lineIds: { sire: string | null; bms: string | null }[] = horses.map(() => ({ sire: null, bms: null })); // 系統×コース（lineFeatures）の父・母父の ID
     let nextIndex = 0;
 
     async function worker() {
@@ -1230,11 +1295,15 @@ async function getRace(
           const profileUrl = `https://db.sp.netkeiba.com/horse/${horse.horseId}/`;
           const pedigreeUrl = `https://db.netkeiba.com/horse/ped/${horse.horseId}/`;
           const [profilePage, historyResult, pedigreePage] = await Promise.all([
-            fetchHtml(profileUrl, 604800, forceRefresh),
-            fetchAllPerformances(horse.horseId, forceRefresh),
-            fetchHtml(pedigreeUrl, 2592000, forceRefresh).catch(() => null),
+            fetchHtml(profileUrl, 604800, false),
+            fetchAllPerformances(horse.horseId, false),
+            fetchHtml(pedigreeUrl, 2592000, false).catch(() => null),
           ]);
           const pedigree = pedigreePage?.ok ? extractPedigree(pedigreePage.html) : null;
+          lineIds[index] = {
+            sire: pedigree?.ancestors.find((item) => item.position === "F")?.horseId ?? null,
+            bms: pedigree?.ancestors.find((item) => item.position === "MF")?.horseId ?? null,
+          };
           pedigreeRecords[index] = await Promise.all(PEDIGREE_SOURCES.map((source) => {
             const ancestor = pedigree?.ancestors.find((item) => item.position === source.position);
             return ancestor?.horseId ? loadStallion(ancestor.horseId, source.role, ancestor.name) : Promise.resolve(null);
@@ -1288,6 +1357,11 @@ async function getRace(
       Array.from({ length: workerCount }, () => worker())
     );
     phase.horses = performance.now() - tHorses;
+    // JRA の各馬ラップタイム（G1 だけ。data/jra-lap）。表示だけに使う
+    await Promise.all(results.map(async (item) => {
+      const perf = (item as { performances?: { values: Record<string, string> }[] } | undefined)?.performances;
+      if (item && perf?.length) (item as { jraLaps?: JraLapRun[] }).jraLaps = await jraLapRuns(perf);
+    }));
 
     // --- 血統適性・調子偏差値（表示用）・AI予測 ---
     const surfaceName = raceConditions.surface === "芝" || raceConditions.surface === "ダート" ? raceConditions.surface : null;
@@ -1314,7 +1388,7 @@ async function getRace(
       // クッション値・含水率・使用コース（JRA の馬場情報。features.py の BABA_FEATURES）
       const tBaba = performance.now();
       const babaDetail = raceConditions.venue && raceConditions.date
-        ? await fetchJraBabaDetail(raceConditions.venue, raceConditions.date, forceRefresh).catch(() => null) : null;
+        ? await fetchJraBabaDetail(raceConditions.venue, raceConditions.date, false).catch(() => null) : null;
       timing.fetch += performance.now() - tBaba;
       const raceInput = {
         baba: babaDetail ? { cushion: babaDetail.cushion, moist: surfaceCode === 0 ? babaDetail.moistTurf : babaDetail.moistDirt, course: babaDetail.course } : null,
@@ -1327,7 +1401,7 @@ async function getRace(
         fieldSize: activeIdx.length,
         prize1stMan: extractFirstPrize(race.html),
       };
-      const overseasInfo = await loadOverseas();
+      const [overseasInfo, narEnrich] = await Promise.all([loadOverseas(), loadNarEnrich()]);
       const tFeat = performance.now();
       // 海外の走（香港の区間タイムをその場で取ることがあるので、先にまとめて作る）
       const overseasList = await Promise.all(horses.map((horse, index) => overseasRuns(
@@ -1340,6 +1414,8 @@ async function getRace(
         // （前走の馬体重がない馬は、学習データの初出走馬の性別ごとの中央値。scripts/ml/eval_body_weight.py で検証）
         const performances = (results[index] as { performances?: { values: Record<string, string> }[] }).performances ?? [];
         const overseas = overseasList[index];
+        // 地方の交流重賞（2026-12-01）。netkeiba の戦績は取得済みなので、追加の取得はしない
+        const nar = narRuns(performances, horse.horseId, narEnrich).filter((r) => r[0] < raceConditions.date!);
         const assumedBodyWeight = entry?.bodyWeight == null
           ? previousBodyWeight(performances, raceConditions.date!) ?? DEBUT_BODY_WEIGHT[sexAge?.[1] ?? ""] ?? DEBUT_BODY_WEIGHT["牡"]
           : null;
@@ -1356,16 +1432,17 @@ async function getRace(
           age: sexAge ? Number(sexAge[2]) : null, sex: sexAge?.[1] ?? null,
           bodyWeight: entry?.bodyWeight ?? assumedBodyWeight,
           bodyWeightDiff: entry?.bodyWeight == null ? 0 : entry?.bodyWeightChange ?? null,
-          extraRuns: overseas,
+          extraRuns: nar.length ? [...overseas, ...nar] : overseas,
           pedigree: pedigreeModelValues(pedigreeRecords[index] ?? [], surfaceName, raceConditions.distanceMeters,
             raceConditions.going ?? "良", pedigreeOlder[index] ?? []),
           trainRank: TRAIN_RANK[(entry?.horseNumber != null ? training.get(entry.horseNumber)?.rank : null) ?? ""] ?? null,
+          sireId: lineIds[index]?.sire ?? null, bmsId: lineIds[index]?.bms ?? null,
           // 馬主・生産者（netkeiba の馬のプロフィール。名前は features.ts の normOwner で成績表の書き方にそろえる）
           owner: (results[index] as { profile?: { label: string; value: string }[] | null }).profile?.find((p) => p.label === "馬主")?.value ?? null,
           breeder: (results[index] as { profile?: { label: string; value: string }[] | null }).profile?.find((p) => p.label.startsWith("生産者"))?.value ?? null,
         };
         const features = runnerFeatures(ml.store, raceInput, runner);
-        return { jockeyKey, trainerKey, features, runner, horseKey, foreign, estimated: [] as string[], bodyWeightAssumed: assumedBodyWeight !== null, overseasRuns: overseas.length };
+        return { jockeyKey, trainerKey, features, runner, horseKey, foreign, estimated: [] as string[], bodyWeightAssumed: assumedBodyWeight !== null, overseasRuns: overseas.length, narRuns: nar.length };
       });
       // JRA で乗ったことがない外国人騎手：JRA-VAN Ver.World の海外主要G1の成績（runnerFeatures が _jockey_missing を付けた馬だけ）
       await Promise.all(rows.map(async (row, i) => {
@@ -1436,7 +1513,7 @@ async function getRace(
           probability: probs[i], baseProbability: baseProbs[i], pedigreeIncluded: useStack, rank: rank + 1,
           winProbability: winProbs[i], top2Probability: top2Probs[i], baseWinProbability: baseWinProbs[i],
           heavyNote: heavyNotes[i],
-          modelFormDeviation: num(f.form_dev), priorRuns: f.n_prior, overseasRuns: rows[i].overseasRuns,
+          modelFormDeviation: num(f.form_dev), priorRuns: f.n_prior, overseasRuns: rows[i].overseasRuns, narRuns: rows[i].narRuns,
           // 外国馬：学習データの外国馬の走の数（注意の表示）と、日本馬の中央値などで埋めた項目（補足の表の「推定」）
           foreign: rows[i].foreign ? { estimated: rows[i].estimated, trainingRuns: ml.store.foreignTrainingRuns ?? null, values: Object.fromEntries(
             ["elom", "elos", "jockey_n", "jockey_top3", "trainer_n", "trainer_top3", "owner_n_y", "owner_top3_y", "breeder_n_y", "breeder_top3_y"].map((k) => [k, num(f[k])])) } : null,

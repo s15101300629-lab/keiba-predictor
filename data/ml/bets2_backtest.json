@@ -3,43 +3,43 @@
  "temperature": {
   "top3": {
    "2022": 1.0,
-   "2023": 1.0595,
-   "2024": 1.0263,
-   "2025": 1.0753,
-   "2026": 1.0449
+   "2023": 1.0468,
+   "2024": 1.0198,
+   "2025": 1.0875,
+   "2026": 1.0422
   },
   "top2": {
    "2022": 1.0,
-   "2023": 1.0689,
-   "2024": 1.0608,
-   "2025": 1.1122,
-   "2026": 1.0443
+   "2023": 1.0456,
+   "2024": 1.053,
+   "2025": 1.0962,
+   "2026": 1.0529
   },
   "win": {
    "2022": 1.0,
-   "2023": 1.1105,
-   "2024": 1.049,
-   "2025": 1.1177,
-   "2026": 1.042
+   "2023": 1.107,
+   "2024": 1.0652,
+   "2025": 1.1236,
+   "2026": 1.0608
   }
  },
  "years": {
   "2024": {
    "calibration": {
     "top3": {
-     "T": 1.0263,
-     "logloss_before": 0.41746,
-     "logloss_after": 0.41726
+     "T": 1.0198,
+     "logloss_before": 0.4151,
+     "logloss_after": 0.41491
     },
     "win": {
-     "T": 1.049,
-     "logloss_before": 0.21363,
-     "logloss_after": 0.21338
+     "T": 1.0652,
+     "logloss_before": 0.21163,
+     "logloss_after": 0.2113
     },
     "top2": {
-     "T": 1.0608,
-     "logloss_before": 0.33282,
-     "logloss_after": 0.33236
+     "T": 1.053,
+     "logloss_before": 0.33002,
+     "logloss_after": 0.32967
     }
    },
    "lambda": [
@@ -50,35 +50,35 @@
     "ワイド": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.5772,
-     "roi": 0.8184
+     "hit_rate": 0.5847,
+     "roi": 0.8248
     },
     "馬連": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.3527,
-     "roi": 0.7991
+     "hit_rate": 0.3584,
+     "roi": 0.8082
     },
     "馬単": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.2344,
-     "roi": 0.78
+     "hit_rate": 0.2371,
+     "roi": 0.7969
     },
     "3連複": {
      "races": 3340,
      "points_per_race": 5.0,
-     "hit_rate": 0.2916,
-     "roi": 0.8273
+     "hit_rate": 0.2934,
+     "roi": 0.8424
     },
     "3連単": {
      "races": 3340,
      "points_per_race": 6.0,
-     "hit_rate": 0.1087,
-     "roi": 0.6985
+     "hit_rate": 0.1078,
+     "roi": 0.6721
     },
     "全券種": {
-     "roi": 0.776,
+     "roi": 0.7767,
      "points": 66800
     }
    },
@@ -86,35 +86,35 @@
     "ワイド": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.5841,
-     "roi": 0.8303
+     "hit_rate": 0.5904,
+     "roi": 0.8298
     },
     "馬連": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.3587,
-     "roi": 0.8194
+     "hit_rate": 0.3614,
+     "roi": 0.8217
     },
     "馬単": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.238,
-     "roi": 0.7965
+     "hit_rate": 0.2371,
+     "roi": 0.7947
     },
     "3連複": {
      "races": 3340,
      "points_per_race": 5.0,
-     "hit_rate": 0.2916,
-     "roi": 0.8352
+     "hit_rate": 0.2934,
+     "roi": 0.8435
     },
     "3連単": {
      "races": 3340,
      "points_per_race": 6.0,
-     "hit_rate": 0.1063,
-     "roi": 0.6849
+     "hit_rate": 0.1054,
+     "roi": 0.6767
     },
     "全券種": {
-     "roi": 0.7812,
+     "roi": 0.7808,
      "points": 66800
     }
    },
@@ -122,137 +122,137 @@
     "ワイド": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.5844,
-     "roi": 0.8309
+     "hit_rate": 0.5907,
+     "roi": 0.8302
     },
     "馬連": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.359,
-     "roi": 0.8205
+     "hit_rate": 0.3602,
+     "roi": 0.8175
     },
     "馬単": {
      "races": 3340,
      "points_per_race": 3.0,
-     "hit_rate": 0.238,
-     "roi": 0.7926
+     "hit_rate": 0.2371,
+     "roi": 0.7936
     },
     "3連複": {
      "races": 3340,
      "points_per_race": 5.0,
-     "hit_rate": 0.2916,
-     "roi": 0.8352
+     "hit_rate": 0.2937,
+     "roi": 0.8454
     },
     "3連単": {
      "races": 3340,
      "points_per_race": 6.0,
-     "hit_rate": 0.1087,
-     "roi": 0.6756
+     "hit_rate": 0.1099,
+     "roi": 0.7031
     },
     "全券種": {
-     "roi": 0.7781,
+     "roi": 0.7885,
      "points": 66800
     }
    },
    "案6の目標": {
-    "ワイド": 0.532,
+    "ワイド": 0.527,
     "馬連": 0.306,
-    "馬単": 0.197,
-    "3連複": 0.298,
-    "3連単": 0.115
+    "馬単": 0.193,
+    "3連複": 0.305,
+    "3連単": 0.112
    },
    "案1＋6（点数をレースごとに）": {
     "ワイド": {
      "races": 3340,
-     "points_per_race": 3.24,
-     "hit_rate": 0.579,
-     "roi": 0.8245
+     "points_per_race": 3.21,
+     "hit_rate": 0.582,
+     "roi": 0.8239
     },
     "馬連": {
      "races": 3340,
      "points_per_race": 3.51,
-     "hit_rate": 0.3584,
-     "roi": 0.8316
+     "hit_rate": 0.3644,
+     "roi": 0.8435
     },
     "馬単": {
      "races": 3340,
-     "points_per_race": 3.62,
-     "hit_rate": 0.2377,
-     "roi": 0.8098
+     "points_per_race": 3.56,
+     "hit_rate": 0.2341,
+     "roi": 0.7998
     },
     "3連複": {
      "races": 3340,
-     "points_per_race": 6.84,
-     "hit_rate": 0.2958,
-     "roi": 0.8422
+     "points_per_race": 6.94,
+     "hit_rate": 0.2991,
+     "roi": 0.8341
     },
     "3連単": {
      "races": 3340,
-     "points_per_race": 8.35,
-     "hit_rate": 0.1114,
-     "roi": 0.7519
+     "points_per_race": 8.26,
+     "hit_rate": 0.1072,
+     "roi": 0.7157
     },
     "全券種": {
-     "roi": 0.8044,
-     "points": 85370
+     "roi": 0.7909,
+     "points": 85088
     }
    },
    "案3・クラスごと": {
     "新馬": {
-     "roi": 0.7728,
-     "points": 8374,
+     "roi": 0.7021,
+     "points": 7910,
      "races": 302
     },
     "未勝利": {
-     "roi": 0.8353,
-     "points": 25323,
+     "roi": 0.8086,
+     "points": 25340,
      "races": 1146
     },
     "1勝": {
-     "roi": 0.8556,
-     "points": 24059,
+     "roi": 0.8318,
+     "points": 24151,
      "races": 931
     },
     "2勝": {
-     "roi": 0.7394,
-     "points": 12329,
+     "roi": 0.8526,
+     "points": 12355,
      "races": 464
     },
     "3勝": {
-     "roi": 0.7676,
-     "points": 3912,
+     "roi": 0.7252,
+     "points": 3938,
      "races": 134
     },
     "OP": {
-     "roi": 0.872,
-     "points": 5457,
+     "roi": 0.727,
+     "points": 5474,
      "races": 179
     },
     "L": {
-     "roi": 0.6366,
-     "points": 2011,
+     "roi": 0.7326,
+     "points": 1993,
      "races": 63
     },
     "重賞": {
-     "roi": 0.5907,
-     "points": 3905,
+     "roi": 0.5953,
+     "points": 3927,
      "races": 121
     }
    },
    "案3・頭数ごと": {
     "2〜10頭": {
-     "roi": 0.805,
-     "points": 8336,
+     "roi": 0.8206,
+     "points": 8218,
      "races": 577
     },
     "11〜14頭": {
-     "roi": 0.8002,
-     "points": 27044,
+     "roi": 0.7874,
+     "points": 26947,
      "races": 1091
     },
     "15〜18頭": {
-     "roi": 0.8066,
-     "points": 49990,
+     "roi": 0.788,
+     "points": 49923,
      "races": 1672
     }
    },
@@ -261,73 +261,73 @@
      "1勝",
      "OP"
     ],
-    "roi": 0.7758,
-    "points": 55854
+    "roi": 0.7794,
+    "points": 55463
    },
    "案3・見送り（新馬だけ）": {
-    "roi": 0.8079,
-    "points": 76996
+    "roi": 0.8,
+    "points": 77178
    },
    "案3・見送りなし": {
-    "roi": 0.8044,
-    "points": 85370
+    "roi": 0.7909,
+    "points": 85088
    },
    "案4・勝負レース": {
-    "races": 166,
+    "races": 137,
     "ワイド": {
-     "races": 166,
-     "points_per_race": 5.18,
-     "hit_rate": 0.506,
-     "roi": 0.8387
+     "races": 137,
+     "points_per_race": 5.09,
+     "hit_rate": 0.562,
+     "roi": 0.9422
     },
     "馬連": {
-     "races": 166,
-     "points_per_race": 5.46,
-     "hit_rate": 0.259,
-     "roi": 0.8631
+     "races": 137,
+     "points_per_race": 5.4,
+     "hit_rate": 0.2847,
+     "roi": 0.9634
     },
     "馬単": {
-     "races": 166,
-     "points_per_race": 5.37,
-     "hit_rate": 0.1747,
-     "roi": 0.8716
+     "races": 137,
+     "points_per_race": 5.25,
+     "hit_rate": 0.1825,
+     "roi": 0.9255
     },
     "3連複": {
-     "races": 166,
-     "points_per_race": 9.94,
-     "hit_rate": 0.2169,
-     "roi": 1.0415
+     "races": 137,
+     "points_per_race": 9.91,
+     "hit_rate": 0.219,
+     "roi": 1.1304
     },
     "3連単": {
-     "races": 166,
-     "points_per_race": 11.77,
-     "hit_rate": 0.0602,
-     "roi": 0.8266
+     "races": 137,
+     "points_per_race": 11.69,
+     "hit_rate": 0.073,
+     "roi": 1.0353
     },
     "全券種": {
-     "roi": 0.8966,
-     "points": 6261
+     "roi": 1.022,
+     "points": 5115
     }
    },
    "案4・勝負レース以外": {
-    "roi": 0.7971,
-    "points": 79109
+    "roi": 0.7762,
+    "points": 79973
    },
    "案5": {
     "複勝☆": {
-     "points": 3276,
-     "hit_rate": 0.1197,
-     "roi": 0.8305
+     "points": 2637,
+     "hit_rate": 0.1267,
+     "roi": 0.8767
     },
     "ワイド◎-☆": {
-     "points": 3276,
-     "hit_rate": 0.0559,
-     "roi": 0.8251
+     "points": 2637,
+     "hit_rate": 0.0557,
+     "roi": 0.807
     },
     "ワイド○-☆": {
-     "points": 3276,
-     "hit_rate": 0.0491,
-     "roi": 0.9679
+     "points": 2637,
+     "hit_rate": 0.0474,
+     "roi": 0.7904
     }
    },
    "races": 3340
@@ -335,19 +335,19 @@
   "2025": {
    "calibration": {
     "top3": {
-     "T": 1.0753,
-     "logloss_before": 0.41585,
-     "logloss_after": 0.41578
+     "T": 1.0875,
+     "logloss_before": 0.41291,
+     "logloss_after": 0.41292
     },
     "win": {
-     "T": 1.1177,
-     "logloss_before": 0.2126,
-     "logloss_after": 0.2127
+     "T": 1.1236,
+     "logloss_before": 0.21057,
+     "logloss_after": 0.21057
     },
     "top2": {
-     "T": 1.1122,
-     "logloss_before": 0.33168,
-     "logloss_after": 0.3318
+     "T": 1.0962,
+     "logloss_before": 0.32889,
+     "logloss_after": 0.32884
     }
    },
    "lambda": [
@@ -358,35 +358,35 @@
     "ワイド": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.5665,
-     "roi": 0.8055
+     "hit_rate": 0.5752,
+     "roi": 0.821
     },
     "馬連": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.3431,
-     "roi": 0.7819
+     "hit_rate": 0.3523,
+     "roi": 0.8077
     },
     "馬単": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.233,
-     "roi": 0.7921
+     "hit_rate": 0.2372,
+     "roi": 0.8107
     },
     "3連複": {
      "races": 3352,
      "points_per_race": 5.0,
-     "hit_rate": 0.278,
-     "roi": 0.787
+     "hit_rate": 0.2846,
+     "roi": 0.816
     },
     "3連単": {
      "races": 3352,
      "points_per_race": 6.0,
-     "hit_rate": 0.1169,
-     "roi": 0.7486
+     "hit_rate": 0.1125,
+     "roi": 0.6898
     },
     "全券種": {
-     "roi": 0.7782,
+     "roi": 0.7768,
      "points": 67040
     }
    },
@@ -394,35 +394,35 @@
     "ワイド": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.5713,
-     "roi": 0.8079
+     "hit_rate": 0.5752,
+     "roi": 0.8155
     },
     "馬連": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.3431,
-     "roi": 0.7754
+     "hit_rate": 0.3496,
+     "roi": 0.7979
     },
     "馬単": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.236,
-     "roi": 0.8108
+     "hit_rate": 0.2422,
+     "roi": 0.8486
     },
     "3連複": {
      "races": 3352,
      "points_per_race": 5.0,
-     "hit_rate": 0.2763,
-     "roi": 0.7682
+     "hit_rate": 0.2861,
+     "roi": 0.8193
     },
     "3連単": {
      "races": 3352,
      "points_per_race": 6.0,
-     "hit_rate": 0.1143,
-     "roi": 0.7505
+     "hit_rate": 0.1116,
+     "roi": 0.7252
     },
     "全券種": {
-     "roi": 0.7763,
+     "roi": 0.7917,
      "points": 67040
     }
    },
@@ -430,215 +430,214 @@
     "ワイド": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.5707,
-     "roi": 0.8075
+     "hit_rate": 0.5752,
+     "roi": 0.8158
     },
     "馬連": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.3431,
-     "roi": 0.7754
+     "hit_rate": 0.3499,
+     "roi": 0.7995
     },
     "馬単": {
      "races": 3352,
      "points_per_race": 3.0,
-     "hit_rate": 0.2363,
-     "roi": 0.8008
+     "hit_rate": 0.2419,
+     "roi": 0.8385
     },
     "3連複": {
      "races": 3352,
      "points_per_race": 5.0,
-     "hit_rate": 0.2754,
-     "roi": 0.7626
+     "hit_rate": 0.2864,
+     "roi": 0.8201
     },
     "3連単": {
      "races": 3352,
      "points_per_race": 6.0,
      "hit_rate": 0.1128,
-     "roi": 0.6987
+     "roi": 0.7065
     },
     "全券種": {
-     "roi": 0.7578,
+     "roi": 0.785,
      "points": 67040
     }
    },
    "案6の目標": {
-    "ワイド": 0.548,
-    "馬連": 0.322,
-    "馬単": 0.207,
-    "3連複": 0.294,
-    "3連単": 0.113
+    "ワイド": 0.55,
+    "馬連": 0.316,
+    "馬単": 0.206,
+    "3連複": 0.302,
+    "3連単": 0.117
    },
    "案1＋6（点数をレースごとに）": {
     "ワイド": {
      "races": 3352,
-     "points_per_race": 3.33,
-     "hit_rate": 0.5782,
-     "roi": 0.8054
+     "points_per_race": 3.29,
+     "hit_rate": 0.585,
+     "roi": 0.8283
     },
     "馬連": {
      "races": 3352,
-     "points_per_race": 3.52,
-     "hit_rate": 0.3386,
-     "roi": 0.7662
+     "points_per_race": 3.4,
+     "hit_rate": 0.3467,
+     "roi": 0.8249
     },
     "馬単": {
      "races": 3352,
-     "points_per_race": 3.6,
-     "hit_rate": 0.2261,
-     "roi": 0.7692
+     "points_per_race": 3.54,
+     "hit_rate": 0.2309,
+     "roi": 0.8134
     },
     "3連複": {
      "races": 3352,
-     "points_per_race": 6.73,
-     "hit_rate": 0.2676,
-     "roi": 0.7303
+     "points_per_race": 6.72,
+     "hit_rate": 0.2771,
+     "roi": 0.771
     },
     "3連単": {
      "races": 3352,
-     "points_per_race": 8.17,
-     "hit_rate": 0.1065,
-     "roi": 0.6726
+     "points_per_race": 8.18,
+     "hit_rate": 0.1074,
+     "roi": 0.6928
     },
     "全券種": {
-     "roi": 0.7321,
-     "points": 84973
+     "roi": 0.7663,
+     "points": 84249
     }
    },
    "案3・クラスごと": {
     "新馬": {
-     "roi": 0.6336,
-     "points": 8240,
+     "roi": 0.7756,
+     "points": 7761,
      "races": 304
     },
     "未勝利": {
-     "roi": 0.7513,
-     "points": 26158,
+     "roi": 0.7863,
+     "points": 26003,
      "races": 1173
     },
     "1勝": {
-     "roi": 0.7866,
-     "points": 23466,
+     "roi": 0.8063,
+     "points": 23394,
      "races": 909
     },
     "2勝": {
-     "roi": 0.6779,
+     "roi": 0.6878,
      "points": 11702,
      "races": 461
     },
     "3勝": {
-     "roi": 0.8743,
+     "roi": 0.8573,
      "points": 4069,
      "races": 139
     },
     "OP": {
-     "roi": 0.6019,
-     "points": 5558,
+     "roi": 0.5914,
+     "points": 5570,
      "races": 179
     },
     "L": {
-     "roi": 0.7676,
-     "points": 1828,
+     "roi": 0.7256,
+     "points": 1834,
      "races": 61
     },
     "重賞": {
-     "roi": 0.6666,
-     "points": 3952,
+     "roi": 0.7842,
+     "points": 3916,
      "races": 126
     }
    },
    "案3・頭数ごと": {
     "2〜10頭": {
-     "roi": 0.8155,
-     "points": 7262,
+     "roi": 0.8153,
+     "points": 7190,
      "races": 538
     },
     "11〜14頭": {
-     "roi": 0.7051,
-     "points": 24560,
+     "roi": 0.7473,
+     "points": 24296,
      "races": 1025
     },
     "15〜18頭": {
-     "roi": 0.7332,
-     "points": 53151,
+     "roi": 0.7684,
+     "points": 52763,
      "races": 1789
     }
    },
    "案3・見送り（前の年に全体より回収率が低かったクラス）": {
     "classes": [
      "新馬",
-     "2勝",
      "3勝",
-     "L",
+     "OP",
      "重賞"
     ],
-    "roi": 0.7513,
-    "points": 55182
+    "roi": 0.7737,
+    "points": 62933
    },
    "案3・見送り（新馬だけ）": {
-    "roi": 0.7427,
-    "points": 76733
+    "roi": 0.7654,
+    "points": 76488
    },
    "案3・見送りなし": {
-    "roi": 0.7321,
-    "points": 84973
+    "roi": 0.7663,
+    "points": 84249
    },
    "案4・勝負レース": {
-    "races": 146,
+    "races": 122,
     "ワイド": {
-     "races": 146,
-     "points_per_race": 4.88,
-     "hit_rate": 0.4589,
-     "roi": 0.701
+     "races": 122,
+     "points_per_race": 5.02,
+     "hit_rate": 0.5082,
+     "roi": 0.7798
     },
     "馬連": {
-     "races": 146,
-     "points_per_race": 5.18,
-     "hit_rate": 0.2466,
-     "roi": 0.6909
+     "races": 122,
+     "points_per_race": 5.22,
+     "hit_rate": 0.2951,
+     "roi": 0.8524
     },
     "馬単": {
-     "races": 146,
-     "points_per_race": 5.08,
-     "hit_rate": 0.1849,
-     "roi": 0.7671
+     "races": 122,
+     "points_per_race": 5.16,
+     "hit_rate": 0.2049,
+     "roi": 0.9852
     },
     "3連複": {
-     "races": 146,
-     "points_per_race": 9.82,
-     "hit_rate": 0.1438,
-     "roi": 0.5628
+     "races": 122,
+     "points_per_race": 9.84,
+     "hit_rate": 0.1557,
+     "roi": 0.6563
     },
     "3連単": {
-     "races": 146,
-     "points_per_race": 11.49,
-     "hit_rate": 0.0616,
-     "roi": 0.5198
+     "races": 122,
+     "points_per_race": 11.6,
+     "hit_rate": 0.082,
+     "roi": 0.9887
     },
     "全券種": {
-     "roi": 0.6144,
-     "points": 5321
+     "roi": 0.8516,
+     "points": 4496
     }
    },
    "案4・勝負レース以外": {
-    "roi": 0.7399,
-    "points": 79652
+    "roi": 0.7615,
+    "points": 79753
    },
    "案5": {
     "複勝☆": {
-     "points": 3560,
-     "hit_rate": 0.1357,
-     "roi": 0.8271
+     "points": 2846,
+     "hit_rate": 0.1335,
+     "roi": 0.8386
     },
     "ワイド◎-☆": {
-     "points": 3560,
-     "hit_rate": 0.0596,
-     "roi": 0.8302
+     "points": 2846,
+     "hit_rate": 0.0629,
+     "roi": 0.8199
     },
     "ワイド○-☆": {
-     "points": 3560,
-     "hit_rate": 0.0444,
-     "roi": 0.8198
+     "points": 2846,
+     "hit_rate": 0.0538,
+     "roi": 0.9995
     }
    },
    "races": 3352
@@ -646,19 +645,19 @@
   "2026": {
    "calibration": {
     "top3": {
-     "T": 1.0449,
-     "logloss_before": 0.41302,
-     "logloss_after": 0.41291
+     "T": 1.0422,
+     "logloss_before": 0.41204,
+     "logloss_after": 0.41178
     },
     "win": {
-     "T": 1.042,
-     "logloss_before": 0.21233,
-     "logloss_after": 0.21232
+     "T": 1.0608,
+     "logloss_before": 0.21176,
+     "logloss_after": 0.21168
     },
     "top2": {
-     "T": 1.0443,
-     "logloss_before": 0.32998,
-     "logloss_after": 0.3299
+     "T": 1.0529,
+     "logloss_before": 0.3293,
+     "logloss_after": 0.32921
     }
    },
    "lambda": [
@@ -667,291 +666,291 @@
    ],
    "前（勝率から・決まった点数）": {
     "ワイド": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.5731,
-     "roi": 0.8033
+     "hit_rate": 0.5816,
+     "roi": 0.8191
     },
     "馬連": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.3441,
-     "roi": 0.7763
+     "hit_rate": 0.3424,
+     "roi": 0.7766
     },
     "馬単": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.229,
-     "roi": 0.7507
+     "hit_rate": 0.2273,
+     "roi": 0.7428
     },
     "3連複": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 5.0,
-     "hit_rate": 0.2842,
-     "roi": 0.7636
+     "hit_rate": 0.2843,
+     "roi": 0.7702
     },
     "3連単": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 6.0,
-     "hit_rate": 0.1138,
-     "roi": 0.6827
+     "hit_rate": 0.1154,
+     "roi": 0.6993
     },
     "全券種": {
-     "roi": 0.7453,
-     "points": 60440
+     "roi": 0.7531,
+     "points": 62040
     }
    },
    "案1・ハービル（決まった点数）": {
     "ワイド": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.5721,
-     "roi": 0.8025
+     "hit_rate": 0.5828,
+     "roi": 0.8205
     },
     "馬連": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.3484,
-     "roi": 0.7887
+     "hit_rate": 0.3475,
+     "roi": 0.7927
     },
     "馬単": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.2277,
-     "roi": 0.7406
+     "hit_rate": 0.227,
+     "roi": 0.7405
     },
     "3連複": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 5.0,
-     "hit_rate": 0.2823,
-     "roi": 0.7515
+     "hit_rate": 0.2821,
+     "roi": 0.7531
     },
     "3連単": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 6.0,
-     "hit_rate": 0.1185,
-     "roi": 0.7522
+     "hit_rate": 0.119,
+     "roi": 0.7519
     },
     "全券種": {
-     "roi": 0.7633,
-     "points": 60440
+     "roi": 0.7669,
+     "points": 62040
     }
    },
    "案1・Benter（決まった点数）": {
     "ワイド": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.5721,
-     "roi": 0.8026
+     "hit_rate": 0.5825,
+     "roi": 0.8199
     },
     "馬連": {
-     "races": 3022,
+     "races": 3102,
      "points_per_race": 3.0,
-     "hit_rate": 0.3481,
-     "roi": 0.7871
-    },
-    "馬単": {
-     "races": 3022,
-     "points_per_race": 3.0,
-     "hit_rate": 0.2277,
-     "roi": 0.7409
-    },
-    "3連複": {
-     "races": 3022,
-     "points_per_race": 5.0,
-     "hit_rate": 0.2829,
-     "roi": 0.7561
-    },
-    "3連単": {
-     "races": 3022,
-     "points_per_race": 6.0,
-     "hit_rate": 0.1145,
-     "roi": 0.6811
-    },
-    "全券種": {
-     "roi": 0.743,
-     "points": 60440
-    }
-   },
-   "案6の目標": {
-    "ワイド": 0.532,
-    "馬連": 0.314,
-    "馬単": 0.207,
-    "3連複": 0.299,
-    "3連単": 0.119
-   },
-   "案1＋6（点数をレースごとに）": {
-    "ワイド": {
-     "races": 3022,
-     "points_per_race": 3.25,
-     "hit_rate": 0.5612,
-     "roi": 0.7823
-    },
-    "馬連": {
-     "races": 3022,
-     "points_per_race": 3.56,
-     "hit_rate": 0.3471,
+     "hit_rate": 0.3472,
      "roi": 0.7919
     },
     "馬単": {
-     "races": 3022,
-     "points_per_race": 3.73,
-     "hit_rate": 0.2333,
-     "roi": 0.7429
+     "races": 3102,
+     "points_per_race": 3.0,
+     "hit_rate": 0.2289,
+     "roi": 0.7492
     },
     "3連複": {
-     "races": 3022,
-     "points_per_race": 6.86,
-     "hit_rate": 0.2859,
-     "roi": 0.7473
+     "races": 3102,
+     "points_per_race": 5.0,
+     "hit_rate": 0.2824,
+     "roi": 0.754
     },
     "3連単": {
-     "races": 3022,
-     "points_per_race": 8.52,
-     "hit_rate": 0.1201,
-     "roi": 0.6968
+     "races": 3102,
+     "points_per_race": 6.0,
+     "hit_rate": 0.1144,
+     "roi": 0.6761
     },
     "全券種": {
-     "roi": 0.7406,
-     "points": 78346
+     "roi": 0.7455,
+     "points": 62040
+    }
+   },
+   "案6の目標": {
+    "ワイド": 0.529,
+    "馬連": 0.307,
+    "馬単": 0.207,
+    "3連複": 0.305,
+    "3連単": 0.115
+   },
+   "案1＋6（点数をレースごとに）": {
+    "ワイド": {
+     "races": 3102,
+     "points_per_race": 3.27,
+     "hit_rate": 0.5745,
+     "roi": 0.7981
+    },
+    "馬連": {
+     "races": 3102,
+     "points_per_race": 3.53,
+     "hit_rate": 0.342,
+     "roi": 0.7783
+    },
+    "馬単": {
+     "races": 3102,
+     "points_per_race": 3.78,
+     "hit_rate": 0.236,
+     "roi": 0.7504
+    },
+    "3連複": {
+     "races": 3102,
+     "points_per_race": 7.05,
+     "hit_rate": 0.2975,
+     "roi": 0.7898
+    },
+    "3連単": {
+     "races": 3102,
+     "points_per_race": 8.48,
+     "hit_rate": 0.1161,
+     "roi": 0.6792
+    },
+    "全券種": {
+     "roi": 0.7476,
+     "points": 81015
     }
    },
    "案3・クラスごと": {
     "新馬": {
-     "roi": 0.7391,
-     "points": 6300,
-     "races": 263
+     "roi": 0.7382,
+     "points": 6694,
+     "races": 277
     },
     "未勝利": {
-     "roi": 0.766,
-     "points": 24542,
-     "races": 1074
+     "roi": 0.7935,
+     "points": 25147,
+     "races": 1095
     },
     "1勝": {
-     "roi": 0.777,
-     "points": 22844,
-     "races": 827
+     "roi": 0.788,
+     "points": 23554,
+     "races": 846
     },
     "2勝": {
-     "roi": 0.7152,
-     "points": 10665,
-     "races": 411
+     "roi": 0.7269,
+     "points": 11086,
+     "races": 423
     },
     "3勝": {
-     "roi": 0.678,
-     "points": 5965,
-     "races": 190
+     "roi": 0.6614,
+     "points": 6243,
+     "races": 197
     },
     "OP": {
-     "roi": 0.6097,
-     "points": 2647,
-     "races": 88
+     "roi": 0.5772,
+     "points": 2791,
+     "races": 92
     },
     "L": {
-     "roi": 0.7479,
-     "points": 1755,
+     "roi": 0.6828,
+     "points": 1762,
      "races": 56
     },
     "重賞": {
-     "roi": 0.611,
-     "points": 3628,
-     "races": 113
+     "roi": 0.565,
+     "points": 3738,
+     "races": 116
     }
    },
    "案3・頭数ごと": {
     "2〜10頭": {
-     "roi": 0.7857,
-     "points": 6987,
-     "races": 494
+     "roi": 0.7691,
+     "points": 7112,
+     "races": 499
     },
     "11〜14頭": {
-     "roi": 0.7515,
-     "points": 23840,
-     "races": 982
+     "roi": 0.7402,
+     "points": 24645,
+     "races": 1010
     },
     "15〜18頭": {
-     "roi": 0.7285,
-     "points": 47519,
-     "races": 1546
+     "roi": 0.7483,
+     "points": 49258,
+     "races": 1593
     }
    },
    "案3・見送り（前の年に全体より回収率が低かったクラス）": {
     "classes": [
-     "新馬",
      "2勝",
      "OP",
+     "L",
      "重賞"
     ],
-    "roi": 0.7605,
-    "points": 55106
+    "roi": 0.772,
+    "points": 61638
    },
    "案3・見送り（新馬だけ）": {
-    "roi": 0.7407,
-    "points": 72046
+    "roi": 0.7485,
+    "points": 74321
    },
    "案3・見送りなし": {
-    "roi": 0.7406,
-    "points": 78346
+    "roi": 0.7476,
+    "points": 81015
    },
    "案4・勝負レース": {
-    "races": 114,
+    "races": 111,
     "ワイド": {
-     "races": 114,
-     "points_per_race": 4.89,
-     "hit_rate": 0.4211,
-     "roi": 0.6158
+     "races": 111,
+     "points_per_race": 4.98,
+     "hit_rate": 0.4865,
+     "roi": 0.7175
     },
     "馬連": {
-     "races": 114,
-     "points_per_race": 5.29,
-     "hit_rate": 0.2807,
-     "roi": 0.9454
+     "races": 111,
+     "points_per_race": 5.32,
+     "hit_rate": 0.2793,
+     "roi": 0.8602
     },
     "馬単": {
-     "races": 114,
-     "points_per_race": 5.2,
-     "hit_rate": 0.1404,
-     "roi": 0.4833
+     "races": 111,
+     "points_per_race": 5.36,
+     "hit_rate": 0.1532,
+     "roi": 0.6082
     },
     "3連複": {
-     "races": 114,
-     "points_per_race": 9.83,
-     "hit_rate": 0.1053,
-     "roi": 0.452
+     "races": 111,
+     "points_per_race": 9.89,
+     "hit_rate": 0.1532,
+     "roi": 0.6294
     },
     "3連単": {
-     "races": 114,
-     "points_per_race": 11.68,
-     "hit_rate": 0.0263,
-     "roi": 0.1999
+     "races": 111,
+     "points_per_race": 11.73,
+     "hit_rate": 0.045,
+     "roi": 0.4492
     },
     "全券種": {
-     "roi": 0.469,
-     "points": 4206
+     "roi": 0.6144,
+     "points": 4139
     }
    },
    "案4・勝負レース以外": {
-    "roi": 0.756,
-    "points": 74140
+    "roi": 0.7548,
+    "points": 76876
    },
    "案5": {
     "複勝☆": {
-     "points": 3293,
-     "hit_rate": 0.1391,
-     "roi": 0.8807
+     "points": 3361,
+     "hit_rate": 0.1315,
+     "roi": 0.8506
     },
     "ワイド◎-☆": {
-     "points": 3293,
-     "hit_rate": 0.0629,
-     "roi": 0.887
+     "points": 3361,
+     "hit_rate": 0.064,
+     "roi": 0.8899
     },
     "ワイド○-☆": {
-     "points": 3293,
-     "hit_rate": 0.0519,
-     "roi": 0.9708
+     "points": 3361,
+     "hit_rate": 0.0536,
+     "roi": 0.9715
     }
    },
-   "races": 3022
+   "races": 3102
   }
  }
 }

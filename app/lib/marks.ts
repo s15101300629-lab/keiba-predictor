@@ -1,9 +1,9 @@
 // AI の印（◎○▲☆△消）。決め方は scripts/ml/backtest_marks.py（▲は決め方 B）と同じ。上から順に付け、1頭に印は1つ。▲☆△消は複数頭に付いてよい。
 // 1. ◎：AI の勝率1位。「割高」（目安の倍率 0.9 以下）なら次の馬
-// 2. ○：残りで AIスコア（3着以内確率）1位
+// 2. ○：残りで 3着以内確率1位（AIスコアは 2026-11-29 から勝率の偏差値。印は3着以内確率のまま＝依頼者の判断）
 // 3. ▲：残りのうち AI の勝率が上位4頭以内の馬で、単勝の回収見込み（AI と市場を合わせた勝率 × 単勝オッズ）が一番高い1頭
 // 4. ☆：残りで、6番人気以下かつ「人気薄専用の2段目の3着以内確率 ÷ 補正した市場」が 1.2 以上（app/lib/longshot.ts。2段目が出ないときは☆なし）
-// 5. △：残りで、AIスコアが6位以内
+// 5. △：残りで、3着以内確率が6位以内
 // 6. 消：残りで、3番人気以内かつ「割高」
 // オッズがないときは目安が出せないので、◎は勝率1位、▲は残りで勝率1位、☆・消はなし。
 
@@ -12,7 +12,7 @@ export const AI_MARK_ORDER: AiMark[] = ["◎", "○", "▲", "☆", "△", "消"
 export type MarkInput = {
   id: string;
   win: number; // AI の勝率（そろえる前のモデルの出力）
-  top3: number; // AIスコア（3着以内確率）
+  top3: number; // 3着以内確率
   ratio: number | null; // 目安の倍率（オッズがないと null）
   odds: number | null; // 単勝オッズ
   popularity: number | null;
@@ -38,7 +38,7 @@ export function assignAiMarks(hs: MarkInput[], winCoef: { ai: number; market: nu
   const honmei = byWin.find((h) => !hasOdds || !expensive(h));
   if (honmei) out.set(honmei.id, { mark: "◎", reason: "AIの勝率1位" + (honmei !== byWin[0] ? "（勝率1位の馬は割高のため次点）" : "") });
   const taikou = byTop3.find(free);
-  if (taikou) out.set(taikou.id, { mark: "○", reason: `AIスコア${top3Rank.get(taikou.id)! + 1}位` });
+  if (taikou) out.set(taikou.id, { mark: "○", reason: `3着以内確率${top3Rank.get(taikou.id)! + 1}位` });
 
   if (hasOdds) {
     // 単勝の回収見込み ∝ exp(ai·log AI勝率 + market·log 市場勝率) × 単勝オッズ（レースの中での比べ方は、合計をそろえなくても同じ）
@@ -59,7 +59,7 @@ export function assignAiMarks(hs: MarkInput[], winCoef: { ai: number; market: nu
     const san = byWin.find(free);
     if (san) out.set(san.id, { mark: "▲", reason: `AIの勝率${winRank.get(san.id)! + 1}位` });
   }
-  for (const h of byTop3) if (free(h) && top3Rank.get(h.id)! < 6) out.set(h.id, { mark: "△", reason: `AIスコア${top3Rank.get(h.id)! + 1}位` });
+  for (const h of byTop3) if (free(h) && top3Rank.get(h.id)! < 6) out.set(h.id, { mark: "△", reason: `3着以内確率${top3Rank.get(h.id)! + 1}位` });
   if (hasOdds) {
     for (const h of hs) {
       if (free(h) && h.popularity != null && h.popularity <= 3 && expensive(h)) {

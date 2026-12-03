@@ -1,0 +1,1149 @@
+{
+ "note": "☆の馬を入れた組み合わせ。1点100円・確定の払戻。印は年ごとに前の年までで決めた設定。新馬と 2026-11-21 以降は除く。roi_95 はレースを選び直した 95% の範囲、roi_without_max は一番高い払戻1回を除いた回収率",
+ "years": {
+  "2024": {
+   "races": 3038,
+   "stars": 2599,
+   "star_top3_rate": 0.1258,
+   "bets": {
+    "ワイド◎-☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 145,
+     "hit_rate_per_point": 0.0558,
+     "race_hit_rate": 0.0558,
+     "roi": 0.813,
+     "roi_95": [
+      0.666,
+      0.969
+     ],
+     "max_payout": 6610,
+     "roi_without_max": 0.7876
+    },
+    "馬連◎-☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 44,
+     "hit_rate_per_point": 0.0169,
+     "race_hit_rate": 0.0169,
+     "roi": 0.715,
+     "roi_95": [
+      0.474,
+      0.985
+     ],
+     "max_payout": 18020,
+     "roi_without_max": 0.6456
+    },
+    "ワイド○-☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 121,
+     "hit_rate_per_point": 0.0466,
+     "race_hit_rate": 0.0466,
+     "roi": 0.7876,
+     "roi_95": [
+      0.631,
+      0.949
+     ],
+     "max_payout": 5820,
+     "roi_without_max": 0.7653
+    },
+    "馬連○-☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 42,
+     "hit_rate_per_point": 0.0162,
+     "race_hit_rate": 0.0162,
+     "roi": 1.0658,
+     "roi_95": [
+      0.688,
+      1.493
+     ],
+     "max_payout": 22120,
+     "roi_without_max": 0.9807
+    },
+    "ワイド▲-☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 78,
+     "hit_rate_per_point": 0.03,
+     "race_hit_rate": 0.03,
+     "roi": 0.9284,
+     "roi_95": [
+      0.674,
+      1.214
+     ],
+     "max_payout": 13820,
+     "roi_without_max": 0.8752
+    },
+    "馬連▲-☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 21,
+     "hit_rate_per_point": 0.0081,
+     "race_hit_rate": 0.0081,
+     "roi": 0.689,
+     "roi_95": [
+      0.329,
+      1.21
+     ],
+     "max_payout": 49830,
+     "roi_without_max": 0.4973
+    },
+    "ワイド△-☆（△全部）": {
+     "races": 2599,
+     "points": 6542,
+     "hits": 162,
+     "hit_rate_per_point": 0.0248,
+     "race_hit_rate": 0.0543,
+     "roi": 0.7067,
+     "roi_95": [
+      0.557,
+      0.857
+     ],
+     "max_payout": 19570,
+     "roi_without_max": 0.6768
+    },
+    "ワイド☆-◎○▲（3点）": {
+     "races": 2599,
+     "points": 7797,
+     "hits": 344,
+     "hit_rate_per_point": 0.0441,
+     "race_hit_rate": 0.1,
+     "roi": 0.843,
+     "roi_95": [
+      0.725,
+      0.974
+     ],
+     "max_payout": 13820,
+     "roi_without_max": 0.8253
+    },
+    "ワイド☆-印全部": {
+     "races": 2599,
+     "points": 14339,
+     "hits": 506,
+     "hit_rate_per_point": 0.0353,
+     "race_hit_rate": 0.1185,
+     "roi": 0.7808,
+     "roi_95": [
+      0.67,
+      0.889
+     ],
+     "max_payout": 27700,
+     "roi_without_max": 0.7615
+    },
+    "馬連☆-◎○▲（3点）": {
+     "races": 2599,
+     "points": 7797,
+     "hits": 107,
+     "hit_rate_per_point": 0.0137,
+     "race_hit_rate": 0.0412,
+     "roi": 0.8233,
+     "roi_95": [
+      0.619,
+      1.051
+     ],
+     "max_payout": 49830,
+     "roi_without_max": 0.7594
+    },
+    "馬単◎→☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 24,
+     "hit_rate_per_point": 0.0092,
+     "race_hit_rate": 0.0092,
+     "roi": 0.4703,
+     "roi_95": [
+      0.267,
+      0.701
+     ],
+     "max_payout": 18110,
+     "roi_without_max": 0.4006
+    },
+    "馬単☆→◎": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 20,
+     "hit_rate_per_point": 0.0077,
+     "race_hit_rate": 0.0077,
+     "roi": 1.1538,
+     "roi_95": [
+      0.568,
+      1.859
+     ],
+     "max_payout": 51300,
+     "roi_without_max": 0.9564
+    },
+    "3連複◎○-☆（1点）": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 43,
+     "hit_rate_per_point": 0.0165,
+     "race_hit_rate": 0.0165,
+     "roi": 0.8389,
+     "roi_95": [
+      0.544,
+      1.171
+     ],
+     "max_payout": 18310,
+     "roi_without_max": 0.7684
+    },
+    "3連複◎○▲の2頭-☆（3点）": {
+     "races": 2599,
+     "points": 7797,
+     "hits": 84,
+     "hit_rate_per_point": 0.0108,
+     "race_hit_rate": 0.0323,
+     "roi": 0.7337,
+     "roi_95": [
+      0.543,
+      0.938
+     ],
+     "max_payout": 27560,
+     "roi_without_max": 0.6984
+    },
+    "3連複◎-☆-○▲△": {
+     "races": 2599,
+     "points": 11740,
+     "hits": 107,
+     "hit_rate_per_point": 0.0091,
+     "race_hit_rate": 0.0412,
+     "roi": 0.6144,
+     "roi_95": [
+      0.463,
+      0.773
+     ],
+     "max_payout": 30770,
+     "roi_without_max": 0.5882
+    },
+    "3連複☆-印全部": {
+     "races": 2599,
+     "points": 32828,
+     "hits": 198,
+     "hit_rate_per_point": 0.006,
+     "race_hit_rate": 0.0762,
+     "roi": 0.7622,
+     "roi_95": [
+      0.567,
+      1.002
+     ],
+     "max_payout": 281850,
+     "roi_without_max": 0.6764
+    },
+    "3連単◎○→◎○→☆（2点）": {
+     "races": 2599,
+     "points": 5198,
+     "hits": 23,
+     "hit_rate_per_point": 0.0044,
+     "race_hit_rate": 0.0088,
+     "roi": 0.6513,
+     "roi_95": [
+      0.357,
+      1.043
+     ],
+     "max_payout": 50280,
+     "roi_without_max": 0.5545
+    },
+    "3連単◎○▲→◎○▲→☆（6点）": {
+     "races": 2599,
+     "points": 15594,
+     "hits": 41,
+     "hit_rate_per_point": 0.0026,
+     "race_hit_rate": 0.0158,
+     "roi": 0.6263,
+     "roi_95": [
+      0.384,
+      0.886
+     ],
+     "max_payout": 99170,
+     "roi_without_max": 0.5627
+    },
+    "3連単◎→○▲△→☆": {
+     "races": 2599,
+     "points": 11740,
+     "hits": 37,
+     "hit_rate_per_point": 0.0032,
+     "race_hit_rate": 0.0142,
+     "roi": 0.6819,
+     "roi_95": [
+      0.422,
+      0.978
+     ],
+     "max_payout": 68790,
+     "roi_without_max": 0.6233
+    },
+    "（参考）複勝☆": {
+     "races": 2599,
+     "points": 2599,
+     "hits": 325,
+     "hit_rate_per_point": 0.125,
+     "race_hit_rate": 0.125,
+     "roi": 0.877,
+     "roi_95": [
+      0.769,
+      0.989
+     ],
+     "max_payout": 3230,
+     "roi_without_max": 0.8645
+    }
+   }
+  },
+  "2025": {
+   "races": 3048,
+   "stars": 2769,
+   "star_top3_rate": 0.1336,
+   "bets": {
+    "ワイド◎-☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 176,
+     "hit_rate_per_point": 0.0636,
+     "race_hit_rate": 0.0636,
+     "roi": 0.8287,
+     "roi_95": [
+      0.683,
+      0.986
+     ],
+     "max_payout": 10150,
+     "roi_without_max": 0.7921
+    },
+    "馬連◎-☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 54,
+     "hit_rate_per_point": 0.0195,
+     "race_hit_rate": 0.0195,
+     "roi": 0.958,
+     "roi_95": [
+      0.603,
+      1.395
+     ],
+     "max_payout": 39270,
+     "roi_without_max": 0.8162
+    },
+    "ワイド○-☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 149,
+     "hit_rate_per_point": 0.0538,
+     "race_hit_rate": 0.0538,
+     "roi": 1.009,
+     "roi_95": [
+      0.819,
+      1.199
+     ],
+     "max_payout": 8640,
+     "roi_without_max": 0.9778
+    },
+    "馬連○-☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 45,
+     "hit_rate_per_point": 0.0163,
+     "race_hit_rate": 0.0163,
+     "roi": 1.2899,
+     "roi_95": [
+      0.842,
+      1.772
+     ],
+     "max_payout": 25910,
+     "roi_without_max": 1.1963
+    },
+    "ワイド▲-☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 96,
+     "hit_rate_per_point": 0.0347,
+     "race_hit_rate": 0.0347,
+     "roi": 0.7931,
+     "roi_95": [
+      0.585,
+      1.02
+     ],
+     "max_payout": 14240,
+     "roi_without_max": 0.7416
+    },
+    "馬連▲-☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 27,
+     "hit_rate_per_point": 0.0098,
+     "race_hit_rate": 0.0098,
+     "roi": 1.0056,
+     "roi_95": [
+      0.484,
+      1.652
+     ],
+     "max_payout": 60390,
+     "roi_without_max": 0.7875
+    },
+    "ワイド△-☆（△全部）": {
+     "races": 2763,
+     "points": 6634,
+     "hits": 151,
+     "hit_rate_per_point": 0.0228,
+     "race_hit_rate": 0.0507,
+     "roi": 0.6261,
+     "roi_95": [
+      0.507,
+      0.762
+     ],
+     "max_payout": 12540,
+     "roi_without_max": 0.6072
+    },
+    "ワイド☆-◎○▲（3点）": {
+     "races": 2769,
+     "points": 8307,
+     "hits": 421,
+     "hit_rate_per_point": 0.0507,
+     "race_hit_rate": 0.1109,
+     "roi": 0.8769,
+     "roi_95": [
+      0.76,
+      1.008
+     ],
+     "max_payout": 14240,
+     "roi_without_max": 0.8598
+    },
+    "ワイド☆-印全部": {
+     "races": 2769,
+     "points": 14941,
+     "hits": 572,
+     "hit_rate_per_point": 0.0383,
+     "race_hit_rate": 0.1253,
+     "roi": 0.7655,
+     "roi_95": [
+      0.663,
+      0.867
+     ],
+     "max_payout": 20860,
+     "roi_without_max": 0.7516
+    },
+    "馬連☆-◎○▲（3点）": {
+     "races": 2769,
+     "points": 8307,
+     "hits": 126,
+     "hit_rate_per_point": 0.0152,
+     "race_hit_rate": 0.0451,
+     "roi": 1.0845,
+     "roi_95": [
+      0.824,
+      1.384
+     ],
+     "max_payout": 60390,
+     "roi_without_max": 1.0118
+    },
+    "馬単◎→☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 37,
+     "hit_rate_per_point": 0.0134,
+     "race_hit_rate": 0.0134,
+     "roi": 0.9507,
+     "roi_95": [
+      0.543,
+      1.463
+     ],
+     "max_payout": 50350,
+     "roi_without_max": 0.7688
+    },
+    "馬単☆→◎": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 17,
+     "hit_rate_per_point": 0.0061,
+     "race_hit_rate": 0.0061,
+     "roi": 0.8602,
+     "roi_95": [
+      0.405,
+      1.475
+     ],
+     "max_payout": 53020,
+     "roi_without_max": 0.6688
+    },
+    "3連複◎○-☆（1点）": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 55,
+     "hit_rate_per_point": 0.0199,
+     "race_hit_rate": 0.0199,
+     "roi": 0.9257,
+     "roi_95": [
+      0.64,
+      1.24
+     ],
+     "max_payout": 19370,
+     "roi_without_max": 0.8557
+    },
+    "3連複◎○▲の2頭-☆（3点）": {
+     "races": 2769,
+     "points": 8307,
+     "hits": 114,
+     "hit_rate_per_point": 0.0137,
+     "race_hit_rate": 0.0412,
+     "roi": 0.9073,
+     "roi_95": [
+      0.69,
+      1.124
+     ],
+     "max_payout": 35300,
+     "roi_without_max": 0.8648
+    },
+    "3連複◎-☆-○▲△": {
+     "races": 2769,
+     "points": 12172,
+     "hits": 135,
+     "hit_rate_per_point": 0.0111,
+     "race_hit_rate": 0.0488,
+     "roi": 0.8041,
+     "roi_95": [
+      0.597,
+      1.05
+     ],
+     "max_payout": 101130,
+     "roi_without_max": 0.721
+    },
+    "3連複☆-印全部": {
+     "races": 2769,
+     "points": 33387,
+     "hits": 225,
+     "hit_rate_per_point": 0.0067,
+     "race_hit_rate": 0.0813,
+     "roi": 0.6809,
+     "roi_95": [
+      0.558,
+      0.823
+     ],
+     "max_payout": 101130,
+     "roi_without_max": 0.6506
+    },
+    "3連単◎○→◎○→☆（2点）": {
+     "races": 2769,
+     "points": 5538,
+     "hits": 30,
+     "hit_rate_per_point": 0.0054,
+     "race_hit_rate": 0.0108,
+     "roi": 0.7568,
+     "roi_95": [
+      0.445,
+      1.137
+     ],
+     "max_payout": 55600,
+     "roi_without_max": 0.6564
+    },
+    "3連単◎○▲→◎○▲→☆（6点）": {
+     "races": 2769,
+     "points": 16614,
+     "hits": 57,
+     "hit_rate_per_point": 0.0034,
+     "race_hit_rate": 0.0206,
+     "roi": 0.6826,
+     "roi_95": [
+      0.457,
+      0.924
+     ],
+     "max_payout": 88650,
+     "roi_without_max": 0.6292
+    },
+    "3連単◎→○▲△→☆": {
+     "races": 2769,
+     "points": 12172,
+     "hits": 41,
+     "hit_rate_per_point": 0.0034,
+     "race_hit_rate": 0.0148,
+     "roi": 0.6362,
+     "roi_95": [
+      0.38,
+      0.952
+     ],
+     "max_payout": 122880,
+     "roi_without_max": 0.5352
+    },
+    "（参考）複勝☆": {
+     "races": 2769,
+     "points": 2769,
+     "hits": 370,
+     "hit_rate_per_point": 0.1336,
+     "race_hit_rate": 0.1336,
+     "roi": 0.8454,
+     "roi_95": [
+      0.747,
+      0.948
+     ],
+     "max_payout": 5030,
+     "roi_without_max": 0.8273
+    }
+   }
+  },
+  "2026": {
+   "races": 2720,
+   "stars": 3236,
+   "star_top3_rate": 0.132,
+   "bets": {
+    "ワイド◎-☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 208,
+     "hit_rate_per_point": 0.0643,
+     "race_hit_rate": 0.0643,
+     "roi": 0.899,
+     "roi_95": [
+      0.758,
+      1.061
+     ],
+     "max_payout": 8890,
+     "roi_without_max": 0.8715
+    },
+    "馬連◎-☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 74,
+     "hit_rate_per_point": 0.0229,
+     "race_hit_rate": 0.0229,
+     "roi": 1.0781,
+     "roi_95": [
+      0.77,
+      1.408
+     ],
+     "max_payout": 21250,
+     "roi_without_max": 1.0124
+    },
+    "ワイド○-☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 173,
+     "hit_rate_per_point": 0.0535,
+     "race_hit_rate": 0.0535,
+     "roi": 0.9764,
+     "roi_95": [
+      0.778,
+      1.196
+     ],
+     "max_payout": 18120,
+     "roi_without_max": 0.9204
+    },
+    "馬連○-☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 44,
+     "hit_rate_per_point": 0.0136,
+     "race_hit_rate": 0.0136,
+     "roi": 0.9523,
+     "roi_95": [
+      0.555,
+      1.461
+     ],
+     "max_payout": 49330,
+     "roi_without_max": 0.7998
+    },
+    "ワイド▲-☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 84,
+     "hit_rate_per_point": 0.026,
+     "race_hit_rate": 0.026,
+     "roi": 0.8145,
+     "roi_95": [
+      0.615,
+      1.036
+     ],
+     "max_payout": 11630,
+     "roi_without_max": 0.7785
+    },
+    "馬連▲-☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 21,
+     "hit_rate_per_point": 0.0065,
+     "race_hit_rate": 0.0065,
+     "roi": 0.8409,
+     "roi_95": [
+      0.47,
+      1.324
+     ],
+     "max_payout": 37130,
+     "roi_without_max": 0.7262
+    },
+    "ワイド△-☆（△全部）": {
+     "races": 3233,
+     "points": 7750,
+     "hits": 204,
+     "hit_rate_per_point": 0.0263,
+     "race_hit_rate": 0.0585,
+     "roi": 0.7595,
+     "roi_95": [
+      0.627,
+      0.902
+     ],
+     "max_payout": 19040,
+     "roi_without_max": 0.7349
+    },
+    "ワイド☆-◎○▲（3点）": {
+     "races": 3236,
+     "points": 9708,
+     "hits": 465,
+     "hit_rate_per_point": 0.0479,
+     "race_hit_rate": 0.1109,
+     "roi": 0.8966,
+     "roi_95": [
+      0.776,
+      1.024
+     ],
+     "max_payout": 19030,
+     "roi_without_max": 0.877
+    },
+    "ワイド☆-印全部": {
+     "races": 3236,
+     "points": 17458,
+     "hits": 669,
+     "hit_rate_per_point": 0.0383,
+     "race_hit_rate": 0.1264,
+     "roi": 0.8357,
+     "roi_95": [
+      0.729,
+      0.948
+     ],
+     "max_payout": 25840,
+     "roi_without_max": 0.8209
+    },
+    "馬連☆-◎○▲（3点）": {
+     "races": 3236,
+     "points": 9708,
+     "hits": 139,
+     "hit_rate_per_point": 0.0143,
+     "race_hit_rate": 0.043,
+     "roi": 0.9571,
+     "roi_95": [
+      0.749,
+      1.199
+     ],
+     "max_payout": 49330,
+     "roi_without_max": 0.9063
+    },
+    "馬単◎→☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 48,
+     "hit_rate_per_point": 0.0148,
+     "race_hit_rate": 0.0148,
+     "roi": 1.0187,
+     "roi_95": [
+      0.68,
+      1.411
+     ],
+     "max_payout": 32050,
+     "roi_without_max": 0.9196
+    },
+    "馬単☆→◎": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 26,
+     "hit_rate_per_point": 0.008,
+     "race_hit_rate": 0.008,
+     "roi": 0.9388,
+     "roi_95": [
+      0.536,
+      1.413
+     ],
+     "max_payout": 37910,
+     "roi_without_max": 0.8217
+    },
+    "3連複◎○-☆（1点）": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 61,
+     "hit_rate_per_point": 0.0189,
+     "race_hit_rate": 0.0189,
+     "roi": 0.7155,
+     "roi_95": [
+      0.502,
+      0.963
+     ],
+     "max_payout": 14760,
+     "roi_without_max": 0.6699
+    },
+    "3連複◎○▲の2頭-☆（3点）": {
+     "races": 3236,
+     "points": 9708,
+     "hits": 106,
+     "hit_rate_per_point": 0.0109,
+     "race_hit_rate": 0.0328,
+     "roi": 0.7976,
+     "roi_95": [
+      0.576,
+      1.049
+     ],
+     "max_payout": 55890,
+     "roi_without_max": 0.7401
+    },
+    "3連複◎-☆-○▲△": {
+     "races": 3236,
+     "points": 14222,
+     "hits": 147,
+     "hit_rate_per_point": 0.0103,
+     "race_hit_rate": 0.0454,
+     "roi": 0.7913,
+     "roi_95": [
+      0.592,
+      1.018
+     ],
+     "max_payout": 61820,
+     "roi_without_max": 0.7478
+    },
+    "3連複☆-印全部": {
+     "races": 3236,
+     "points": 39065,
+     "hits": 260,
+     "hit_rate_per_point": 0.0067,
+     "race_hit_rate": 0.0803,
+     "roi": 0.8503,
+     "roi_95": [
+      0.683,
+      1.031
+     ],
+     "max_payout": 121360,
+     "roi_without_max": 0.8192
+    },
+    "3連単◎○→◎○→☆（2点）": {
+     "races": 3236,
+     "points": 6472,
+     "hits": 31,
+     "hit_rate_per_point": 0.0048,
+     "race_hit_rate": 0.0096,
+     "roi": 0.6509,
+     "roi_95": [
+      0.377,
+      0.997
+     ],
+     "max_payout": 50770,
+     "roi_without_max": 0.5725
+    },
+    "3連単◎○▲→◎○▲→☆（6点）": {
+     "races": 3236,
+     "points": 19416,
+     "hits": 51,
+     "hit_rate_per_point": 0.0026,
+     "race_hit_rate": 0.0158,
+     "roi": 0.8403,
+     "roi_95": [
+      0.461,
+      1.311
+     ],
+     "max_payout": 242620,
+     "roi_without_max": 0.7153
+    },
+    "3連単◎→○▲△→☆": {
+     "races": 3236,
+     "points": 14222,
+     "hits": 36,
+     "hit_rate_per_point": 0.0025,
+     "race_hit_rate": 0.0111,
+     "roi": 0.6,
+     "roi_95": [
+      0.332,
+      0.944
+     ],
+     "max_payout": 184890,
+     "roi_without_max": 0.47
+    },
+    "（参考）複勝☆": {
+     "races": 3236,
+     "points": 3236,
+     "hits": 426,
+     "hit_rate_per_point": 0.1316,
+     "race_hit_rate": 0.1316,
+     "roi": 0.8537,
+     "roi_95": [
+      0.759,
+      0.954
+     ],
+     "max_payout": 2920,
+     "roi_without_max": 0.8447
+    }
+   }
+  }
+ },
+ "total": {
+  "ワイド◎-☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 529,
+   "hit_rate_per_point": 0.0615,
+   "race_hit_rate": 0.0615,
+   "roi": 0.8504,
+   "roi_95": [
+    0.761,
+    0.938
+   ],
+   "max_payout": 10150,
+   "roi_without_max": 0.8386
+  },
+  "馬連◎-☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 172,
+   "hit_rate_per_point": 0.02,
+   "race_hit_rate": 0.02,
+   "roi": 0.9298,
+   "roi_95": [
+    0.746,
+    1.128
+   ],
+   "max_payout": 39270,
+   "roi_without_max": 0.8841
+  },
+  "ワイド○-☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 443,
+   "hit_rate_per_point": 0.0515,
+   "race_hit_rate": 0.0515,
+   "roi": 0.9299,
+   "roi_95": [
+    0.822,
+    1.047
+   ],
+   "max_payout": 18120,
+   "roi_without_max": 0.9088
+  },
+  "馬連○-☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 131,
+   "hit_rate_per_point": 0.0152,
+   "race_hit_rate": 0.0152,
+   "roi": 1.0952,
+   "roi_95": [
+    0.836,
+    1.359
+   ],
+   "max_payout": 49330,
+   "roi_without_max": 1.0379
+  },
+  "ワイド▲-☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 258,
+   "hit_rate_per_point": 0.03,
+   "race_hit_rate": 0.03,
+   "roi": 0.842,
+   "roi_95": [
+    0.717,
+    0.977
+   ],
+   "max_payout": 14240,
+   "roi_without_max": 0.8254
+  },
+  "馬連▲-☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 69,
+   "hit_rate_per_point": 0.008,
+   "race_hit_rate": 0.008,
+   "roi": 0.848,
+   "roi_95": [
+    0.581,
+    1.144
+   ],
+   "max_payout": 60390,
+   "roi_without_max": 0.7778
+  },
+  "ワイド△-☆（△全部）": {
+   "races": 8595,
+   "points": 20926,
+   "hits": 517,
+   "hit_rate_per_point": 0.0247,
+   "race_hit_rate": 0.0547,
+   "roi": 0.7007,
+   "roi_95": [
+    0.621,
+    0.786
+   ],
+   "max_payout": 19570,
+   "roi_without_max": 0.6913
+  },
+  "ワイド☆-◎○▲（3点）": {
+   "races": 8604,
+   "points": 25812,
+   "hits": 1230,
+   "hit_rate_per_point": 0.0477,
+   "race_hit_rate": 0.1076,
+   "roi": 0.8741,
+   "roi_95": [
+    0.8,
+    0.949
+   ],
+   "max_payout": 19030,
+   "roi_without_max": 0.8667
+  },
+  "ワイド☆-印全部": {
+   "races": 8604,
+   "points": 46738,
+   "hits": 1747,
+   "hit_rate_per_point": 0.0374,
+   "race_hit_rate": 0.1237,
+   "roi": 0.7964,
+   "roi_95": [
+    0.737,
+    0.86
+   ],
+   "max_payout": 27700,
+   "roi_without_max": 0.7905
+  },
+  "馬連☆-◎○▲（3点）": {
+   "races": 8604,
+   "points": 25812,
+   "hits": 372,
+   "hit_rate_per_point": 0.0144,
+   "race_hit_rate": 0.0431,
+   "roi": 0.9577,
+   "roi_95": [
+    0.826,
+    1.098
+   ],
+   "max_payout": 60390,
+   "roi_without_max": 0.9343
+  },
+  "馬単◎→☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 109,
+   "hit_rate_per_point": 0.0127,
+   "race_hit_rate": 0.0127,
+   "roi": 0.8311,
+   "roi_95": [
+    0.631,
+    1.054
+   ],
+   "max_payout": 50350,
+   "roi_without_max": 0.7726
+  },
+  "馬単☆→◎": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 63,
+   "hit_rate_per_point": 0.0073,
+   "race_hit_rate": 0.0073,
+   "roi": 0.9785,
+   "roi_95": [
+    0.681,
+    1.309
+   ],
+   "max_payout": 53020,
+   "roi_without_max": 0.9168
+  },
+  "3連複◎○-☆（1点）": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 159,
+   "hit_rate_per_point": 0.0185,
+   "race_hit_rate": 0.0185,
+   "roi": 0.8204,
+   "roi_95": [
+    0.661,
+    0.989
+   ],
+   "max_payout": 19370,
+   "roi_without_max": 0.7979
+  },
+  "3連複◎○▲の2頭-☆（3点）": {
+   "races": 8604,
+   "points": 25812,
+   "hits": 304,
+   "hit_rate_per_point": 0.0118,
+   "race_hit_rate": 0.0353,
+   "roi": 0.8136,
+   "roi_95": [
+    0.688,
+    0.944
+   ],
+   "max_payout": 55890,
+   "roi_without_max": 0.792
+  },
+  "3連複◎-☆-○▲△": {
+   "races": 8604,
+   "points": 38134,
+   "hits": 389,
+   "hit_rate_per_point": 0.0102,
+   "race_hit_rate": 0.0452,
+   "roi": 0.7409,
+   "roi_95": [
+    0.628,
+    0.854
+   ],
+   "max_payout": 101130,
+   "roi_without_max": 0.7144
+  },
+  "3連複☆-印全部": {
+   "races": 8604,
+   "points": 105280,
+   "hits": 683,
+   "hit_rate_per_point": 0.0065,
+   "race_hit_rate": 0.0794,
+   "roi": 0.7691,
+   "roi_95": [
+    0.673,
+    0.881
+   ],
+   "max_payout": 281850,
+   "roi_without_max": 0.7423
+  },
+  "3連単◎○→◎○→☆（2点）": {
+   "races": 8604,
+   "points": 17208,
+   "hits": 84,
+   "hit_rate_per_point": 0.0049,
+   "race_hit_rate": 0.0098,
+   "roi": 0.6851,
+   "roi_95": [
+    0.506,
+    0.887
+   ],
+   "max_payout": 55600,
+   "roi_without_max": 0.6528
+  },
+  "3連単◎○▲→◎○▲→☆（6点）": {
+   "races": 8604,
+   "points": 51624,
+   "hits": 149,
+   "hit_rate_per_point": 0.0029,
+   "race_hit_rate": 0.0173,
+   "roi": 0.7249,
+   "roi_95": [
+    0.532,
+    0.932
+   ],
+   "max_payout": 242620,
+   "roi_without_max": 0.6779
+  },
+  "3連単◎→○▲△→☆": {
+   "races": 8604,
+   "points": 38134,
+   "hits": 114,
+   "hit_rate_per_point": 0.003,
+   "race_hit_rate": 0.0132,
+   "roi": 0.6368,
+   "roi_95": [
+    0.47,
+    0.825
+   ],
+   "max_payout": 184890,
+   "roi_without_max": 0.5883
+  },
+  "（参考）複勝☆": {
+   "races": 8604,
+   "points": 8604,
+   "hits": 1121,
+   "hit_rate_per_point": 0.1303,
+   "race_hit_rate": 0.1303,
+   "roi": 0.8581,
+   "roi_95": [
+    0.799,
+    0.919
+   ],
+   "max_payout": 5030,
+   "roi_without_max": 0.8522
+  }
+ },
+ "years_all_above_1": []
+}

@@ -5,7 +5,7 @@ name: 比較を同時に回す（作業ブランチ用）
 # 結果（data/ml の変わったファイル）を作業ブランチに commit する。.github/ml-matrix.txt を変えて push すると起動する
 on:
   push:
-    branches: [claude/nice-feynman-qgk2q6]
+    branches: [claude/nice-feynman-qgk2q6, claude/overseas-horse-rating-fix-c1iuvv, claude/dazzling-sagan-cqb556, claude/add-nar-graded-races-4gibi9, claude/gallant-dirac-tpbfpx]
     paths: [.github/ml-matrix.txt]
   workflow_dispatch:
 
@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ml-matrix-${{ github.ref_name }}   # ブランチごと（別のブランチの実行に待ち中の分を取り消されないように）
+  group: ml-matrix-${{ github.run_id }}  # 2026-12-01：前の比較が終わるのを待たずに同時に回す（作業ブランチ）
   cancel-in-progress: false
 
 jobs:
@@ -71,7 +71,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ml
+          git add data/ml data/overseas
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
           git commit -q -m "matrix: ${{ matrix.task }}"
           # commit しないファイルが変わっていても pull --rebase が止まらないように --autostash

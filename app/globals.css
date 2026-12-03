@@ -349,9 +349,13 @@ footer span { letter-spacing:0; }
 .detail-hero h1 { font-size: clamp(24px, 6.5vw, 34px); line-height: 1.25; }
 .condition-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 .condition-chip { padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text-sub); font-size: 11px; font-weight: 600; }
-.refresh-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; color: var(--muted); font-size: 11px; }
-.refresh-row .refresh-button { margin: 0; padding: 6px 11px; gap: 4px; font-size: 11px; }
-.refresh-row .refresh-button .loading-spinner { margin: 0; width: 12px; height: 12px; flex-basis: 12px; }
+.race-info-panel { margin-top: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.race-info-panel .condition-chips { margin: 0; gap: 4px; }
+.race-info-panel .condition-chip { padding: 3px 7px; font-size: 10px; }
+.race-info-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); }
+.race-info-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.race-info-footer .refresh-button { flex: 0 0 auto; margin: 0; padding: 6px 10px; gap: 4px; font-size: 11px; }
+.race-info-footer .refresh-button .loading-spinner { margin: 0; width: 12px; height: 12px; flex-basis: 12px; }
 .race-tabs { position: sticky; top: 0; z-index: 5; display: grid; gap: 0; margin: 14px -16px 0; padding: 8px 16px; border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .race-tab { padding: 9px 8px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); font-size: 13px; }
 .race-tab:first-child { border-radius: 10px 0 0 10px; }
@@ -507,16 +511,13 @@ footer span { letter-spacing:0; }
 .ai-conditions { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; color: var(--muted); font-size: 12px; }
 .ai-conditions b { color: var(--text); margin-left: 4px; }
 .ai-conditions select { margin-left: 4px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
-.ai-row-head { display: grid; grid-template-columns: 1fr 52px 100px 56px; gap: 6px; padding: 6px 10px 4px 44px; color: var(--muted); font-size: 10px; }
-.ai-row-head span:nth-child(n+2) { text-align: center; }
-.ai-row-head i { display: inline-block; width: 10px; height: 2px; margin: 0 3px 2px 6px; background: #3fae5a; vertical-align: middle; }
-.prediction-horse-summary.ai-row { display: grid; grid-template-columns: 26px 1fr 52px 100px 56px; align-items: center; gap: 6px; min-height: 52px; padding: 8px 10px; }
-.ai-row .horse-main b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.prediction-horse-summary.ai-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 52px 100px; align-items: center; gap: 6px; min-height: 52px; padding: 8px 10px; }
+.ai-row .horse-main b { font-size: 14px; line-height: 1.25; white-space: normal; overflow: visible; text-overflow: clip; display: block; }
 .ai-row .horse-main small { margin-top: 2px; }
 .ai-odds { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ai-odds b { font-size: 14px; }
 .ai-odds b.fav { color: #ff6b5e; }
-.ai-odds small { color: var(--muted); font-size: 9px; white-space: nowrap; }
+.ai-odds small { margin-top: 3px; color: var(--muted); font-size: 9px; white-space: nowrap; }
 .ai-score { display: flex; align-items: center; gap: 5px; }
 .ai-score strong { flex: 0 0 22px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ai-score-track { position: relative; flex: 1; height: 12px; border-radius: 999px; background: #e9e4d6; overflow: visible; }
@@ -547,33 +548,47 @@ footer span { letter-spacing:0; }
 .ai-points.minus { background: #1d2430; }
 .ai-points h4 { margin: 0; font-size: 14px; }
 .ai-points p { margin: 2px 0 8px; color: var(--muted); font-size: 10px; }
+.ai-breakdown { margin: 8px 0; }
+.ai-breakdown h4 { margin: 0; font-size: 14px; }
+.ai-breakdown > p { margin: 2px 0 4px; color: var(--muted); font-size: 10px; }
+.ai-ranks .rank-bar b.dev-num small { white-space: nowrap; }
 .ai-points div { display: flex; flex-wrap: wrap; gap: 6px; }
-.ai-points span { padding: 5px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
+.ai-points .big-chips > details > summary > span { padding: 5px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: 12px; font-weight: 700; }
 .ai-ranks h4 { margin: 14px 0 4px; font-size: 14px; color: var(--text-sub); }
 .ai-ranks details { border-bottom: 1px dashed var(--line); }
 .ai-ranks summary { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 4px; list-style: none; cursor: pointer; font-size: 14px; font-weight: 700; }
 .ai-ranks summary::-webkit-details-marker { display: none; }
 .ai-ranks summary b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .ai-ranks summary small { color: var(--muted); font-size: 11px; margin-left: 4px; }
-.ai-ranks details.top summary { color: #ff6b5e; }
+.ai-ranks details.top > summary { color: #ff6b5e; }
 .ai-ranks .rank-label { display: flex; flex-direction: column; }
 .ai-ranks .rank-label small { margin: 2px 0 0; font-weight: 400; }
 .ai-ranks .rank-bar { flex: 0 0 58%; display: flex; align-items: center; gap: 8px; }
 .ai-ranks .rank-bar b { flex: 0 0 26px; text-align: right; font-size: 18px; }
+.ai-ranks .rank-only { flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ai-ranks .rank-only small { margin-left: 2px; }
 .rank-track { position: relative; flex: 1; height: 12px; border-radius: 999px; background: #e9e4d6; }
 .rank-fill { display: block; height: 100%; border-radius: 999px; background: #8c8676; }
-.ai-ranks details.top .rank-fill { background: #e0473c; }
+.ai-ranks details.top > summary .rank-fill { background: #e0473c; }
 .rank-grid { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 1px dashed rgba(255, 255, 255, 0.55); }
 .rank-avg { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: #3fae5a; }
 .ai-ranks details p { margin: 0 4px 10px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .ai-ranks-note { margin: 10px 2px 0; color: var(--muted); font-size: 10px; }
 
 /* ===== 出馬表（2026-11-21：1頭1行、開くと近5走と血統の要点） ===== */
-.horse-summary.entry-row { display: grid; grid-template-columns: 30px 1fr 56px 64px; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px; }
-.entry-row .horse-main b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.horse-summary.entry-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) 44px 56px 64px; align-items: center; gap: 8px; min-height: 52px; padding: 8px 10px; }
+.entry-row .horse-main { min-width: 0; }
+.entry-row .horse-main b { display: block; min-width: 0; font-size: clamp(10px, 3.3vw, 13px); line-height: 1.25; white-space: nowrap; overflow: visible; text-overflow: clip; }
+.entry-row .entry-body-weight { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.entry-row .entry-body-weight b { font-size: 12px; }
+.entry-row .entry-body-weight small { margin-top: 3px; color: var(--muted); font-size: 9px; white-space: nowrap; }
 .entry-row .horse-main small { margin-top: 2px; font-size: 11px; }
 .entry-row .horse-mark-slot { justify-self: end; }
 .entry-row .horse-mark-select { width: 60px; padding: 6px 4px; font-size: 13px; }
+@media (max-width: 380px) {
+  .horse-summary.entry-row { grid-template-columns: 26px minmax(0, 1fr) 38px 48px 48px; gap: 5px; padding: 8px; }
+  .entry-row .horse-mark-select { width: 46px; padding: 6px 2px; }
+}
 .entry-body { padding: 4px 12px 12px; }
 .entry-runs h4 { margin: 6px 0 4px; font-size: 13px; color: var(--text-sub); }
 .entry-run { display: grid; grid-template-columns: 62px 1fr 58px; align-items: center; gap: 6px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 12px; }
@@ -588,6 +603,12 @@ footer span { letter-spacing:0; }
 .entry-run-finish.place-2 b, .entry-run-finish.place-3 b { color: var(--accent); }
 .entry-blood { margin: 10px 0 2px; font-size: 12px; color: var(--text-sub); }
 .entry-sub { margin: 2px 0 8px; font-size: 11px; color: var(--muted); }
+.jra-lap-run { padding: 6px 0 2px; border-bottom: 1px dashed var(--line); }
+.jra-lap-title { margin: 0 0 6px; font-size: 12px; }
+.jra-lap-title small { color: var(--muted); font-size: 10px; margin-left: 4px; }
+.jra-lap-title b { margin-left: 8px; color: var(--accent); }
+.jra-lap-table th, .jra-lap-table td { padding: 5px 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.jra-lap-run .entry-sub { margin: 4px 0; line-height: 1.5; }
 
 /* ===== 買い目（2026-11-21：おすすめ1パターン） ===== */
 .simple-plan { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
@@ -759,9 +780,15 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .bet-skip, .bet-shobu { margin: 6px 0; padding: 8px 10px; border-radius: 10px; font-size: 13px; font-weight: 700; }
 .bet-skip { background: #3a1c1a; color: #f0a49c; border: 1px solid #6b2a24; }
 .bet-shobu { background: #3a2e10; color: var(--accent-strong); border: 1px solid var(--accent); }
-.star-bets { padding: 8px 12px; }
-.star-bets ul { padding: 0; }
-.star-ev { display: block; width: 100%; color: var(--muted); font-size: 11px; }
+.star-bets > .bet-note { padding: 0 12px 10px; margin: 0; }
+.star-bets ul.star-bet-list { margin: 0; padding: 0 12px 4px; list-style: none; }
+.star-bets .star-bet-row { display: grid; grid-template-columns: 44px minmax(48px, 1fr) 58px minmax(100px, auto); align-items: center; gap: 6px; padding: 9px 0; font-size: 12px; }
+.star-bets .star-bet-heading { color: var(--muted); font-size: 11px; font-weight: 700; }
+.star-bets .star-bet-type { white-space: nowrap; }
+.star-bets .star-bet-row .mark-bet-combo { min-width: 0; white-space: nowrap; }
+.star-bets .star-bet-row .mark-bet-odds { width: auto; text-align: right; white-space: nowrap; }
+.star-bets .star-bet-history { text-align: right; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.star-ev { flex: 1 1 100%; display: block; width: auto; color: var(--muted); font-size: 11px; }
 
 /* AIスコアの横に3着以内確率（案11） */
 .ai-score-num { flex: 0 0 30px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
@@ -771,28 +798,94 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 
 /* AI成績：買い方の成績（2026-11-24） */
 /* ☆の買い目・AI印別の成績は指標を独立列で表示 */
-.bet-summary .star-bet-stats { min-width: 520px; }
-.bet-summary .mark-bet-stats { min-width: 560px; }
-.bet-summary .star-bet-stats th, .bet-summary .mark-bet-stats th { white-space: nowrap; }
-.bet-summary .star-bet-stats td, .bet-summary .mark-bet-stats td { white-space: nowrap; }
-
-/* 買い方の成績を「通常の買い目」「☆の買い目」「AI印別」に分けて表示 */
-.bet-summary .bet-result-section { min-width: 0; margin-top: 14px; padding: 12px 10px; border: 1px solid var(--line); border-radius: 11px; background: #100e09; }
-.bet-summary .bet-result-section:first-of-type { margin-top: 10px; }
-.bet-summary .bet-result-heading { margin: 0; color: var(--accent-strong); font-size: 13px; font-weight: 700; }
-.bet-summary .bet-result-description { margin: 4px 0 8px; color: var(--muted); font-size: 10px; line-height: 1.5; }
-.bet-summary .bet-table-wrap { width: 100%; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.bet-summary .bet-stats { min-width: 410px; margin-top: 0; }
-.bet-summary .bet-stats th, .bet-summary .bet-stats td { padding: 8px 7px; }
-.bet-summary .bet-stats th { white-space: nowrap; }
-.bet-summary .bet-stats td { white-space: nowrap; }
-@media (min-width: 640px) {
-  .bet-summary .bet-result-section { padding: 14px; }
-  .bet-summary .bet-stats { min-width: 0; }
+/* 買い目成績表：表ごとに幅を独立。文字サイズは12pxを維持 */
+.bet-summary .bet-table-wrap {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
-/* 買い方の成績は .bet-summary のカード用グリッドを継承せず、通常の縦積みで表示する */
-.check-summary.bet-summary { display: block; min-width: 0; }
-.check-summary.bet-summary .bet-stats { width: 100%; }
+.bet-summary .bet-stats {
+  table-layout: auto;
+  margin-top: 0;
+  font-size: 12px;
+}
+.bet-summary .bet-stats th,
+.bet-summary .bet-stats td {
+  padding: 6px 5px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+/* 「印から作る買い目」だけは従来どおりカード幅いっぱい */
+.bet-summary .primary-bet-stats {
+  display: table;
+  width: 100%;
+  min-width: 100%;
+}
+/* ☆の買い目・AI印別の成績：親ラッパーから内容幅に縮める */
+.bet-summary .bet-table-wrap.compact-bet-table-wrap {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  vertical-align: top;
+  -webkit-overflow-scrolling: touch;
+}
+.bet-summary .compact-bet-table-wrap > .bet-stats {
+  display: table;
+  width: max-content;
+  min-width: max-content;
+  max-width: none;
+  table-layout: auto;
+}
+/* 各集計表を独立した区画として視覚的にも分離する */
+.bet-summary .bet-result-section {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.bet-summary .bet-result-heading {
+  display: block;
+  margin: 0 0 10px;
+  padding: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+/* compact-bet-table-wrap は独自の fit-content 指定を維持。section 共通で wrapper 幅を上書きしない */
+.bet-summary .bet-result-section .bet-stats {
+  margin-top: 0;
+}
+.bet-summary .check-table th,
+.bet-summary .check-table td {
+  color: var(--text);
+}
+.bet-summary .check-table td.strong {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+.bet-summary .bet-stats tr.total th,
+.bet-summary .bet-stats tr.total td {
+  border-top: 1px solid var(--line);
+  font-weight: 700;
+}
+.bet-summary .star-bet-stats th:first-child,
+.bet-summary .star-bet-stats td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.bet-summary .mark-bet-stats th:first-child,
+.bet-summary .mark-bet-stats td:first-child {
+  padding-right: 10px;
+}
+.bet-summary-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
 .bet-summary .sort-toggle { margin: 6px 0 8px; }
 .bet-stats { margin-top: 8px; }
 .bet-stats th, .bet-stats td { font-size: 12px; }
@@ -809,8 +902,32 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .check-drift summary { color: var(--accent-strong); font-weight: 700; }
 .check-drift ul { margin: 6px 0 0 16px; }
 
-/* 外国馬の注意（2026-11-26） */
+/* 外国馬の表示 */
 .foreign-tag { color: var(--accent, #d4af37); font-weight: 700; }
-.foreign-note { border: 1px solid var(--accent, #d4af37); border-radius: 8px; padding: 8px 10px; margin: 8px 0; font-size: 0.85rem; }
-.foreign-note p { margin: 0 0 4px; }
-.estimated-tag { margin-left: 4px; padding: 0 4px; border-radius: 4px; background: #3a3220; color: #f0d27a; font-size: 0.7rem; font-weight: 400; }
+.nar-note { margin: 6px 0; font-size: 0.8rem; color: var(--accent, #d4af37); }
+
+
+.entry-row .entry-body-weight { font-size: 12px; white-space: nowrap; text-align: right; }
+
+/* 4つのまとまり（強さ・相性・状態・人）の中身（2026-11-29） */
+.ai-points .big-chips { display: flex; flex-direction: column; gap: 6px; }
+.big-chips > details > summary { list-style: none; cursor: pointer; }
+.big-chips > details > summary::-webkit-details-marker { display: none; }
+.big-chips > details > summary > span { display: inline-block; }
+.big-chips > details > summary > span::after { content: " ▾"; color: var(--muted); font-weight: 400; }
+.big-chips > details[open] > summary > span::after { content: " ▴"; }
+.sub-groups { margin: 4px 0 8px 8px; padding-left: 8px; border-left: 2px solid var(--line); }
+.sub-groups summary { padding: 6px 2px; font-size: 13px; }
+.sub-groups .rank-bar { flex: 0 0 52%; }
+.sub-groups .rank-bar b { font-size: 15px; }
+/* 観点の偏差値と、小さく AIスコアへの影響の点（2026-11-29） */
+.ai-ranks .rank-bar b.dev-num { flex: 0 0 52px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
+.ai-ranks .rank-bar b.dev-num small { margin: 0; font-size: 10px; font-weight: 400; color: var(--muted); }
+
+/* 人気の急な変化（2026-12-01）。馬の行の枠の色で出す（急上昇＝赤・急降下＝青） */
+.horse-detail.odds-move-up, .prediction-horse-details.odds-move-up { border: 2px solid #e0473c; }
+.horse-detail.odds-move-down, .prediction-horse-details.odds-move-down { border: 2px solid #4a8fe0; }
+.odds-move-legend { display: flex; gap: 12px; margin: 8px 2px 0; font-size: 11px; color: var(--muted); }
+.odds-move-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
+.odds-move-legend .up::before { border: 2px solid #e0473c; }
+.odds-move-legend .down::before { border: 2px solid #4a8fe0; }

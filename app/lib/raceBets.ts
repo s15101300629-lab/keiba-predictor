@@ -77,11 +77,32 @@ export function comboOdds(odds: PlanOdds | null, t: MarkBetType, key: string): {
 
 export type BetList = { type: MarkBetType; tickets: (MarkBetTicket & { ev?: number })[]; hitProb: number };
 
-/** 券種ごとの買い目. prob：確率の高い順に決まった点数、ev：期待値（確率×オッズ）の高い順. */
-export function betLists(plans: BetPlans, odds: PlanOdds | null, mode: "prob" | "ev"): BetList[] {
+/**
+ * 「確率が高い買い目」（2026-11-30、依頼者の案 c）：券種ごとに、当たる確率がしきい値以上の組だけを出す（何点になるかはレース次第。ない券種は「該当なし」）。
+ * しきい値は scripts/ml/bet_threshold.py（data/ml/bet_threshold.json）の結果から。確率の見積もりは実際の的中率とよく合っていた（ワイド 40〜50% の帯で 予測 44.2%・実際 42.8% など）。
+ * history：2024〜2026年（8,373レース、確定の払戻）の、しきい値以上の買い目 1点あたりの的中率・回収率。どの券種も 100% には届かない（確率が高い組は払戻が安い）
+ */
+export const HIGH_PROB: Record<MarkBetType, { min: number; hit: number; roi: number }> = {
+  ワイド: { min: 0.4, hit: 0.492, roi: 0.852 },
+  馬連: { min: 0.15, hit: 0.239, roi: 0.850 },
+  馬単: { min: 0.085, hit: 0.142, roi: 0.832 },
+  "3連複": { min: 0.1, hit: 0.154, roi: 0.866 },
+  "3連単": { min: 0.05, hit: 0.080, roi: 0.894 },
+};
+
+/** 券種ごとの買い目. prob：確率の高い順に決まった点数、ev：期待値（確率×オッズ）の高い順、high：確率がしきい値以上の組だけ（HIGH_PROB）. */
+export function betLists(plans: BetPlans, odds: PlanOdds | null, mode: "prob" | "ev" | "high"): BetList[] {
   const all = plans.all;
   if (!all) return [];
   return MARK_BET_TYPES.map((t) => {
+    if (mode === "high") {
+      const picked = all[t].filter((c) => c.prob >= HIGH_PROB[t].min);
+      const tickets = picked.map((c) => {
+        const o = comboOdds(odds, t, c.key);
+        return { ...c, ev: o ? c.prob * o.min : undefined };
+      });
+      return { type: t, tickets, hitProb: tickets.length ? (plans.pooled.includes(t) ? tickets.reduce((a, c) => a + c.prob, 0) : hitProbOf(t, plans.p, picked)) : 0 };
+    }
     if (mode === "prob") {
       const picked = all[t].slice(0, MARK_BET_POINTS[t]);
       const tickets = picked.map((c) => {
@@ -95,20 +116,25 @@ export function betLists(plans: BetPlans, odds: PlanOdds | null, mode: "prob" | 
   });
 }
 
-export type StarTicket = { label: string; kind: "複勝☆" | "ワイド◎-☆" | "ワイド○-☆"; type: "複勝" | "ワイド"; key: string; odds: string | null };
+export type StarTicket = { label: string; kind: "ワイド◎-☆" | "ワイド○-☆" | "3連複◎○-☆"; type: "ワイド" | "3連複"; key: string; odds: string | null };
 
-/** 案5：☆の馬の複勝と、ワイド ◎-☆・○-☆. */
+/** 案5：☆の馬のワイド ◎-☆・○-☆と、3連複 ◎○-☆（2026-11-29 から。star_combos.py）。複勝は 2026-11-29 に依頼者の指示でやめた. */
 export function starTickets(hs: PlanHorse[], marks: Map<string, MarkResult>, horseOdds: Map<string, HorseOddsInfo>, odds: PlanOdds | null): StarTicket[] {
   const numOf = (m: AiMark) => hs.find((h) => marks.get(h.id)?.mark === m)?.num ?? null;
   const fmt = (o: { min: number; max: number | null } | null | undefined) => (o ? o.min.toFixed(1) + (o.max ? "〜" + o.max.toFixed(1) : "") + "倍" : null);
   return hs.filter((h) => marks.get(h.id)?.mark === "☆").flatMap((h) => {
     const n = h.num;
-    const out: StarTicket[] = [{ label: `複勝 ☆${n}`, kind: "複勝☆", type: "複勝", key: String(n), odds: fmt(horseOdds.get(h.id)?.place) }];
+    const out: StarTicket[] = [];
     for (const top of ["◎", "○"] as const) {
       const m = numOf(top);
       if (m == null) continue;
       const k = [m, n].sort((a, b) => a - b).join("-");
       out.push({ label: `ワイド ${top}${m}-☆${n}`, kind: `ワイド${top}-☆`, type: "ワイド", key: k, odds: fmt(comboOdds(odds, "ワイド", k)) });
+    }
+    const a = numOf("◎"), b = numOf("○");
+    if (a != null && b != null) {
+      const k = [a, b, n].sort((x, y) => x - y).join("-");
+      out.push({ label: `3連複 ◎${a}-○${b}-☆${n}`, kind: "3連複◎○-☆", type: "3連複", key: k, odds: fmt(comboOdds(odds, "3連複", k)) });
     }
     return out;
   });

@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -72,6 +72,7 @@ jobs:
       - name: Commit
         run: |
           git add data/ml/day_check data/jra-results data/baba
+          git add data/nar 2>/dev/null || true
           git add data/ml/day_bets 2>/dev/null || true
           git add data/jra-odds 2>/dev/null || true
           if git diff --cached --quiet; then

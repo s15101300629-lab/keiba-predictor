@@ -1,6 +1,7 @@
 // AIスコアの内訳（観点ごとの点。SHAP）を、内訳を開いたときにだけ計算する（2026-11-25、表示を速くするため）。
 // 前はレース詳細の API がレースを開くたびに全馬の SHAP を計算していた（18頭で約0.6秒。ページをためた後は待ち時間の約6割）。
-// 画面は、レース詳細の API が返す各馬の本体の入力（inputRow。☆の /api/longshot と同じ）と 3着以内確率を送る。
+// 画面は、レース詳細の API が返す各馬の本体の入力（inputRow。☆の /api/longshot と同じ）と勝率を送る。
+// 2026-11-29 から AIスコアは勝率の偏差値なので、内訳も勝率のモデル（model_win.json）の SHAP で出す（それまでは3着以内のモデル）。
 // 観点の点（scorePoints）と順位は出走馬全部の SHAP を比べて出すので、1頭の内訳でもレースの全馬の分を計算する。結果はためて使い回す
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -16,7 +17,12 @@ type Row = { key: string; inputRow: (number | null)[]; probability: number };
 export type ShapGroupOut = { group: string; phi: number; points: number; top: { name: string; phi: number; points: number; value: number | null }[] };
 
 let modelPromise: Promise<Model> | null = null;
-const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model.json"), "utf8").then((t) => JSON.parse(t) as Model));
+const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
+// メリハリの補正の T（calibration.json の win。レース詳細の API と同じ。なければ 1）。画面の勝率は σ(T × 木の log-odds) を合計1にそろえたものなので、
+// SHAP（木の log-odds の内訳）に T を掛けてから点に直すと、全観点の点の合計が AIスコア − 50 にぴったり一致する（2026-11-29。前は約 1/T 倍だった）
+let tPromise: Promise<number> | null = null;
+const loadT = () => (tPromise ??= readFile(path.join(process.cwd(), "data", "ml", "calibration.json"), "utf8")
+  .then((t) => { const v = (JSON.parse(t) as { win?: number }).win; return typeof v === "number" && v > 0 ? v : 1; }).catch(() => 1));
 
 // 同じ入力（同じレース・同じ入力の行）の結果をためる（新しいものから 50 件）
 const cache = new Map<string, Record<string, ShapGroupOut[]>>();
@@ -27,17 +33,17 @@ export async function POST(request: Request) {
   try { body = await request.json(); } catch { return NextResponse.json({ ok: false, error: "JSON が読めない" }, { status: 400 }); }
   const rows = body.rows ?? [];
   if (!rows.length) return NextResponse.json({ ok: false, error: "rows がない" }, { status: 400 });
-  const model = await loadModel();
+  const [model, T] = await Promise.all([loadModel(), loadT()]);
   if (rows.some((r) => !Array.isArray(r.inputRow) || r.inputRow.length !== model.features.length || !(r.probability > 0))) {
     // モデルが変わった後に、前の入力が送られてきたとき（画面のためた結果）。取り直してもらう
     return NextResponse.json({ ok: false, error: "入力の項目の数がモデルと合わない（レースを更新してから開き直す）" }, { status: 409 });
   }
-  const key = createHash("sha1").update(JSON.stringify([model.trees.length, rows])).digest("hex");
+  const key = createHash("sha1").update(JSON.stringify([model.trees.length, T, rows])).digest("hex");
   let groups = cache.get(key);
   const hit = !!groups;
   if (!groups) {
     const feats = rows.map((r) => Object.fromEntries(model.features.map((name, k) => [name, r.inputRow[k] ?? Number.NaN])));
-    const phis = feats.map((f) => treeShap(model, f));
+    const phis = feats.map((f) => treeShap(model, f).map((x) => x * T));
     const pts = scorePoints(phis, rows.map((r) => r.probability));
     groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i]).map((g) => ({
       group: g.group, phi: g.phi, points: g.points,

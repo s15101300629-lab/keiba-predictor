@@ -26,6 +26,7 @@ if ((inp.model_dir ?? "") !== "" || date <= store.lastDate || inp.features.join(
   const rows: Row[] = inp.races.flatMap((r) => r.horses.map((h) => ({
     race_id: r.race_id, date: r.date, horse: h.horse, turn: r.turn, sband: r.sband, foreign: h.foreign, extra: h.extra,
     jockey: h.meta?.jockey ?? null, trainer: h.meta?.trainer ?? null, owner: h.meta?.owner ?? null, breeder: h.meta?.breeder ?? null,
+    sire_id: h.meta?.sire_id ?? null, bms_id: h.meta?.bms_id ?? null,
     features: Object.fromEntries(inp.features.map((f, k) => [f, h.x[k]])), pred: h.top3,
   })));
   // レーティングは store の最終日の点数（その日は store より後なので、Python の値と同じはず。外国馬の初めの値も TS で計算して比べる）

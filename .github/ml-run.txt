@@ -1,2 +1,1 @@
 # 1行1コマンド。上から順に実行し、data/ml・data/overseas・data/jra-odds などの変化をコマンドごとに commit する
-# （2026-11-25：前に書いてあった買い方の成績の過去分は day-bets-backfill.yml で済ませたので消した）

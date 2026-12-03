@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { JraLapRun } from "@/app/lib/jraLap";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
+import type { OddsMove } from "@/app/lib/oddsMove";
 import type { MarkBetType } from "@/app/lib/markBets";
-import { betLists, comboOdds, horseOddsOf, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
+import { betLists, comboOdds, HIGH_PROB, horseOddsOf, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
-import { featureLabel, HIDDEN_GROUPS, SHAP_GROUPS } from "@/app/lib/ml/shapGroups";
+import { BIG_GROUPS, featureLabel, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
 
 type Conditions = {
   raceName: string | null; date: string | null; venue: string | null;
@@ -71,7 +73,7 @@ type Extras = {
 };
 type Prediction = {
   ability?: { ab: number | null; agari: number | null; cond: number | null; early?: number | null };
-  lapType?: { type: string; accel: number; last4: number; runs: number } | null;
+  lapType?: { type: string; accel: number; last4: number; runs: number; pre: number; fin: number } | null;
   pace?: PaceInfo;
   extras?: Extras;
   trainerName?: string | null;
@@ -81,7 +83,7 @@ type Prediction = {
   inputRow?: (number | null)[]; // 人気薄専用の2段目（☆）の入力
   // 各観点（SHAP）。points：AIスコアの点（全観点を足すと AIスコア − 50。app/lib/ml/shapGroups.ts の scorePoints）
   shapGroups?: { group: string; phi: number; points?: number; top: { name: string; phi: number; points?: number; value: number | null }[] }[];
-  rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; training?: { rank: string | null; critic: string | null } | null;
+  rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; narRuns?: number; training?: { rank: string | null; critic: string | null } | null;
   // 外国馬（海外の厩舎）：埋めた項目（estimated）・その値（values）・学習データの外国馬の走の数（2026-11-26）
   foreign?: { estimated: string[]; trainingRuns: number | null; values: Record<string, number | null> } | null;
   heavyNote: {
@@ -114,6 +116,7 @@ type Horse = {
   pedigreeAptitude?: PedigreeAptitude | null;
   profile: { label: string; value: string }[] | null;
   performances: { values: Record<string, string> }[]; historyReturned: number;
+  jraLaps?: JraLapRun[];
   performanceStats?: PerformanceStats;
   courseFrame?: CourseFrame;
 };
@@ -129,11 +132,14 @@ type OddsData = { ok: boolean; fetchedAt: string; officialTime: string | null; e
   win: OddsMap; place: OddsMap; umaren: OddsMap; wide: OddsMap; trio: OddsMap; trifecta: OddsMap };
 type HorseOdds = { win: number | null; place: { min: number; max: number | null } | null; popularity: number | null };
 type FactorScore = { label: string; score: number; starts: number; rate: number; rank: number; rankedCount: number };
-type CategoryRank = { label: string; rank: number | null; total: number; detail: string; score?: number; points?: number; type?: string | null };
+type CategoryRank = { label: string; rank: number | null; total: number; detail: string; score?: number; points?: number; type?: string | null;
+  sub?: CategoryRank[] }; // sub：大きなまとまり（能力指数・レース相性など）の中の細かい観点
 
-// 型の名前は脚質だけ出す。ラップタイプは、200m ごとの個別のラップがないと加速型と持続型を分けられないので名前は出さず、
-// 観点の中身に終いの加速の数字だけ出す（依頼者の判断、2026-11-22）
-const typeOf = (group: string, p: Prediction) => (group === "脚質" ? p.pace?.style ?? null : null);
+// ラップ（2026-12-03、依頼者の指示）：観点ではなく出馬表の近5走にタイム・上がり3F と、200m あたりのタイム（上がりの前 → 上がり3F）で出す。型の名前は出さない
+const lapTimeText = (p: Prediction | null | undefined) => p?.lapType && p.lapType.pre > 0 && p.lapType.fin > 0
+  ? `近${p.lapType.runs}走平均の200mあたり：上がりの前 ${p.lapType.pre.toFixed(2)}秒 → 上がり3F ${p.lapType.fin.toFixed(2)}秒`
+  : null;
+const typeOf = (group: string, p: Prediction) => (group === "展開" ? p.pace?.style ?? null : null);
 
 const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
 // モデルが変わったら（再学習）保存済みの AI 予想を使わない。キーにモデルの版を入れる（next.config.ts）
@@ -190,17 +196,31 @@ function saveCachedRace(id: string, data: ResponseData, savedAt: number) {
 function display(value: string | number | null | undefined) {
   return value === null || value === undefined || value === "" ? "" : String(value);
 }
+function displayBodyWeight(horse: Horse, raceDate: string | null): number | null {
+  if (horse.raceEntry?.bodyWeight != null) return horse.raceEntry.bodyWeight;
+  let best: { date: string; weight: number } | null = null;
+  for (const run of horse.performances ?? []) {
+    const date = (run.values["日付"] ?? "").replace(/\//g, "-");
+    const match = (run.values["馬体重"] ?? "").match(/^\s*(\d{3})/);
+    if (!match || !date || !raceDate || date >= raceDate) continue;
+    if (!best || date > best.date) best = { date, weight: Number(match[1]) };
+  }
+  return best?.weight ?? null;
+}
 function formatRaceDate(date: string | null) {
   const m = date?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return display(date);
   const weekday = ["日", "月", "火", "水", "木", "金", "土"][new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
   return `${+m[2]}/${+m[3]}（${weekday}）`;
 }
-function formatSavedAt(timestamp: number | null) {
-  if (!timestamp) return "保存データなし";
-  return "保存データ：" + new Date(timestamp).toLocaleString("ja-JP", {
-    month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+// 取得した時刻（秒まで。同じ分に押しても取り直したと分かるように）と、netkeiba のオッズの集計時刻（○時○分時点）
+function formatOddsFetchedAt(timestamp: string | null, officialTime: string | null = null) {
+  if (!timestamp) return "オッズ未取得";
+  const fetched = "オッズ取得：" + new Date(timestamp).toLocaleString("ja-JP", {
+    timeZone: "Asia/Tokyo", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
   });
+  const hm = officialTime?.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*$/);
+  return fetched + (hm ? `（${Number(hm[1])}:${hm[2]} 時点のオッズ）` : "");
 }
 
 // 今年の騎手成績: 同じ競馬場の3着内率を、騎乗数が少ないほど今年全体の3着内率に寄せる
@@ -439,8 +459,20 @@ const BAND_NAMES: Record<string, string> = { "-1400": "〜1400m", "-1800": "〜1
 const bandText = (rates: Record<string, number>) =>
   Object.entries(rates).map(([band, rate]) => `${BAND_NAMES[band] ?? band} ${Math.round(rate * 100)}%`).join("・");
 
-function HorseDetailCard({ horse, mark, onMarkChange, odds }: {
-  horse: Horse; mark: string; onMarkChange: (horseId: string, mark: string) => void; odds: HorseOdds | null;
+// 人気の急な変化（2026-12-01）：文字は足さず、馬の行の枠の色で出す（急上昇＝赤・急降下＝青。依頼者の指示）
+const moveClass = (move: OddsMove | undefined) => move ? " odds-move-" + move.kind : "";
+const moveTitle = (move: OddsMove | undefined) => move ? (move.kind === "up" ? "人気急上昇" : "人気急降下") : undefined;
+function OddsMoveLegend({ moves }: { moves: Record<string, OddsMove> }) {
+  const kinds = new Set(Object.values(moves).map((m) => m.kind));
+  if (!kinds.size) return null;
+  return <p className="odds-move-legend">
+    {kinds.has("up") && <span className="up">赤い枠＝人気急上昇</span>}
+    {kinds.has("down") && <span className="down">青い枠＝人気急降下</span>}
+  </p>;
+}
+
+function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate, move }: {
+  horse: Horse; mark: string; onMarkChange: (horseId: string, mark: string) => void; odds: HorseOdds | null; raceDate: string | null; move?: OddsMove;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -467,13 +499,14 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds }: {
   const pedigreeRows = (pedigree?.ancestors ?? []).filter((ancestor) => ancestor.generation <= 3);
   const recent = histories.slice(0, 5);
   const v = (run: { values: Record<string, string> }, key: string) => run.values[key] ?? "";
-  return <details className="horse-detail" onToggle={(event) => setExpanded(event.currentTarget.open)}>
+  return <details className={"horse-detail" + moveClass(move)} title={moveTitle(move)} onToggle={(event) => setExpanded(event.currentTarget.open)}>
     <summary className="horse-summary entry-row">
       <HorseNumberBadge entry={entry} />
       <span className="horse-main">
         <b>{horse.name}</b>
         <small>{[entry?.sexAge, entry?.jockey, entry?.carriedWeight != null ? String(entry.carriedWeight) : null].filter(Boolean).join("・")}</small>
       </span>
+      <span className="entry-body-weight">{displayBodyWeight(horse, raceDate) != null ? <><b>{displayBodyWeight(horse, raceDate)}kg</b><small>馬体重</small></> : ""}</span>
       <span className="ai-odds">{odds?.win ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}</span>
       {/* 印の操作で開閉しないように、クリックの既定動作（summary の開閉）を止める */}
       <span className="horse-mark-slot" onClick={(event) => event.preventDefault()}>
@@ -490,12 +523,15 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds }: {
           const finish = Number(v(run, "着順"));
           return <div className="entry-run" key={index}>
             <span className="entry-run-date">{v(run, "日付").slice(2)}</span>
-            <span className="entry-run-race">{v(run, "レース名")}<small>{[v(run, "距離"), v(run, "馬場"), v(run, "騎手")].filter(Boolean).join(" ")}</small></span>
+            <span className="entry-run-race">{v(run, "レース名")}<small>{[v(run, "距離"), v(run, "馬場"), v(run, "騎手")].filter(Boolean).join(" ")}</small>
+              {(v(run, "タイム") || v(run, "上り")) && <small>{[v(run, "タイム") ? "タイム " + v(run, "タイム") : null, v(run, "上り") ? "上がり3F " + v(run, "上り") : null].filter(Boolean).join("・")}</small>}</span>
             <span className={"entry-run-finish" + (finish >= 1 && finish <= 3 ? " place-" + finish : "")}><b>{v(run, "着順")}</b><small>/{v(run, "頭数")}着</small>
               {v(run, "着差") && finish !== 1 && <small>{v(run, "着差")}秒差</small>}</span>
           </div>;
         })}
       </div>}
+      {lapTimeText(horse.prediction) && <p className="entry-sub">{lapTimeText(horse.prediction)}</p>}
+      {(horse.jraLaps?.length ?? 0) > 0 && <JraLapBlock runs={horse.jraLaps!} />}
       <p className="entry-blood">父 <b>{sire || "-"}</b>　母 {pedigree?.dam ?? "-"}　母父 {damsire || "-"}</p>
       <p className="entry-sub">{[entry?.bodyWeight != null ? "馬体重 " + entry.bodyWeight + "kg" : null, entry?.trainer ? "調教師 " + entry.trainer : null,
         odds?.place ? "複勝 " + odds.place.min.toFixed(1) + (odds.place.max ? "〜" + odds.place.max.toFixed(1) : "") + "倍" : null].filter(Boolean).join("　")}</p>
@@ -555,31 +591,32 @@ function strengthsOf(categories: CategoryRank[]) {
   };
 }
 
-/** AIスコア＝3着以内確率の、出走馬の中での偏差値（平均50・標準偏差10）。全馬同じ確率なら50 */
+/** AIスコアのもとの確率：勝率（2026-11-29、依頼者の判断。それまでは3着以内確率）。勝率がないとき（勝率モデルなし）は3着以内確率 */
+const scoreProb = (p: Prediction) => p.winProbability ?? p.probability;
+
+/** AIスコア＝勝率の、出走馬の中での偏差値（平均50・標準偏差10）。全馬同じ確率なら50 */
 function scoreDeviations(horses: Horse[]): Map<string, number> {
   const rows = horses.filter((h) => h.prediction);
-  const ps = rows.map((h) => h.prediction!.probability);
+  const ps = rows.map((h) => scoreProb(h.prediction!));
   const mean = ps.reduce((s, x) => s + x, 0) / (ps.length || 1);
   const sd = Math.sqrt(ps.reduce((s, x) => s + (x - mean) * (x - mean), 0) / (ps.length || 1));
-  return new Map(rows.map((h) => [h.horseId, sd > 0 ? 50 + 10 * (h.prediction!.probability - mean) / sd : 50]));
+  return new Map(rows.map((h, i) => [h.horseId, sd > 0 ? 50 + 10 * (ps[i] - mean) / sd : 50]));
+}
+
+/** AIスコアの順位（勝率の高い順。1から） */
+function scoreRanks(horses: Horse[]): Map<string, number> {
+  const rows = horses.filter((h) => h.prediction).sort((a, b) => scoreProb(b.prediction!) - scoreProb(a.prediction!));
+  return new Map(rows.map((h, i) => [h.horseId, i + 1]));
 }
 
 /** 偏差値をバーの長さ（%）に：20→0%、80→100%（平均50は真ん中） */
 const scoreBar = (score: number) => Math.max(0, Math.min(100, (score - 20) / 60 * 100));
 
-const round1 = (x: number) => Math.round(x * 10) / 10;
-const signedPoints = (x: number) => (round1(x) >= 0 ? "+" : "−") + Math.abs(round1(x)).toFixed(1) + "点";
 
-/** 観点のスコア＝50＋その観点の点（AIスコアと同じ目盛り。全観点の（スコア−50）を足すと AIスコア−50）。バーも AIスコアと同じ 20〜80 */
-function PointsBar({ points, label }: { points: number; label: string }) {
-  const v = 50 + points;
-  return <span className="rank-bar" role="img" aria-label={`${label} ${v.toFixed(1)}（${signedPoints(points)}）`}>
-    <b>{v.toFixed(1)}</b>
-    <span className="rank-track">
-      <span className="rank-fill" style={{ width: scoreBar(v) + "%" }} />
-      {[30, 40, 60, 70].map((g) => <span key={g} className="rank-grid" style={{ left: scoreBar(g) + "%" }} />)}
-      <span className="rank-avg" style={{ left: scoreBar(50) + "%" }} />
-    </span>
+/** 観点の順位（2026-12-03、依頼者の指示：点は出さず、出走馬の中で何位かだけ） */
+function RankText({ c, label }: { c: CategoryRank; label: string }) {
+  return <span className="rank-only" role="img" aria-label={c.rank != null ? `${label} ${c.rank}位（${c.total}頭中）` : `${label} 順位なし`}>
+    {c.rank != null ? <><b>{c.rank}</b><small>位/{c.total}頭</small></> : <small>-</small>}
   </span>;
 }
 
@@ -588,33 +625,31 @@ function probabilityTier(rank: number | undefined) {
   return rank <= 3 ? " tier-top" : rank <= 6 ? " tier-mid" : "";
 }
 
-const VALUE_CLASS: Record<string, string> = { 妙味あり: "good", 妥当: "even", 割高: "bad" };
-
-function OverallHorseCard({ horse, categories, mark, odds, value, score, onOpen, shapState }: {
+function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onOpen, shapState, move }: {
   horse: Horse; total: number; categories: CategoryRank[]; mark: string;
-  odds: HorseOdds | null; value: ValueResult | null; score: number | null;
-  onOpen: () => void; shapState: ShapState;
+  odds: HorseOdds | null; score: number | null; scoreRank: number | undefined;
+  onOpen: () => void; shapState: ShapState; move?: OddsMove;
 }) {
   const prediction = horse.prediction;
-  const probability = prediction ? prediction.probability * 100 : null;
+  const probability = prediction ? scoreProb(prediction) * 100 : null; // 行と札に出す確率は勝率（AIスコアのもと）
   const probabilityText = probability === null ? "算出不可" : probability.toFixed(1) + "%";
+  const top3Text = prediction ? (prediction.probability * 100).toFixed(1) + "%" : "算出不可";
   const entry = horse.raceEntry;
   const { strong, weak } = strengthsOf(categories);
   const heavy = prediction?.heavyNote && (prediction.heavyNote.applied || prediction.heavyNote.show) ? prediction.heavyNote : null;
 
-  return <details className={"prediction-horse-details" + probabilityTier(prediction?.rank)} onToggle={(event) => { if (event.currentTarget.open) onOpen(); }}>
+  return <details className={"prediction-horse-details" + probabilityTier(scoreRank) + moveClass(move)} title={moveTitle(move)} onToggle={(event) => { if (event.currentTarget.open) onOpen(); }}>
     <summary className="prediction-horse-summary ai-row">
       <HorseNumberBadge entry={entry} />
       <span className="horse-main">
         <b>{mark && <span className="horse-mark">{mark}</span>}{horse.name}</b>
         <small>{entry?.jockey ?? ""}</small>
-        {/* 外国馬：市場（単勝オッズ）と合わせた3着以内確率も並べる（オッズがあるとき。詳しくは行を開いた中の注意） */}
-        {prediction?.foreign && <small><span className="foreign-tag">外国馬</span>{value && <> 市場込み {Math.round(value.combined * 100)}%</>}</small>}
+        {prediction?.foreign && <small><span className="foreign-tag">外国馬</span></small>}
       </span>
       <span className="ai-odds">
         {odds?.win != null ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}
       </span>
-      <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、3着以内確率 " + probabilityText}>
+      <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、勝率 " + probabilityText}>
         <span className="ai-score-num"><strong>{score === null ? "-" : Math.round(score)}</strong>
           <small>{probability === null ? "-" : (probability < 10 ? probability.toFixed(1) : Math.round(probability)) + "%"}</small></span>
         <span className="ai-score-track">
@@ -622,7 +657,6 @@ function OverallHorseCard({ horse, categories, mark, odds, value, score, onOpen,
           <span className="ai-score-avg" style={{ left: scoreBar(50) + "%" }} />
         </span>
       </span>
-      <span className={"ai-value " + (value ? VALUE_CLASS[value.label] : "none")}>{value?.label ?? "-"}</span>
     </summary>
 
     <div className="horse-result-content ai-detail">
@@ -632,20 +666,35 @@ function OverallHorseCard({ horse, categories, mark, odds, value, score, onOpen,
           <small>{[odds?.win != null ? odds.win.toFixed(1) + "倍 " + (odds.popularity ?? "-") + "番人気" : null, entry?.sexAge, entry?.jockey,
             entry?.carriedWeight != null ? entry.carriedWeight.toFixed(1) + "kg" : null].filter(Boolean).join(" / ")}</small>
           {prediction && prediction.winProbability != null && prediction.top2Probability != null &&
-            <small>勝率 {(prediction.winProbability * 100).toFixed(1)}% ・ 連対率 {(prediction.top2Probability * 100).toFixed(1)}% ・ 3着以内 {probabilityText}</small>}
+            <small>勝率 {(prediction.winProbability * 100).toFixed(1)}% ・ 連対率 {(prediction.top2Probability * 100).toFixed(1)}% ・ 3着以内 {top3Text}</small>}
         </div>
-        <span className="ai-detail-score"><small>AIスコア</small><strong>{score === null ? "-" : Math.round(score)}</strong><small>3着内 {probability === null ? "-" : probability.toFixed(1) + "%"}</small></span>
+        <span className="ai-detail-score"><small>AIスコア</small><strong>{score === null ? "-" : Math.round(score)}</strong><small>勝率 {probability === null ? "-" : probability.toFixed(1) + "%"}</small></span>
       </div>
-      {prediction?.foreign && <ForeignNote foreign={prediction.foreign} value={value} />}
-      {/* 各観点のスコア（AIスコアの内訳）の表は 2026-11-25 にやめた（依頼者の指示）。プラス・マイナス評価ポイントは、行を開いたときに /api/shap で計算して出す */}
+      {(prediction?.narRuns ?? 0) > 0 && <p className="nar-note">地方交流重賞{prediction!.narRuns}走を過去走に追加（効き方は未検証）</p>}
+      {/* 観点ごとの順位。行を開いたときに /api/shap で計算して出す */}
       {!horse.prediction?.shapGroups && <ShapStatus state={shapState} onRetry={onOpen} />}
+      {categories.length > 0 && <section className="ai-breakdown">
+        <h4>観点別の順位</h4><p>その観点が AIスコアを押し上げた量の、出走馬の中での順位</p>
+        <ul className="factor-list ai-ranks">
+          {categories.map((c) => <li key={c.label}>
+            <details className={c.rank !== null && c.rank <= 3 && c.total >= 4 ? "top" : ""}>
+              <summary>
+                <span className="rank-label">{c.label}{c.type && <small>{c.type}</small>}</span>
+                <RankText c={c} label={c.label} />
+              </summary>
+              {(!c.sub || c.sub.length <= 1) && c.detail && <p>{c.detail}</p>}
+              <SubGroupList c={c} />
+            </details>
+          </li>)}
+        </ul>
+      </section>}
       {strong.length > 0 && <section className="ai-points plus">
         <h4>プラス評価ポイント</h4><p>出走馬の中で上位3頭に入る観点</p>
-        <div>{strong.map((label) => <span key={label}>{label}</span>)}</div>
+        <BigGroupChips labels={strong} categories={categories} />
       </section>}
       {weak.length > 0 && <section className="ai-points minus">
         <h4>マイナス評価ポイント</h4><p>出走馬の中で下位3頭に入る観点</p>
-        <div>{weak.map((label) => <span key={label}>{label}</span>)}</div>
+        <BigGroupChips labels={weak} categories={categories} />
       </section>}
       {heavy && <p className="heavy-note" role="note">
         ⚠ 道悪（重・不良）未経験・血統は道悪{heavy.label}（血統の道悪倍率 {heavy.ratio.toFixed(2)}倍）。血統の道悪適性は、AIスコアにすでに含めて計算している。
@@ -654,27 +703,32 @@ function OverallHorseCard({ horse, categories, mark, odds, value, score, onOpen,
   </details>;
 }
 
-/** 外国馬：市場と合わせた確率と、学習データにない形なので推定で埋めた値（注意の文は 2026-11-26 に依頼者の指示でやめた）（app/lib/ml/features.ts の fillForeignPeople など）. */
-function ForeignNote({ foreign, value }: { foreign: NonNullable<Prediction["foreign"]>; value: ValueResult | null }) {
-  const v = foreign.values;
-  const pct = (x: number | null | undefined) => (x == null ? "-" : (x * 100).toFixed(1) + "%");
-  const est = new Set(foreign.estimated);
-  const rows: [string, string][] = [];
-  if (est.has("wbrr")) rows.push(["レーティング", `${Math.round(v.elom ?? 0)}（ロンジンワールドベストレースホースランキングの数字が近い日本馬と同じ）`]);
-  else if (est.has("elom")) rows.push(["レーティング", `${Math.round(v.elom ?? 0)}（海外の走から見積もった能力指数から。日本馬の能力指数とレーティングの関係の式）`]);
-  if (est.has("jockey_career")) rows.push(["騎手", `JRA での通算 ${v.jockey_n ?? 0}騎乗・3着内率 ${pct(v.jockey_top3)}（短期免許なので今年のかわりに通算）`]);
-  else if (est.has("jockey_world")) rows.push(["騎手", `JRA での騎乗がないので、海外主要G1の成績（JRA-VAN Ver.World）から見積もった値（3着内率 ${pct(v.jockey_top3)}）`]);
-  else if (est.has("jockey_n")) rows.push(["騎手", `同じレースの日本馬の騎手の中央値（${v.jockey_n ?? "-"}騎乗・3着内率 ${pct(v.jockey_top3)}。JRA での騎乗がない）`]);
-  if (est.has("trainer_n")) rows.push(["調教師", `同じレースの日本馬の値（強さの位置。今年 ${v.trainer_n ?? "-"}頭・3着内率 ${pct(v.trainer_top3)}）`]);
-  if (est.has("lv_field_form") || est.has("lv_field_tidx")) rows.push(["出走レースレベル", "前走の相手の成績が海外の走なので分からない。同じレースの日本馬の値（強さの位置）"]);
-  if (est.has("owner_n_y")) rows.push(["馬主・生産者", `同じレースの日本馬の値（強さの位置。3着内率 馬主 ${pct(v.owner_top3_y)}・生産者 ${pct(v.breeder_top3_y)}）`]);
-  if (!rows.length && !value) return null;
-  return <section className="foreign-note" role="note">
-    {value && <p>市場（単勝オッズ）と合わせた3着以内確率：<b>{(value.combined * 100).toFixed(1)}%</b>（市場だけ {(value.market * 100).toFixed(1)}%）</p>}
-    {rows.length > 0 && <dl className="fact-list">
-      {rows.map(([label, text]) => <div key={label}><dt>{label}<small className="estimated-tag">推定</small></dt><dd>{text}</dd></div>)}
-    </dl>}
-  </section>;
+/** まとまりの中身：細かい観点ごとの点・順位と、押すとその中の主な項目 */
+function SubGroupList({ c }: { c: CategoryRank }) {
+  if (!c.sub?.length || c.sub.length === 1) return null; // 中身が1つ（血統・騎手）は、まとまりの説明に中身を出す
+  return <ul className="factor-list ai-ranks sub-groups">
+    {c.sub.map((s) => <li key={s.label}>
+      <details className={s.rank !== null && s.rank <= 3 && s.total >= 4 ? "top" : ""}>
+        <summary>
+          <span className="rank-label">{s.label}{s.type && <small>{s.type}</small>}</span>
+          <RankText c={s} label={s.label} />
+        </summary>
+        {s.detail && <p>{s.detail}</p>}
+      </details>
+    </li>)}
+  </ul>;
+}
+
+/** プラス・マイナス評価ポイントの札。押すと中の細かい観点が出る */
+function BigGroupChips({ labels, categories }: { labels: string[]; categories: CategoryRank[] }) {
+  return <div className="big-chips">{labels.map((label) => {
+    const c = categories.find((x) => x.label === label);
+    return <details key={label}>
+      <summary><span>{label}{c?.rank != null ? `（${c.rank}位/${c.total}頭）` : ""}</span></summary>
+      {c && c.sub?.length === 1 && <p>{c.detail}</p>}
+      {c && <SubGroupList c={c} />}
+    </details>;
+  })}</div>;
 }
 
 // AIスコアの内訳（SHAP）は、内訳を開いたとき（馬の行を開く・観点別）に /api/shap で計算する（2026-11-25。レースを開くのを速くするため）
@@ -686,13 +740,13 @@ function ShapStatus({ state, onRetry }: { state: ShapState; onRetry: () => void 
   return <p className="missing-note"><span className="loading-spinner" aria-hidden="true" /> 評価ポイントを計算中…（出走馬全部を比べるので、最初の1回だけ1秒ほどかかる）</p>;
 }
 
-/** 観点別：観点を選ぶと、全馬をその観点の偏差値のバーで並べる（偏差値の高い順）。脚質・ラップタイプは型の名前も出す. */
+/** 観点別：観点を選ぶと、全馬をその観点の偏差値のバーで並べる（偏差値の高い順）。脚質は型の名前も出す. */
 function FactorView({ horses, categoryRanks, factor, onFactor, shapState, onRetry }: {
   horses: Horse[]; categoryRanks: Map<string, CategoryRank[]>; factor: string; onFactor: (f: string) => void;
   shapState: ShapState; onRetry: () => void;
 }) {
   if (shapState !== "done") return <section className="factor-view"><ShapStatus state={shapState} onRetry={onRetry} /></section>;
-  const groups = SHAP_GROUPS.filter((g) => horses.some((h) => categoryRanks.get(h.horseId)?.some((c) => c.label === g)));
+  const groups = BIG_GROUPS.filter((g) => horses.some((h) => categoryRanks.get(h.horseId)?.some((c) => c.label === g)));
   const rows = horses.map((h) => ({ h, c: categoryRanks.get(h.horseId)?.find((c) => c.label === factor) }))
     .filter((x): x is { h: Horse; c: CategoryRank } => !!x.c && x.c.points != null)
     .sort((a, b) => b.c.points! - a.c.points!);
@@ -705,15 +759,15 @@ function FactorView({ horses, categoryRanks, factor, onFactor, shapState, onRetr
         <details className={c.rank !== null && c.rank <= 3 && c.total >= 4 ? "top" : ""}>
           <summary>
             <span className="factor-horse"><HorseNumberBadge entry={h.raceEntry} /><span className="rank-label">{h.name}
-              <small>{[c.type, `${c.rank}位/${c.total}頭`].filter(Boolean).join("・")}</small></span></span>
-            <PointsBar points={c.points!} label={`${h.name} ${factor}`} />
+              {c.type && <small>{c.type}</small>}</span></span>
+            <RankText c={c} label={`${h.name} ${factor}`} />
           </summary>
           {c.detail && <p>{c.detail}</p>}
+          <SubGroupList c={c} />
         </details>
       </li>)}
     </ul>
-    <p className="ai-ranks-note">観点のスコア＝50＋その観点が AIスコアを上げた・下げた点（AIスコアと同じ目盛り。全部の観点の「50との差」を足すと AIスコアの「50との差」）。高い順。押すと中身が出る。
-      上がり・ラップタイプの中身には、近5走の本物の上がり3F（netkeiba）から見た終いの加速の度合いを出す。</p>
+    <p className="ai-ranks-note">数字＝その観点が AIスコアを押し上げた量の、出走馬の中での順位。順位の高い順。押すと中の細かい観点、さらに押すと主な項目が出る。</p>
   </section>;
 }
 
@@ -721,35 +775,13 @@ function FactorView({ horses, categoryRanks, factor, onFactor, shapState, onRetr
 const ODDS_FIELD: Record<BetType, keyof OddsData> = { 単勝: "win", 複勝: "place", ワイド: "wide", 馬連: "umaren", "3連複": "trio" };
 const BET_TYPES: BetType[] = ["単勝", "複勝", "ワイド", "馬連", "3連複"];
 
-function OddsBar({ odds, state, error, onLoad, compact = false, weightNote = "", startAt = null }: { odds: OddsData | null; state: "idle" | "loading" | "error"; error: string; onLoad: () => void; compact?: boolean; weightNote?: string; startAt?: Date | null }) {
-  // 案9：取ったのが発走10分前より早いときは、取り直しをすすめる（過去の検証は確定オッズ）
-  const early = !!odds && !!startAt && odds.status !== "result" && new Date(odds.fetchedAt).getTime() < startAt.getTime() - 10 * 60 * 1000;
-  const missing = odds ? BET_TYPES.filter((t) => !Object.keys((odds[ODDS_FIELD[t]] as OddsMap) ?? {}).length) : [];
-  return <div className="odds-bar">
-    <div className="bet-controls">
-      <span className="odds-bar-title">{odds ? (odds.status === "yoso" ? "予想オッズ" : odds.status === "result" ? "確定オッズ" : "オッズ") : "オッズ未取得"}</span>
-      <button type="button" className="refresh-button" onClick={onLoad} disabled={state === "loading"}>
-        {state === "loading" ? <span className="loading-spinner" aria-hidden="true" /> : "↻"} オッズを取得
-      </button>
-    </div>
-    <p className="bet-note">
-      {odds ? <>netkeiba {odds.officialTime ? odds.officialTime.replace(/^\d{4}-/, "").replace("-", "/") + " 時点" : ""}（取得 {new Date(odds.fetchedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}）
-        {odds.status === "yoso" && <><br /><b className="bet-warn">発売前。netkeiba の予想で、実際のオッズではない</b></>}</>
-        : compact ? "取得すると、市場と比べた目安を出す" : "押すと netkeiba から今のオッズを取る（押すたびに取り直す。取ったオッズはこの端末に保存する）"}
-      {!compact && missing.length > 0 && <><br />まだ出ていない券種：{missing.join("・")}</>}
-      {state === "error" && <><br /><b className="bet-warn">オッズを取得できなかった：{error}</b></>}
-      {weightNote && <><br /><b>{weightNote}</b></>}
-      {early && <><br /><b className="bet-warn">発走10分前以降に取り直すと、過去の検証（確定オッズ）と同じ条件に近くなります</b></>}
-    </p>
-  </div>;
-}
 
 const MARK_MEANING: Record<AiMark, string> = {
   "◎": "本命", "○": "対抗", "▲": "単穴", "☆": "穴", "△": "連下", "消": "消し",
 };
 
-function MarksPanel({ horses, inTraining, odds, oddsBar, values, longshot, horseOdds, winCoef, evidence, betsEvidence, valueCoef, raceClass, skipClasses, extras }: {
-  horses: Horse[]; inTraining: boolean; odds: OddsData | null; oddsBar: ReactNode; values: Map<number, ValueResult> | null;
+function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, winCoef, evidence, betsEvidence, valueCoef, raceClass, skipClasses, extras }: {
+  horses: Horse[]; inTraining: boolean; odds: OddsData | null; values: Map<number, ValueResult> | null;
   longshot: Map<number, number> | null;
   horseOdds: Map<string, HorseOdds>; winCoef: { ai: number; market: number } | null;
   evidence: Record<string, { marks: Record<string, MarkStats>; popLe3: MarkStats }> | null;
@@ -770,7 +802,7 @@ function MarksPanel({ horses, inTraining, odds, oddsBar, values, longshot, horse
   const pct = (x: number | null) => (x == null ? "-" : Math.round(x * 100) + "%");
   const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m));
   const betPlans = useMemo(() => planBets(planHorses, marks, horseOdds, odds, values, valueCoef), [planHorses, marks, horseOdds, odds, values, valueCoef]);
-  const [betMode, setBetMode] = useState<"prob" | "ev">("prob");
+  const [betMode, setBetMode] = useState<"prob" | "ev" | "high">("high");
   const betOdds = (t: MarkBetType, key: string): string | null => {
     const o = comboOdds(odds, t, key);
     return o ? o.min.toFixed(1) + (o.max ? "〜" + o.max.toFixed(1) : "") + "倍" : null;
@@ -783,7 +815,7 @@ function MarksPanel({ horses, inTraining, odds, oddsBar, values, longshot, horse
     return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
   };
   const scores = useMemo(() => scoreDeviations(horses), [horses]);
-  // 案5：☆の馬の複勝と、ワイド ◎-☆・○-☆
+  // 案5：☆の馬のワイド ◎-☆・○-☆、3連複 ◎○-☆
   const stars = useMemo(() => starTickets(planHorses, marks, horseOdds, odds), [planHorses, marks, horseOdds, odds]);
   const extraAvg = (kind: string) => {
     const xs = extras ? Object.values(extras).map((y) => y[kind]).filter(Boolean) : [];
@@ -794,7 +826,6 @@ function MarksPanel({ horses, inTraining, odds, oddsBar, values, longshot, horse
 
   return <section className="bets-panel">
     {inTraining && <p className="heavy-note" role="note">⚠ このレースの結果はAIの学習データに入っている。印は参考として見ること。</p>}
-    {oddsBar}
     {!marks.size ? <p className="state-panel">AIの勝率が出ていないため、印を付けられない。</p> : <>
       {!odds && <p className="bet-note">オッズを取得すると、☆（穴）・消と、▲の妙味の判定が加わる。</p>}
       <ul className="ai-mark-list">
@@ -815,15 +846,16 @@ function MarksPanel({ horses, inTraining, odds, oddsBar, values, longshot, horse
         {/* 案3：AI が弱いクラス（新馬）は見送りを勧める */}
         {raceClass && skipClasses.includes(raceClass) && <p className="bet-skip">見送り推奨：{raceClass}のレースは、過去の買い目の回収率が全体より低い（AI が弱い）</p>}
         <div className="sort-toggle mark-bet-mode" role="group" aria-label="買い目の選び方">
+          <button type="button" className={betMode === "high" ? "active" : ""} onClick={() => setBetMode("high")}>確率が高い</button>
           <button type="button" className={betMode === "prob" ? "active" : ""} onClick={() => setBetMode("prob")}>確率順</button>
           <button type="button" className={betMode === "ev" ? "active" : ""} onClick={() => setBetMode("ev")} disabled={!odds}>期待値順</button>
         </div>
-        <p className="bet-note">印の付いた馬（消を除く）の組み合わせから、{betMode === "prob" ? "当たる確率の高い順" : "期待値（当たる確率×オッズ。ワイドは下限のオッズ）の高い順。確率がとても低い組は除く（確率順の最後の買い目の 1/3 未満）"}。1点100円。
+        <p className="bet-note">印の付いた馬（消を除く）の組み合わせから、{betMode === "high" ? "券種ごとに、当たる確率が次の値以上の組だけ（ワイド40%・馬連15%・馬単8.5%・3連複10%・3連単5%。点数はレース次第で、ない券種は該当なし）" : betMode === "prob" ? "当たる確率の高い順" : "期待値（当たる確率×オッズ。ワイドは下限のオッズ）の高い順。確率がとても低い組は除く（確率順の最後の買い目の 1/3 未満）"}。1点100円。
           {betPlans.usedCombined ? "確率は AI と市場を合わせた3着以内確率から計算。" : <b className="bet-warn">オッズがないので、AI の3着以内確率だけで計算。</b>}
           {betPlans.pooled.length > 0 && <b className="bet-warn">{betPlans.pooled.join("・")}は、その券種のオッズとも合わせた確率（未検証）。</b>}</p>
-        {betListsNow.map((plan) => <details key={plan.type} className="mark-bet-card" open={plan.type === "ワイド" || plan.type === "3連複"}>
+        {betListsNow.map((plan) => <details key={plan.type} className="mark-bet-card">
           <summary><b>{plan.type}</b><span>{plan.tickets.length}点</span><span className="mark-bet-hit">どれか当たる確率 <b>{plan.tickets.length ? pct(plan.hitProb) : "-"}</b></span></summary>
-          {plan.tickets.length === 0 ? <p className="bet-note">{plan.type === "馬単" ? "馬単はオッズを取っていないので、期待値の順は出せない。" : "オッズのある買い目がない。"}</p> :
+          {plan.tickets.length === 0 ? <p className="bet-note">{betMode === "high" ? `該当なし（確率が${Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上の組がない）。` : plan.type === "馬単" ? "馬単はオッズを取っていないので、期待値の順は出せない。" : "オッズのある買い目がない。"}</p> :
           <ul>{plan.tickets.map((tk) => <li key={tk.key + tk.nums.join(">")}>
             <span className="mark-bet-combo">{tk.nums.map((n, i) => <span key={i}>{i > 0 && <i>{plan.type === "馬単" || plan.type === "3連単" ? "→" : "-"}</i>}
               <small>{tk.marks[i] ?? ""}</small>{n}</span>)}</span>
@@ -831,16 +863,26 @@ function MarksPanel({ horses, inTraining, odds, oddsBar, values, longshot, horse
             <span className="mark-bet-odds">{betOdds(plan.type, tk.key) ?? (plan.type === "馬単" ? "オッズなし" : "-")}
               {tk.ev != null && <small className={tk.ev >= 1 ? "ev-hi" : ""}>期待値 {tk.ev.toFixed(2)}</small>}</span>
           </li>)}</ul>}
+          {betMode === "high" && <p className="bet-note">過去（2024〜2026年）に確率が{Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上だった買い目：1点あたり
+            的中率 {Math.round(HIGH_PROB[plan.type].hit * 1000) / 10}%・回収率 {pct(HIGH_PROB[plan.type].roi)}</p>}
           {betMode === "prob" && betAvg(plan.type, "hit_rate") != null && <p className="bet-note">過去（{betYears.join("・")}年の平均、1レース平均 {betAvg(plan.type, "points_per_race")?.toFixed(1)}点）：
             的中したレース {pct(betAvg(plan.type, "hit_rate"))}・回収率 {pct(betAvg(plan.type, "roi"))}</p>}
         </details>)}
-        {stars.length > 0 && <div className="mark-bet-card star-bets">
-          <p className="bet-note"><b>☆の馬の買い目</b>（☆は人気の割に来やすい穴。払戻率の高い複勝とワイドで買う）</p>
-          <ul>{stars.map((st) => <li key={st.label}><span className="mark-bet-combo">{st.label}</span>
-            <span className="mark-bet-odds">{st.odds ?? "-"}</span>
-            {extraAvg(st.kind) && <small className="star-ev">過去 的中 {extraAvg(st.kind)}</small>}</li>)}</ul>
-        </div>}
-        <p className="bet-note">{betMode === "prob" ? <>当たる確率を優先した買い目で、<b className="bet-warn">回収率は過去どの券種も 70〜80% 台（100% は超えていない）</b>。</>
+        {stars.length > 0 && <details className="mark-bet-card star-bets">
+          <summary><b>☆の馬の買い目</b><span>{stars.length}点</span><span className="mark-bet-hit">ワイド・3連複</span></summary>
+          <p className="bet-note">☆は人気の割に来やすい穴。ワイドで◎・○と組み、3連複は◎・○と3頭で組む。</p>
+          <ul className="star-bet-list">
+            <li className="star-bet-row star-bet-heading"><span>券種</span><span>買い目</span><span>オッズ</span><span>過去成績</span></li>
+            {stars.map((st) => <li key={st.label} className="star-bet-row">
+              <span className="star-bet-type">{st.type}</span>
+              <span className="mark-bet-combo">{st.label.replace(/^(ワイド|3連複)\s*/, "")}</span>
+              <span className="mark-bet-odds">{st.odds ?? "-"}</span>
+              <span className="star-bet-history">{extraAvg(st.kind) ?? "-"}</span>
+            </li>)}
+          </ul>
+        </details>}
+        <p className="bet-note">{betMode === "high" ? <>当たる確率が高い買い目だけを出す。確率の見積もりは実際の的中率とよく合っていたが、確率が高い組は人気の組で払戻が安いため、<b className="bet-warn">回収率は過去どの券種も 85〜90% 前後（100% は超えていない）</b>。</>
+          : betMode === "prob" ? <>当たる確率を優先した買い目で、<b className="bet-warn">回収率は過去どの券種も 70〜80% 台（100% は超えていない）</b>。</>
           : <><b className="bet-warn">期待値順は過去の成績を確かめていない</b>（全部の組の過去のオッズを持っていないため）。期待値が1を超えていても、確率の見込みのずれでそう見えているだけのことが多い。</>}
           馬単のオッズは取得していない。確率は勝率から1着・2着・3着を順に決める見込み（2着・3着は勝率を少し平らにして計算する Benter の補正）。期待値＝確率×オッズ（1を超えると、見込みどおりなら買うほど得）。</p>
       </div>}
@@ -856,7 +898,7 @@ function MarksPanel({ horses, inTraining, odds, oddsBar, values, longshot, horse
           </table>
         </div>
         <p>{years.join("・")}年の全レース（前年までで学習したAIで印を付け、確定オッズで計算）の平均。基準は、同じくらいの人気の馬を全部買ったときの複勝回収率。</p>
-        <p>◎ 勝率1位（割高なら次点）／○ 残りでAIスコア1位／▲ 勝率上位4頭のうち単勝の妙味が一番／☆ 6番人気以下で、人気薄専用のAI（182項目＋オッズ）の3着以内確率がオッズから見た確率の1.2倍以上／△ 残りでAIスコア6位以内／消 3番人気以内で割高。▲☆△消は複数頭に付くことがある。</p>
+        <p>◎ 勝率1位（割高なら次点）／○ 残りで3着以内確率1位／▲ 勝率上位4頭のうち単勝の妙味が一番／☆ 6番人気以下で、人気薄専用のAI（182項目＋オッズ）の3着以内確率がオッズから見た確率の1.2倍以上／△ 残りで3着以内確率6位以内／消 3番人気以内で割高。▲☆△消は複数頭に付くことがある。</p>
         <p className="bet-warn">☆は人気の割に来やすく、基準より複勝回収率が高かった（2024〜2026年、確定オッズ）が、100%を安定して超えてはいない。消は3番人気以内の馬全体（3着内率 約53%）よりはっきり走っていない。</p>
       </details>}
     </>}
@@ -870,7 +912,6 @@ export default function RaceDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const [cachedAt, setCachedAt] = useState<number | null>(null);
   const [cacheChecked, setCacheChecked] = useState(false);
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<"detail" | "prediction" | "marks">("detail");
@@ -884,8 +925,7 @@ export default function RaceDetailPage() {
   const odds = storedOdds && (storedOdds.drawn ?? true) === drawnNow ? storedOdds : null;
   const [oddsState, setOddsState] = useState<"idle" | "loading" | "error">("idle");
   const [oddsError, setOddsError] = useState("");
-  const [weightNote, setWeightNote] = useState(""); // オッズ取得のあとの馬体重の反映の結果
-  // 「オッズを取得」は押すたびに netkeiba から取り直す（ブラウザ・サーバーのキャッシュを使わない）
+  // 画面を開いたときの自動取得と、画面上部のボタンからの再取得で共用する
   const loadOdds = useCallback(async () => {
     setOddsState("loading"); setOddsError("");
     try {
@@ -894,25 +934,17 @@ export default function RaceDetailPage() {
       if (!res.ok || !json.ok) throw new Error(json.errors?.join(" / ") || json.error || "HTTP " + res.status);
       json.drawn = (dataRef.current?.results ?? []).some((h) => h.raceEntry?.horseNumber != null);
       setOdds(json); saveCachedOdds(raceId, json); setOddsState("idle");
-      // 馬体重がまだ入っていない（前走の馬体重で計算中の）ときは、出馬表を取り直して予想を計算し直す
-      if (dataRef.current?.ml?.bodyWeightAssumed) {
-        setWeightNote("馬体重を確認中…");
-        const fresh = await loadRef.current?.(false, true, assumedGoingRef.current, true);
-        setWeightNote(!fresh ? "" : fresh.ml?.bodyWeightAssumed ? "馬体重はまだ発表されていない（前走の馬体重で計算中）" : "発表された馬体重で予想を計算し直した");
-      }
     } catch (err) {
       setOddsState("error"); setOddsError(err instanceof Error ? err.message : "取得に失敗した");
     }
   }, [raceId]);
 
-  const load = useCallback(async (forceRefresh: boolean, background: boolean, going = "", weights = false): Promise<ResponseData | null> => {
+  const load = useCallback(async (background: boolean, going = ""): Promise<ResponseData | null> => {
     try {
-      if (forceRefresh || background) setRefreshing(true);
+      if (background) setRefreshing(true);
       else setLoading(true);
       setError("");
       const params = new URLSearchParams();
-      if (forceRefresh) params.set("refresh", "1");
-      if (weights) params.set("weights", "1");
       if (going) params.set("going", going);
       const query = params.toString();
       const response = await fetch("/api/races/" + raceId + (query ? "?" + query : ""), { cache: "no-store" });
@@ -921,22 +953,20 @@ export default function RaceDetailPage() {
         throw new Error(result.error || "レース情報の取得に失敗しました（HTTP " + response.status + "）");
       }
       const savedAt = Date.now();
-      setData(result); setCachedAt(savedAt);
+      setData(result);
       if (!going) saveCachedRace(raceId, result, savedAt); // 想定馬場での結果は保存しない
       return result;
     } catch (err) {
       const message = err instanceof Error ? err.message : "レース情報の取得に失敗しました。";
-      if (background || forceRefresh) setError("最新情報への更新に失敗しました。表示中の保存データを利用しています。 " + message);
+      if (background) setError("最新情報の確認に失敗しました。表示中の保存データを利用しています。 " + message);
       else setError(message);
       return null;
     } finally { setLoading(false); setRefreshing(false); }
   }, [raceId]);
 
-  // loadOdds から最新の値を使うための参照
+  // オッズ取得時に、枠順確定前後のどちらの番号で取得したかを判定する
   const dataRef = useRef<ResponseData | null>(null);
-  const loadRef = useRef<typeof load | null>(null);
-  const assumedGoingRef = useRef("");
-  useEffect(() => { dataRef.current = data; loadRef.current = load; assumedGoingRef.current = assumedGoing; }, [data, load, assumedGoing]);
+  useEffect(() => { dataRef.current = data; }, [data]);
 
   useEffect(() => {
     if (!/^\d{12}$/.test(raceId)) {
@@ -947,12 +977,37 @@ export default function RaceDetailPage() {
     const cached = readCachedRace(raceId);
     setCacheChecked(true);
     if (cached) {
-      setData(cached.data); setCachedAt(cached.savedAt); setLoading(false);
-      if (Date.now() - cached.savedAt >= CLIENT_CACHE_TTL_MS) void load(false, true);
-    } else void load(false, false);
+      setData(cached.data); setLoading(false);
+      // 馬番が空の馬がいる（枠順の確定前に保存した）データは、5分以内でも取り直す
+      const noNumber = cached.data.results.some((h) => h.raceEntry && h.raceEntry.horseNumber == null);
+      if (noNumber || Date.now() - cached.savedAt >= CLIENT_CACHE_TTL_MS) void load(true);
+    } else void load(false);
   }, [raceId, load]);
 
-  // レースを開いたら、出馬表が出たあとにオッズを1回自動で取る（取り直しはボタン）
+  // 人気の急な変化：odds_snapshots の一番早いオッズと一番新しいオッズの比較（/api/odds-move）。レース詳細とは別に、出馬表が出たあとに読む。
+  // 読めないときは何も出さない。オッズを取り直したら、その行が保存されるのを少し待って読み直す
+  const [oddsMoves, setOddsMoves] = useState<Record<string, OddsMove>>({});
+  const loadOddsMoves = useCallback(async () => {
+    try {
+      const res = await fetch("/api/odds-move/" + raceId + "?t=" + Date.now(), { cache: "no-store" });
+      const json = await res.json() as { ok: boolean; moves?: Record<string, OddsMove> };
+      if (json.ok && json.moves) setOddsMoves(json.moves);
+    } catch { /* 出さない */ }
+  }, [raceId]);
+  const movesLoadedRef = useRef(false);
+  useEffect(() => {
+    if (!data || movesLoadedRef.current) return;
+    movesLoadedRef.current = true;
+    void loadOddsMoves();
+  }, [data, loadOddsMoves]);
+  useEffect(() => {
+    if (!storedOdds?.fetchedAt || !movesLoadedRef.current) return;
+    const t = setTimeout(() => void loadOddsMoves(), 3000);
+    return () => clearTimeout(t);
+  }, [storedOdds?.fetchedAt, loadOddsMoves]);
+  const moveOf = (h: Horse) => h.raceEntry?.horseNumber != null ? oddsMoves[String(h.raceEntry.horseNumber)] : undefined;
+
+  // レースを開いたら、出馬表が出たあとにオッズを1回自動で取る（再取得は画面上部のボタン）
   const autoOddsRef = useRef(false);
   useEffect(() => {
     if (!data || autoOddsRef.current) return;
@@ -965,8 +1020,9 @@ export default function RaceDetailPage() {
   // AIスコアの内訳（SHAP）：内訳を開いたときにだけ /api/shap で計算する。同じ入力のあいだは使い回す
   const [shap, setShap] = useState<{ key: string; groups: Record<string, ShapGroupsData> } | null>(null);
   const [shapState, setShapState] = useState<ShapState>("idle");
-  const shapRows = useMemo(() => rawHorses.filter((h) => h.prediction?.inputRow && h.prediction.probability > 0)
-    .map((h) => ({ key: h.horseId, inputRow: h.prediction!.inputRow!, probability: h.prediction!.probability })), [rawHorses]);
+  // AIスコアの内訳は勝率のモデルの SHAP（2026-11-29 から。AIスコアが勝率の偏差値になったため）。画面に出す勝率を送る
+  const shapRows = useMemo(() => rawHorses.filter((h) => h.prediction?.inputRow && (h.prediction.winProbability ?? 0) > 0)
+    .map((h) => ({ key: h.horseId, inputRow: h.prediction!.inputRow!, probability: h.prediction!.winProbability! })), [rawHorses]);
   const shapKey = useMemo(() => JSON.stringify(shapRows), [shapRows]);
   const shapCache = useRef(new Map<string, Record<string, ShapGroupsData>>());
   const loadShap = useCallback(async () => {
@@ -993,36 +1049,50 @@ export default function RaceDetailPage() {
     const base = buildCategoryRanks(horses, factorScores, conditions?.distanceMeters ?? null, conditions?.venue ?? null);
     const oldDetail = (horseId: string, label: string) => base.get(horseId)?.find((c) => c.label === label && c.detail !== NO_DATA)?.detail ?? null;
     const abilityText: Record<string, (p: Prediction) => string | null> = {
-      能力指数: (p) => p.ability?.ab != null ? "近走（同じ芝ダ）の能力指数の直近加重平均 " + (p.ability.ab >= 0 ? "+" : "") + p.ability.ab.toFixed(2) + "（その日の馬場差・斤量を補正したタイム指数。1000mあたりの秒）" : null,
-      "上がり・ラップタイプ": (p) => [p.ability?.agari != null ? "近走の推定上がり3F が、そのレースの平均より " + Math.abs(p.ability.agari).toFixed(2) + "秒" + (p.ability.agari >= 0 ? "速い" : "遅い") + "（直近加重平均。成績表の隊列から推定）" : null,
-        p.lapType ? `終いの加速：近${p.lapType.runs}走の上がり3F は、それより前より 200m あたり ${Math.abs(p.lapType.accel).toFixed(2)}秒${p.lapType.accel >= 0 ? "速い" : "遅い"}（最後のコーナーは平均で前から${Math.round(p.lapType.last4 * 100)}%の位置。netkeiba の上り）` : null].filter(Boolean).join(" / ") || null,
+      タイム指数: (p) => p.ability?.ab != null ? "近走（同じ芝ダ）のタイム指数の直近加重平均 " + (p.ability.ab >= 0 ? "+" : "") + p.ability.ab.toFixed(2) + "（その日の馬場差・斤量を補正したタイム指数。1000mあたりの秒）" : null,
+      上がり: (p) => p.ability?.agari != null ? "近走の推定上がり3F が、そのレースの平均より " + Math.abs(p.ability.agari).toFixed(2) + "秒" + (p.ability.agari >= 0 ? "速い" : "遅い") + "（直近加重平均。成績表の隊列から推定）" : null,
       条件適性: (p) => p.ability?.cond != null ? "能力指数に、今回の距離・競馬場・馬場での得意不得意を足した値 " + (p.ability.cond >= 0 ? "+" : "") + p.ability.cond.toFixed(2) : null,
     };
     const OLD: Record<string, string> = { 騎手: "騎手", 調子: "調子", 血統: "血統" };
     const rows = horses.filter((h) => h.prediction?.shapGroups);
-    const out = new Map<string, CategoryRank[]>();
-    for (const g of SHAP_GROUPS.filter((x) => !HIDDEN_GROUPS.includes(x))) {
+    const fine = new Map<string, CategoryRank[]>();
+    for (const g of SHAP_GROUPS) {
       const vals = rows.map((h) => ({ h, c: h.prediction!.shapGroups!.find((x) => x.group === g) }))
         .filter((x): x is { h: Horse; c: NonNullable<typeof x.c> } => !!x.c && x.c.points != null);
       for (const { h, c } of vals) {
-        // 観点の点：その観点が AIスコアを何点動かしたか（全観点を足すと AIスコア − 50）。主な項目も同じ点で出す
-        const items = c.top.map((t) => `${featureLabel(t.name)}${t.value != null ? " " + (Math.abs(t.value) >= 100 ? Math.round(t.value) : Math.round(t.value * 100) / 100) : "（なし）"}（${signedPoints(t.points ?? 0)}）`);
-        const detail = [`AIスコアへの影響 ${signedPoints(c.points!)}`, items.length ? "主な項目：" + items.join("、") : null,
+        // 順位は観点の点（その観点が AIスコアを何点動かしたか）の順。点そのものは画面に出さない（2026-12-03、依頼者の指示）
+        const items = c.top.map((t) => `${featureLabel(t.name)}${t.value != null ? " " + (Math.abs(t.value) >= 100 ? Math.round(t.value) : Math.round(t.value * 100) / 100) : "（なし）"}`);
+        const detail = [items.length ? "主な項目：" + items.join("、") : null,
           abilityText[g]?.(h.prediction!) ?? null, OLD[g] ? oldDetail(h.horseId, OLD[g]) : null].filter(Boolean).join(" / ");
-        const list = out.get(h.horseId) ?? [];
+        const list = fine.get(h.horseId) ?? [];
         list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: typeOf(g, h.prediction!) });
-        out.set(h.horseId, list);
+        fine.set(h.horseId, list);
+      }
+    }
+    // 画面は大きなまとまり（app/lib/ml/shapGroups.ts の BIG_GROUP_OF）。点は中の細かい観点の点の合計、順位はその点の順
+    const out = new Map<string, CategoryRank[]>();
+    for (const big of BIG_GROUPS) {
+      const subs = subGroupsOf(big);
+      const vals = [...fine.entries()].map(([id, list]) => ({ id, sub: list.filter((c) => subs.includes(c.label as never)) }))
+        .filter((x) => x.sub.length > 0).map((x) => ({ ...x, points: x.sub.reduce((a, c) => a + (c.points ?? 0), 0) }));
+      for (const v of vals) {
+        const list = out.get(v.id) ?? [];
+        list.push({ label: big, rank: 1 + vals.filter((x) => x.points > v.points).length, total: vals.length,
+          detail: v.sub.length === 1 ? v.sub[0].detail : "", points: v.points,
+          // レース条件は全馬同じ値なので、能力指数の順位の計算にだけ入れて一覧には出さない（2026-12-03、依頼者の判断）
+          sub: v.sub.filter((c) => c.label !== "レース条件") });
+        out.set(v.id, list);
       }
     }
     return out;
   }, [horses, factorScores, conditions?.distanceMeters, conditions?.venue]);
+  const ranksByScore = useMemo(() => scoreRanks(horses), [horses]);
   const sortedHorses = useMemo(() => [...horses].sort((a, b) => predSort === "prob"
-    ? (a.prediction?.rank ?? 999) - (b.prediction?.rank ?? 999)
-    : (a.raceEntry?.horseNumber ?? 999) - (b.raceEntry?.horseNumber ?? 999)), [horses, predSort]);
+    ? (ranksByScore.get(a.horseId) ?? 999) - (ranksByScore.get(b.horseId) ?? 999)
+    : (a.raceEntry?.horseNumber ?? 999) - (b.raceEntry?.horseNumber ?? 999)), [horses, predSort, ranksByScore]);
   const horseOdds = useMemo(() => horseOddsOf(horses.map((h) => ({ id: h.horseId, num: oddsNum(h.raceEntry) })), odds), [odds, horses]);
   // 発走時刻（日本時間）。オッズの取り直しのすすめ（案9）に使う
   const startAt = conditions?.date && conditions.startTime ? new Date(`${conditions.date}T${conditions.startTime.padStart(5, "0")}:00+09:00`) : null;
-  const oddsBar = <OddsBar odds={odds} state={oddsState} error={oddsError} onLoad={() => void loadOdds()} weightNote={weightNote} startAt={startAt} />;
   // AI予想タブの目安（妙味あり・妥当・割高）。AI の確率（合計をそろえる前）と単勝オッズから（app/lib/market.ts の valueLabels）
   const values = useMemo(() => {
     const model = data?.ml?.valueModel;
@@ -1069,21 +1139,26 @@ export default function RaceDetailPage() {
       <header className="detail-hero">
         <p className="detail-kicker">{formatRaceDate(conditions.date)} {display(conditions.venue)}{display(conditions.raceNumber)}R{conditions.startTime ? ` ・ ${conditions.startTime}発走` : ""}</p>
         <h1>{conditions.raceName || "レース詳細"}</h1>
-        <div className="condition-chips">
-          {[
-            [conditions.surface, conditions.distanceMeters ? conditions.distanceMeters + "m" : null].filter(Boolean).join(""),
-            [conditions.direction, conditions.courseLayout, conditions.courseLetter ? conditions.courseLetter + "コース" : null].filter(Boolean).join(" "),
-            data.horseCount ? data.horseCount + "頭" : "",
-            "天候 " + (conditions.weather ? conditions.weather + (conditions.weatherForecast ? "（予報）" : "") : "未発表"),
-            "馬場 " + (data.ml?.goingSource === "user" ? "未発表" : conditions.going ?? "未発表"),
-          ].filter((value) => value !== "").map((value) => <span className="condition-chip" key={value}>{value}</span>)}
-        </div>
-        {conditions.conditionSource && <p className="detail-meta">天候・馬場：{conditions.conditionSource}</p>}
-        <div className="refresh-row">
-          <span>{formatSavedAt(cachedAt)}{refreshing && " ・ 更新を確認中"}</span>
-          <button type="button" className="refresh-button" onClick={() => void load(true, false, assumedGoing)} disabled={refreshing || loading}>
-            {refreshing ? <span className="loading-spinner" aria-hidden="true" /> : "↻"} 更新
-          </button>
+        <div className="race-info-panel">
+          <div className="condition-chips">
+            {[
+              [conditions.surface, conditions.distanceMeters ? conditions.distanceMeters + "m" : null].filter(Boolean).join(""),
+              [conditions.direction, conditions.courseLayout, conditions.courseLetter ? conditions.courseLetter + "コース" : null].filter(Boolean).join(" "),
+              data.horseCount ? data.horseCount + "頭" : "",
+              "天候 " + (conditions.weather ? conditions.weather + (conditions.weatherForecast ? "（予報）" : "") : "未発表"),
+              "馬場 " + (data.ml?.goingSource === "user" ? "未発表" : conditions.going ?? "未発表"),
+            ].filter((value) => value !== "").map((value) => <span className="condition-chip" key={value}>{value}</span>)}
+          </div>
+          <div className="race-info-footer">
+            <div className="race-info-meta">
+              {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
+              <span>{formatOddsFetchedAt(odds?.fetchedAt ?? null, odds?.officialTime ?? null)}{refreshing && " ・ 最新情報を確認中"}</span>
+              {oddsState === "error" && <span className="bet-warn" role="alert">オッズの取り直しに失敗した（表示は前に取った分）：{oddsError}</span>}
+            </div>
+            <button type="button" className="refresh-button" onClick={() => void loadOdds()} disabled={oddsState === "loading"}>
+              {oddsState === "loading" ? <span className="loading-spinner" aria-hidden="true" /> : "↻"} オッズ取得
+            </button>
+          </div>
         </div>
         {error && <p className="detail-meta" role="status">{error}</p>}
       </header>
@@ -1091,18 +1166,18 @@ export default function RaceDetailPage() {
         <button type="button" role="tab" aria-selected={activeTab === "detail"} className={"race-tab" + (activeTab === "detail" ? " active" : "")}
           onClick={() => setActiveTab("detail")}>出馬表</button>
         <button type="button" role="tab" aria-selected={activeTab === "prediction"} className={"race-tab" + (activeTab === "prediction" ? " active" : "")}
-          onClick={() => setActiveTab("prediction")}>AI予想</button>
+          onClick={() => setActiveTab("prediction")}>予想結果</button>
         <button type="button" role="tab" aria-selected={activeTab === "marks"} className={"race-tab" + (activeTab === "marks" ? " active" : "")}
-          onClick={() => setActiveTab("marks")}>AI印</button>
+          onClick={() => setActiveTab("marks")}>買い目</button>
       </div>
       {activeTab === "detail" && <div role="tabpanel">
-        {oddsBar}
         <section className="detail-section">
-          {horses.map((horse) => <HorseDetailCard key={horse.horseId} horse={horse} odds={horseOdds.get(horse.horseId) ?? null}
+          <OddsMoveLegend moves={oddsMoves} />
+          {horses.map((horse) => <HorseDetailCard key={horse.horseId} horse={horse} odds={horseOdds.get(horse.horseId) ?? null} raceDate={conditions.date} move={moveOf(horse)}
             mark={marks[horse.horseId] ?? ""} onMarkChange={handleMarkChange} />)}
         </section>
       </div>}
-      {activeTab === "marks" && <div role="tabpanel"><MarksPanel horses={horses} inTraining={!!data.ml?.raceInTraining} odds={odds} oddsBar={oddsBar}
+      {activeTab === "marks" && <div role="tabpanel"><MarksPanel horses={horses} inTraining={!!data.ml?.raceInTraining} odds={odds}
         values={values} longshot={longshot} horseOdds={horseOdds} winCoef={data.ml?.valueModel?.win ?? null} evidence={data.ml?.marksEvidence ?? null} betsEvidence={data.ml?.betsEvidence ?? null}
         valueCoef={data.ml?.valueModel?.combined ?? null} raceClass={data.raceConditions?.raceClass ?? null} skipClasses={data.ml?.betsSkipClasses ?? ["新馬"]} extras={data.ml?.betsExtras ?? null} /></div>}
       {activeTab === "prediction" && <section className="prediction-panel" role="tabpanel">
@@ -1111,7 +1186,7 @@ export default function RaceDetailPage() {
             <span>馬場{data.ml.goingSource === "announced" ? " " : "（想定）"}
               {data.ml.goingSource !== "announced"
                 ? <select aria-label="想定する馬場" value={assumedGoing} disabled={refreshing || loading} onChange={(event) => {
-                  setAssumedGoing(event.target.value); void load(false, true, event.target.value);
+                  setAssumedGoing(event.target.value); void load(true, event.target.value);
                 }}>
                   <option value="">良</option>
                   {["良", "稍重", "重", "不良"].map((going) => <option key={going} value={going}>{going}</option>)}
@@ -1123,7 +1198,6 @@ export default function RaceDetailPage() {
           {data.ml.raceInTraining && <p className="heavy-note" role="note">
             ⚠ このレースの結果は、すでにAIの学習データに入っている（〜{data.ml.dataUntil}）。答えを見て学習した状態なので、参考として見ること。
           </p>}
-          <OddsBar odds={odds} state={oddsState} error={oddsError} onLoad={() => void loadOdds()} weightNote={weightNote} startAt={startAt} compact />
           <section className="horse-results-section">
             <div className="results-toolbar">
               <div className="sort-toggle" role="group" aria-label="見方">
@@ -1136,36 +1210,58 @@ export default function RaceDetailPage() {
               </div>}
             </div>
             {predView === "factor" && <FactorView horses={horses} categoryRanks={categoryRanks} factor={factor} onFactor={setFactor} shapState={shapState} onRetry={() => void loadShap()} />}
-            {predView === "horse" && <><div className="ai-row-head" aria-hidden="true">
-              <span>馬</span><span>オッズ</span><span>AIスコア<i />平均</span><span>目安</span>
-            </div>
-            {sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse}
+            {predView === "horse" && <><OddsMoveLegend moves={oddsMoves} />{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse} move={moveOf(horse)}
               total={predictedCount}
               mark={marks[horse.horseId] ?? ""}
               odds={horseOdds.get(horse.horseId) ?? null}
-              value={oddsNum(horse.raceEntry) != null ? values?.get(oddsNum(horse.raceEntry)!) ?? null : null}
               score={scores.get(horse.horseId) ?? null}
+              scoreRank={ranksByScore.get(horse.horseId)}
               categories={categoryRanks.get(horse.horseId) ?? []}
-              onOpen={() => void loadShap()} shapState={shapState} />)}</>}
-            <div className="ai-legend">
-              <p><b>AIスコア</b>＝AIが出した3着以内に入る確率を、出走馬の中での偏差値にしたもの（平均50。差が大きいほど抜けている）。線は平均の50。確率（%）は行を押すと出る。</p>
-              <p><b>目安</b>＝AIと市場（単勝オッズ）を合わせた3着以内の確率が、オッズから見た確率より高いか。
-                <span className="ai-value good">妙味あり</span>1.1倍以上・<span className="ai-value even">妥当</span>・<span className="ai-value bad">割高</span>0.9倍以下。
-                {!odds && " オッズを取得すると出る。"}</p>
-              {evidence && evidenceYear && <p className="bet-warn">過去の検証（{evidenceYear}年、確定オッズ）：「妙味あり」の馬の複勝回収率は {Math.round((evidence[evidenceYear]["妙味あり"]?.roi ?? 0) * 100)}%（{evidence[evidenceYear]["妙味あり"]?.bets ?? 0}点）、
-                「割高」は {Math.round((evidence[evidenceYear]["割高"]?.roi ?? 0) * 100)}%。妙味ありでも長く買い続けて勝てるとは言えない。</p>}
-            </div>
+              onOpen={() => void loadShap()} shapState={shapState} />)}
+            <p className="ai-legend"><b>AIスコア</b>＝AIが出した勝率を、出走馬の中での偏差値にしたもの（平均50。差が大きいほど抜けている）。線は平均の50。小さい数字は勝率。</p></>}
             <details className="model-note">
               <summary>このAI予想について</summary>
-              <p>機械学習（LightGBM）で、3着以内に入る確率を出している。人気・オッズはAIスコアには使っていない（目安だけがオッズを使う）。
+              <p>機械学習（LightGBM）で、勝率・連対率・3着以内に入る確率を出している。AIスコアは勝率から。人気・オッズはAIスコアには使っていない。
                 学習データ：JRA成績表 〜{data.ml?.dataUntil ?? "-"}。
                 {data.ml?.goingSource === "user" ? `想定馬場「${conditions.going}」で計算。` : data.ml?.goingAssumed ? "馬場状態が未発表のため「良」として計算。" : ""}
                 {data.ml?.bodyWeightAssumed ? "馬体重が未発表の馬は、前走の馬体重・増減0として計算。" : ""}
-                {data.ml?.metrics ? `${data.ml.metrics.testYear}年の検証：AIスコア上位3頭の3着内率 ${(Math.round(data.ml.metrics.raceTop3Hit * 1000) / 10)}%。` : ""}</p>
+                {data.ml?.metrics ? `${data.ml.metrics.testYear}年の検証：3着以内確率の上位3頭の3着内率 ${(Math.round(data.ml.metrics.raceTop3Hit * 1000) / 10)}%。` : ""}</p>
             </details>
           </section>
         </> : <p className="state-panel">AI予想は利用できない（モデル未学習、または対象外のレース）。</p>}
       </section>}
     </>}
   </main>;
+}
+
+/** JRA の各馬ラップタイム（G1 だけ。トラッキングシステムの計測）。前に走った G1 の 200m ごとのラップ・最高速度 */
+function JraLapBlock({ runs }: { runs: JraLapRun[] }) {
+  const f = (x: number | null) => (x == null ? "-" : x.toFixed(1));
+  const rk = (r: number | null, n: number) => (r == null ? "" : `（${r}位/${n}）`);
+  return <div className="entry-runs jra-lap">
+    <h4>G1 のラップ（JRA 計測）</h4>
+    {runs.map((run) => {
+      // 終いの形：残り800〜400m の2ハロンと、最後の2ハロン
+      const mid2 = run.last4f != null && run.last2f != null ? run.last4f - run.last2f : null;
+      return <div className="jra-lap-run" key={run.raceId}>
+        <p className="jra-lap-title">{run.date.slice(2)} {run.raceName} <small>{run.distance} {run.going}</small>
+          <b>{run.finish ?? "-"}着</b><small>/{run.field}頭</small></p>
+        <div className="history-table-wrap">
+          <table className="history-table jra-lap-table">
+            <thead><tr>{run.lapDistances.map((d, i) => <th key={i}>{d ?? "-"}</th>)}</tr></thead>
+            <tbody><tr>{run.laps.map((x, i) => <td key={i}>{f(x)}</td>)}</tr></tbody>
+          </table>
+        </div>
+        <p className="entry-sub">
+          前半3F {f(run.first3f)}　上がり3F {f(run.last3f)}{rk(run.rank.last3f, run.field)}
+          　残り800〜400m {f(mid2)} → 最後の400m {f(run.last2f)}{rk(run.rank.last2f, run.field)}
+        </p>
+        <p className="entry-sub">
+          最高速度 前半 {f(run.vmaxFront)}km/h{rk(run.rank.vmaxFront, run.field)}　後半 {f(run.vmaxBack)}km/h{rk(run.rank.vmaxBack, run.field)}
+          {run.behindAt600 != null && <>　残り600mで先頭から {f(run.behindAt600)}秒</>}
+        </p>
+        {!run.checked && <p className="entry-sub">※読み取りの確かめで食い違いがあったレース</p>}
+      </div>;
+    })}
+  </div>;
 }
