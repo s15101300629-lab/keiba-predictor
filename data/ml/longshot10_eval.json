@@ -2,90 +2,90 @@
  "note": "10番人気以下の3着以内。評価は10番人気以下の馬だけ。回収率は確定の複勝",
  "years": {
   "2024": {
-   "horses": 15224,
-   "top3": 658,
-   "base_rate": 0.0432,
-   "roi_all": 0.6376,
+   "horses": 16014,
+   "top3": 700,
+   "base_rate": 0.0437,
+   "roi_all": 0.642,
    "rounds": {
-    "6〜": 124,
-    "10〜": 99,
-    "10〜強め": 110
+    "6〜": 128,
+    "10〜": 79,
+    "10〜強め": 125
    },
    "models": {
     "市場": {
-     "logloss": 0.16652,
-     "auc": 0.7152,
-     "mean_pred": 0.0469,
+     "logloss": 0.16773,
+     "auc": 0.7168,
+     "mean_pred": 0.0471,
      "best_per_race": {
-      "bets": 2826,
-      "hit_rate": 0.0761,
-      "roi": 0.6982
+      "bets": 2979,
+      "hit_rate": 0.0769,
+      "roi": 0.701
      },
      "top5%": {
-      "bets": 762,
-      "hit_rate": 0.1273,
-      "roi": 0.7909
+      "bets": 801,
+      "hit_rate": 0.1323,
+      "roi": 0.8228
      },
      "top10%": {
-      "bets": 1523,
-      "hit_rate": 0.1136,
-      "roi": 0.7969
+      "bets": 1602,
+      "hit_rate": 0.1155,
+      "roi": 0.8096
      },
      "top20%": {
-      "bets": 3045,
-      "hit_rate": 0.0956,
-      "roi": 0.7694
+      "bets": 3203,
+      "hit_rate": 0.0968,
+      "roi": 0.7775
      }
     },
     "6〜": {
-     "logloss": 0.16496,
-     "auc": 0.7229,
-     "mean_pred": 0.0438,
+     "logloss": 0.16612,
+     "auc": 0.7248,
+     "mean_pred": 0.044,
      "best_per_race": {
-      "bets": 2826,
-      "hit_rate": 0.0768,
-      "roi": 0.7251
+      "bets": 2979,
+      "hit_rate": 0.0785,
+      "roi": 0.7362
      },
      "top5%": {
-      "bets": 762,
-      "hit_rate": 0.1273,
-      "roi": 0.8357
+      "bets": 801,
+      "hit_rate": 0.1398,
+      "roi": 0.9074
      },
      "top10%": {
-      "bets": 1523,
-      "hit_rate": 0.1142,
-      "roi": 0.8184
+      "bets": 1602,
+      "hit_rate": 0.1186,
+      "roi": 0.8552
      },
      "top20%": {
-      "bets": 3045,
-      "hit_rate": 0.0998,
-      "roi": 0.8355
+      "bets": 3203,
+      "hit_rate": 0.1012,
+      "roi": 0.8457
      },
      "ratio≥1.2": {
-      "bets": 1108,
-      "hit_rate": 0.0776,
-      "roi": 0.918,
-      "roi_market_matched": 0.6476,
+      "bets": 1140,
+      "hit_rate": 0.0754,
+      "roi": 0.8518,
+      "roi_market_matched": 0.6799,
       "roi_95": [
-       0.706,
-       1.15
+       0.676,
+       1.046
       ]
      },
      "ratio≥1.5": {
-      "bets": 49,
-      "hit_rate": 0.102,
-      "roi": 0.9959,
-      "roi_market_matched": 0.4954,
+      "bets": 50,
+      "hit_rate": 0.04,
+      "roi": 0.26,
+      "roi_market_matched": 0.6079,
       "roi_95": [
-       0.195,
-       1.966
+       0.0,
+       0.702
       ]
      },
      "ratio≥2.0": {
-      "bets": 2,
+      "bets": 1,
       "hit_rate": 0.0,
       "roi": 0.0,
-      "roi_market_matched": 0.3253,
+      "roi_market_matched": 0.3213,
       "roi_95": [
        0.0,
        0.0
@@ -93,102 +93,95 @@
      }
     },
     "10〜": {
-     "logloss": 0.16573,
-     "auc": 0.7184,
-     "mean_pred": 0.0417,
+     "logloss": 0.16666,
+     "auc": 0.7234,
+     "mean_pred": 0.0419,
      "best_per_race": {
-      "bets": 2826,
-      "hit_rate": 0.0725,
-      "roi": 0.6798
+      "bets": 2979,
+      "hit_rate": 0.0809,
+      "roi": 0.7393
      },
      "top5%": {
-      "bets": 762,
-      "hit_rate": 0.1089,
-      "roi": 0.7278
+      "bets": 801,
+      "hit_rate": 0.1336,
+      "roi": 0.9256
      },
      "top10%": {
-      "bets": 1523,
-      "hit_rate": 0.1142,
-      "roi": 0.8697
+      "bets": 1602,
+      "hit_rate": 0.1223,
+      "roi": 0.9107
      },
      "top20%": {
-      "bets": 3045,
-      "hit_rate": 0.0969,
-      "roi": 0.8174
+      "bets": 3203,
+      "hit_rate": 0.0996,
+      "roi": 0.8342
      },
      "ratio≥1.2": {
-      "bets": 1249,
-      "hit_rate": 0.0649,
-      "roi": 0.7993,
-      "roi_market_matched": 0.6945,
+      "bets": 1183,
+      "hit_rate": 0.0583,
+      "roi": 0.7353,
+      "roi_market_matched": 0.6317,
       "roi_95": [
-       0.623,
-       0.991
+       0.559,
+       0.921
       ]
      },
      "ratio≥1.5": {
-      "bets": 170,
-      "hit_rate": 0.0647,
-      "roi": 0.8665,
-      "roi_market_matched": 0.6952,
+      "bets": 100,
+      "hit_rate": 0.04,
+      "roi": 0.51,
+      "roi_market_matched": 0.5867,
       "roi_95": [
-       0.363,
-       1.465
+       0.104,
+       1.068
       ]
      },
      "ratio≥2.0": {
-      "bets": 2,
-      "hit_rate": 0.0,
-      "roi": 0.0,
-      "roi_market_matched": 0.6778,
-      "roi_95": [
-       0.0,
-       0.0
-      ]
+      "bets": 0
      }
     },
     "10〜強め": {
-     "logloss": 0.1656,
-     "auc": 0.7188,
-     "mean_pred": 0.0422,
+     "logloss": 0.16641,
+     "auc": 0.7231,
+     "mean_pred": 0.0423,
      "best_per_race": {
-      "bets": 2826,
-      "hit_rate": 0.0761,
-      "roi": 0.7181
+      "bets": 2979,
+      "hit_rate": 0.0782,
+      "roi": 0.7349
      },
      "top5%": {
-      "bets": 762,
-      "hit_rate": 0.122,
-      "roi": 0.8085
+      "bets": 801,
+      "hit_rate": 0.1273,
+      "roi": 0.8733
      },
      "top10%": {
-      "bets": 1523,
-      "hit_rate": 0.1136,
-      "roi": 0.8156
+      "bets": 1602,
+      "hit_rate": 0.1192,
+      "roi": 0.8664
      },
      "top20%": {
-      "bets": 3045,
-      "hit_rate": 0.0985,
-      "roi": 0.8139
+      "bets": 3203,
+      "hit_rate": 0.1002,
+      "roi": 0.8288
      },
      "ratio≥1.2": {
-      "bets": 1055,
-      "hit_rate": 0.0569,
-      "roi": 0.698,
-      "roi_market_matched": 0.6704,
+      "bets": 1152,
+      "hit_rate": 0.0668,
+      "roi": 0.8654,
+      "roi_market_matched": 0.6849,
       "roi_95": [
-       0.509,
-       0.915
+       0.678,
+       1.082
       ]
      },
      "ratio≥1.5": {
-      "bets": 67,
-      "hit_rate": 0.0299,
-      "roi": 0.3478,
-      "roi_market_matched": 0.6219,
+      "bets": 82,
+      "hit_rate": 0.0122,
+      "roi": 0.1622,
+      "roi_market_matched": 0.6589,
       "roi_95": [
        0.0,
-       0.868
+       0.518
       ]
      },
      "ratio≥2.0": {
@@ -198,131 +191,138 @@
    }
   },
   "2025": {
-   "horses": 15932,
-   "top3": 699,
-   "base_rate": 0.0439,
-   "roi_all": 0.5731,
+   "horses": 16716,
+   "top3": 741,
+   "base_rate": 0.0443,
+   "roi_all": 0.582,
    "rounds": {
-    "6〜": 160,
-    "10〜": 92,
-    "10〜強め": 124
+    "6〜": 180,
+    "10〜": 87,
+    "10〜強め": 154
    },
    "models": {
     "市場": {
-     "logloss": 0.16616,
-     "auc": 0.7411,
-     "mean_pred": 0.0486,
+     "logloss": 0.16758,
+     "auc": 0.7393,
+     "mean_pred": 0.0487,
      "best_per_race": {
-      "bets": 2844,
-      "hit_rate": 0.0823,
-      "roi": 0.6602
+      "bets": 2989,
+      "hit_rate": 0.082,
+      "roi": 0.6607
      },
      "top5%": {
-      "bets": 797,
-      "hit_rate": 0.1455,
-      "roi": 0.9159
+      "bets": 836,
+      "hit_rate": 0.1459,
+      "roi": 0.9249
      },
      "top10%": {
-      "bets": 1594,
-      "hit_rate": 0.1217,
-      "roi": 0.825
+      "bets": 1672,
+      "hit_rate": 0.1226,
+      "roi": 0.8378
      },
      "top20%": {
-      "bets": 3187,
-      "hit_rate": 0.1042,
-      "roi": 0.8166
+      "bets": 3344,
+      "hit_rate": 0.1047,
+      "roi": 0.824
      }
     },
     "6〜": {
-     "logloss": 0.16384,
-     "auc": 0.7443,
-     "mean_pred": 0.0428,
+     "logloss": 0.16536,
+     "auc": 0.7424,
+     "mean_pred": 0.0427,
      "best_per_race": {
-      "bets": 2844,
-      "hit_rate": 0.0819,
-      "roi": 0.6971
+      "bets": 2989,
+      "hit_rate": 0.0786,
+      "roi": 0.6556
      },
      "top5%": {
-      "bets": 797,
-      "hit_rate": 0.1481,
-      "roi": 0.9375
+      "bets": 836,
+      "hit_rate": 0.1471,
+      "roi": 0.9239
      },
      "top10%": {
-      "bets": 1594,
-      "hit_rate": 0.123,
-      "roi": 0.8443
+      "bets": 1672,
+      "hit_rate": 0.1232,
+      "roi": 0.8609
      },
      "top20%": {
-      "bets": 3187,
-      "hit_rate": 0.1054,
-      "roi": 0.8449
+      "bets": 3344,
+      "hit_rate": 0.108,
+      "roi": 0.8801
      },
      "ratio≥1.2": {
-      "bets": 983,
-      "hit_rate": 0.0804,
-      "roi": 0.901,
-      "roi_market_matched": 0.6655,
+      "bets": 1072,
+      "hit_rate": 0.0728,
+      "roi": 0.8075,
+      "roi_market_matched": 0.6739,
       "roi_95": [
-       0.675,
-       1.137
+       0.623,
+       1.025
       ]
      },
      "ratio≥1.5": {
-      "bets": 45,
-      "hit_rate": 0.0667,
-      "roi": 0.8667,
-      "roi_market_matched": 0.6528,
+      "bets": 67,
+      "hit_rate": 0.0597,
+      "roi": 0.8194,
+      "roi_market_matched": 0.6563,
       "roi_95": [
-       0.0,
-       1.963
+       0.098,
+       1.777
       ]
      },
      "ratio≥2.0": {
-      "bets": 0
+      "bets": 1,
+      "hit_rate": 0.0,
+      "roi": 0.0,
+      "roi_market_matched": 0.6846,
+      "roi_95": [
+       0.0,
+       0.0
+      ]
      }
     },
     "10〜": {
-     "logloss": 0.16464,
-     "auc": 0.7416,
-     "mean_pred": 0.0422,
+     "logloss": 0.16605,
+     "auc": 0.7406,
+     "mean_pred": 0.0426,
      "best_per_race": {
-      "bets": 2844,
-      "hit_rate": 0.0795,
-      "roi": 0.6644
+      "bets": 2989,
+      "hit_rate": 0.0803,
+      "roi": 0.6823
      },
      "top5%": {
-      "bets": 797,
-      "hit_rate": 0.1368,
-      "roi": 0.9083
+      "bets": 836,
+      "hit_rate": 0.1435,
+      "roi": 0.9445
      },
      "top10%": {
-      "bets": 1594,
-      "hit_rate": 0.1261,
-      "roi": 0.8895
+      "bets": 1672,
+      "hit_rate": 0.1268,
+      "roi": 0.9164
      },
      "top20%": {
-      "bets": 3187,
-      "hit_rate": 0.1029,
-      "roi": 0.8236
+      "bets": 3344,
+      "hit_rate": 0.1056,
+      "roi": 0.8618
      },
      "ratio≥1.2": {
-      "bets": 953,
-      "hit_rate": 0.0714,
-      "roi": 0.764,
-      "roi_market_matched": 0.6635,
+      "bets": 985,
+      "hit_rate": 0.069,
+      "roi": 0.7733,
+      "roi_market_matched": 0.6556,
       "roi_95": [
-       0.578,
-       0.971
+       0.574,
+       0.993
       ]
      },
      "ratio≥1.5": {
-      "bets": 79,
-      "hit_rate": 0.038,
-      "roi": 0.4532,
-      "roi_market_matched": 0.6716,
+      "bets": 80,
+      "hit_rate": 0.0625,
+      "roi": 0.655,
+      "roi_market_matched": 0.6539,
       "roi_95": [
-       0.0,
-       1.109
+       0.145,
+       1.313
       ]
      },
      "ratio≥2.0": {
@@ -330,47 +330,47 @@
      }
     },
     "10〜強め": {
-     "logloss": 0.16427,
-     "auc": 0.7428,
-     "mean_pred": 0.0423,
+     "logloss": 0.16553,
+     "auc": 0.7416,
+     "mean_pred": 0.0426,
      "best_per_race": {
-      "bets": 2844,
-      "hit_rate": 0.0781,
-      "roi": 0.6556
+      "bets": 2989,
+      "hit_rate": 0.082,
+      "roi": 0.7017
      },
      "top5%": {
-      "bets": 797,
-      "hit_rate": 0.1518,
-      "roi": 0.9916
+      "bets": 836,
+      "hit_rate": 0.1459,
+      "roi": 0.961
      },
      "top10%": {
-      "bets": 1594,
-      "hit_rate": 0.1248,
-      "roi": 0.8699
+      "bets": 1672,
+      "hit_rate": 0.1262,
+      "roi": 0.8932
      },
      "top20%": {
-      "bets": 3187,
-      "hit_rate": 0.1048,
-      "roi": 0.84
+      "bets": 3344,
+      "hit_rate": 0.1047,
+      "roi": 0.8474
      },
      "ratio≥1.2": {
-      "bets": 895,
-      "hit_rate": 0.076,
-      "roi": 0.8355,
-      "roi_market_matched": 0.6736,
+      "bets": 1128,
+      "hit_rate": 0.0727,
+      "roi": 0.7931,
+      "roi_market_matched": 0.6766,
       "roi_95": [
-       0.627,
-       1.058
+       0.616,
+       0.982
       ]
      },
      "ratio≥1.5": {
-      "bets": 36,
-      "hit_rate": 0.0556,
-      "roi": 0.5694,
-      "roi_market_matched": 0.6632,
+      "bets": 58,
+      "hit_rate": 0.1034,
+      "roi": 1.4224,
+      "roi_market_matched": 0.6604,
       "roi_95": [
-       0.0,
-       1.465
+       0.415,
+       2.68
       ]
      },
      "ratio≥2.0": {
@@ -380,90 +380,90 @@
    }
   },
   "2026": {
-   "horses": 14407,
-   "top3": 612,
-   "base_rate": 0.0425,
-   "roi_all": 0.5971,
+   "horses": 15137,
+   "top3": 646,
+   "base_rate": 0.0427,
+   "roi_all": 0.5958,
    "rounds": {
-    "6〜": 366,
-    "10〜": 191,
-    "10〜強め": 181
+    "6〜": 248,
+    "10〜": 141,
+    "10〜強め": 194
    },
    "models": {
     "市場": {
-     "logloss": 0.1633,
-     "auc": 0.7293,
-     "mean_pred": 0.0493,
+     "logloss": 0.16391,
+     "auc": 0.7292,
+     "mean_pred": 0.0494,
      "best_per_race": {
-      "bets": 2641,
-      "hit_rate": 0.0719,
-      "roi": 0.593
+      "bets": 2784,
+      "hit_rate": 0.0736,
+      "roi": 0.6105
      },
      "top5%": {
-      "bets": 721,
-      "hit_rate": 0.1595,
-      "roi": 1.0155
+      "bets": 757,
+      "hit_rate": 0.1585,
+      "roi": 1.0049
      },
      "top10%": {
-      "bets": 1441,
-      "hit_rate": 0.1284,
-      "roi": 0.9053
+      "bets": 1514,
+      "hit_rate": 0.1255,
+      "roi": 0.8812
      },
      "top20%": {
-      "bets": 2882,
-      "hit_rate": 0.1017,
-      "roi": 0.8112
+      "bets": 3028,
+      "hit_rate": 0.1011,
+      "roi": 0.8042
      }
     },
     "6〜": {
-     "logloss": 0.16049,
-     "auc": 0.7373,
-     "mean_pred": 0.044,
+     "logloss": 0.16084,
+     "auc": 0.7398,
+     "mean_pred": 0.0445,
      "best_per_race": {
-      "bets": 2641,
-      "hit_rate": 0.075,
-      "roi": 0.6437
+      "bets": 2784,
+      "hit_rate": 0.0797,
+      "roi": 0.6766
      },
      "top5%": {
-      "bets": 721,
-      "hit_rate": 0.1415,
-      "roi": 0.9221
+      "bets": 757,
+      "hit_rate": 0.1374,
+      "roi": 0.8691
      },
      "top10%": {
-      "bets": 1441,
-      "hit_rate": 0.1221,
-      "roi": 0.8705
+      "bets": 1514,
+      "hit_rate": 0.1229,
+      "roi": 0.8689
      },
      "top20%": {
-      "bets": 2882,
-      "hit_rate": 0.0982,
-      "roi": 0.7846
+      "bets": 3028,
+      "hit_rate": 0.1011,
+      "roi": 0.8158
      },
      "ratio≥1.2": {
-      "bets": 1348,
-      "hit_rate": 0.0853,
-      "roi": 0.9102,
-      "roi_market_matched": 0.6793,
+      "bets": 1247,
+      "hit_rate": 0.0922,
+      "roi": 1.017,
+      "roi_market_matched": 0.6722,
       "roi_95": [
-       0.743,
-       1.094
+       0.826,
+       1.226
       ]
      },
      "ratio≥1.5": {
-      "bets": 177,
-      "hit_rate": 0.113,
-      "roi": 1.1339,
-      "roi_market_matched": 0.6786,
+      "bets": 94,
+      "hit_rate": 0.1064,
+      "roi": 1.1532,
+      "roi_market_matched": 0.6645,
       "roi_95": [
-       0.662,
-       1.679
+       0.455,
+       1.992
       ]
      },
      "ratio≥2.0": {
-      "bets": 5,
+      "bets": 2,
       "hit_rate": 0.0,
       "roi": 0.0,
-      "roi_market_matched": 0.6484,
+      "roi_market_matched": 0.6488,
       "roi_95": [
        0.0,
        0.0
@@ -471,102 +471,102 @@
      }
     },
     "10〜": {
-     "logloss": 0.161,
-     "auc": 0.7338,
-     "mean_pred": 0.0436,
+     "logloss": 0.16115,
+     "auc": 0.7373,
+     "mean_pred": 0.0441,
      "best_per_race": {
-      "bets": 2641,
-      "hit_rate": 0.0765,
-      "roi": 0.6616
+      "bets": 2784,
+      "hit_rate": 0.0783,
+      "roi": 0.6739
      },
      "top5%": {
-      "bets": 721,
-      "hit_rate": 0.1387,
-      "roi": 0.9205
+      "bets": 757,
+      "hit_rate": 0.1559,
+      "roi": 1.0219
      },
      "top10%": {
-      "bets": 1441,
-      "hit_rate": 0.1187,
-      "roi": 0.8415
+      "bets": 1514,
+      "hit_rate": 0.1196,
+      "roi": 0.8534
      },
      "top20%": {
-      "bets": 2882,
-      "hit_rate": 0.0985,
-      "roi": 0.8031
+      "bets": 3028,
+      "hit_rate": 0.103,
+      "roi": 0.8447
      },
      "ratio≥1.2": {
-      "bets": 1450,
-      "hit_rate": 0.0772,
-      "roi": 0.8032,
-      "roi_market_matched": 0.6792,
+      "bets": 1304,
+      "hit_rate": 0.0859,
+      "roi": 0.9354,
+      "roi_market_matched": 0.6676,
       "roi_95": [
-       0.645,
-       0.969
+       0.758,
+       1.131
       ]
      },
      "ratio≥1.5": {
-      "bets": 254,
-      "hit_rate": 0.0551,
-      "roi": 0.5374,
-      "roi_market_matched": 0.6725,
+      "bets": 150,
+      "hit_rate": 0.0667,
+      "roi": 0.8787,
+      "roi_market_matched": 0.6505,
       "roi_95": [
-       0.251,
-       0.847
+       0.357,
+       1.494
       ]
      },
      "ratio≥2.0": {
-      "bets": 6,
-      "hit_rate": 0.1667,
-      "roi": 2.5667,
-      "roi_market_matched": 0.6756,
+      "bets": 2,
+      "hit_rate": 0.0,
+      "roi": 0.0,
+      "roi_market_matched": 0.6664,
       "roi_95": [
        0.0,
-       8.8
+       0.0
       ]
      }
     },
     "10〜強め": {
-     "logloss": 0.16066,
-     "auc": 0.7373,
-     "mean_pred": 0.044,
+     "logloss": 0.16104,
+     "auc": 0.7388,
+     "mean_pred": 0.0444,
      "best_per_race": {
-      "bets": 2641,
-      "hit_rate": 0.0765,
-      "roi": 0.6367
+      "bets": 2784,
+      "hit_rate": 0.0787,
+      "roi": 0.675
      },
      "top5%": {
-      "bets": 721,
-      "hit_rate": 0.1456,
-      "roi": 0.9552
+      "bets": 757,
+      "hit_rate": 0.1546,
+      "roi": 1.0151
      },
      "top10%": {
-      "bets": 1441,
-      "hit_rate": 0.1194,
-      "roi": 0.8317
+      "bets": 1514,
+      "hit_rate": 0.1202,
+      "roi": 0.8493
      },
      "top20%": {
-      "bets": 2882,
-      "hit_rate": 0.0996,
-      "roi": 0.794
+      "bets": 3028,
+      "hit_rate": 0.1007,
+      "roi": 0.806
      },
      "ratio≥1.2": {
-      "bets": 1082,
-      "hit_rate": 0.0869,
-      "roi": 0.9291,
-      "roi_market_matched": 0.6746,
+      "bets": 1227,
+      "hit_rate": 0.0888,
+      "roi": 0.9962,
+      "roi_market_matched": 0.6646,
       "roi_95": [
-       0.732,
-       1.132
+       0.814,
+       1.187
       ]
      },
      "ratio≥1.5": {
-      "bets": 79,
-      "hit_rate": 0.0633,
-      "roi": 0.6873,
-      "roi_market_matched": 0.6763,
+      "bets": 76,
+      "hit_rate": 0.0395,
+      "roi": 0.6421,
+      "roi_market_matched": 0.638,
       "roi_95": [
-       0.15,
-       1.402
+       0.0,
+       1.442
       ]
      },
      "ratio≥2.0": {
