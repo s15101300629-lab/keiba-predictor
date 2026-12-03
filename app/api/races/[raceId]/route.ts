@@ -1178,10 +1178,17 @@ async function getRace(
     const raceUrl =
       `https://race.netkeiba.com/race/shutuba.html?race_id=${raceId}`;
     const tRace = performance.now();
-    const [race, trainingPage] = await Promise.all([
-      fetchHtml(raceUrl, 3600, false),
+    // 出馬表は短くためる（枠順の確定前に取った「馬番なし」のページを1時間残さない）
+    const [race0, trainingPage] = await Promise.all([
+      fetchHtml(raceUrl, 60, false),
       fetchHtml(`https://race.netkeiba.com/race/oikiri.html?race_id=${raceId}`, 3600, false).catch(() => null),
     ]);
+    let race = race0;
+    // 馬番が空の馬がいれば、ためたページを使わず取り直す（枠順の確定を反映する）
+    if (race.ok && extractRaceEntries(race.html).some((e) => !e.scratched && e.horseNumber === null)) {
+      const fresh = await fetchHtml(raceUrl, 60, true).catch(() => null);
+      if (fresh?.ok) race = fresh;
+    }
     const training = trainingPage?.ok ? parseTrainingPage(trainingPage.html) : new Map<number, { rank: string | null; critic: string | null }>();
 
     if (!race.ok) {

@@ -978,7 +978,9 @@ export default function RaceDetailPage() {
     setCacheChecked(true);
     if (cached) {
       setData(cached.data); setLoading(false);
-      if (Date.now() - cached.savedAt >= CLIENT_CACHE_TTL_MS) void load(true);
+      // 馬番が空の馬がいる（枠順の確定前に保存した）データは、5分以内でも取り直す
+      const noNumber = cached.data.results.some((h) => h.raceEntry && h.raceEntry.horseNumber == null);
+      if (noNumber || Date.now() - cached.savedAt >= CLIENT_CACHE_TTL_MS) void load(true);
     } else void load(false);
   }, [raceId, load]);
 
