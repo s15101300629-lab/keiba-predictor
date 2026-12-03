@@ -1076,7 +1076,9 @@ export default function RaceDetailPage() {
       for (const v of vals) {
         const list = out.get(v.id) ?? [];
         list.push({ label: big, rank: 1 + vals.filter((x) => x.points > v.points).length, total: vals.length,
-          detail: v.sub.length === 1 ? v.sub[0].detail : "", points: v.points, sub: v.sub });
+          detail: v.sub.length === 1 ? v.sub[0].detail : "", points: v.points,
+          // レース条件は全馬同じ値なので、能力指数の順位の計算にだけ入れて一覧には出さない（2026-12-03、依頼者の判断）
+          sub: v.sub.filter((c) => c.label !== "レース条件") });
         out.set(v.id, list);
       }
     }
