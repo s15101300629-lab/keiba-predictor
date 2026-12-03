@@ -1,9 +1,4 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-03：オッズの結び付けの馬名を直して（backtest_value.race_info）、出し直しをやり直す
-python longshot_eval.py
-python longshot10_eval.py
-python backtest_mark_bets.py
-python backtest_bets2.py
-python star_combos.py
-python diagnose.py
+# 2026-12-03：人気馬（1〜5番人気）の2段目の検証
+python train_popular.py
