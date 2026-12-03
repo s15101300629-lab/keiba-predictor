@@ -397,9 +397,10 @@ const DEBUT_BODY_WEIGHT: Record<string, number> = { "牡": 476, "牝": 448, "セ
  * 加速の度合い＝（上がり3F より前の 200m あたり）−（上がり3F の 200m あたり）。プラスなら終いに加速している。
  * レース日より前の近5走（1000m を超える平地・タイムと上り・通過がある走）の平均。区切りは JRA の結果ページの 2026年9〜11月の約7,200走の3等分
  * （加速 0.35秒以上・−0.28秒以下）。加速が大きい走のうち、最後のコーナーが前半分なら加速型、後ろ半分なら終い伸び型
+ * pre・fin：200m あたりのタイム（上がり3F の前・上がり3F）の近5走平均。出馬表に出す（2026-12-03）
  */
-function lapType(performances: { values: Record<string, string> }[], raceDate: string): { type: string; accel: number; last4: number; runs: number } | null {
-  const sel: { accel: number; last4: number }[] = [];
+function lapType(performances: { values: Record<string, string> }[], raceDate: string): { type: string; accel: number; last4: number; runs: number; pre: number; fin: number } | null {
+  const sel: { accel: number; last4: number; pre: number; fin: number }[] = [];
   for (const p of performances) {
     const v = p.values;
     const date = (v["日付"] ?? "").replace(/\//g, "-");
@@ -411,14 +412,17 @@ function lapType(performances: { values: Record<string, string> }[], raceDate: s
     const field = Number(v["頭数"]);
     if (!(dist > 1000) || !t || !(agari > 0) || !corners.length || !(field > 1)) continue;
     const time = Number(t[1] ?? 0) * 60 + Number(t[2]) + Number(t[3]) / 10;
-    sel.push({ accel: (time - agari) / ((dist - 600) / 200) - agari / 3, last4: corners[corners.length - 1] / field });
+    const pre = (time - agari) / ((dist - 600) / 200);
+    sel.push({ accel: pre - agari / 3, last4: corners[corners.length - 1] / field, pre, fin: agari / 3 });
     if (sel.length >= 5) break;
   }
   if (!sel.length) return null;
   const accel = sel.reduce((a, x) => a + x.accel, 0) / sel.length;
   const last4 = sel.reduce((a, x) => a + x.last4, 0) / sel.length;
   const type = accel >= 0.35 ? (last4 <= 0.5 ? "加速型" : "終い伸び型") : accel <= -0.28 ? "失速型" : "持続型";
-  return { type, accel, last4, runs: sel.length };
+  const pre = sel.reduce((a, x) => a + x.pre, 0) / sel.length;
+  const fin = sel.reduce((a, x) => a + x.fin, 0) / sel.length;
+  return { type, accel, last4, runs: sel.length, pre, fin };
 }
 
 function previousBodyWeight(performances: { values: Record<string, string> }[], raceDate: string): number | null {
