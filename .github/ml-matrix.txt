@@ -1,1 +1,8 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
+# 2026-12-03：枠の有利不利をコース限定で（compare_waku_course.py → data/ml/waku_course）
+python compare_waku_course.py 今 top3
+python compare_waku_course.py waku top3
+python compare_waku_course.py 今 top2
+python compare_waku_course.py waku top2
+python compare_waku_course.py 今 win
+python compare_waku_course.py waku win

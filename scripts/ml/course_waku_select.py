@@ -63,19 +63,21 @@ def load() -> list[tuple]:
                 pos = int(r["umaban"]) / n
                 b = 0 if pos <= 1 / 3 else 2 if pos > 2 / 3 else 1
                 top3 = int(r["finish"].isdigit() and int(r["finish"]) <= 3)
-                rows.append((date, key, rid, size_band(n), pop_band(int(r["popularity"])), b, top3))
+                rows.append((date, key, rid, size_band(n), pop_band(int(r["popularity"])), b, top3, int(r["umaban"]), race["race_name"]))
     return rows
 
 
 def stats(rows: list[tuple]) -> dict:
     cell = defaultdict(lambda: [0, 0])  # (course, size, pop) → [n, top3]
-    for _, key, _, sb, pb, _, y in rows:
+    for r in rows:
+        key, sb, pb, y = r[1], r[3], r[4], r[6]
         c = cell[(key, sb, pb)]
         c[0] += 1
         c[1] += y
     agg = defaultdict(lambda: [[0, 0.0, 0.0, 0.0] for _ in range(3)])  # course → 区分ごと [n, 実際, 見込み, 分散]
     races = defaultdict(set)
-    for _, key, rid, sb, pb, b, y in rows:
+    for r in rows:
+        key, rid, sb, pb, b, y = r[1], r[2], r[3], r[4], r[5], r[6]
         n, t = cell[(key, sb, pb)]
         p = t / n
         a = agg[key][b]
@@ -102,6 +104,57 @@ def stats(rows: list[tuple]) -> dict:
     return out
 
 
+def expected_rates(rows: list[tuple]) -> dict:
+    """(コース, 頭数帯, 人気帯) → 3着内率."""
+    cell = defaultdict(lambda: [0, 0])
+    for r in rows:
+        c = cell[(r[1], r[3], r[4])]
+        c[0] += 1
+        c[1] += r[6]
+    return {k: t / n for k, (n, t) in cell.items()}
+
+
+def bin_table(rows: list[tuple], exp: dict) -> dict:
+    """内・中・外ごとの頭数・3着内率・見込み・差と 95% の範囲、内−外の差."""
+    acc = [[0, 0, 0.0, 0.0] for _ in range(3)]
+    for r in rows:
+        p = exp[(r[1], r[3], r[4])]
+        a = acc[r[5]]
+        a[0] += 1
+        a[1] += r[6]
+        a[2] += p
+        a[3] += p * (1 - p)
+    out = {}
+    for b, name in enumerate(["内", "中", "外"]):
+        n, t, e, v = acc[b]
+        d = (t - e) / n
+        se = math.sqrt(v) / n
+        out[name] = {"n": n, "top3": t, "rate": round(t / n, 4), "expected": round(e / n, 4), "diff": round(d, 4),
+                     "ci95": [round(d - 1.96 * se, 4), round(d + 1.96 * se, 4)]}
+    d = out["内"]["diff"] - out["外"]["diff"]
+    se = math.sqrt(acc[0][3] / acc[0][0] ** 2 + acc[2][3] / acc[2][0] ** 2)
+    out["内−外"] = {"diff": round(d, 4), "ci95": [round(d - 1.96 * se, 4), round(d + 1.96 * se, 4)]}
+    return out
+
+
+def arima(rows: list[tuple]) -> dict:
+    """有馬記念（中山芝2500m）の表。見込みは 2017〜2026-11-29 の中山芝2500 全レースの、頭数帯×人気帯の3着内率."""
+    course = [r for r in rows if r[1] == "中山芝2500"]
+    exp = expected_rates(course)
+    ar = [r for r in course if "有馬記念" in r[8]]
+    years = defaultdict(lambda: {"内": 0, "中": 0, "外": 0})
+    for r in ar:
+        if r[6]:
+            years[r[0][:4]][["内", "中", "外"][r[5]]] += 1
+    return {
+        "races": len({r[2] for r in ar}),
+        "arima": bin_table(ar, exp),
+        "arima_top3_by_year": dict(sorted(years.items())),
+        "course_all_races": len({r[2] for r in course}),
+        "course_all": bin_table(course, exp),
+    }
+
+
 def main() -> None:
     rows = load()
     s = stats([r for r in rows if SEARCH[0] <= r[0] <= SEARCH[1]])
@@ -118,6 +171,7 @@ def main() -> None:
         "candidates": [t["course"] for t in table if t["candidate"]],
         "effective": [t["course"] for t in table if t["effective"]],
         "courses": table,
+        "arima": arima(rows),
     }
     (ROOT / "data/ml/course_waku_select.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
