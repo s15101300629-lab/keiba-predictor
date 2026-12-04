@@ -2,6 +2,7 @@
 
     cd scripts/ml && python longshot_seeds.py base   # ①揺れ（seed 1〜5）②5本の平均（1〜5・6〜10）→ data/ml/longshot_seeds/base.json
     cd scripts/ml && python longshot_seeds.py 2020   # ③学習を 2020年から（5本の平均）。同じ表で②も作り直して比べる → data/ml/longshot_seeds/from2020.json
+    cd scripts/ml && python longshot_seeds.py ten [年] # 2020年から・10本の平均（seed 1〜10 と 11〜20 の2組）→ data/ml/longshot_seeds/ten_<年>.json（2026-12-04）
 
 ③は依頼では 2019年からだったが、2019年の AI の予測は作れない（それより前が 2018年の1年だけで、木の本数を決める検証の年がない。
 backtest_value.predict_years が空の学習データで止まった）。なので 2020年から（2020年の AI は 2018年で学び 2019年で本数を決める）。
@@ -148,10 +149,10 @@ def ai_quality(d) -> dict:
     return out
 
 
-def run(mode: str) -> None:
+def run(mode: str, only_year: str | None = None) -> None:
     cal_path = OUT / "calibration.json"
     cal_text = cal_path.read_text(encoding="utf-8") if cal_path.exists() else None
-    bv.PRED_YEARS = [str(y) for y in range(2020 if mode == "2020" else 2022, 2027)]
+    bv.PRED_YEARS = [str(y) for y in range(2020 if mode in ("2020", "ten") else 2022, 2027)]
     d = bv.prepare()
     if cal_text is not None:  # prepare() が書き換えるので元に戻す（本番のファイルは変えない）
         cal_path.write_text(cal_text, encoding="utf-8")
@@ -167,9 +168,14 @@ def run(mode: str) -> None:
     if mode == "2020":
         out["ai_quality"] = ai_quality(d)
         variants = {"avg_2022": ("2022", range(1, 6)), "avg_2020": ("2020", range(1, 6))}
+    elif mode == "ten":
+        out["ai_quality"] = ai_quality(d)
+        variants = {"ten": ("2020", range(1, 21))}
     else:
         variants = {"seeds": ("2022", range(1, 11))}
     for y in TEST_YEARS:
+        if only_year and y != only_year:
+            continue
         rng = np.random.default_rng(0)
         ctx = YearCtx(d, y, pop, pay, classes, dates)
         mt = year == y
@@ -183,7 +189,9 @@ def run(mode: str) -> None:
             preds[vname] = {}
             for s in seeds:
                 m, rounds = fit_seed(X2, y3, year, train, last, s)
-                save(m, f"{mode}_{vname}_{y}_s{s}")
+                if mode != "ten":  # ten は 60本あるので保存しない
+                    save(m, f"{mode}_{vname}_{y}_s{s}")
+                yr.setdefault("rounds", {})[f"{vname}_s{s}"] = rounds
                 p = np.zeros(d["n"])
                 p[mt] = m.predict(X2[mt])
                 preds[vname][s] = p
@@ -212,13 +220,25 @@ def run(mode: str) -> None:
             yr["avg_compare"] = {"star_count_diff": rb["stars"] - ra["stars"], "star_changed_horses": int((a ^ b).sum()),
                                  "combo_roi_diff": {k: round((rb["combos"][k].get("roi") or 0) - (ra["combos"][k].get("roi") or 0), 4) for k in COMBOS},
                                  "logloss_pop6_diff": round(rb["logloss_pop6"] - ra["logloss_pop6"], 5)}
+        elif mode == "ten":
+            P = preds["ten"]
+            # 1本ずつの logloss（参考。印は付けない）
+            yr["single_logloss_pop6"] = {f"seed{s}": round(logloss(P[s][ctx.long], y3[ctx.long]), 5) for s in P}
+            a = judge(np.mean([P[s] for s in range(1, 11)], axis=0), "avg1_10")
+            b = judge(np.mean([P[s] for s in range(11, 21)], axis=0), "avg11_20")
+            ra, rb = yr["runs"]["avg1_10"], yr["runs"]["avg11_20"]
+            yr["avg_compare"] = {"star_count_diff": rb["stars"] - ra["stars"], "star_changed_horses": int((a ^ b).sum()),
+                                 "star_both": int((a & b).sum()),
+                                 "combo_roi_diff": {k: round((rb["combos"][k].get("roi") or 0) - (ra["combos"][k].get("roi") or 0), 4) for k in COMBOS},
+                                 "logloss_pop6_diff": round(rb["logloss_pop6"] - ra["logloss_pop6"], 5)}
         else:
             for vname in variants:
                 judge(np.mean(list(preds[vname].values()), axis=0), vname)
         out["years"][y] = yr
         DIR.mkdir(parents=True, exist_ok=True)
-        (DIR / f"{'base' if mode == 'base' else 'from2020'}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        fname = {"base": "base", "2020": "from2020", "ten": f"ten_{only_year}" if only_year else "ten"}[mode]
+        (DIR / f"{fname}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    run(sys.argv[1] if len(sys.argv) > 1 else "base")
+    run(sys.argv[1] if len(sys.argv) > 1 else "base", sys.argv[2] if len(sys.argv) > 2 else None)
