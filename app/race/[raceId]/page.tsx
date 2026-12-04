@@ -819,6 +819,11 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
     return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
   };
   const scores = useMemo(() => scoreDeviations(horses), [horses]);
+  // 「確率が高い」の過去の回収率の幅（high_prob_bets.json の 2023年。券種ごとの最小〜最大）
+  const highProbRange = (() => {
+    const rois = highProbEvidence ? Object.values(highProbEvidence.types).map((v) => v.roi) : [];
+    return rois.length ? `${Math.round(Math.min(...rois) * 100)}〜${Math.round(Math.max(...rois) * 100)}%` : null;
+  })();
   // 案5：☆の馬のワイド ◎-☆・○-☆、3連複 ◎○-☆
   const stars = useMemo(() => starTickets(planHorses, marks, horseOdds, odds), [planHorses, marks, horseOdds, odds]);
   const extraAvg = (kind: string) => {
@@ -870,7 +875,8 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
           </li>)}</ul>}
           {betMode === "high" && highProbEvidence?.types[plan.type] && <p className="bet-note">過去に確率が{Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上だった買い目：1点あたり
             的中率 {Math.round(highProbEvidence.types[plan.type].hit * 1000) / 10}%・回収率 {Math.round(highProbEvidence.types[plan.type].roi * 1000) / 10}%
-            <br />しきい値を決めるのに使っていない年（{highProbEvidence.year}年）の成績。確定オッズでの計算</p>}
+            <br />しきい値を決めるのに使っていない年（{highProbEvidence.year}年）の成績。確定オッズでの計算
+            {plan.tickets.length > 0 && plan.tickets.every((tk) => tk.belowThreshold) && <><br />この券種の買い目は基準未満なので、この成績は当てはまらない</>}</p>}
           {betMode === "prob" && betAvg(plan.type, "hit_rate") != null && <p className="bet-note">過去（{betYears.join("・")}年の平均、1レース平均 {betAvg(plan.type, "points_per_race")?.toFixed(1)}点）：
             的中したレース {pct(betAvg(plan.type, "hit_rate"))}・回収率 {pct(betAvg(plan.type, "roi"))}</p>}
         </details>)}
@@ -887,7 +893,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
             </li>)}
           </ul>
         </details>}
-        <p className="bet-note">{betMode === "high" ? <>当たる確率が高い買い目だけを出す。確率の見積もりは実際の的中率とよく合っていたが、確率が高い組は人気の組で払戻が安いため、<b className="bet-warn">回収率は過去どの券種も 85〜90% 前後（100% は超えていない）</b>。</>
+        <p className="bet-note">{betMode === "high" ? <>当たる確率が高い買い目だけを出す。確率の見積もりは実際の的中率とよく合っていたが、確率が高い組は人気の組で払戻が安いため、<b className="bet-warn">回収率は過去どの券種も 100% を超えていない{highProbRange ? `（しきい値を決めるのに使っていない ${highProbEvidence!.year}年で ${highProbRange}）` : ""}</b>。</>
           : betMode === "prob" ? <>当たる確率を優先した買い目で、<b className="bet-warn">回収率は過去どの券種も 70〜80% 台（100% は超えていない）</b>。</>
           : <><b className="bet-warn">期待値順は過去の成績を確かめていない</b>（全部の組の過去のオッズを持っていないため）。期待値が1を超えていても、確率の見込みのずれでそう見えているだけのことが多い。</>}
           馬単のオッズは取得していない。確率は勝率から1着・2着・3着を順に決める見込み（2着・3着は勝率を少し平らにして計算する Benter の補正）。期待値＝確率×オッズ（1を超えると、見込みどおりなら買うほど得）。</p>

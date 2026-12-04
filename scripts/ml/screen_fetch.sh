@@ -15,4 +15,4 @@ curl -s --max-time 600 -b "app_auth=$TOK" "http://localhost:3123/api/races/$RID"
 curl -s --max-time 120 -b "app_auth=$TOK" "http://localhost:3123/api/odds/$RID" > "data/ml/screen_check/odds_$RID.json"
 head -c 300 "data/ml/screen_check/race_$RID.json"; echo
 head -c 300 "data/ml/screen_check/odds_$RID.json"; echo
-kill $DEV
+kill $DEV 2>/dev/null || true  # 2つ目のレースでは npx が先に終わっていることがある
