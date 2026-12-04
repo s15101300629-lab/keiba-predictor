@@ -1,0 +1,19 @@
+{
+ "variant": "noJL",
+ "seed": 2,
+ "n_features": 226,
+ "years": {
+  "2024": {
+   "rounds": 1436
+  },
+  "2025": {
+   "rounds": 1622
+  },
+  "2026": {
+   "rounds": 1047
+  }
+ },
+ "holdout_rounds": {
+  "top3": 1047
+ }
+}
