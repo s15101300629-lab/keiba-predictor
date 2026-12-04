@@ -386,7 +386,7 @@ def finalize_rows(rows: list[dict]) -> None:
     # Fill missing popularity (e.g. unknown glyph) from odds rank.
     with_odds = [r for r in rows if r["odds"] is not None]
     if any(r["popularity"] is None for r in with_odds):
-        for rank, r in enumerate(sorted(with_odds, key=lambda r: r["odds"]), 1):
+        for rank, r in enumerate(sorted(with_odds, key=lambda r: (r["odds"], r.get("umaban") or 99)), 1):  # 同じオッズは馬番の小さい順（行の並び＝着順に頼らない）
             if r["popularity"] is None:
                 r["popularity"] = rank
                 r["popularity_estimated"] = True

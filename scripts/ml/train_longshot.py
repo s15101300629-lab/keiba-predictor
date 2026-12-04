@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest_value as bv  # noqa: E402
 from features import FEATURES  # noqa: E402
 from longshot_eval import P2, logit  # noqa: E402
+from popularity import popularity  # noqa: E402,F401  （ほかのスクリプトはここから import している）
 from train import OUT, export_model  # noqa: E402
 
 bv.PRED_YEARS = ["2022", "2023", "2024", "2025", "2026"]
@@ -34,11 +35,7 @@ EXTRA = ["ls_ai_top3", "ls_mkt_top3", "ls_log_odds", "ls_ai_win", "ls_mkt_win", 
 PARITY_RACES = 40
 
 
-def popularity(d) -> np.ndarray:
-    pop = np.zeros(d["n"], int)
-    for g in d["gs"]:
-        pop[g[np.argsort(d["odds"][g], kind="stable")]] = np.arange(1, len(g) + 1)
-    return pop
+# 人気は popularity.py（同じオッズは馬番の小さい順。2026-12-04 から。前は行の並び＝着順）
 
 
 def stage2_matrix(d, pop) -> np.ndarray:
@@ -73,15 +70,13 @@ def main() -> None:
         "min_pop": MIN_POP, "threshold": THRESHOLD, "rounds": rounds, "train_rows": int(long.sum()), "years": bv.PRED_YEARS,
         "market_cal": {"coef": float(lm.coef_[0][0]), "intercept": float(lm.intercept_[0])},
     })
-    # 一致テスト用：2026年の最後のほうのレース（同じオッズの馬がいないレース）
+    # 一致テスト用：2026年の最後のほうのレース（同じオッズの馬がいるレースも入れる。2026-12-04 から：人気の決め方の一致も確かめる）
     pred = model.predict(X2)
     mcal = lm.predict_proba(logit(d["mkt_top3"])[:, None])[:, 1]
     parity = []
     for g in [g for g in d["gs"] if year[g[0]] == bv.PRED_YEARS[-1]][::-1]:
         if len(parity) >= PARITY_RACES:
             break
-        if len(set(d["odds"][g].tolist())) < len(g):
-            continue
         parity.append({"race_id": str(d["race_id"][g[0]]), "horses": [{
             "umaban": int(d["umaban"][i]), "horse": str(d["horse"][i]),
             "x": [None if np.isnan(v) else float(v) for v in d["X"][i]],
