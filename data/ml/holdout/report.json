@@ -1,0 +1,1706 @@
+{
+ "note": "取っておいたレース（2026-11-21 以降）での確かめ。確率は seed 1〜3 の平均。logloss は合計3にそろえた後。95% はレースを選び直すブートストラップ（2,000回）。確定オッズ・確定の払戻（買う時点のオッズではない）",
+ "holdout_from": "2026-11-21",
+ "fits": [
+  "noJL_s1",
+  "noJL_s2",
+  "noJL_s3",
+  "noRL_s1",
+  "noRL_s2",
+  "noRL_s3",
+  "none_s1",
+  "none_s2",
+  "none_s3",
+  "今_s1",
+  "今_s2",
+  "今_s3"
+ ],
+ "years_2024_2026": {
+  "by_variant": {
+   "2024": {
+    "今": {
+     "races": 3340,
+     "runners": 45739,
+     "logloss": 0.4144,
+     "auc": 0.80768,
+     "top3_hit": 0.5177,
+     "top3_hit_pop": 0.5353,
+     "top1_win": 0.3222,
+     "top1_win_pop": 0.3434,
+     "single_logloss": [
+      0.41469,
+      0.41473,
+      0.41516
+     ]
+    },
+    "noRL": {
+     "races": 3340,
+     "runners": 45739,
+     "logloss": 0.41511,
+     "auc": 0.80673,
+     "top3_hit": 0.5154,
+     "top3_hit_pop": 0.5353,
+     "top1_win": 0.3141,
+     "top1_win_pop": 0.3434,
+     "single_logloss": [
+      0.41576,
+      0.41572,
+      0.41528
+     ]
+    },
+    "noJL": {
+     "races": 3340,
+     "runners": 45739,
+     "logloss": 0.41492,
+     "auc": 0.80698,
+     "top3_hit": 0.5152,
+     "top3_hit_pop": 0.5353,
+     "top1_win": 0.3174,
+     "top1_win_pop": 0.3434,
+     "single_logloss": [
+      0.41505,
+      0.41551,
+      0.41551
+     ]
+    },
+    "none": {
+     "races": 3340,
+     "runners": 45739,
+     "logloss": 0.41532,
+     "auc": 0.80652,
+     "top3_hit": 0.5147,
+     "top3_hit_pop": 0.5353,
+     "top1_win": 0.3144,
+     "top1_win_pop": 0.3434,
+     "single_logloss": [
+      0.41579,
+      0.41547,
+      0.41608
+     ]
+    }
+   },
+   "2025": {
+    "今": {
+     "races": 3352,
+     "runners": 46512,
+     "logloss": 0.41285,
+     "auc": 0.8051,
+     "top3_hit": 0.5102,
+     "top3_hit_pop": 0.5286,
+     "top1_win": 0.3106,
+     "top1_win_pop": 0.33,
+     "single_logloss": [
+      0.4133,
+      0.41316,
+      0.41342
+     ]
+    },
+    "noRL": {
+     "races": 3352,
+     "runners": 46512,
+     "logloss": 0.41307,
+     "auc": 0.80483,
+     "top3_hit": 0.5098,
+     "top3_hit_pop": 0.5286,
+     "top1_win": 0.3076,
+     "top1_win_pop": 0.33,
+     "single_logloss": [
+      0.41374,
+      0.41351,
+      0.41324
+     ]
+    },
+    "noJL": {
+     "races": 3352,
+     "runners": 46512,
+     "logloss": 0.41275,
+     "auc": 0.80513,
+     "top3_hit": 0.5077,
+     "top3_hit_pop": 0.5286,
+     "top1_win": 0.3091,
+     "top1_win_pop": 0.33,
+     "single_logloss": [
+      0.41317,
+      0.41324,
+      0.41322
+     ]
+    },
+    "none": {
+     "races": 3352,
+     "runners": 46512,
+     "logloss": 0.41317,
+     "auc": 0.80463,
+     "top3_hit": 0.5085,
+     "top3_hit_pop": 0.5286,
+     "top1_win": 0.3067,
+     "top1_win_pop": 0.33,
+     "single_logloss": [
+      0.41356,
+      0.41357,
+      0.41365
+     ]
+    }
+   },
+   "2026": {
+    "今": {
+     "races": 2976,
+     "runners": 40959,
+     "logloss": 0.41221,
+     "auc": 0.80829,
+     "top3_hit": 0.5165,
+     "top3_hit_pop": 0.531,
+     "top1_win": 0.3105,
+     "top1_win_pop": 0.3414,
+     "single_logloss": [
+      0.41254,
+      0.41257,
+      0.41264
+     ]
+    },
+    "noRL": {
+     "races": 2976,
+     "runners": 40959,
+     "logloss": 0.41263,
+     "auc": 0.80759,
+     "top3_hit": 0.5152,
+     "top3_hit_pop": 0.531,
+     "top1_win": 0.3118,
+     "top1_win_pop": 0.3414,
+     "single_logloss": [
+      0.413,
+      0.41299,
+      0.41312
+     ]
+    },
+    "noJL": {
+     "races": 2976,
+     "runners": 40959,
+     "logloss": 0.41261,
+     "auc": 0.80777,
+     "top3_hit": 0.514,
+     "top3_hit_pop": 0.531,
+     "top1_win": 0.3105,
+     "top1_win_pop": 0.3414,
+     "single_logloss": [
+      0.41273,
+      0.41331,
+      0.41285
+     ]
+    },
+    "none": {
+     "races": 2976,
+     "runners": 40959,
+     "logloss": 0.4128,
+     "auc": 0.80741,
+     "top3_hit": 0.5142,
+     "top3_hit_pop": 0.531,
+     "top1_win": 0.3145,
+     "top1_win_pop": 0.3414,
+     "single_logloss": [
+      0.41322,
+      0.41315,
+      0.41326
+     ]
+    }
+   }
+  },
+  "diffs": {
+   "出走レースレベル": {
+    "2024": {
+     "avg3": {
+      "logloss_diff": -0.00071,
+      "logloss_diff_95": [
+       -0.00112,
+       -0.00028
+      ],
+      "auc_diff": 0.00095,
+      "top3_hit_diff": 0.0023,
+      "top3_hit_diff_95": [
+       -0.0011,
+       0.00589
+      ],
+      "verdict": "良い（95%の範囲が0より下）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00107,
+       "logloss_diff_95": [
+        -0.00165,
+        -0.00046
+       ],
+       "auc_diff": 0.00142,
+       "top3_hit_diff": 0.0033,
+       "top3_hit_diff_95": [
+        -0.0007,
+        0.00758
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00099,
+       "logloss_diff_95": [
+        -0.00155,
+        -0.00036
+       ],
+       "auc_diff": 0.00132,
+       "top3_hit_diff": 0.0024,
+       "top3_hit_diff_95": [
+        -0.0017,
+        0.00639
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00012,
+       "logloss_diff_95": [
+        -0.00073,
+        0.00048
+       ],
+       "auc_diff": 0.0002,
+       "top3_hit_diff": 0.0024,
+       "top3_hit_diff_95": [
+        -0.0016,
+        0.00639
+       ]
+      }
+     }
+    },
+    "2025": {
+     "avg3": {
+      "logloss_diff": -0.00021,
+      "logloss_diff_95": [
+       -0.00059,
+       0.0002
+      ],
+      "auc_diff": 0.00027,
+      "top3_hit_diff": 0.0004,
+      "top3_hit_diff_95": [
+       -0.00289,
+       0.00368
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00045,
+       "logloss_diff_95": [
+        -0.001,
+        0.00014
+       ],
+       "auc_diff": 0.00055,
+       "top3_hit_diff": 0.0054,
+       "top3_hit_diff_95": [
+        0.00129,
+        0.00945
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00035,
+       "logloss_diff_95": [
+        -0.0009,
+        0.00023
+       ],
+       "auc_diff": 0.00048,
+       "top3_hit_diff": 0.0026,
+       "top3_hit_diff_95": [
+        -0.00149,
+        0.00637
+       ]
+      },
+      "seed3": {
+       "logloss_diff": 0.00018,
+       "logloss_diff_95": [
+        -0.00035,
+        0.00074
+       ],
+       "auc_diff": -0.00024,
+       "top3_hit_diff": 0.0002,
+       "top3_hit_diff_95": [
+        -0.00348,
+        0.00398
+       ]
+      }
+     }
+    },
+    "2026": {
+     "avg3": {
+      "logloss_diff": -0.00042,
+      "logloss_diff_95": [
+       -0.00082,
+       -4e-05
+      ],
+      "auc_diff": 0.0007,
+      "top3_hit_diff": 0.0012,
+      "top3_hit_diff_95": [
+       -0.00246,
+       0.00482
+      ],
+      "verdict": "良い（95%の範囲が0より下）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00045,
+       "logloss_diff_95": [
+        -0.001,
+        0.00012
+       ],
+       "auc_diff": 0.00097,
+       "top3_hit_diff": 0.003,
+       "top3_hit_diff_95": [
+        -0.00112,
+        0.00706
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00042,
+       "logloss_diff_95": [
+        -0.00095,
+        0.0001
+       ],
+       "auc_diff": 0.00047,
+       "top3_hit_diff": -0.0002,
+       "top3_hit_diff_95": [
+        -0.00448,
+        0.00403
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00047,
+       "logloss_diff_95": [
+        -0.00104,
+        8e-05
+       ],
+       "auc_diff": 0.00079,
+       "top3_hit_diff": 0.0004,
+       "top3_hit_diff_95": [
+        -0.00359,
+        0.00448
+       ]
+      }
+     }
+    },
+    "summary": {
+     "avg3_logloss_better_years": 3,
+     "single_logloss_better_years": {
+      "seed1": 3,
+      "seed2": 3,
+      "seed3": 2
+     },
+     "avg3_logloss_diff_mean": -0.00045,
+     "old_single_logloss_better_years": 2
+    },
+    "old_single_run": {
+     "2024": {
+      "logloss_diff": 6e-05,
+      "auc_diff": -0.00019,
+      "top3_hit_diff": 0.0005
+     },
+     "2025": {
+      "logloss_diff": -0.00051,
+      "auc_diff": 0.00077,
+      "top3_hit_diff": 0.0023
+     },
+     "2026": {
+      "logloss_diff": -0.00038,
+      "auc_diff": 0.00046,
+      "top3_hit_diff": -0.0001
+     }
+    }
+   },
+   "騎手×系統": {
+    "2024": {
+     "avg3": {
+      "logloss_diff": -0.00052,
+      "logloss_diff_95": [
+       -0.00088,
+       -0.00014
+      ],
+      "auc_diff": 0.00071,
+      "top3_hit_diff": 0.0025,
+      "top3_hit_diff_95": [
+       -0.0007,
+       0.00609
+      ],
+      "verdict": "良い（95%の範囲が0より下）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00036,
+       "logloss_diff_95": [
+        -0.00092,
+        0.0002
+       ],
+       "auc_diff": 0.00056,
+       "top3_hit_diff": 0.0011,
+       "top3_hit_diff_95": [
+        -0.00259,
+        0.00499
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00078,
+       "logloss_diff_95": [
+        -0.00133,
+        -0.0002
+       ],
+       "auc_diff": 0.00102,
+       "top3_hit_diff": 0.004,
+       "top3_hit_diff_95": [
+        -0.0002,
+        0.00788
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00036,
+       "logloss_diff_95": [
+        -0.00091,
+        0.00015
+       ],
+       "auc_diff": 0.00049,
+       "top3_hit_diff": 0.0017,
+       "top3_hit_diff_95": [
+        -0.0021,
+        0.00589
+       ]
+      }
+     }
+    },
+    "2025": {
+     "avg3": {
+      "logloss_diff": 0.0001,
+      "logloss_diff_95": [
+       -0.00027,
+       0.00047
+      ],
+      "auc_diff": -3e-05,
+      "top3_hit_diff": 0.0026,
+      "top3_hit_diff_95": [
+       -0.0006,
+       0.00577
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": 0.00013,
+       "logloss_diff_95": [
+        -0.00039,
+        0.00067
+       ],
+       "auc_diff": 8e-05,
+       "top3_hit_diff": 0.0031,
+       "top3_hit_diff_95": [
+        -0.00109,
+        0.00706
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -8e-05,
+       "logloss_diff_95": [
+        -0.00062,
+        0.00047
+       ],
+       "auc_diff": 0.0002,
+       "top3_hit_diff": 0.0015,
+       "top3_hit_diff_95": [
+        -0.00259,
+        0.00517
+       ]
+      },
+      "seed3": {
+       "logloss_diff": 0.0002,
+       "logloss_diff_95": [
+        -0.00037,
+        0.00078
+       ],
+       "auc_diff": -0.00029,
+       "top3_hit_diff": 0.0013,
+       "top3_hit_diff_95": [
+        -0.00268,
+        0.00527
+       ]
+      }
+     }
+    },
+    "2026": {
+     "avg3": {
+      "logloss_diff": -0.00039,
+      "logloss_diff_95": [
+       -0.00075,
+       -4e-05
+      ],
+      "auc_diff": 0.00053,
+      "top3_hit_diff": 0.0025,
+      "top3_hit_diff_95": [
+       -0.0009,
+       0.00571
+      ],
+      "verdict": "良い（95%の範囲が0より下）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00019,
+       "logloss_diff_95": [
+        -0.00074,
+        0.00035
+       ],
+       "auc_diff": 0.00035,
+       "top3_hit_diff": 0.0018,
+       "top3_hit_diff_95": [
+        -0.00235,
+        0.00572
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00074,
+       "logloss_diff_95": [
+        -0.00124,
+        -0.0002
+       ],
+       "auc_diff": 0.00074,
+       "top3_hit_diff": 0.0002,
+       "top3_hit_diff_95": [
+        -0.0037,
+        0.00426
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00021,
+       "logloss_diff_95": [
+        -0.00074,
+        0.00031
+       ],
+       "auc_diff": 0.00041,
+       "top3_hit_diff": 0.0009,
+       "top3_hit_diff_95": [
+        -0.00314,
+        0.00515
+       ]
+      }
+     }
+    },
+    "summary": {
+     "avg3_logloss_better_years": 2,
+     "single_logloss_better_years": {
+      "seed1": 2,
+      "seed2": 3,
+      "seed3": 2
+     },
+     "avg3_logloss_diff_mean": -0.00027,
+     "old_single_logloss_better_years": 3
+    },
+    "old_single_run": {
+     "2024": {
+      "logloss_diff": -0.00056,
+      "auc_diff": 0.00065,
+      "top3_hit_diff": 0.0011
+     },
+     "2025": {
+      "logloss_diff": -0.00066,
+      "auc_diff": 0.00076,
+      "top3_hit_diff": 0.0037
+     },
+     "2026": {
+      "logloss_diff": -0.00014,
+      "auc_diff": 0.00013,
+      "top3_hit_diff": 0.0007
+     }
+    }
+   },
+   "両方": {
+    "2024": {
+     "avg3": {
+      "logloss_diff": -0.00092,
+      "logloss_diff_95": [
+       -0.00139,
+       -0.00044
+      ],
+      "auc_diff": 0.00116,
+      "top3_hit_diff": 0.003,
+      "top3_hit_diff_95": [
+       -0.0007,
+       0.00679
+      ],
+      "verdict": "良い（95%の範囲が0より下）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.0011,
+       "logloss_diff_95": [
+        -0.00175,
+        -0.0005
+       ],
+       "auc_diff": 0.00148,
+       "top3_hit_diff": 0.0044,
+       "top3_hit_diff_95": [
+        0.0001,
+        0.00849
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00074,
+       "logloss_diff_95": [
+        -0.00137,
+        -8e-05
+       ],
+       "auc_diff": 0.00099,
+       "top3_hit_diff": 0.0019,
+       "top3_hit_diff_95": [
+        -0.0023,
+        0.00609
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00092,
+       "logloss_diff_95": [
+        -0.00155,
+        -0.00034
+       ],
+       "auc_diff": 0.001,
+       "top3_hit_diff": -0.0007,
+       "top3_hit_diff_95": [
+        -0.00489,
+        0.00349
+       ]
+      }
+     }
+    },
+    "2025": {
+     "avg3": {
+      "logloss_diff": -0.00032,
+      "logloss_diff_95": [
+       -0.00077,
+       0.00016
+      ],
+      "auc_diff": 0.00048,
+      "top3_hit_diff": 0.0018,
+      "top3_hit_diff_95": [
+       -0.00189,
+       0.00547
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00027,
+       "logloss_diff_95": [
+        -0.00088,
+        0.00035
+       ],
+       "auc_diff": 0.00048,
+       "top3_hit_diff": 0.0048,
+       "top3_hit_diff_95": [
+        0.0007,
+        0.00885
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00041,
+       "logloss_diff_95": [
+        -0.00103,
+        0.00023
+       ],
+       "auc_diff": 0.0006,
+       "top3_hit_diff": 0.0063,
+       "top3_hit_diff_95": [
+        0.00219,
+        0.01034
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00023,
+       "logloss_diff_95": [
+        -0.00082,
+        0.0004
+       ],
+       "auc_diff": 0.0003,
+       "top3_hit_diff": 0.0009,
+       "top3_hit_diff_95": [
+        -0.00348,
+        0.00517
+       ]
+      }
+     }
+    },
+    "2026": {
+     "avg3": {
+      "logloss_diff": -0.00058,
+      "logloss_diff_95": [
+       -0.00104,
+       -0.00014
+      ],
+      "auc_diff": 0.00088,
+      "top3_hit_diff": 0.0022,
+      "top3_hit_diff_95": [
+       -0.00146,
+       0.00572
+      ],
+      "verdict": "良い（95%の範囲が0より下）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00068,
+       "logloss_diff_95": [
+        -0.00127,
+        -0.00011
+       ],
+       "auc_diff": 0.00103,
+       "top3_hit_diff": 0.003,
+       "top3_hit_diff_95": [
+        -0.00134,
+        0.00751
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00058,
+       "logloss_diff_95": [
+        -0.00118,
+        3e-05
+       ],
+       "auc_diff": 0.00079,
+       "top3_hit_diff": 0.0,
+       "top3_hit_diff_95": [
+        -0.00437,
+        0.00459
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00062,
+       "logloss_diff_95": [
+        -0.00127,
+        1e-05
+       ],
+       "auc_diff": 0.001,
+       "top3_hit_diff": 0.0016,
+       "top3_hit_diff_95": [
+        -0.00303,
+        0.00616
+       ]
+      }
+     }
+    },
+    "summary": {
+     "avg3_logloss_better_years": 3,
+     "single_logloss_better_years": {
+      "seed1": 3,
+      "seed2": 3,
+      "seed3": 3
+     },
+     "avg3_logloss_diff_mean": -0.00061
+    }
+   },
+   "出走レースレベル（騎手×系統なしの上で）": {
+    "2024": {
+     "avg3": {
+      "logloss_diff": -0.0004,
+      "logloss_diff_95": [
+       -0.00082,
+       -0.0
+      ],
+      "auc_diff": 0.00045,
+      "top3_hit_diff": 0.0005,
+      "top3_hit_diff_95": [
+       -0.00279,
+       0.00389
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00074,
+       "logloss_diff_95": [
+        -0.00134,
+        -0.00017
+       ],
+       "auc_diff": 0.00092,
+       "top3_hit_diff": 0.0033,
+       "top3_hit_diff_95": [
+        -0.0007,
+        0.00729
+       ]
+      },
+      "seed2": {
+       "logloss_diff": 4e-05,
+       "logloss_diff_95": [
+        -0.00057,
+        0.00065
+       ],
+       "auc_diff": -3e-05,
+       "top3_hit_diff": -0.0021,
+       "top3_hit_diff_95": [
+        -0.00599,
+        0.0019
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00056,
+       "logloss_diff_95": [
+        -0.00109,
+        -2e-05
+       ],
+       "auc_diff": 0.00051,
+       "top3_hit_diff": -0.0024,
+       "top3_hit_diff_95": [
+        -0.00659,
+        0.0017
+       ]
+      }
+     }
+    },
+    "2025": {
+     "avg3": {
+      "logloss_diff": -0.00042,
+      "logloss_diff_95": [
+       -0.00081,
+       0.0
+      ],
+      "auc_diff": 0.0005,
+      "top3_hit_diff": -0.0008,
+      "top3_hit_diff_95": [
+       -0.00418,
+       0.00278
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.0004,
+       "logloss_diff_95": [
+        -0.00096,
+        0.00017
+       ],
+       "auc_diff": 0.0004,
+       "top3_hit_diff": 0.0017,
+       "top3_hit_diff_95": [
+        -0.00259,
+        0.00577
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00034,
+       "logloss_diff_95": [
+        -0.00092,
+        0.00024
+       ],
+       "auc_diff": 0.0004,
+       "top3_hit_diff": 0.0048,
+       "top3_hit_diff_95": [
+        0.00109,
+        0.00895
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00043,
+       "logloss_diff_95": [
+        -0.00099,
+        0.00019
+       ],
+       "auc_diff": 0.0006,
+       "top3_hit_diff": -0.0004,
+       "top3_hit_diff_95": [
+        -0.00457,
+        0.00378
+       ]
+      }
+     }
+    },
+    "2026": {
+     "avg3": {
+      "logloss_diff": -0.00019,
+      "logloss_diff_95": [
+       -0.0006,
+       0.00022
+      ],
+      "auc_diff": 0.00036,
+      "top3_hit_diff": -0.0002,
+      "top3_hit_diff_95": [
+       -0.00381,
+       0.00325
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00049,
+       "logloss_diff_95": [
+        -0.00105,
+        6e-05
+       ],
+       "auc_diff": 0.00068,
+       "top3_hit_diff": 0.0012,
+       "top3_hit_diff_95": [
+        -0.00302,
+        0.0056
+       ]
+      },
+      "seed2": {
+       "logloss_diff": 0.00016,
+       "logloss_diff_95": [
+        -0.00044,
+        0.00077
+       ],
+       "auc_diff": 5e-05,
+       "top3_hit_diff": -0.0002,
+       "top3_hit_diff_95": [
+        -0.00459,
+        0.00381
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00041,
+       "logloss_diff_95": [
+        -0.00093,
+        0.00017
+       ],
+       "auc_diff": 0.0006,
+       "top3_hit_diff": 0.0007,
+       "top3_hit_diff_95": [
+        -0.00358,
+        0.00493
+       ]
+      }
+     }
+    },
+    "summary": {
+     "avg3_logloss_better_years": 3,
+     "single_logloss_better_years": {
+      "seed1": 3,
+      "seed2": 1,
+      "seed3": 3
+     },
+     "avg3_logloss_diff_mean": -0.00034
+    }
+   },
+   "騎手×系統（出走レースレベルなしの上で）": {
+    "2024": {
+     "avg3": {
+      "logloss_diff": -0.00021,
+      "logloss_diff_95": [
+       -0.00058,
+       0.00014
+      ],
+      "auc_diff": 0.00021,
+      "top3_hit_diff": 0.0007,
+      "top3_hit_diff_95": [
+       -0.00259,
+       0.00419
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -3e-05,
+       "logloss_diff_95": [
+        -0.00056,
+        0.00053
+       ],
+       "auc_diff": 6e-05,
+       "top3_hit_diff": 0.0011,
+       "top3_hit_diff_95": [
+        -0.00309,
+        0.00519
+       ]
+      },
+      "seed2": {
+       "logloss_diff": 0.00025,
+       "logloss_diff_95": [
+        -0.0003,
+        0.00079
+       ],
+       "auc_diff": -0.00033,
+       "top3_hit_diff": -0.0005,
+       "top3_hit_diff_95": [
+        -0.00449,
+        0.0035
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.0008,
+       "logloss_diff_95": [
+        -0.00134,
+        -0.00027
+       ],
+       "auc_diff": 0.0008,
+       "top3_hit_diff": -0.0031,
+       "top3_hit_diff_95": [
+        -0.00719,
+        0.001
+       ]
+      }
+     }
+    },
+    "2025": {
+     "avg3": {
+      "logloss_diff": -0.0001,
+      "logloss_diff_95": [
+       -0.00048,
+       0.00027
+      ],
+      "auc_diff": 0.0002,
+      "top3_hit_diff": 0.0014,
+      "top3_hit_diff_95": [
+       -0.00179,
+       0.00458
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": 0.00018,
+       "logloss_diff_95": [
+        -0.00036,
+        0.00071
+       ],
+       "auc_diff": -7e-05,
+       "top3_hit_diff": -0.0006,
+       "top3_hit_diff_95": [
+        -0.00457,
+        0.00328
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -7e-05,
+       "logloss_diff_95": [
+        -0.0006,
+        0.00045
+       ],
+       "auc_diff": 0.00012,
+       "top3_hit_diff": 0.0037,
+       "top3_hit_diff_95": [
+        -0.0003,
+        0.00786
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00041,
+       "logloss_diff_95": [
+        -0.00095,
+        0.00011
+       ],
+       "auc_diff": 0.00054,
+       "top3_hit_diff": 0.0007,
+       "top3_hit_diff_95": [
+        -0.00308,
+        0.00458
+       ]
+      }
+     }
+    },
+    "2026": {
+     "avg3": {
+      "logloss_diff": -0.00016,
+      "logloss_diff_95": [
+       -0.00053,
+       0.00021
+      ],
+      "auc_diff": 0.00018,
+      "top3_hit_diff": 0.001,
+      "top3_hit_diff_95": [
+       -0.00235,
+       0.00448
+      ],
+      "verdict": "分からない（95%の範囲が0をまたぐ）"
+     },
+     "single": {
+      "seed1": {
+       "logloss_diff": -0.00023,
+       "logloss_diff_95": [
+        -0.0008,
+        0.00036
+       ],
+       "auc_diff": 5e-05,
+       "top3_hit_diff": 0.0,
+       "top3_hit_diff_95": [
+        -0.00403,
+        0.00414
+       ]
+      },
+      "seed2": {
+       "logloss_diff": -0.00016,
+       "logloss_diff_95": [
+        -0.00071,
+        0.00039
+       ],
+       "auc_diff": 0.00032,
+       "top3_hit_diff": 0.0002,
+       "top3_hit_diff_95": [
+        -0.00426,
+        0.00437
+       ]
+      },
+      "seed3": {
+       "logloss_diff": -0.00014,
+       "logloss_diff_95": [
+        -0.0007,
+        0.00038
+       ],
+       "auc_diff": 0.00021,
+       "top3_hit_diff": 0.0011,
+       "top3_hit_diff_95": [
+        -0.00291,
+        0.00526
+       ]
+      }
+     }
+    },
+    "summary": {
+     "avg3_logloss_better_years": 3,
+     "single_logloss_better_years": {
+      "seed1": 2,
+      "seed2": 2,
+      "seed3": 3
+     },
+     "avg3_logloss_diff_mean": -0.00016
+    }
+   }
+  }
+ },
+ "rows": {
+  "holdout_rows_with_odds": 1809,
+  "holdout_races_with_odds": 126,
+  "holdout_rows_in_dataset": 1809,
+  "holdout_races_in_dataset": 126
+ },
+ "temperature_fit_pre_holdout": {
+  "top3": 1.0652,
+  "win": 1.049
+ },
+ "combine_fit_pre_holdout": {
+  "win": [
+   0.11156739588477674,
+   0.9245665319636465
+  ],
+  "top3": {
+   "ai": 0.24946474009633993,
+   "market": 0.6631035509473846,
+   "intercept": -0.06437515376211861
+  }
+ },
+ "stage2_rounds": 224,
+ "holdout": {
+  "全体": {
+   "model": {
+    "races": 126,
+    "runners": 1809,
+    "logloss": 0.39658,
+    "auc": 0.8192,
+    "top3_hit": 0.5344,
+    "top3_hit_pop": 0.5476,
+    "top1_win": 0.2937,
+    "top1_win_pop": 0.3651,
+    "logloss_95": [
+     0.3818,
+     0.4128
+    ],
+    "top3_hit_95": [
+     0.49471,
+     0.57672
+    ],
+    "top3_hit_minus_pop": -0.0132,
+    "top3_hit_minus_pop_95": [
+     -0.05291,
+     0.0291
+    ],
+    "top1_win_minus_pop": -0.0714,
+    "top1_win_minus_pop_95": [
+     -0.14286,
+     0.0
+    ],
+    "single_seed_logloss": [
+     0.39774,
+     0.39663,
+     0.39643
+    ],
+    "single_seed_top3_hit": [
+     0.5238,
+     0.545,
+     0.5397
+    ]
+   },
+   "variants": {
+    "出走レースレベル": {
+     "logloss_diff": -0.00066,
+     "logloss_diff_95": [
+      -0.00245,
+      0.00123
+     ],
+     "auc_diff": 0.00054,
+     "top3_hit_diff": -0.0053,
+     "top3_hit_diff_95": [
+      -0.02116,
+      0.01058
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）",
+     "top3_hit_verdict": "分からない（95%の範囲が0をまたぐ）"
+    },
+    "騎手×系統": {
+     "logloss_diff": 0.00073,
+     "logloss_diff_95": [
+      -0.00145,
+      0.0028
+     ],
+     "auc_diff": -0.00089,
+     "top3_hit_diff": -0.0026,
+     "top3_hit_diff_95": [
+      -0.01852,
+      0.01323
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）",
+     "top3_hit_verdict": "分からない（95%の範囲が0をまたぐ）"
+    },
+    "両方": {
+     "logloss_diff": 0.00043,
+     "logloss_diff_95": [
+      -0.00199,
+      0.00285
+     ],
+     "auc_diff": -0.00044,
+     "top3_hit_diff": -0.0132,
+     "top3_hit_diff_95": [
+      -0.0291,
+      0.00265
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）",
+     "top3_hit_verdict": "分からない（95%の範囲が0をまたぐ）"
+    }
+   },
+   "market": {
+    "races": 126,
+    "logloss": {
+     "ai": 0.39645,
+     "market_calibrated": 0.3737,
+     "combined": 0.37366
+    },
+    "ai_minus_market_calibrated": {
+     "diff": 0.02275,
+     "diff_95": [
+      0.01005,
+      0.03582
+     ],
+     "verdict": "悪い（95%の範囲が0より上）"
+    },
+    "combined_minus_market_calibrated": {
+     "diff": -4e-05,
+     "diff_95": [
+      -0.00277,
+      0.0028
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）"
+    },
+    "combined_minus_ai": {
+     "diff": -0.02279,
+     "diff_95": [
+      -0.03327,
+      -0.01263
+     ],
+     "verdict": "良い（95%の範囲が0より下）"
+    }
+   },
+   "marks": {
+    "◎": {
+     "n": 126,
+     "win_rate": 0.2698,
+     "top3_rate": 0.6667,
+     "win_roi": 0.6421,
+     "place_roi": 0.9365,
+     "market_top3_mean": 0.6429
+    },
+    "○": {
+     "n": 126,
+     "win_rate": 0.2222,
+     "top3_rate": 0.5556,
+     "win_roi": 1.1095,
+     "place_roi": 1.0048,
+     "market_top3_mean": 0.4864
+    },
+    "▲": {
+     "n": 126,
+     "win_rate": 0.0556,
+     "top3_rate": 0.254,
+     "win_roi": 0.3968,
+     "place_roi": 0.7127,
+     "market_top3_mean": 0.2818
+    },
+    "☆": {
+     "n": 66,
+     "win_rate": 0.0455,
+     "top3_rate": 0.1364,
+     "win_roi": 1.3333,
+     "place_roi": 0.753,
+     "market_top3_mean": 0.1191
+    },
+    "△": {
+     "n": 361,
+     "win_rate": 0.1163,
+     "top3_rate": 0.2964,
+     "win_roi": 0.9526,
+     "place_roi": 0.7213,
+     "market_top3_mean": 0.2953
+    },
+    "消": {
+     "n": 20,
+     "win_rate": 0.05,
+     "top3_rate": 0.25,
+     "win_roi": 0.3,
+     "place_roi": 0.495,
+     "market_top3_mean": 0.3799
+    },
+    "無印": {
+     "n": 984,
+     "win_rate": 0.0112,
+     "top3_rate": 0.0722,
+     "win_roi": 0.3132,
+     "place_roi": 0.4686,
+     "market_top3_mean": 0.0818
+    }
+   },
+   "bets": {
+    "ワイド": {
+     "races": 126,
+     "hit_rate": 0.6667,
+     "roi": 0.9738,
+     "roi_95": [
+      0.82192,
+      1.14053
+     ]
+    },
+    "馬連": {
+     "races": 126,
+     "hit_rate": 0.373,
+     "roi": 0.9167,
+     "roi_95": [
+      0.67987,
+      1.19155
+     ]
+    },
+    "馬単": {
+     "races": 126,
+     "hit_rate": 0.2063,
+     "roi": 0.6929,
+     "roi_95": [
+      0.4156,
+      1.01085
+     ]
+    },
+    "3連複": {
+     "races": 126,
+     "hit_rate": 0.2778,
+     "roi": 0.9811,
+     "roi_95": [
+      0.60992,
+      1.39861
+     ]
+    },
+    "3連単": {
+     "races": 126,
+     "hit_rate": 0.127,
+     "roi": 0.7724,
+     "roi_95": [
+      0.37498,
+      1.22268
+     ]
+    },
+    "全券種": {
+     "races": 126,
+     "hit_rate": 0.6667,
+     "roi": 0.8645,
+     "roi_95": [
+      0.64337,
+      1.10906
+     ]
+    },
+    "ワイド◎-☆": {
+     "races_bet": 46,
+     "points": 66,
+     "hits_races": 5,
+     "roi": 0.853,
+     "roi_95": [
+      0.19552,
+      1.70647
+     ]
+    },
+    "ワイド○-☆": {
+     "races_bet": 46,
+     "points": 66,
+     "hits_races": 2,
+     "roi": 0.3318,
+     "roi_95": [
+      0.0,
+      0.89389
+     ]
+    },
+    "3連複◎○-☆（1点）": {
+     "races_bet": 46,
+     "points": 66,
+     "hits_races": 1,
+     "roi": 0.7,
+     "roi_95": [
+      0.0,
+      2.33924
+     ]
+    }
+   }
+  },
+  "新馬を除く": {
+   "model": {
+    "races": 105,
+    "runners": 1546,
+    "logloss": 0.38643,
+    "auc": 0.82418,
+    "top3_hit": 0.5302,
+    "top3_hit_pop": 0.5397,
+    "top1_win": 0.3238,
+    "top1_win_pop": 0.3524,
+    "logloss_95": [
+     0.37033,
+     0.40298
+    ],
+    "top3_hit_95": [
+     0.48889,
+     0.57143
+    ],
+    "top3_hit_minus_pop": -0.0095,
+    "top3_hit_minus_pop_95": [
+     -0.05397,
+     0.03492
+    ],
+    "top1_win_minus_pop": -0.0286,
+    "top1_win_minus_pop_95": [
+     -0.09524,
+     0.0381
+    ],
+    "single_seed_logloss": [
+     0.38746,
+     0.38648,
+     0.38649
+    ],
+    "single_seed_top3_hit": [
+     0.5238,
+     0.5429,
+     0.5397
+    ]
+   },
+   "variants": {
+    "出走レースレベル": {
+     "logloss_diff": -0.00109,
+     "logloss_diff_95": [
+      -0.00328,
+      0.00102
+     ],
+     "auc_diff": 0.00103,
+     "top3_hit_diff": -0.0063,
+     "top3_hit_diff_95": [
+      -0.02222,
+      0.0127
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）",
+     "top3_hit_verdict": "分からない（95%の範囲が0をまたぐ）"
+    },
+    "騎手×系統": {
+     "logloss_diff": 0.00022,
+     "logloss_diff_95": [
+      -0.00169,
+      0.00218
+     ],
+     "auc_diff": -0.00069,
+     "top3_hit_diff": 0.0,
+     "top3_hit_diff_95": [
+      -0.01587,
+      0.01587
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）",
+     "top3_hit_verdict": "分からない（95%の範囲が0をまたぐ）"
+    },
+    "両方": {
+     "logloss_diff": -0.00033,
+     "logloss_diff_95": [
+      -0.00277,
+      0.00206
+     ],
+     "auc_diff": 0.00017,
+     "top3_hit_diff": -0.0127,
+     "top3_hit_diff_95": [
+      -0.02857,
+      0.0
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）",
+     "top3_hit_verdict": "分からない（95%の範囲が0をまたぐ）"
+    }
+   },
+   "market": {
+    "races": 105,
+    "logloss": {
+     "ai": 0.38546,
+     "market_calibrated": 0.37045,
+     "combined": 0.36961
+    },
+    "ai_minus_market_calibrated": {
+     "diff": 0.01501,
+     "diff_95": [
+      0.00269,
+      0.02724
+     ],
+     "verdict": "悪い（95%の範囲が0より上）"
+    },
+    "combined_minus_market_calibrated": {
+     "diff": -0.00084,
+     "diff_95": [
+      -0.00362,
+      0.00195
+     ],
+     "verdict": "分からない（95%の範囲が0をまたぐ）"
+    },
+    "combined_minus_ai": {
+     "diff": -0.01585,
+     "diff_95": [
+      -0.02539,
+      -0.00622
+     ],
+     "verdict": "良い（95%の範囲が0より下）"
+    }
+   },
+   "marks": {
+    "◎": {
+     "n": 105,
+     "win_rate": 0.2667,
+     "top3_rate": 0.6857,
+     "win_roi": 0.6152,
+     "place_roi": 0.9629,
+     "market_top3_mean": 0.6535
+    },
+    "○": {
+     "n": 105,
+     "win_rate": 0.2476,
+     "top3_rate": 0.5714,
+     "win_roi": 1.2581,
+     "place_roi": 1.0495,
+     "market_top3_mean": 0.4827
+    },
+    "▲": {
+     "n": 105,
+     "win_rate": 0.0667,
+     "top3_rate": 0.2286,
+     "win_roi": 0.4762,
+     "place_roi": 0.5924,
+     "market_top3_mean": 0.287
+    },
+    "☆": {
+     "n": 61,
+     "win_rate": 0.0328,
+     "top3_rate": 0.1311,
+     "win_roi": 1.2213,
+     "place_roi": 0.7525,
+     "market_top3_mean": 0.1174
+    },
+    "△": {
+     "n": 302,
+     "win_rate": 0.1026,
+     "top3_rate": 0.2881,
+     "win_roi": 0.9464,
+     "place_roi": 0.7457,
+     "market_top3_mean": 0.2893
+    },
+    "消": {
+     "n": 13,
+     "win_rate": 0.0,
+     "top3_rate": 0.2308,
+     "win_roi": 0.0,
+     "place_roi": 0.5538,
+     "market_top3_mean": 0.3511
+    },
+    "無印": {
+     "n": 855,
+     "win_rate": 0.0129,
+     "top3_rate": 0.0713,
+     "win_roi": 0.3605,
+     "place_roi": 0.477,
+     "market_top3_mean": 0.0811
+    }
+   },
+   "bets": {
+    "ワイド": {
+     "races": 105,
+     "hit_rate": 0.6571,
+     "roi": 0.9502,
+     "roi_95": [
+      0.78152,
+      1.1156
+     ]
+    },
+    "馬連": {
+     "races": 105,
+     "hit_rate": 0.3429,
+     "roi": 0.7968,
+     "roi_95": [
+      0.56474,
+      1.03972
+     ]
+    },
+    "馬単": {
+     "races": 105,
+     "hit_rate": 0.2,
+     "roi": 0.6587,
+     "roi_95": [
+      0.37048,
+      0.98413
+     ]
+    },
+    "3連複": {
+     "races": 105,
+     "hit_rate": 0.2762,
+     "roi": 0.9968,
+     "roi_95": [
+      0.6003,
+      1.45868
+     ]
+    },
+    "3連単": {
+     "races": 105,
+     "hit_rate": 0.1143,
+     "roi": 0.7021,
+     "roi_95": [
+      0.27937,
+      1.19388
+     ]
+    },
+    "全券種": {
+     "races": 105,
+     "hit_rate": 0.6571,
+     "roi": 0.8207,
+     "roi_95": [
+      0.57845,
+      1.09119
+     ]
+    },
+    "ワイド◎-☆": {
+     "races_bet": 42,
+     "points": 61,
+     "hits_races": 5,
+     "roi": 0.923,
+     "roi_95": [
+      0.22212,
+      1.86492
+     ]
+    },
+    "ワイド○-☆": {
+     "races_bet": 42,
+     "points": 61,
+     "hits_races": 2,
+     "roi": 0.359,
+     "roi_95": [
+      0.0,
+      0.96673
+     ]
+    },
+    "3連複◎○-☆（1点）": {
+     "races_bet": 42,
+     "points": 61,
+     "hits_races": 1,
+     "roi": 0.7574,
+     "roi_95": [
+      0.0,
+      2.61572
+     ]
+    }
+   }
+  }
+ }
+}
