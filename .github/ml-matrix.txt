@@ -1,4 +1,3 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-python longshot_seeds.py base
-python longshot_seeds.py 2019
+python longshot_seeds.py 2020

@@ -1,7 +1,10 @@
 """☆の2段目の揺れと5本の平均（2026-12-04、依頼者の指示。検証だけ。本番の model_longshot.json・画面は変えない）.
 
     cd scripts/ml && python longshot_seeds.py base   # ①揺れ（seed 1〜5）②5本の平均（1〜5・6〜10）→ data/ml/longshot_seeds/base.json
-    cd scripts/ml && python longshot_seeds.py 2019   # ③学習を 2019年から（5本の平均）。同じ表で②も作り直して比べる → data/ml/longshot_seeds/from2019.json
+    cd scripts/ml && python longshot_seeds.py 2020   # ③学習を 2020年から（5本の平均）。同じ表で②も作り直して比べる → data/ml/longshot_seeds/from2020.json
+
+③は依頼では 2019年からだったが、2019年の AI の予測は作れない（それより前が 2018年の1年だけで、木の本数を決める検証の年がない。
+backtest_value.predict_years が空の学習データで止まった）。なので 2020年から（2020年の AI は 2018年で学び 2019年で本数を決める）。
 
 作りは train_longshot.py と同じ（P2・前の年で木の本数を決めて学び直す）。seed だけ変える（LightGBM の seed が bagging・feature_fraction の乱数を決める）。
 予測する年 2024〜2026。☆の決め方（6番人気以下・÷補正した市場 ≥1.2）・印の決め方は backtest_marks.assign（▲は B）のまま。
@@ -148,7 +151,7 @@ def ai_quality(d) -> dict:
 def run(mode: str) -> None:
     cal_path = OUT / "calibration.json"
     cal_text = cal_path.read_text(encoding="utf-8") if cal_path.exists() else None
-    bv.PRED_YEARS = [str(y) for y in range(2019 if mode == "2019" else 2022, 2027)]
+    bv.PRED_YEARS = [str(y) for y in range(2020 if mode == "2020" else 2022, 2027)]
     d = bv.prepare()
     if cal_text is not None:  # prepare() が書き換えるので元に戻す（本番のファイルは変えない）
         cal_path.write_text(cal_text, encoding="utf-8")
@@ -161,9 +164,9 @@ def run(mode: str) -> None:
     out = {"note": "☆の2段目の seed を変えた比較。確定オッズ・確定の払戻（買う時点のオッズではない）。数える範囲は新馬と 2026-11-21 以降を除く。"
                    "logloss_pop6 はその年の6番人気以下の全行（新馬・11-21以降も含む）", "mode": mode,
            "pred_years": bv.PRED_YEARS, "years": {}}
-    if mode == "2019":
+    if mode == "2020":
         out["ai_quality"] = ai_quality(d)
-        variants = {"avg_2022": ("2022", range(1, 6)), "avg_2019": ("2019", range(1, 6))}
+        variants = {"avg_2022": ("2022", range(1, 6)), "avg_2020": ("2020", range(1, 6))}
     else:
         variants = {"seeds": ("2022", range(1, 11))}
     for y in TEST_YEARS:
@@ -214,7 +217,7 @@ def run(mode: str) -> None:
                 judge(np.mean(list(preds[vname].values()), axis=0), vname)
         out["years"][y] = yr
         DIR.mkdir(parents=True, exist_ok=True)
-        (DIR / f"{'base' if mode == 'base' else 'from2019'}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        (DIR / f"{'base' if mode == 'base' else 'from2020'}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
