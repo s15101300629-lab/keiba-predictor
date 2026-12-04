@@ -7,7 +7,9 @@
   - AI の確率は、年ごとに前年までで学習した本体の予測（backtest_value.prepare）。アプリでは今の本体の予測を使う
 - ☆：2段目の確率 ÷ 補正した市場（市場の3着以内確率の logit だけのロジスティック回帰）が THRESHOLD 以上
   - star_eval.json（2024〜2026年、確定オッズ）：1.2 以上で複勝回収率 89・86・95%（市場の確率の帯をそろえた基準 74・73・75%）
-- 学習：2022〜2026年の人気薄。木の本数は 2026年を検証にして決め、全部で学び直す。補正した市場の係数も全年で当てはめる
+- 学習：2020〜2026年の人気薄（2026-12-04 から。前は 2022年〜）。seed 1〜10 の10本を作り、確率（sigmoid の後）を平均する（前は seed 7 の1本）。
+  各本の木の本数は 2026年を検証にして決め、全部で学び直す。補正した市場の係数も全年で当てはめる
+  検証：longshot_seeds.py ten（data/ml/longshot_seeds/ten_*.json。docs/history.md「☆の10本の平均（2026-12-04）」）
 - アプリ（app/lib/longshot.ts）との一致を確かめるため、2026年の一部のレースの入力と予測を parity に入れる（scripts/ml/parity_longshot.ts）
 """
 
@@ -28,7 +30,8 @@ from longshot_eval import P2, logit  # noqa: E402
 from popularity import popularity  # noqa: E402,F401  （ほかのスクリプトはここから import している）
 from train import OUT, export_model  # noqa: E402
 
-bv.PRED_YEARS = ["2022", "2023", "2024", "2025", "2026"]
+bv.PRED_YEARS = ["2020", "2021", "2022", "2023", "2024", "2025", "2026"]  # 2026-12-04 から 2020年〜（前は 2022年〜）
+SEEDS = list(range(1, 11))  # 2026-12-04 から10本の平均（前は P2 の seed 7 の1本）
 MIN_POP = 6
 THRESHOLD = 1.2
 EXTRA = ["ls_ai_top3", "ls_mkt_top3", "ls_log_odds", "ls_ai_win", "ls_mkt_win", "ls_pop"]
@@ -43,12 +46,28 @@ def stage2_matrix(d, pop) -> np.ndarray:
     return np.column_stack([d["X"], logit(d["ai_top3"]), logit(d["mkt_top3"]), np.log(d["odds"]), logit(d["ai_win"]), logit(d["mkt_win"]), pop])
 
 
-def fit_stage2(X2, y, year, train_mask, last_year: str):
+def fit_stage2(X2, y, year, train_mask, last_year: str, seed: int | None = None):
+    P = P2 if seed is None else dict(P2, seed=seed)
     fit, val = train_mask & (year != last_year), train_mask & (year == last_year)
-    b = lgb.train(P2, lgb.Dataset(X2[fit], y[fit]), 3000, valid_sets=[lgb.Dataset(X2[val], y[val])],
+    b = lgb.train(P, lgb.Dataset(X2[fit], y[fit]), 3000, valid_sets=[lgb.Dataset(X2[val], y[val])],
                   callbacks=[lgb.early_stopping(100, verbose=False)])
     rounds = max(b.best_iteration, 50)
-    return lgb.train(P2, lgb.Dataset(X2[train_mask], y[train_mask]), rounds), rounds
+    return lgb.train(P, lgb.Dataset(X2[train_mask], y[train_mask]), rounds), rounds
+
+
+class Stage2Avg:
+    """seed を変えた複数本。predict は確率の平均（app/lib/longshot.ts の members と同じ）."""
+
+    def __init__(self, models):
+        self.models = models
+
+    def predict(self, X):
+        return np.mean([m.predict(X) for m in self.models], axis=0)
+
+
+def fit_stage2_avg(X2, y, year, train_mask, last_year: str, seeds=None):
+    fitted = [fit_stage2(X2, y, year, train_mask, last_year, s) for s in (seeds or SEEDS)]
+    return Stage2Avg([m for m, _ in fitted]), [r for _, r in fitted]
 
 
 def fit_market_cal(mkt, y, mask) -> LogisticRegression:
@@ -62,10 +81,11 @@ def main() -> None:
     year = d["year"]
     X2 = stage2_matrix(d, pop)
     long = np.isin(year, bv.PRED_YEARS) & (pop >= MIN_POP)
-    model, rounds = fit_stage2(X2, y, year, long, bv.PRED_YEARS[-1])
+    model, rounds = fit_stage2_avg(X2, y, year, long, bv.PRED_YEARS[-1])
     lm = fit_market_cal(d["mkt_top3"], y, np.isin(year, bv.PRED_YEARS))
-    out = export_model(model)
-    out["features"] = FEATURES + EXTRA
+    feats = FEATURES + EXTRA
+    out = {"features": feats, "objective": "binary", "trees": [],
+           "members": [{"features": feats, "objective": "binary", "trees": export_model(m)["trees"]} for m in model.models], "seeds": SEEDS}
     out.update({
         "min_pop": MIN_POP, "threshold": THRESHOLD, "rounds": rounds, "train_rows": int(long.sum()), "years": bv.PRED_YEARS,
         "market_cal": {"coef": float(lm.coef_[0][0]), "intercept": float(lm.intercept_[0])},

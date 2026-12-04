@@ -8,6 +8,8 @@ import { predictRaw, type Model } from "./ml/model";
 export type LongshotModel = Model & {
   min_pop: number; threshold: number;
   market_cal: { coef: number; intercept: number };
+  // seed を変えた複数本（2026-12-04〜、作業ブランチ）。あれば各本の確率（sigmoid の後）を平均する。なければ trees の1本
+  members?: Model[];
 };
 export type LongshotInput = {
   n: number; // 馬番
@@ -42,7 +44,10 @@ export function longshotRatios(model: LongshotModel, horses: LongshotInput[], wi
     const aiTop3 = clip((h.top3 * target) / top3Sum, 1e-4);
     const mTop3 = clip(mktTop3.get(h.n)!, 1e-4);
     const extra = [logit6(aiTop3), logit6(mTop3), Math.log(winOdds.get(h.n)!), logit6(h.win / winSum), logit6(mktWin.get(h.n)!), popularity];
-    const probability = sigmoid(predictRaw(model, [...h.x.map((v) => (v == null ? NaN : v)), ...extra]));
+    const row = [...h.x.map((v) => (v == null ? NaN : v)), ...extra];
+    const probability = model.members?.length
+      ? model.members.reduce((s, m) => s + sigmoid(predictRaw(m, row)), 0) / model.members.length
+      : sigmoid(predictRaw(model, row));
     const market = sigmoid(model.market_cal.coef * logit6(mTop3) + model.market_cal.intercept);
     out.set(h.n, { popularity, probability, market, ratio: probability / market, extra });
   }

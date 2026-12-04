@@ -1,0 +1,231 @@
+{
+ "note": "☆の2段目の seed を変えた比較。確定オッズ・確定の払戻（買う時点のオッズではない）。数える範囲は新馬と 2026-11-21 以降を除く。logloss_pop6 はその年の6番人気以下の全行（新馬・11-21以降も含む）",
+ "mode": "ten",
+ "pred_years": [
+  "2020",
+  "2021",
+  "2022",
+  "2023",
+  "2024",
+  "2025",
+  "2026"
+ ],
+ "years": {
+  "2025": {
+   "races": 3048,
+   "rounds": {
+    "ten_s1": 152,
+    "ten_s2": 214,
+    "ten_s3": 211,
+    "ten_s4": 196,
+    "ten_s5": 234,
+    "ten_s6": 255,
+    "ten_s7": 168,
+    "ten_s8": 214,
+    "ten_s9": 316,
+    "ten_s10": 172,
+    "ten_s11": 174,
+    "ten_s12": 168,
+    "ten_s13": 262,
+    "ten_s14": 161,
+    "ten_s15": 217,
+    "ten_s16": 272,
+    "ten_s17": 172,
+    "ten_s18": 180,
+    "ten_s19": 221,
+    "ten_s20": 173
+   },
+   "train_rows": {
+    "ten": 146880
+   },
+   "single_logloss_pop6": {
+    "seed1": 0.27319,
+    "seed2": 0.27318,
+    "seed3": 0.27305,
+    "seed4": 0.27294,
+    "seed5": 0.27298,
+    "seed6": 0.27309,
+    "seed7": 0.27308,
+    "seed8": 0.273,
+    "seed9": 0.27284,
+    "seed10": 0.27311,
+    "seed11": 0.27306,
+    "seed12": 0.27307,
+    "seed13": 0.27291,
+    "seed14": 0.2731,
+    "seed15": 0.27303,
+    "seed16": 0.27309,
+    "seed17": 0.27321,
+    "seed18": 0.27309,
+    "seed19": 0.2729,
+    "seed20": 0.27309
+   },
+   "runs": {
+    "avg1_10": {
+     "stars": 2651,
+     "star_top3_rate": 0.13391173142210486,
+     "star_place_roi": 0.867559411542814,
+     "star_place_roi_market_matched": 0.7373349779823528,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2651,
+       "points": 2651,
+       "hits": 171,
+       "hit_rate_per_point": 0.0645,
+       "race_hit_rate": 0.0645,
+       "roi": 0.918,
+       "roi_95": [
+        0.748,
+        1.103
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.8797
+      },
+      "ワイド○-☆": {
+       "races": 2651,
+       "points": 2651,
+       "hits": 132,
+       "hit_rate_per_point": 0.0498,
+       "race_hit_rate": 0.0498,
+       "roi": 1.0085,
+       "roi_95": [
+        0.799,
+        1.237
+       ],
+       "max_payout": 12560,
+       "roi_without_max": 0.9611
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2651,
+       "points": 2651,
+       "hits": 47,
+       "hit_rate_per_point": 0.0177,
+       "race_hit_rate": 0.0177,
+       "roi": 1.1228,
+       "roi_95": [
+        0.691,
+        1.638
+       ],
+       "max_payout": 42010,
+       "roi_without_max": 0.9644
+      }
+     },
+     "logloss_pop6": 0.27294
+    },
+    "avg11_20": {
+     "stars": 2595,
+     "star_top3_rate": 0.1325626204238921,
+     "star_place_roi": 0.8558381502890173,
+     "star_place_roi_market_matched": 0.7382670247531864,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2595,
+       "points": 2595,
+       "hits": 163,
+       "hit_rate_per_point": 0.0628,
+       "race_hit_rate": 0.0628,
+       "roi": 0.916,
+       "roi_95": [
+        0.748,
+        1.099
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.8769
+      },
+      "ワイド○-☆": {
+       "races": 2595,
+       "points": 2595,
+       "hits": 129,
+       "hit_rate_per_point": 0.0497,
+       "race_hit_rate": 0.0497,
+       "roi": 0.9736,
+       "roi_95": [
+        0.787,
+        1.183
+       ],
+       "max_payout": 7670,
+       "roi_without_max": 0.944
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2595,
+       "points": 2595,
+       "hits": 44,
+       "hit_rate_per_point": 0.017,
+       "race_hit_rate": 0.017,
+       "roi": 1.127,
+       "roi_95": [
+        0.692,
+        1.618
+       ],
+       "max_payout": 42010,
+       "roi_without_max": 0.9651
+      }
+     },
+     "logloss_pop6": 0.27296
+    }
+   },
+   "avg_compare": {
+    "star_count_diff": -56,
+    "star_changed_horses": 468,
+    "star_both": 2389,
+    "combo_roi_diff": {
+     "ワイド◎-☆": -0.002,
+     "ワイド○-☆": -0.0349,
+     "3連複◎○-☆（1点）": 0.0042
+    },
+    "logloss_pop6_diff": 2e-05
+   }
+  }
+ },
+ "ai_quality": {
+  "2020": {
+   "rows": 46089,
+   "logloss_top3": 0.42821,
+   "auc_top3": 0.78373,
+   "logloss_win": 0.2168,
+   "auc_win": 0.79759
+  },
+  "2021": {
+   "rows": 46367,
+   "logloss_top3": 0.42229,
+   "auc_top3": 0.79553,
+   "logloss_win": 0.21563,
+   "auc_win": 0.80473
+  },
+  "2022": {
+   "rows": 45849,
+   "logloss_top3": 0.42047,
+   "auc_top3": 0.79985,
+   "logloss_win": 0.21314,
+   "auc_win": 0.81591
+  },
+  "2023": {
+   "rows": 46215,
+   "logloss_top3": 0.41887,
+   "auc_top3": 0.79982,
+   "logloss_win": 0.21244,
+   "auc_win": 0.81445
+  },
+  "2024": {
+   "rows": 45739,
+   "logloss_top3": 0.41557,
+   "auc_top3": 0.80661,
+   "logloss_win": 0.2114,
+   "auc_win": 0.82165
+  },
+  "2025": {
+   "rows": 46512,
+   "logloss_top3": 0.41471,
+   "auc_top3": 0.80465,
+   "logloss_win": 0.21068,
+   "auc_win": 0.81807
+  },
+  "2026": {
+   "rows": 42768,
+   "logloss_top3": 0.41282,
+   "auc_top3": 0.80775,
+   "logloss_win": 0.21177,
+   "auc_win": 0.81688
+  }
+ }
+}

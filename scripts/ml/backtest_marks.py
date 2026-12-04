@@ -27,7 +27,7 @@ from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backtest_value import TEST_YEARS, benter, fit_benter, prepare  # noqa: E402
-from train_longshot import MIN_POP, THRESHOLD, fit_market_cal, fit_stage2, popularity, stage2_matrix  # noqa: E402  （PRED_YEARS を 2022年からにする）
+from train_longshot import MIN_POP, THRESHOLD, fit_market_cal, fit_stage2_avg, popularity, stage2_matrix  # noqa: E402  （PRED_YEARS を 2020年からにする）
 import backtest_value as bv  # noqa: E402
 from train import OUT  # noqa: E402
 
@@ -118,7 +118,7 @@ def main() -> None:
         win_ev = comb_win * odds
         # ☆：人気薄専用の2段目（その年より前の年だけで学習）÷ 補正した市場（その年より前の年で当てはめ）
         before = np.isin(year, [x for x in bv.PRED_YEARS if x < y])
-        m2, _ = fit_stage2(X2, y3, year, before & (pop >= MIN_POP), max(x for x in bv.PRED_YEARS if x < y))
+        m2, _ = fit_stage2_avg(X2, y3, year, before & (pop >= MIN_POP), max(x for x in bv.PRED_YEARS if x < y))  # 2026-12-04 から10本の平均（本番と同じ）
         star = np.zeros(d["n"])
         star[mt] = m2.predict(X2[mt]) / fit_market_cal(d["mkt_top3"], y3, before).predict_proba(np.log(np.clip(d["mkt_top3"][mt], 1e-6, 1 - 1e-6) / (1 - np.clip(d["mkt_top3"][mt], 1e-6, 1 - 1e-6)))[:, None])[:, 1]
         yr = {"races": len(gt), "all": stats(mt, d, mkt_cal, mt), "pop_le3": stats(mt & (pop <= 3), d, mkt_cal, mt),

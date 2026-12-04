@@ -1,0 +1,138 @@
+{
+ "note": "取っておいたレース（2026-11-21 以降）で、地方の交流重賞の走（見積もりあり＝今の main）を足す／足さない。モデルは 2026-11-20 までで学習した今の形の seed 1〜3 の平均。logloss は合計3にそろえた後",
+ "target_races": 11,
+ "target_runners": 16,
+ "rows_changed": 152,
+ "target_top3": 3,
+ "without": {
+  "logloss": 0.4499,
+  "mean_p": 0.2002
+ },
+ "with": {
+  "logloss": 0.43907,
+  "mean_p": 0.2078
+ },
+ "actual_top3_rate": 0.1875,
+ "with_minus_without": {
+  "diff": -0.01082,
+  "diff_95": [
+   -0.02905,
+   0.00647
+  ],
+  "verdict": "分からない（95%の範囲が0をまたぐ）"
+ },
+ "horses": [
+  {
+   "race_id": "202603030502",
+   "horse": "シャインミラカナ",
+   "finish": 10,
+   "p_without": 0.0216,
+   "p_with": 0.022
+  },
+  {
+   "race_id": "202608050511",
+   "horse": "テーオーマルコーニ",
+   "finish": 2,
+   "p_without": 0.2904,
+   "p_with": 0.3963
+  },
+  {
+   "race_id": "202608050511",
+   "horse": "メリークリスマス",
+   "finish": 4,
+   "p_without": 0.2932,
+   "p_with": 0.271
+  },
+  {
+   "race_id": "202608050511",
+   "horse": "チェリヴェント",
+   "finish": 5,
+   "p_without": 0.5528,
+   "p_with": 0.6124
+  },
+  {
+   "race_id": "202608050511",
+   "horse": "ポッドロゴ",
+   "finish": 14,
+   "p_without": 0.1114,
+   "p_with": 0.1101
+  },
+  {
+   "race_id": "202605050508",
+   "horse": "バロンドール",
+   "finish": 10,
+   "p_without": 0.2756,
+   "p_with": 0.27
+  },
+  {
+   "race_id": "202605050511",
+   "horse": "サトノボヤージュ",
+   "finish": 3,
+   "p_without": 0.3268,
+   "p_with": 0.3186
+  },
+  {
+   "race_id": "202605050511",
+   "horse": "キタノズエッジ",
+   "finish": 13,
+   "p_without": 0.2557,
+   "p_with": 0.2628
+  },
+  {
+   "race_id": "202608050610",
+   "horse": "ヤマニンシュラ",
+   "finish": 9,
+   "p_without": 0.1566,
+   "p_with": 0.154
+  },
+  {
+   "race_id": "202608050611",
+   "horse": "シックスペンス",
+   "finish": 18,
+   "p_without": 0.1846,
+   "p_with": 0.1799
+  },
+  {
+   "race_id": "202605050709",
+   "horse": "モエレサワンミヤギ",
+   "finish": 10,
+   "p_without": 0.0221,
+   "p_with": 0.0277
+  },
+  {
+   "race_id": "202608050710",
+   "horse": "マッシャーブルム",
+   "finish": 3,
+   "p_without": 0.1478,
+   "p_with": 0.1456
+  },
+  {
+   "race_id": "202608050710",
+   "horse": "ミストレス",
+   "finish": 5,
+   "p_without": 0.0817,
+   "p_with": 0.0844
+  },
+  {
+   "race_id": "202608050810",
+   "horse": "メイショウオーロラ",
+   "finish": 11,
+   "p_without": 0.0618,
+   "p_with": 0.0604
+  },
+  {
+   "race_id": "202608050811",
+   "horse": "エコロアゼル",
+   "finish": 8,
+   "p_without": 0.2615,
+   "p_with": 0.2541
+  },
+  {
+   "race_id": "202605050911",
+   "horse": "コスモストーム",
+   "finish": 7,
+   "p_without": 0.159,
+   "p_with": 0.1557
+  }
+ ]
+}
