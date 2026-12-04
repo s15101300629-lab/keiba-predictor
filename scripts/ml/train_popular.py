@@ -6,7 +6,7 @@
 - 予測する年 2024・2025・2026。学習はその年より前（2022年〜）だけ。AI の確率も年ごとに前年までで学習した本体の予測（backtest_value.prepare）
 - 入力：本体の239項目 ＋ AI の3着以内・勝率・連対率、市場の3着以内（ハービル）・勝率、log 単勝オッズ、人気、頭数（確率は logit）
 - 目的：3着以内（0/1）
-- 人気は確定単勝オッズの順位。同じオッズは小さいほうの順位（行の並び＝着順で決まらないように。☆の2段目は stable な並べ替えで決めている）
+- 人気は確定単勝オッズの順位。同じオッズは馬番の小さい順（popularity.py。2026-12-03 の版は小さいほうの順位）
 - A：1〜5番人気まとめて1つ。B：1番人気・2〜3番人気・4〜5番人気で3つ
 - 比べるもの：市場（ハービル）・補正した市場（市場の logit だけのロジスティック回帰、前の年の全馬で当てはめ）・AI・合わせたもの（AI と市場の logit、前の年の全馬で当てはめ。backtest_value と同じ）・A・B
 - 比＝確率 ÷ 補正した市場（☆・画面の目安と同じ分母。補正前のハービルは人気帯で癖があるため）。区切りは先に決めた 5つ
@@ -33,6 +33,7 @@ from sklearn.metrics import log_loss, roc_auc_score
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest_value as bv  # noqa: E402
 from longshot_eval import P2, logit  # noqa: E402
+from popularity import popularity  # noqa: E402
 from train import OUT  # noqa: E402
 
 bv.PRED_YEARS = ["2022", "2023", "2024", "2025", "2026"]
@@ -55,14 +56,6 @@ def bin_masks(r):
         "1.05〜1.15": (r >= 1.05) & (r < 1.15),
         "1.15〜": r >= 1.15,
     }
-
-
-def popularity_min_rank(d) -> np.ndarray:
-    pop = np.zeros(d["n"], int)
-    for g in d["gs"]:
-        o = d["odds"][g]
-        pop[g] = 1 + (o[None, :] < o[:, None]).sum(1)
-    return pop
 
 
 def r4(x):
@@ -156,7 +149,7 @@ def main() -> None:
     if calib_text is not None:  # prepare は calibration.json を書くので、本番のファイルを元に戻す
         calib.write_text(calib_text, encoding="utf-8")
     n, year, gs = d["n"], d["year"], d["gs"]
-    pop = popularity_min_rank(d)
+    pop = popularity(d)
     y = d["is_top3"].astype(float)
     place, win = d["place_ret"] / 100.0, d["win_ret"] / 100.0
     ai, mkt = d["ai_top3"], d["mkt_top3"]

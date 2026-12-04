@@ -21,6 +21,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from popularity import popularity  # noqa: E402
 import backtest_value as bv  # noqa: E402
 from features import FEATURES  # noqa: E402
 from train import OUT  # noqa: E402
@@ -44,9 +45,7 @@ def main() -> None:
     d = bv.prepare()
     n, gs, year, y = d["n"], d["gs"], d["year"], d["is_top3"].astype(float)
     X = d["X"]
-    pop = np.zeros(n, int)
-    for g in gs:
-        pop[g[np.argsort(d["odds"][g], kind="stable")]] = np.arange(1, len(g) + 1)
+    pop = popularity(d)
     ai, mkt = d["ai_top3"], d["mkt_top3"]
     comb, mcal = np.full(n, np.nan), np.full(n, np.nan)
     for ty in TEST:

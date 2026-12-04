@@ -1,4 +1,6 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-03：人気馬（1〜5番人気）の2段目の検証
-python train_popular.py
+# 2026-12-04：人気の同順位を馬番の小さい順にそろえて、☆を出し直す
+python train_longshot.py && npx tsx parity_longshot.ts
+python backtest_marks.py
+python star_combos.py

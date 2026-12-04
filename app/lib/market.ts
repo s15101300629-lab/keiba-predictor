@@ -61,7 +61,7 @@ export function marketProbs(odds: OddsSet, horseNumbers: number[]): MarketProbs 
   const trio = fromCombos(odds.trio ?? {}, nums, 3, 1);
   const wide = trio ? null : fromCombos(odds.wide ?? {}, nums, 2, 3);
   const top3Wide = wide ? new Map([...wide].map(([n, x]) => [n, x / 2])) : null;
-  const popularity = new Map([...nums].sort((a, b) => odds.win[String(a)].min - odds.win[String(b)].min).map((n, i) => [n, i + 1]));
+  const popularity = new Map([...nums].sort((a, b) => odds.win[String(a)].min - odds.win[String(b)].min || a - b).map((n, i) => [n, i + 1])); // 同じオッズは馬番の小さい順
   return {
     win, popularity,
     top2: umaren ?? h.top2, top2Source: umaren ? "馬連" : "単勝から推定",

@@ -1,0 +1,60 @@
+{
+ "note": "前＝同じオッズは行の並び（着順）、今＝馬番の小さい順。全馬に単勝オッズがある平地のレース",
+ "years": {
+  "2022": {
+   "races": 3192,
+   "runners": 43740,
+   "tied_runners": 677,
+   "races_with_tie": 324,
+   "changed": 322,
+   "cross_5_6": 42,
+   "cross_3_4": 42,
+   "tie_groups": 337,
+   "tie_group_new_best_first": 177
+  },
+  "2023": {
+   "races": 3179,
+   "runners": 44049,
+   "tied_runners": 761,
+   "races_with_tie": 360,
+   "changed": 380,
+   "cross_5_6": 36,
+   "cross_3_4": 64,
+   "tie_groups": 380,
+   "tie_group_new_best_first": 190
+  },
+  "2024": {
+   "races": 3166,
+   "runners": 43485,
+   "tied_runners": 719,
+   "races_with_tie": 344,
+   "changed": 312,
+   "cross_5_6": 28,
+   "cross_3_4": 42,
+   "tie_groups": 359,
+   "tie_group_new_best_first": 203
+  },
+  "2025": {
+   "races": 3193,
+   "runners": 44371,
+   "tied_runners": 720,
+   "races_with_tie": 346,
+   "changed": 360,
+   "cross_5_6": 28,
+   "cross_3_4": 56,
+   "tie_groups": 359,
+   "tie_group_new_best_first": 180
+  },
+  "2026": {
+   "races": 2956,
+   "runners": 40823,
+   "tied_runners": 651,
+   "races_with_tie": 312,
+   "changed": 301,
+   "cross_5_6": 40,
+   "cross_3_4": 36,
+   "tie_groups": 325,
+   "tie_group_new_best_first": 175
+  }
+ }
+}

@@ -17,12 +17,12 @@ export type PlanHorse = {
 export type PlanOdds = { win: OddsTable; place: OddsTable; umaren: OddsTable; wide: OddsTable; trio: OddsTable; trifecta: OddsTable };
 export type HorseOddsInfo = { win: number | null; place: { min: number; max: number | null } | null; popularity: number | null };
 
-/** 単勝オッズの低い順の人気（同じオッズは馬番の順ではなく、並べた順）. 画面の horseOdds と同じ. */
+/** 単勝オッズの低い順の人気（同じオッズは馬番の小さい順。2026-12-04 から。前は並べた順で、答え合わせ（day_bets.ts）では着順だった）. 学習（scripts/ml/popularity.py）・longshot.ts と同じ. */
 export function horseOddsOf(hs: { id: string; num: number | null }[], odds: PlanOdds | null): Map<string, HorseOddsInfo> {
   const out = new Map<string, HorseOddsInfo>();
   if (!odds) return out;
   const nums = hs.map((h) => h.num).filter((n): n is number => n != null && !!odds.win[String(n)]?.min);
-  const pop = new Map([...nums].sort((a, b) => odds.win[String(a)].min - odds.win[String(b)].min).map((n, i) => [n, i + 1]));
+  const pop = new Map([...nums].sort((a, b) => odds.win[String(a)].min - odds.win[String(b)].min || a - b).map((n, i) => [n, i + 1]));
   for (const h of hs) {
     if (h.num == null) continue;
     out.set(h.id, { win: odds.win[String(h.num)]?.min ?? null, place: odds.place[String(h.num)] ?? null, popularity: pop.get(h.num) ?? null });

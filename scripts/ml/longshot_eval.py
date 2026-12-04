@@ -22,6 +22,7 @@ from sklearn.metrics import log_loss, roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest_value as bv  # noqa: E402
+from popularity import popularity  # noqa: E402
 from train import OUT  # noqa: E402
 
 bv.PRED_YEARS = ["2022", "2023", "2024", "2025", "2026"]  # 2段目の学習に前の年を多めに使う
@@ -45,10 +46,7 @@ def auc(y, s):
 def main() -> None:
     d = bv.prepare()
     n = d["n"]
-    pop = np.zeros(n, int)
-    for g in d["gs"]:
-        order = np.argsort(d["odds"][g], kind="stable")
-        pop[g[order]] = np.arange(1, len(g) + 1)
+    pop = popularity(d)
     y = d["is_top3"].astype(float)
     year = d["year"]
     ai, mkt = d["ai_top3"], d["mkt_top3"]

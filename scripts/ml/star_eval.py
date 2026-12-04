@@ -20,6 +20,7 @@ import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from popularity import popularity  # noqa: E402
 import backtest_value as bv  # noqa: E402
 from longshot_eval import P2, logit  # noqa: E402
 from train import OUT  # noqa: E402
@@ -43,9 +44,7 @@ def stage2(X2, y, year, train_mask, test_mask, ty):
 def main() -> None:
     d = bv.prepare()
     n = d["n"]
-    pop = np.zeros(n, int)
-    for g in d["gs"]:
-        pop[g[np.argsort(d["odds"][g], kind="stable")]] = np.arange(1, len(g) + 1)
+    pop = popularity(d)
     y = d["is_top3"].astype(float)
     year, ai, mkt = d["year"], d["ai_top3"], d["mkt_top3"]
     X2 = np.column_stack([d["X"], logit(ai), logit(mkt), np.log(d["odds"]), logit(d["ai_win"]), logit(d["mkt_win"]), pop])
