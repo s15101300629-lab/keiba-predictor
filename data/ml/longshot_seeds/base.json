@@ -1,0 +1,1498 @@
+{
+ "note": "☆の2段目の seed を変えた比較。確定オッズ・確定の払戻（買う時点のオッズではない）。数える範囲は新馬と 2026-11-21 以降を除く。logloss_pop6 はその年の6番人気以下の全行（新馬・11-21以降も含む）",
+ "mode": "base",
+ "pred_years": [
+  "2022",
+  "2023",
+  "2024",
+  "2025",
+  "2026"
+ ],
+ "years": {
+  "2024": {
+   "races": 3038,
+   "train_rows": {
+    "seeds": 58610
+   },
+   "runs": {
+    "seed1": {
+     "stars": 2882,
+     "star_top3_rate": 0.12907702984038863,
+     "star_place_roi": 0.8691533657182512,
+     "star_place_roi_market_matched": 0.7260938663086296,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2882,
+       "points": 2882,
+       "hits": 172,
+       "hit_rate_per_point": 0.0597,
+       "race_hit_rate": 0.0597,
+       "roi": 0.8756,
+       "roi_95": [
+        0.718,
+        1.03
+       ],
+       "max_payout": 6610,
+       "roi_without_max": 0.8526
+      },
+      "ワイド○-☆": {
+       "races": 2882,
+       "points": 2882,
+       "hits": 143,
+       "hit_rate_per_point": 0.0496,
+       "race_hit_rate": 0.0496,
+       "roi": 0.805,
+       "roi_95": [
+        0.662,
+        0.975
+       ],
+       "max_payout": 8620,
+       "roi_without_max": 0.7751
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2882,
+       "points": 2882,
+       "hits": 55,
+       "hit_rate_per_point": 0.0191,
+       "race_hit_rate": 0.0191,
+       "roi": 0.8961,
+       "roi_95": [
+        0.626,
+        1.214
+       ],
+       "max_payout": 18310,
+       "roi_without_max": 0.8326
+      }
+     },
+     "logloss_pop6": 0.27344
+    },
+    "seed2": {
+     "stars": 2836,
+     "star_top3_rate": 0.1265867418899859,
+     "star_place_roi": 0.8418194640338504,
+     "star_place_roi_market_matched": 0.7230557552490833,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2836,
+       "points": 2836,
+       "hits": 167,
+       "hit_rate_per_point": 0.0589,
+       "race_hit_rate": 0.0589,
+       "roi": 0.8341,
+       "roi_95": [
+        0.679,
+        0.993
+       ],
+       "max_payout": 6610,
+       "roi_without_max": 0.8108
+      },
+      "ワイド○-☆": {
+       "races": 2836,
+       "points": 2836,
+       "hits": 138,
+       "hit_rate_per_point": 0.0487,
+       "race_hit_rate": 0.0487,
+       "roi": 0.7687,
+       "roi_95": [
+        0.622,
+        0.91
+       ],
+       "max_payout": 6850,
+       "roi_without_max": 0.7446
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2836,
+       "points": 2836,
+       "hits": 52,
+       "hit_rate_per_point": 0.0183,
+       "race_hit_rate": 0.0183,
+       "roi": 0.8491,
+       "roi_95": [
+        0.6,
+        1.143
+       ],
+       "max_payout": 13750,
+       "roi_without_max": 0.8006
+      }
+     },
+     "logloss_pop6": 0.27321
+    },
+    "seed3": {
+     "stars": 2863,
+     "star_top3_rate": 0.12818721620677612,
+     "star_place_roi": 0.828955640936081,
+     "star_place_roi_market_matched": 0.71929879829445,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2863,
+       "points": 2863,
+       "hits": 178,
+       "hit_rate_per_point": 0.0622,
+       "race_hit_rate": 0.0622,
+       "roi": 0.9063,
+       "roi_95": [
+        0.741,
+        1.09
+       ],
+       "max_payout": 12850,
+       "roi_without_max": 0.8614
+      },
+      "ワイド○-☆": {
+       "races": 2863,
+       "points": 2863,
+       "hits": 145,
+       "hit_rate_per_point": 0.0506,
+       "race_hit_rate": 0.0506,
+       "roi": 0.8107,
+       "roi_95": [
+        0.661,
+        0.976
+       ],
+       "max_payout": 6660,
+       "roi_without_max": 0.7874
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2863,
+       "points": 2863,
+       "hits": 57,
+       "hit_rate_per_point": 0.0199,
+       "race_hit_rate": 0.0199,
+       "roi": 0.8936,
+       "roi_95": [
+        0.633,
+        1.193
+       ],
+       "max_payout": 17180,
+       "roi_without_max": 0.8336
+      }
+     },
+     "logloss_pop6": 0.27324
+    },
+    "seed4": {
+     "stars": 3022,
+     "star_top3_rate": 0.13269358041032428,
+     "star_place_roi": 0.892620780939775,
+     "star_place_roi_market_matched": 0.7189641055005541,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3022,
+       "points": 3022,
+       "hits": 191,
+       "hit_rate_per_point": 0.0632,
+       "race_hit_rate": 0.0632,
+       "roi": 0.9706,
+       "roi_95": [
+        0.81,
+        1.154
+       ],
+       "max_payout": 10910,
+       "roi_without_max": 0.9345
+      },
+      "ワイド○-☆": {
+       "races": 3022,
+       "points": 3022,
+       "hits": 166,
+       "hit_rate_per_point": 0.0549,
+       "race_hit_rate": 0.0549,
+       "roi": 0.9129,
+       "roi_95": [
+        0.758,
+        1.075
+       ],
+       "max_payout": 6660,
+       "roi_without_max": 0.8909
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3022,
+       "points": 3022,
+       "hits": 63,
+       "hit_rate_per_point": 0.0208,
+       "race_hit_rate": 0.0208,
+       "roi": 1.0742,
+       "roi_95": [
+        0.762,
+        1.401
+       ],
+       "max_payout": 18310,
+       "roi_without_max": 1.0136
+      }
+     },
+     "logloss_pop6": 0.27314
+    },
+    "seed5": {
+     "stars": 2531,
+     "star_top3_rate": 0.12050572896088503,
+     "star_place_roi": 0.8654286843145002,
+     "star_place_roi_market_matched": 0.6951424412051804,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2531,
+       "points": 2531,
+       "hits": 150,
+       "hit_rate_per_point": 0.0593,
+       "race_hit_rate": 0.0593,
+       "roi": 0.9638,
+       "roi_95": [
+        0.769,
+        1.157
+       ],
+       "max_payout": 8270,
+       "roi_without_max": 0.9312
+      },
+      "ワイド○-☆": {
+       "races": 2531,
+       "points": 2531,
+       "hits": 117,
+       "hit_rate_per_point": 0.0462,
+       "race_hit_rate": 0.0462,
+       "roi": 0.8164,
+       "roi_95": [
+        0.641,
+        1.004
+       ],
+       "max_payout": 7910,
+       "roi_without_max": 0.7852
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2531,
+       "points": 2531,
+       "hits": 46,
+       "hit_rate_per_point": 0.0182,
+       "race_hit_rate": 0.0182,
+       "roi": 1.0863,
+       "roi_95": [
+        0.712,
+        1.499
+       ],
+       "max_payout": 24270,
+       "roi_without_max": 0.9904
+      }
+     },
+     "logloss_pop6": 0.27323
+    },
+    "avg1_5": {
+     "stars": 2597,
+     "star_top3_rate": 0.12629957643434733,
+     "star_place_roi": 0.8601078167115903,
+     "star_place_roi_market_matched": 0.7177621500944497,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2597,
+       "points": 2597,
+       "hits": 160,
+       "hit_rate_per_point": 0.0616,
+       "race_hit_rate": 0.0616,
+       "roi": 0.9155,
+       "roi_95": [
+        0.746,
+        1.089
+       ],
+       "max_payout": 6610,
+       "roi_without_max": 0.8901
+      },
+      "ワイド○-☆": {
+       "races": 2597,
+       "points": 2597,
+       "hits": 127,
+       "hit_rate_per_point": 0.0489,
+       "race_hit_rate": 0.0489,
+       "roi": 0.8251,
+       "roi_95": [
+        0.666,
+        0.995
+       ],
+       "max_payout": 6660,
+       "roi_without_max": 0.7994
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2597,
+       "points": 2597,
+       "hits": 49,
+       "hit_rate_per_point": 0.0189,
+       "race_hit_rate": 0.0189,
+       "roi": 1.0223,
+       "roi_95": [
+        0.697,
+        1.387
+       ],
+       "max_payout": 18310,
+       "roi_without_max": 0.9518
+      }
+     },
+     "logloss_pop6": 0.27313
+    },
+    "avg6_10": {
+     "stars": 2343,
+     "star_top3_rate": 0.13060179257362356,
+     "star_place_roi": 0.8992744344857021,
+     "star_place_roi_market_matched": 0.7125869985032238,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2343,
+       "points": 2343,
+       "hits": 142,
+       "hit_rate_per_point": 0.0606,
+       "race_hit_rate": 0.0606,
+       "roi": 0.9063,
+       "roi_95": [
+        0.735,
+        1.09
+       ],
+       "max_payout": 6610,
+       "roi_without_max": 0.8781
+      },
+      "ワイド○-☆": {
+       "races": 2343,
+       "points": 2343,
+       "hits": 124,
+       "hit_rate_per_point": 0.0529,
+       "race_hit_rate": 0.0529,
+       "roi": 0.8619,
+       "roi_95": [
+        0.697,
+        1.049
+       ],
+       "max_payout": 5820,
+       "roi_without_max": 0.837
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2343,
+       "points": 2343,
+       "hits": 47,
+       "hit_rate_per_point": 0.0201,
+       "race_hit_rate": 0.0201,
+       "roi": 1.0247,
+       "roi_95": [
+        0.684,
+        1.397
+       ],
+       "max_payout": 18310,
+       "roi_without_max": 0.9465
+      }
+     },
+     "logloss_pop6": 0.27319
+    }
+   },
+   "single_spread": {
+    "logloss_pop6": {
+     "values": [
+      0.27344,
+      0.27321,
+      0.27324,
+      0.27314,
+      0.27323
+     ],
+     "min": 0.27314,
+     "max": 0.27344,
+     "range": 0.0003,
+     "median": 0.27323,
+     "sd": 0.00011
+    },
+    "stars": {
+     "values": [
+      2882.0,
+      2836.0,
+      2863.0,
+      3022.0,
+      2531.0
+     ],
+     "min": 2531.0,
+     "max": 3022.0,
+     "range": 491.0,
+     "median": 2863.0,
+     "sd": 180.30724
+    },
+    "star_top3_rate": {
+     "values": [
+      0.12908,
+      0.12659,
+      0.12819,
+      0.13269,
+      0.12051
+     ],
+     "min": 0.12051,
+     "max": 0.13269,
+     "range": 0.01219,
+     "median": 0.12819,
+     "sd": 0.00446
+    },
+    "star_place_roi": {
+     "values": [
+      0.86915,
+      0.84182,
+      0.82896,
+      0.89262,
+      0.86543
+     ],
+     "min": 0.82896,
+     "max": 0.89262,
+     "range": 0.06367,
+     "median": 0.86543,
+     "sd": 0.02485
+    },
+    "star_place_roi_market_matched": {
+     "values": [
+      0.72609,
+      0.72306,
+      0.7193,
+      0.71896,
+      0.69514
+     ],
+     "min": 0.69514,
+     "max": 0.72609,
+     "range": 0.03095,
+     "median": 0.7193,
+     "sd": 0.0123
+    },
+    "ワイド◎-☆_roi": {
+     "values": [
+      0.8756,
+      0.8341,
+      0.9063,
+      0.9706,
+      0.9638
+     ],
+     "min": 0.8341,
+     "max": 0.9706,
+     "range": 0.1365,
+     "median": 0.9063,
+     "sd": 0.05815
+    },
+    "ワイド○-☆_roi": {
+     "values": [
+      0.805,
+      0.7687,
+      0.8107,
+      0.9129,
+      0.8164
+     ],
+     "min": 0.7687,
+     "max": 0.9129,
+     "range": 0.1442,
+     "median": 0.8107,
+     "sd": 0.05373
+    },
+    "3連複◎○-☆（1点）_roi": {
+     "values": [
+      0.8961,
+      0.8491,
+      0.8936,
+      1.0742,
+      1.0863
+     ],
+     "min": 0.8491,
+     "max": 1.0863,
+     "range": 0.2372,
+     "median": 0.8961,
+     "sd": 0.11156
+    }
+   },
+   "overlap": {
+    "horses_any": 5167,
+    "in_2plus_seeds": 3540,
+    "in_1_seed_only": 1627,
+    "in_all_5": 1066
+   },
+   "avg_compare": {
+    "star_count_diff": -254,
+    "star_changed_horses": 876,
+    "combo_roi_diff": {
+     "ワイド◎-☆": -0.0092,
+     "ワイド○-☆": 0.0368,
+     "3連複◎○-☆（1点）": 0.0024
+    },
+    "logloss_pop6_diff": 6e-05
+   }
+  },
+  "2025": {
+   "races": 3048,
+   "train_rows": {
+    "seeds": 87649
+   },
+   "runs": {
+    "seed1": {
+     "stars": 2641,
+     "star_top3_rate": 0.13896251419916697,
+     "star_place_roi": 0.8928436198409694,
+     "star_place_roi_market_matched": 0.7354936442890606,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2641,
+       "points": 2641,
+       "hits": 166,
+       "hit_rate_per_point": 0.0629,
+       "race_hit_rate": 0.0629,
+       "roi": 0.87,
+       "roi_95": [
+        0.703,
+        1.049
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.8316
+      },
+      "ワイド○-☆": {
+       "races": 2641,
+       "points": 2641,
+       "hits": 147,
+       "hit_rate_per_point": 0.0557,
+       "race_hit_rate": 0.0557,
+       "roi": 1.0693,
+       "roi_95": [
+        0.872,
+        1.293
+       ],
+       "max_payout": 8640,
+       "roi_without_max": 1.0366
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2641,
+       "points": 2641,
+       "hits": 47,
+       "hit_rate_per_point": 0.0178,
+       "race_hit_rate": 0.0178,
+       "roi": 0.8486,
+       "roi_95": [
+        0.558,
+        1.164
+       ],
+       "max_payout": 19370,
+       "roi_without_max": 0.7752
+      }
+     },
+     "logloss_pop6": 0.27312
+    },
+    "seed2": {
+     "stars": 3064,
+     "star_top3_rate": 0.14425587467362924,
+     "star_place_roi": 0.9366187989556136,
+     "star_place_roi_market_matched": 0.7383286810297277,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3064,
+       "points": 3064,
+       "hits": 211,
+       "hit_rate_per_point": 0.0689,
+       "race_hit_rate": 0.0689,
+       "roi": 0.9908,
+       "roi_95": [
+        0.829,
+        1.178
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.9576
+      },
+      "ワイド○-☆": {
+       "races": 3064,
+       "points": 3064,
+       "hits": 167,
+       "hit_rate_per_point": 0.0545,
+       "race_hit_rate": 0.0545,
+       "roi": 1.0578,
+       "roi_95": [
+        0.865,
+        1.272
+       ],
+       "max_payout": 12560,
+       "roi_without_max": 1.0168
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3064,
+       "points": 3064,
+       "hits": 65,
+       "hit_rate_per_point": 0.0212,
+       "race_hit_rate": 0.0212,
+       "roi": 1.1055,
+       "roi_95": [
+        0.795,
+        1.487
+       ],
+       "max_payout": 19760,
+       "roi_without_max": 1.0411
+      }
+     },
+     "logloss_pop6": 0.27305
+    },
+    "seed3": {
+     "stars": 2669,
+     "star_top3_rate": 0.13750468340202324,
+     "star_place_roi": 0.8827276133383289,
+     "star_place_roi_market_matched": 0.7364634649068905,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2669,
+       "points": 2669,
+       "hits": 184,
+       "hit_rate_per_point": 0.0689,
+       "race_hit_rate": 0.0689,
+       "roi": 0.9762,
+       "roi_95": [
+        0.803,
+        1.159
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.9381
+      },
+      "ワイド○-☆": {
+       "races": 2669,
+       "points": 2669,
+       "hits": 141,
+       "hit_rate_per_point": 0.0528,
+       "race_hit_rate": 0.0528,
+       "roi": 1.044,
+       "roi_95": [
+        0.823,
+        1.283
+       ],
+       "max_payout": 12560,
+       "roi_without_max": 0.9969
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2669,
+       "points": 2669,
+       "hits": 56,
+       "hit_rate_per_point": 0.021,
+       "race_hit_rate": 0.021,
+       "roi": 1.1655,
+       "roi_95": [
+        0.739,
+        1.661
+       ],
+       "max_payout": 42010,
+       "roi_without_max": 1.0081
+      }
+     },
+     "logloss_pop6": 0.27323
+    },
+    "seed4": {
+     "stars": 2319,
+     "star_top3_rate": 0.13454075032341525,
+     "star_place_roi": 0.9245364381198793,
+     "star_place_roi_market_matched": 0.7230021952923272,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2319,
+       "points": 2319,
+       "hits": 150,
+       "hit_rate_per_point": 0.0647,
+       "race_hit_rate": 0.0647,
+       "roi": 1.0025,
+       "roi_95": [
+        0.798,
+        1.24
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.9588
+      },
+      "ワイド○-☆": {
+       "races": 2319,
+       "points": 2319,
+       "hits": 120,
+       "hit_rate_per_point": 0.0517,
+       "race_hit_rate": 0.0517,
+       "roi": 1.0213,
+       "roi_95": [
+        0.795,
+        1.276
+       ],
+       "max_payout": 12560,
+       "roi_without_max": 0.9671
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2319,
+       "points": 2319,
+       "hits": 41,
+       "hit_rate_per_point": 0.0177,
+       "race_hit_rate": 0.0177,
+       "roi": 1.0382,
+       "roi_95": [
+        0.592,
+        1.591
+       ],
+       "max_payout": 44180,
+       "roi_without_max": 0.8477
+      }
+     },
+     "logloss_pop6": 0.2733
+    },
+    "seed5": {
+     "stars": 2407,
+     "star_top3_rate": 0.13502285002077274,
+     "star_place_roi": 0.885168259243872,
+     "star_place_roi_market_matched": 0.7349283856412115,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2407,
+       "points": 2407,
+       "hits": 163,
+       "hit_rate_per_point": 0.0677,
+       "race_hit_rate": 0.0677,
+       "roi": 0.9897,
+       "roi_95": [
+        0.799,
+        1.213
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.9475
+      },
+      "ワイド○-☆": {
+       "races": 2407,
+       "points": 2407,
+       "hits": 127,
+       "hit_rate_per_point": 0.0528,
+       "race_hit_rate": 0.0528,
+       "roi": 1.0333,
+       "roi_95": [
+        0.809,
+        1.266
+       ],
+       "max_payout": 8400,
+       "roi_without_max": 0.9984
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2407,
+       "points": 2407,
+       "hits": 53,
+       "hit_rate_per_point": 0.022,
+       "race_hit_rate": 0.022,
+       "roi": 1.3356,
+       "roi_95": [
+        0.79,
+        2.018
+       ],
+       "max_payout": 44180,
+       "roi_without_max": 1.1521
+      }
+     },
+     "logloss_pop6": 0.2733
+    },
+    "avg1_5": {
+     "stars": 2461,
+     "star_top3_rate": 0.1373425436814303,
+     "star_place_roi": 0.9046322633075985,
+     "star_place_roi_market_matched": 0.7321141806689733,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2461,
+       "points": 2461,
+       "hits": 166,
+       "hit_rate_per_point": 0.0675,
+       "race_hit_rate": 0.0675,
+       "roi": 0.9451,
+       "roi_95": [
+        0.768,
+        1.136
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 0.9039
+      },
+      "ワイド○-☆": {
+       "races": 2461,
+       "points": 2461,
+       "hits": 137,
+       "hit_rate_per_point": 0.0557,
+       "race_hit_rate": 0.0557,
+       "roi": 1.0927,
+       "roi_95": [
+        0.864,
+        1.348
+       ],
+       "max_payout": 12560,
+       "roi_without_max": 1.0417
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2461,
+       "points": 2461,
+       "hits": 54,
+       "hit_rate_per_point": 0.0219,
+       "race_hit_rate": 0.0219,
+       "roi": 1.0729,
+       "roi_95": [
+        0.715,
+        1.462
+       ],
+       "max_payout": 19760,
+       "roi_without_max": 0.9926
+      }
+     },
+     "logloss_pop6": 0.27309
+    },
+    "avg6_10": {
+     "stars": 2425,
+     "star_top3_rate": 0.13690721649484536,
+     "star_place_roi": 0.9017731958762887,
+     "star_place_roi_market_matched": 0.7329105003431857,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 2425,
+       "points": 2425,
+       "hits": 169,
+       "hit_rate_per_point": 0.0697,
+       "race_hit_rate": 0.0697,
+       "roi": 1.0421,
+       "roi_95": [
+        0.847,
+        1.255
+       ],
+       "max_payout": 10150,
+       "roi_without_max": 1.0002
+      },
+      "ワイド○-☆": {
+       "races": 2425,
+       "points": 2425,
+       "hits": 130,
+       "hit_rate_per_point": 0.0536,
+       "race_hit_rate": 0.0536,
+       "roi": 1.056,
+       "roi_95": [
+        0.844,
+        1.281
+       ],
+       "max_payout": 8400,
+       "roi_without_max": 1.0214
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 2425,
+       "points": 2425,
+       "hits": 53,
+       "hit_rate_per_point": 0.0219,
+       "race_hit_rate": 0.0219,
+       "roi": 1.3162,
+       "roi_95": [
+        0.828,
+        1.919
+       ],
+       "max_payout": 44180,
+       "roi_without_max": 1.134
+      }
+     },
+     "logloss_pop6": 0.27313
+    }
+   },
+   "single_spread": {
+    "logloss_pop6": {
+     "values": [
+      0.27312,
+      0.27305,
+      0.27323,
+      0.2733,
+      0.2733
+     ],
+     "min": 0.27305,
+     "max": 0.2733,
+     "range": 0.00025,
+     "median": 0.27323,
+     "sd": 0.00011
+    },
+    "stars": {
+     "values": [
+      2641.0,
+      3064.0,
+      2669.0,
+      2319.0,
+      2407.0
+     ],
+     "min": 2319.0,
+     "max": 3064.0,
+     "range": 745.0,
+     "median": 2641.0,
+     "sd": 289.80511
+    },
+    "star_top3_rate": {
+     "values": [
+      0.13896,
+      0.14426,
+      0.1375,
+      0.13454,
+      0.13502
+     ],
+     "min": 0.13454,
+     "max": 0.14426,
+     "range": 0.00972,
+     "median": 0.1375,
+     "sd": 0.00391
+    },
+    "star_place_roi": {
+     "values": [
+      0.89284,
+      0.93662,
+      0.88273,
+      0.92454,
+      0.88517
+     ],
+     "min": 0.88273,
+     "max": 0.93662,
+     "range": 0.05389,
+     "median": 0.89284,
+     "sd": 0.02458
+    },
+    "star_place_roi_market_matched": {
+     "values": [
+      0.73549,
+      0.73833,
+      0.73646,
+      0.723,
+      0.73493
+     ],
+     "min": 0.723,
+     "max": 0.73833,
+     "range": 0.01533,
+     "median": 0.73549,
+     "sd": 0.00609
+    },
+    "ワイド◎-☆_roi": {
+     "values": [
+      0.87,
+      0.9908,
+      0.9762,
+      1.0025,
+      0.9897
+     ],
+     "min": 0.87,
+     "max": 1.0025,
+     "range": 0.1325,
+     "median": 0.9897,
+     "sd": 0.05438
+    },
+    "ワイド○-☆_roi": {
+     "values": [
+      1.0693,
+      1.0578,
+      1.044,
+      1.0213,
+      1.0333
+     ],
+     "min": 1.0213,
+     "max": 1.0693,
+     "range": 0.048,
+     "median": 1.044,
+     "sd": 0.01906
+    },
+    "3連複◎○-☆（1点）_roi": {
+     "values": [
+      0.8486,
+      1.1055,
+      1.1655,
+      1.0382,
+      1.3356
+     ],
+     "min": 0.8486,
+     "max": 1.3356,
+     "range": 0.487,
+     "median": 1.1055,
+     "sd": 0.17807
+    }
+   },
+   "overlap": {
+    "horses_any": 4558,
+    "in_2plus_seeds": 3254,
+    "in_1_seed_only": 1304,
+    "in_all_5": 1127
+   },
+   "avg_compare": {
+    "star_count_diff": -36,
+    "star_changed_horses": 752,
+    "combo_roi_diff": {
+     "ワイド◎-☆": 0.097,
+     "ワイド○-☆": -0.0367,
+     "3連複◎○-☆（1点）": 0.2433
+    },
+    "logloss_pop6_diff": 4e-05
+   }
+  },
+  "2026": {
+   "races": 2720,
+   "train_rows": {
+    "seeds": 117401
+   },
+   "runs": {
+    "seed1": {
+     "stars": 3395,
+     "star_top3_rate": 0.13873343151693668,
+     "star_place_roi": 0.839499263622975,
+     "star_place_roi_market_matched": 0.736706406210225,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3395,
+       "points": 3395,
+       "hits": 239,
+       "hit_rate_per_point": 0.0704,
+       "race_hit_rate": 0.0704,
+       "roi": 0.9398,
+       "roi_95": [
+        0.793,
+        1.092
+       ],
+       "max_payout": 8890,
+       "roi_without_max": 0.9136
+      },
+      "ワイド○-☆": {
+       "races": 3395,
+       "points": 3395,
+       "hits": 184,
+       "hit_rate_per_point": 0.0542,
+       "race_hit_rate": 0.0542,
+       "roi": 0.9535,
+       "roi_95": [
+        0.776,
+        1.172
+       ],
+       "max_payout": 18120,
+       "roi_without_max": 0.9001
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3395,
+       "points": 3395,
+       "hits": 72,
+       "hit_rate_per_point": 0.0212,
+       "race_hit_rate": 0.0212,
+       "roi": 0.8357,
+       "roi_95": [
+        0.611,
+        1.084
+       ],
+       "max_payout": 14760,
+       "roi_without_max": 0.7923
+      }
+     },
+     "logloss_pop6": 0.27082
+    },
+    "seed2": {
+     "stars": 3260,
+     "star_top3_rate": 0.13588957055214723,
+     "star_place_roi": 0.8469631901840491,
+     "star_place_roi_market_matched": 0.7388316197079352,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3260,
+       "points": 3260,
+       "hits": 215,
+       "hit_rate_per_point": 0.066,
+       "race_hit_rate": 0.066,
+       "roi": 0.903,
+       "roi_95": [
+        0.752,
+        1.061
+       ],
+       "max_payout": 8890,
+       "roi_without_max": 0.8757
+      },
+      "ワイド○-☆": {
+       "races": 3260,
+       "points": 3260,
+       "hits": 177,
+       "hit_rate_per_point": 0.0543,
+       "race_hit_rate": 0.0543,
+       "roi": 0.9536,
+       "roi_95": [
+        0.773,
+        1.153
+       ],
+       "max_payout": 18120,
+       "roi_without_max": 0.898
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3260,
+       "points": 3260,
+       "hits": 64,
+       "hit_rate_per_point": 0.0196,
+       "race_hit_rate": 0.0196,
+       "roi": 0.7788,
+       "roi_95": [
+        0.533,
+        1.063
+       ],
+       "max_payout": 29540,
+       "roi_without_max": 0.6882
+      }
+     },
+     "logloss_pop6": 0.27087
+    },
+    "seed3": {
+     "stars": 3134,
+     "star_top3_rate": 0.14167198468410977,
+     "star_place_roi": 0.8524569240587109,
+     "star_place_roi_market_matched": 0.7379378840388442,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3134,
+       "points": 3134,
+       "hits": 220,
+       "hit_rate_per_point": 0.0702,
+       "race_hit_rate": 0.0702,
+       "roi": 0.9498,
+       "roi_95": [
+        0.803,
+        1.106
+       ],
+       "max_payout": 8890,
+       "roi_without_max": 0.9214
+      },
+      "ワイド○-☆": {
+       "races": 3134,
+       "points": 3134,
+       "hits": 177,
+       "hit_rate_per_point": 0.0565,
+       "race_hit_rate": 0.0565,
+       "roi": 0.9838,
+       "roi_95": [
+        0.788,
+        1.195
+       ],
+       "max_payout": 18120,
+       "roi_without_max": 0.9259
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3134,
+       "points": 3134,
+       "hits": 64,
+       "hit_rate_per_point": 0.0204,
+       "race_hit_rate": 0.0204,
+       "roi": 0.7562,
+       "roi_95": [
+        0.549,
+        0.986
+       ],
+       "max_payout": 13500,
+       "roi_without_max": 0.7131
+      }
+     },
+     "logloss_pop6": 0.2707
+    },
+    "seed4": {
+     "stars": 3100,
+     "star_top3_rate": 0.13612903225806453,
+     "star_place_roi": 0.8666774193548387,
+     "star_place_roi_market_matched": 0.7356735788947504,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3100,
+       "points": 3100,
+       "hits": 195,
+       "hit_rate_per_point": 0.0629,
+       "race_hit_rate": 0.0629,
+       "roi": 0.8483,
+       "roi_95": [
+        0.716,
+        0.99
+       ],
+       "max_payout": 6530,
+       "roi_without_max": 0.8272
+      },
+      "ワイド○-☆": {
+       "races": 3100,
+       "points": 3100,
+       "hits": 154,
+       "hit_rate_per_point": 0.0497,
+       "race_hit_rate": 0.0497,
+       "roi": 0.9086,
+       "roi_95": [
+        0.718,
+        1.122
+       ],
+       "max_payout": 18120,
+       "roi_without_max": 0.8501
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3100,
+       "points": 3100,
+       "hits": 52,
+       "hit_rate_per_point": 0.0168,
+       "race_hit_rate": 0.0168,
+       "roi": 0.6711,
+       "roi_95": [
+        0.434,
+        0.961
+       ],
+       "max_payout": 29540,
+       "roi_without_max": 0.5758
+      }
+     },
+     "logloss_pop6": 0.2707
+    },
+    "seed5": {
+     "stars": 3346,
+     "star_top3_rate": 0.13807531380753138,
+     "star_place_roi": 0.8535564853556485,
+     "star_place_roi_market_matched": 0.7371534423371789,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3346,
+       "points": 3346,
+       "hits": 224,
+       "hit_rate_per_point": 0.0669,
+       "race_hit_rate": 0.0669,
+       "roi": 0.8794,
+       "roi_95": [
+        0.75,
+        1.018
+       ],
+       "max_payout": 6530,
+       "roi_without_max": 0.8599
+      },
+      "ワイド○-☆": {
+       "races": 3346,
+       "points": 3346,
+       "hits": 179,
+       "hit_rate_per_point": 0.0535,
+       "race_hit_rate": 0.0535,
+       "roi": 0.9342,
+       "roi_95": [
+        0.752,
+        1.139
+       ],
+       "max_payout": 18120,
+       "roi_without_max": 0.88
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3346,
+       "points": 3346,
+       "hits": 65,
+       "hit_rate_per_point": 0.0194,
+       "race_hit_rate": 0.0194,
+       "roi": 0.7956,
+       "roi_95": [
+        0.553,
+        1.11
+       ],
+       "max_payout": 29540,
+       "roi_without_max": 0.7073
+      }
+     },
+     "logloss_pop6": 0.27094
+    },
+    "avg1_5": {
+     "stars": 3104,
+     "star_top3_rate": 0.13724226804123713,
+     "star_place_roi": 0.8456507731958763,
+     "star_place_roi_market_matched": 0.7387107192037529,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3104,
+       "points": 3104,
+       "hits": 212,
+       "hit_rate_per_point": 0.0683,
+       "race_hit_rate": 0.0683,
+       "roi": 0.9369,
+       "roi_95": [
+        0.785,
+        1.101
+       ],
+       "max_payout": 8890,
+       "roi_without_max": 0.9082
+      },
+      "ワイド○-☆": {
+       "races": 3104,
+       "points": 3104,
+       "hits": 163,
+       "hit_rate_per_point": 0.0525,
+       "race_hit_rate": 0.0525,
+       "roi": 0.9217,
+       "roi_95": [
+        0.735,
+        1.137
+       ],
+       "max_payout": 18120,
+       "roi_without_max": 0.8633
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3104,
+       "points": 3104,
+       "hits": 62,
+       "hit_rate_per_point": 0.02,
+       "race_hit_rate": 0.02,
+       "roi": 0.8166,
+       "roi_95": [
+        0.554,
+        1.122
+       ],
+       "max_payout": 29540,
+       "roi_without_max": 0.7214
+      }
+     },
+     "logloss_pop6": 0.2707
+    },
+    "avg6_10": {
+     "stars": 3193,
+     "star_top3_rate": 0.13811462574381458,
+     "star_place_roi": 0.8616974632007517,
+     "star_place_roi_market_matched": 0.7385630318789222,
+     "combos": {
+      "ワイド◎-☆": {
+       "races": 3193,
+       "points": 3193,
+       "hits": 217,
+       "hit_rate_per_point": 0.068,
+       "race_hit_rate": 0.068,
+       "roi": 0.9345,
+       "roi_95": [
+        0.782,
+        1.081
+       ],
+       "max_payout": 8890,
+       "roi_without_max": 0.9066
+      },
+      "ワイド○-☆": {
+       "races": 3193,
+       "points": 3193,
+       "hits": 173,
+       "hit_rate_per_point": 0.0542,
+       "race_hit_rate": 0.0542,
+       "roi": 0.9391,
+       "roi_95": [
+        0.759,
+        1.142
+       ],
+       "max_payout": 18120,
+       "roi_without_max": 0.8823
+      },
+      "3連複◎○-☆（1点）": {
+       "races": 3193,
+       "points": 3193,
+       "hits": 64,
+       "hit_rate_per_point": 0.02,
+       "race_hit_rate": 0.02,
+       "roi": 0.8121,
+       "roi_95": [
+        0.545,
+        1.119
+       ],
+       "max_payout": 29540,
+       "roi_without_max": 0.7196
+      }
+     },
+     "logloss_pop6": 0.27069
+    }
+   },
+   "single_spread": {
+    "logloss_pop6": {
+     "values": [
+      0.27082,
+      0.27087,
+      0.2707,
+      0.2707,
+      0.27094
+     ],
+     "min": 0.2707,
+     "max": 0.27094,
+     "range": 0.00024,
+     "median": 0.27082,
+     "sd": 0.00011
+    },
+    "stars": {
+     "values": [
+      3395.0,
+      3260.0,
+      3134.0,
+      3100.0,
+      3346.0
+     ],
+     "min": 3100.0,
+     "max": 3395.0,
+     "range": 295.0,
+     "median": 3260.0,
+     "sd": 128.69732
+    },
+    "star_top3_rate": {
+     "values": [
+      0.13873,
+      0.13589,
+      0.14167,
+      0.13613,
+      0.13808
+     ],
+     "min": 0.13589,
+     "max": 0.14167,
+     "range": 0.00578,
+     "median": 0.13808,
+     "sd": 0.00234
+    },
+    "star_place_roi": {
+     "values": [
+      0.8395,
+      0.84696,
+      0.85246,
+      0.86668,
+      0.85356
+     ],
+     "min": 0.8395,
+     "max": 0.86668,
+     "range": 0.02718,
+     "median": 0.85246,
+     "sd": 0.00999
+    },
+    "star_place_roi_market_matched": {
+     "values": [
+      0.73671,
+      0.73883,
+      0.73794,
+      0.73567,
+      0.73715
+     ],
+     "min": 0.73567,
+     "max": 0.73883,
+     "range": 0.00316,
+     "median": 0.73715,
+     "sd": 0.0012
+    },
+    "ワイド◎-☆_roi": {
+     "values": [
+      0.9398,
+      0.903,
+      0.9498,
+      0.8483,
+      0.8794
+     ],
+     "min": 0.8483,
+     "max": 0.9498,
+     "range": 0.1015,
+     "median": 0.903,
+     "sd": 0.04209
+    },
+    "ワイド○-☆_roi": {
+     "values": [
+      0.9535,
+      0.9536,
+      0.9838,
+      0.9086,
+      0.9342
+     ],
+     "min": 0.9086,
+     "max": 0.9838,
+     "range": 0.0752,
+     "median": 0.9535,
+     "sd": 0.02774
+    },
+    "3連複◎○-☆（1点）_roi": {
+     "values": [
+      0.8357,
+      0.7788,
+      0.7562,
+      0.6711,
+      0.7956
+     ],
+     "min": 0.6711,
+     "max": 0.8357,
+     "range": 0.1646,
+     "median": 0.7788,
+     "sd": 0.06122
+    }
+   },
+   "overlap": {
+    "horses_any": 5118,
+    "in_2plus_seeds": 3917,
+    "in_1_seed_only": 1201,
+    "in_all_5": 1704
+   },
+   "avg_compare": {
+    "star_count_diff": 89,
+    "star_changed_horses": 779,
+    "combo_roi_diff": {
+     "ワイド◎-☆": -0.0024,
+     "ワイド○-☆": 0.0174,
+     "3連複◎○-☆（1点）": -0.0045
+    },
+    "logloss_pop6_diff": -1e-05
+   }
+  }
+ }
+}
