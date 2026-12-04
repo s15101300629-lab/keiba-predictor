@@ -6,7 +6,7 @@
 // 95% はレースを選び直すブートストラップ（2,000回）。分ける区切り：2023年・2024年・2025年・2026年（11-20 まで）・2026-11-21 以降、それぞれ全部と新馬を除く
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { gunzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { valueLabels, type ValueModel } from "@/app/lib/market";
 import { longshotRatios, type LongshotModel } from "@/app/lib/longshot";
 import { MARK_BET_POINTS, MARK_BET_TYPES } from "@/app/lib/markBets";
@@ -60,8 +60,9 @@ for (const y of ["2023", "2024", "2025", "2026"]) {
 }
 
 // 乱数（決まった種）
+// mulberry32（2026-12-04：前の線形合同法は掛け算が 2^53 を超えて乱数が偏り、95% の範囲が点の値を含まないことがあった）
 let seed = 12345;
-const rand = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let z = Math.imul(seed ^ (seed >>> 15), 1 | seed); z = (z + Math.imul(z ^ (z >>> 7), 61 | z)) ^ z; return ((z ^ (z >>> 14)) >>> 0) / 4294967296; };
 const q = (a: number[], p: number) => { const s = [...a].sort((x, z) => x - z); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
 const r4 = (x: number) => Math.round(x * 10000) / 10000;
 
@@ -124,6 +125,8 @@ for (const [name, parts] of Object.entries(PARTS)) {
   }
 }
 writeFileSync(path.join(ML, "high_prob_bets.json"), JSON.stringify(out, null, 1) + "\n");
+// レース・券種ごとの記録（95% などを出し直すため）
+writeFileSync(path.join(ML, "high_prob_bets_recs.json.gz"), gzipSync(JSON.stringify(recs)));
 for (const [k, v] of Object.entries(res)) {
   const m = v as Record<string, Record<string, { hit_per_point?: number; roi?: number; bought_share?: number }>>;
   console.log(k, Object.entries(m).map(([mode, tt]) => mode + " " + Object.entries(tt).map(([t, s]) => `${t} ${s.bought_share ?? "-"}/${s.hit_per_point ?? "-"}/${s.roi ?? "-"}`).join("  ")).join(" || "));

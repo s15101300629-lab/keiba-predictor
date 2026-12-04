@@ -1,4 +1,4 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-04：画面で☆が出るかの確認用（10本で倍率 1.2 以上の馬がいるレース）
-bash screen_fetch.sh 202610020802
+# 2026-12-04：買い目「確率が高い」の過去成績の出し直し（95% の範囲の乱数を直した）
+python high_prob_inputs.py && npx tsx high_prob_bets.ts
