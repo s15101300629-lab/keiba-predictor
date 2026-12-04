@@ -1,17 +1,5 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-python longshot_seeds.py ten 2024
-python longshot_seeds.py ten 2025
-python longshot_seeds.py ten 2026
-python holdout_check.py fit 今 1
-python holdout_check.py fit 今 2
-python holdout_check.py fit 今 3
-python holdout_check.py fit noRL 1
-python holdout_check.py fit noRL 2
-python holdout_check.py fit noRL 3
-python holdout_check.py fit noJL 1
-python holdout_check.py fit noJL 2
-python holdout_check.py fit noJL 3
-python holdout_check.py fit none 1
-python holdout_check.py fit none 2
-python holdout_check.py fit none 3
+python holdout_check.py report
+python holdout_check.py nar
+python train_longshot.py && npx tsx parity_longshot.ts && python backtest_value.py && python backtest_marks.py
