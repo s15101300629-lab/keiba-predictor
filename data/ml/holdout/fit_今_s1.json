@@ -1,0 +1,20 @@
+{
+ "variant": "今",
+ "seed": 1,
+ "n_features": 239,
+ "years": {
+  "2024": {
+   "rounds": 1499
+  },
+  "2025": {
+   "rounds": 1536
+  },
+  "2026": {
+   "rounds": 1374
+  }
+ },
+ "holdout_rounds": {
+  "top3": 1374,
+  "win": 947
+ }
+}
