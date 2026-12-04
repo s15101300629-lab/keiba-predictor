@@ -1,4 +1,5 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-04：買い目「確率が高い」の過去成績の出し直し（95% の範囲の乱数を直した）
+# 2026-12-05：「確率が高い」の重賞の形（該当なしの券種は確率順の一番上の1点）の過去成績と、画面の確認用に API の結果を保存
 python high_prob_inputs.py && npx tsx high_prob_bets.ts
+bash screen_fetch.sh 202608050411 && bash screen_fetch.sh 202608040911

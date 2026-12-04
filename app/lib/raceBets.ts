@@ -75,31 +75,39 @@ export function comboOdds(odds: PlanOdds | null, t: MarkBetType, key: string): {
   return field && odds ? odds[field][key] : undefined;
 }
 
-export type BetList = { type: MarkBetType; tickets: (MarkBetTicket & { ev?: number })[]; hitProb: number };
+export type BetList = { type: MarkBetType; tickets: (MarkBetTicket & { ev?: number; belowThreshold?: boolean })[]; hitProb: number };
 
 /**
  * 「確率が高い買い目」（2026-11-30、依頼者の案 c）：券種ごとに、当たる確率がしきい値以上の組だけを出す（何点になるかはレース次第。ない券種は「該当なし」）。
- * しきい値は scripts/ml/bet_threshold.py（data/ml/bet_threshold.json）の結果から。確率の見積もりは実際の的中率とよく合っていた（ワイド 40〜50% の帯で 予測 44.2%・実際 42.8% など）。
- * history：2024〜2026年（8,373レース、確定の払戻）の、しきい値以上の買い目 1点あたりの的中率・回収率。どの券種も 100% には届かない（確率が高い組は払戻が安い）
+ * しきい値は scripts/ml/bet_threshold.py（作業ブランチ claude/amazing-albattani-g0ud4e）の結果を見て選んだ固定の値（2024〜2026年の結果を見て選んだ。history.md「買い目『確率が高い』の過去成績（2026-12-04）」）。
+ * 画面に出す過去成績は、ここには書かず data/ml/high_prob_bets.json の、しきい値を決めるのに使っていない 2023年の値を読む（2026-12-05 から。/api/races の ml.highProbEvidence）。
  */
-export const HIGH_PROB: Record<MarkBetType, { min: number; hit: number; roi: number }> = {
-  ワイド: { min: 0.4, hit: 0.492, roi: 0.852 },
-  馬連: { min: 0.15, hit: 0.239, roi: 0.850 },
-  馬単: { min: 0.085, hit: 0.142, roi: 0.832 },
-  "3連複": { min: 0.1, hit: 0.154, roi: 0.866 },
-  "3連単": { min: 0.05, hit: 0.080, roi: 0.894 },
+export const HIGH_PROB: Record<MarkBetType, { min: number }> = {
+  ワイド: { min: 0.4 },
+  馬連: { min: 0.15 },
+  馬単: { min: 0.085 },
+  "3連複": { min: 0.1 },
+  "3連単": { min: 0.05 },
 };
 
-/** 券種ごとの買い目. prob：確率の高い順に決まった点数、ev：期待値（確率×オッズ）の高い順、high：確率がしきい値以上の組だけ（HIGH_PROB）. */
-export function betLists(plans: BetPlans, odds: PlanOdds | null, mode: "prob" | "ev" | "high"): BetList[] {
+/** 重賞（G1・G2・G3。J・G は除く）か. grade は /api/races の raceConditions.grade（トップの札と同じ parseGrade）. */
+export const isGradedRace = (grade: string | null | undefined) => grade === "G1" || grade === "G2" || grade === "G3";
+
+/**
+ * 券種ごとの買い目. prob：確率の高い順に決まった点数、ev：期待値（確率×オッズ）の高い順、high：確率がしきい値以上の組だけ（HIGH_PROB）.
+ * graded（重賞）のとき high で、しきい値以上の組が1つもない券種は、確率順の一番上の1点だけを belowThreshold を付けて出す（2026-12-05、依頼者の方針）.
+ */
+export function betLists(plans: BetPlans, odds: PlanOdds | null, mode: "prob" | "ev" | "high", opts: { graded?: boolean } = {}): BetList[] {
   const all = plans.all;
   if (!all) return [];
   return MARK_BET_TYPES.map((t) => {
     if (mode === "high") {
-      const picked = all[t].filter((c) => c.prob >= HIGH_PROB[t].min);
+      let picked = all[t].filter((c) => c.prob >= HIGH_PROB[t].min);
+      const below = !picked.length && !!opts.graded && all[t].length > 0;
+      if (below) picked = all[t].slice(0, 1);
       const tickets = picked.map((c) => {
         const o = comboOdds(odds, t, c.key);
-        return { ...c, ev: o ? c.prob * o.min : undefined };
+        return { ...c, ev: o ? c.prob * o.min : undefined, ...(below ? { belowThreshold: true } : {}) };
       });
       return { type: t, tickets, hitProb: tickets.length ? (plans.pooled.includes(t) ? tickets.reduce((a, c) => a + c.prob, 0) : hitProbOf(t, plans.p, picked)) : 0 };
     }

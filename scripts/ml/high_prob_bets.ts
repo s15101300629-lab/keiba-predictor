@@ -16,13 +16,15 @@ import { betLists, HIGH_PROB, horseOddsOf, planBets, planMarks, type PlanHorse, 
 const ML = path.resolve(__dirname, "../../data/ml");
 const HOLDOUT = "2026-11-21";
 type InHorse = { n: number; finish: number; odds: number; top3: number; top2: number; win: number; x: (number | null)[] };
-type InRace = { race_id: string; date: string; shinba: boolean; payouts: Record<string, Record<string, number>>; horses: InHorse[] };
+type InRace = { race_id: string; date: string; shinba: boolean; grade?: string | null; payouts: Record<string, Record<string, number>>; horses: InHorse[] };
 type Input = { year: string; features: string[]; config: { valueModel: ValueModel; longshotModel: LongshotModel }; races: InRace[] };
-type Mode = "high" | "prob";
+type Mode = "high" | "prob" | "high_g"; // high_g：重賞で該当なしの券種は確率順の一番上の1点（2026-12-05。重賞だけ記録）
 // 1レース・1券種：買った点数と払戻の合計、当たった点数
-type Rec = { race: string; part: string; shinba: boolean; mode: Mode; type: string; points: number; hits: number; pay: number; probSum: number };
+type Rec = { race: string; part: string; shinba: boolean; mode: Mode; type: string; points: number; hits: number; pay: number; probSum: number;
+  grade?: string | null; below?: number; belowHits?: number; belowPay?: number };
 
 const recs: Rec[] = [];
+const gradedRaces: { race: string; date: string; grade: string }[] = []; // 払戻のある重賞（買い目の計算がなかったレースも入る）
 const raceCount: Record<string, { all: number; noShinba: number }> = {};
 for (const y of ["2023", "2024", "2025", "2026"]) {
   const inp = JSON.parse(gunzipSync(readFileSync(path.join(ML, "cache", "high_prob", `${y}.json.gz`))).toString("utf8")) as Input;
@@ -44,15 +46,19 @@ for (const y of ["2023", "2024", "2025", "2026"]) {
       new Map(hs.map((h) => [h.n, h.odds])))].map(([n, v]) => [n, v.ratio]));
     const marks = planMarks(plan, odds, values, longshot, horseOdds, valueModel.win ?? null);
     const plans = planBets(plan, marks, horseOdds, odds, values, valueModel.combined);
-    for (const mode of ["high", "prob"] as const) {
-      for (const l of betLists(plans, odds, mode)) {
-        let hits = 0, pay = 0, probSum = 0;
+    const grade = r.grade ?? null;
+    if (grade) gradedRaces.push({ race: r.race_id, date: r.date, grade });
+    for (const mode of ["high", "prob", "high_g"] as const) {
+      if (mode === "high_g" && !grade) continue;
+      for (const l of betLists(plans, odds, mode === "high_g" ? "high" : mode, { graded: mode === "high_g" })) {
+        let hits = 0, pay = 0, probSum = 0, below = 0, belowHits = 0, belowPay = 0;
         for (const t of l.tickets) {
           const p = r.payouts[l.type]?.[t.key] ?? 0;
           if (p > 0) hits += 1;
           pay += p; probSum += t.prob;
+          if (t.belowThreshold) { below += 1; belowPay += p; if (p > 0) belowHits += 1; }
         }
-        recs.push({ race: r.race_id, part, shinba: r.shinba, mode, type: l.type, points: l.tickets.length, hits, pay, probSum });
+        recs.push({ race: r.race_id, part, shinba: r.shinba, mode, type: l.type, points: l.tickets.length, hits, pay, probSum, grade, below, belowHits, belowPay });
       }
     }
   }
@@ -127,6 +133,7 @@ for (const [name, parts] of Object.entries(PARTS)) {
 writeFileSync(path.join(ML, "high_prob_bets.json"), JSON.stringify(out, null, 1) + "\n");
 // レース・券種ごとの記録（95% などを出し直すため）
 writeFileSync(path.join(ML, "high_prob_bets_recs.json.gz"), gzipSync(JSON.stringify(recs)));
+writeFileSync(path.join(ML, "high_prob_graded_races.json"), JSON.stringify(gradedRaces) + "\n");
 for (const [k, v] of Object.entries(res)) {
   const m = v as Record<string, Record<string, { hit_per_point?: number; roi?: number; bought_share?: number }>>;
   console.log(k, Object.entries(m).map(([mode, tt]) => mode + " " + Object.entries(tt).map(([t, s]) => `${t} ${s.bought_share ?? "-"}/${s.hit_per_point ?? "-"}/${s.roi ?? "-"}`).join("  ")).join(" || "));

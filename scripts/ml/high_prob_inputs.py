@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -34,13 +35,17 @@ from train import DATA, OUT, export_model  # noqa: E402
 YEARS = ["2023", "2024", "2025", "2026"]
 
 
-def load_dates(years) -> dict[str, str]:
-    out = {}
+def load_dates(years) -> tuple[dict[str, str], dict[str, str]]:
+    """日付と、重賞の格（G1・G2・G3。成績表のレース名の（ＧⅠ）など。Ｊ・Ｇ は除く。2026-12-05）."""
+    out, grade = {}, {}
     for y in years:
         with (DATA / "csv" / y / "races.csv").open(encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 out[r["race_id"]] = r["date"]
-    return out
+                m = re.search(r"[（(]([ＪJ]・)?[ＧG]([ⅠⅡⅢ])[）)]", r["race_name"])
+                if m and not m.group(1):
+                    grade[r["race_id"]] = "G" + {"Ⅰ": "1", "Ⅱ": "2", "Ⅲ": "3"}[m.group(2)]
+    return out, grade
 
 
 def main() -> None:
@@ -55,7 +60,7 @@ def main() -> None:
     y3 = d["is_top3"].astype(float)
     pay = load_payouts(YEARS)
     classes = load_classes(YEARS)
-    dates = load_dates(YEARS)
+    dates, grades = load_dates(YEARS)
     dst = OUT / "cache" / "high_prob"
     dst.mkdir(parents=True, exist_ok=True)
     feats = FEATURES + EXTRA
@@ -85,7 +90,7 @@ def main() -> None:
             rid = str(d["race_id"][g[0]])
             if year[g[0]] != y or not (d["umaban"][g] > 0).all():
                 continue
-            races.append({"race_id": rid, "date": dates.get(rid, ""), "shinba": classes.get(rid) == "新馬", "payouts": pay.get(rid, {}),
+            races.append({"race_id": rid, "date": dates.get(rid, ""), "shinba": classes.get(rid) == "新馬", "grade": grades.get(rid), "payouts": pay.get(rid, {}),
                           "horses": [{"n": int(d["umaban"][i]), "finish": int(d["finish"][i]), "odds": float(d["odds"][i]),
                                       "top3": float(d["ptop3_raw"][i]), "top2": float(d["ptop2_raw"][i]), "win": float(d["pwin_raw"][i]),
                                       "x": [None if np.isnan(v) else float(v) for v in d["X"][i]]} for i in g]})

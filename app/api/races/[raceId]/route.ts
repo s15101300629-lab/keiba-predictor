@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import { jraLapRuns, type JraLapRun } from "@/app/lib/jraLap";
+import { parseGrade } from "@/app/lib/grade";
 import path from "node:path";
 import { cleanText, decodeEntities, extractPedigree, extractTables } from "@/app/lib/netkeiba";
 import { fetchJraBaba, fetchJraBabaDetail } from "@/app/lib/jraBaba";
@@ -508,6 +509,7 @@ function raceClassOf(name: string, text: string): string {
 
 type RaceConditions = {
   raceClass?: string | null;
+  grade?: string | null; // G1・G2・G3（重賞のときだけ。トップの札と同じ parseGrade で、ページのタイトル・見出しから。2026-12-05）
   raceName: string | null;
   date: string | null;
   venue: string | null;
@@ -594,6 +596,7 @@ function extractRaceConditions(html: string, raceId: string): RaceConditions {
   const raceData2 = cleanText(html.match(/<div\b(?=[^>]*\bclass=["'][^"']*\bRaceData02\b)[^>]*>([\s\S]*?)<\/div>/i)?.[1] ?? "");
   return {
     raceClass: raceClassOf(headingText + " " + titleText, raceData2),
+    grade: raceClassOf(headingText + " " + titleText, raceData2) === "重賞" ? parseGrade(headingText + " " + titleText) : null,
     raceName: raceNameMatch?.[1]?.trim() ?? null,
     date,
     venue,
@@ -942,6 +945,7 @@ let mlAssets: Promise<{
   winModel: Model | null; top2Model: Model | null; valueModel: unknown; marksEvidence: unknown; betsEvidence: unknown; longshotFeatures: string[] | null;
   calibration: { top3: number; top2: number; win: number } | null;
   betsSkipClasses: string[] | null; betsExtras: unknown;
+  highProbEvidence: { year: string; types: Record<string, { hit: number; roi: number }> } | null;
 } | null> | null = null;
 function loadMlAssets() {
   mlAssets ??= (async () => {
@@ -1000,7 +1004,17 @@ function loadMlAssets() {
       (store as Store).ratingInit = ratingInit?.coef ?? null;
       (store as Store & { wbrr?: unknown }).wbrr = wbrr?.foreign ?? null;
       (store as Store).foreignTrainingRuns = jockeyCareer?.foreign_training_runs ?? undefined;
-      return { model, store, metrics, stack, heavy, winModel, top2Model, valueModel, marksEvidence, betsEvidence, betsSkipClasses, betsExtras, longshotFeatures, calibration };
+      // 買い目「確率が高い」の過去成績（2026-12-05 から）：しきい値を決めるのに使っていない 2023年の、画面と同じ計算の1点あたりの的中率・回収率
+      // （scripts/ml/high_prob_bets.ts → data/ml/high_prob_bets.json の「2023｜全部」）。なければ画面に出さない
+      const highProbEvidence = await readFile(path.join(dir, "high_prob_bets.json"), "utf8").then((text) => {
+        const json = JSON.parse(text) as { results: Record<string, Record<string, Record<string, { hit_per_point?: number; roi?: number }>>> };
+        const r = json.results["2023｜全部"]?.["確率が高い"];
+        if (!r) return null;
+        const types = Object.fromEntries(Object.entries(r).filter(([t, v]) => t !== "全券種" && v.hit_per_point != null && v.roi != null)
+          .map(([t, v]) => [t, { hit: v.hit_per_point!, roi: v.roi! }]));
+        return Object.keys(types).length ? { year: "2023", types } : null;
+      }).catch(() => null);
+      return { model, store, metrics, stack, heavy, winModel, top2Model, valueModel, marksEvidence, betsEvidence, betsSkipClasses, betsExtras, highProbEvidence, longshotFeatures, calibration };
     } catch {
       mlAssets = null; // 次のリクエストで再試行
       return null;
@@ -1542,7 +1556,7 @@ async function getRace(
       const f0 = rows[activeIdx[0]]?.features;
       mlSummary = {
         status: "available", dataUntil: ml.store.lastDate, goingAssumed, goingSource, valueModel: ml.valueModel, marksEvidence: ml.marksEvidence, betsEvidence: ml.betsEvidence,
-          betsSkipClasses: ml.betsSkipClasses, betsExtras: ml.betsExtras,
+          betsSkipClasses: ml.betsSkipClasses, betsExtras: ml.betsExtras, highProbEvidence: ml.highProbEvidence,
         longshotReady, featureCount: ml.model.features.length,
         bodyWeightAssumed: activeIdx.some((i) => rows[i].bodyWeightAssumed),
         // このレースの結果がすでに学習データに入っている（答えを見て学習した状態）

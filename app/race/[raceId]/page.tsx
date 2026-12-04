@@ -5,7 +5,7 @@ import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { OddsMove } from "@/app/lib/oddsMove";
 import type { MarkBetType } from "@/app/lib/markBets";
-import { betLists, comboOdds, HIGH_PROB, horseOddsOf, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
+import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
 import { BIG_GROUPS, featureLabel, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
@@ -16,6 +16,7 @@ type Conditions = {
   distanceMeters: number | null; direction: string | null; courseLayout: string | null;
   courseLetter: string | null; weather: string | null; weatherForecast?: boolean; conditionSource?: string; going: string | null;
   raceClass?: string | null;
+  grade?: string | null; // G1・G2・G3（トップの札と同じ parseGrade。重賞でなければ null）
 };
 type Entry = {
   frameNumber: number | null; horseNumber: number | null; sexAge: string | null;
@@ -105,6 +106,7 @@ type MlSummary = {
   betsEvidence?: BetsEvidence | null;
   betsSkipClasses?: string[] | null;
   betsExtras?: Record<string, Record<string, { points: number; hit_rate: number; roi: number }>> | null;
+  highProbEvidence?: { year: string; types: Record<string, { hit: number; roi: number }> } | null; // 「確率が高い」の過去成績（data/ml/high_prob_bets.json、2023年）
 };
 type BetsEvidence = Record<string, Record<string, { points_per_race: number; hit_rate: number; roi: number } | null>>;
 type MarkStats = { n: number; win_rate?: number; top3_rate?: number; win_roi?: number; place_roi?: number; place_roi_market_matched?: number };
@@ -780,7 +782,7 @@ const MARK_MEANING: Record<AiMark, string> = {
   "◎": "本命", "○": "対抗", "▲": "単穴", "☆": "穴", "△": "連下", "消": "消し",
 };
 
-function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, winCoef, evidence, betsEvidence, valueCoef, raceClass, skipClasses, extras }: {
+function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, winCoef, evidence, betsEvidence, valueCoef, raceClass, skipClasses, extras, graded, highProbEvidence }: {
   horses: Horse[]; inTraining: boolean; odds: OddsData | null; values: Map<number, ValueResult> | null;
   longshot: Map<number, number> | null;
   horseOdds: Map<string, HorseOdds>; winCoef: { ai: number; market: number } | null;
@@ -789,6 +791,8 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
   valueCoef: { ai: number; market: number } | null; // 3着以内の合わせ方（value_combine の combined）。案2で組み合わせの確率を合わせる重み
   raceClass: string | null; skipClasses: string[]; // 案3：買い目の見送りを勧めるクラス（backtest_bets2.py）
   extras: Record<string, Record<string, { points: number; hit_rate: number; roi: number }>> | null; // 案5の過去の成績
+  graded: boolean; // 重賞（G1・G2・G3）。「確率が高い」で該当なしの券種も、確率順の一番上の1点を出す（2026-12-05）
+  highProbEvidence: { year: string; types: Record<string, { hit: number; roi: number }> } | null; // 「確率が高い」の過去成績（high_prob_bets.json の 2023年）
 }) {
   // 印と買い目は app/lib/raceBets.ts（毎日の買い方の成績 scripts/ml/day_bets.ts と同じ計算）
   const planHorses = useMemo(() => horses.filter((h) => h.prediction?.probability != null && h.raceEntry?.horseNumber != null)
@@ -808,7 +812,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
     return o ? o.min.toFixed(1) + (o.max ? "〜" + o.max.toFixed(1) : "") + "倍" : null;
   };
   // 券種ごとの買い目。確率順＝当たる確率の高い順、期待値順＝確率×オッズ（ワイドは下限）の高い順
-  const betListsNow = useMemo(() => betLists(betPlans, odds, betMode), [betPlans, betMode, odds]);
+  const betListsNow = useMemo(() => betLists(betPlans, odds, betMode, { graded }), [betPlans, betMode, odds, graded]);
   const betYears = betsEvidence ? Object.keys(betsEvidence).sort() : [];
   const betAvg = (t: MarkBetType, k: "hit_rate" | "roi" | "points_per_race") => {
     const xs = betYears.map((y) => betsEvidence![y][t]?.[k]).filter((x): x is number => typeof x === "number");
@@ -850,7 +854,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
           <button type="button" className={betMode === "prob" ? "active" : ""} onClick={() => setBetMode("prob")}>確率順</button>
           <button type="button" className={betMode === "ev" ? "active" : ""} onClick={() => setBetMode("ev")} disabled={!odds}>期待値順</button>
         </div>
-        <p className="bet-note">印の付いた馬（消を除く）の組み合わせから、{betMode === "high" ? "券種ごとに、当たる確率が次の値以上の組だけ（ワイド40%・馬連15%・馬単8.5%・3連複10%・3連単5%。点数はレース次第で、ない券種は該当なし）" : betMode === "prob" ? "当たる確率の高い順" : "期待値（当たる確率×オッズ。ワイドは下限のオッズ）の高い順。確率がとても低い組は除く（確率順の最後の買い目の 1/3 未満）"}。1点100円。
+        <p className="bet-note">印の付いた馬（消を除く）の組み合わせから、{betMode === "high" ? `券種ごとに、当たる確率が次の値以上の組だけ（ワイド40%・馬連15%・馬単8.5%・3連複10%・3連単5%。点数はレース次第で、ない券種は該当なし${graded ? "。重賞なので、該当なしの券種は確率順の一番上の1点を「基準未満」として出す" : ""}）` : betMode === "prob" ? "当たる確率の高い順" : "期待値（当たる確率×オッズ。ワイドは下限のオッズ）の高い順。確率がとても低い組は除く（確率順の最後の買い目の 1/3 未満）"}。1点100円。
           {betPlans.usedCombined ? "確率は AI と市場を合わせた3着以内確率から計算。" : <b className="bet-warn">オッズがないので、AI の3着以内確率だけで計算。</b>}
           {betPlans.pooled.length > 0 && <b className="bet-warn">{betPlans.pooled.join("・")}は、その券種のオッズとも合わせた確率（未検証）。</b>}</p>
         {betListsNow.map((plan) => <details key={plan.type} className="mark-bet-card">
@@ -862,9 +866,11 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
             <span className="mark-bet-prob">{(tk.prob * 100).toFixed(1)}%</span>
             <span className="mark-bet-odds">{betOdds(plan.type, tk.key) ?? (plan.type === "馬単" ? "オッズなし" : "-")}
               {tk.ev != null && <small className={tk.ev >= 1 ? "ev-hi" : ""}>期待値 {tk.ev.toFixed(2)}</small>}</span>
+            {tk.belowThreshold && <small className="bet-below">基準未満（重賞のため表示）</small>}
           </li>)}</ul>}
-          {betMode === "high" && <p className="bet-note">過去（2024〜2026年）に確率が{Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上だった買い目：1点あたり
-            的中率 {Math.round(HIGH_PROB[plan.type].hit * 1000) / 10}%・回収率 {pct(HIGH_PROB[plan.type].roi)}</p>}
+          {betMode === "high" && highProbEvidence?.types[plan.type] && <p className="bet-note">過去に確率が{Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上だった買い目：1点あたり
+            的中率 {Math.round(highProbEvidence.types[plan.type].hit * 1000) / 10}%・回収率 {Math.round(highProbEvidence.types[plan.type].roi * 1000) / 10}%
+            <br />しきい値を決めるのに使っていない年（{highProbEvidence.year}年）の成績。確定オッズでの計算</p>}
           {betMode === "prob" && betAvg(plan.type, "hit_rate") != null && <p className="bet-note">過去（{betYears.join("・")}年の平均、1レース平均 {betAvg(plan.type, "points_per_race")?.toFixed(1)}点）：
             的中したレース {pct(betAvg(plan.type, "hit_rate"))}・回収率 {pct(betAvg(plan.type, "roi"))}</p>}
         </details>)}
@@ -1179,7 +1185,8 @@ export default function RaceDetailPage() {
       </div>}
       {activeTab === "marks" && <div role="tabpanel"><MarksPanel horses={horses} inTraining={!!data.ml?.raceInTraining} odds={odds}
         values={values} longshot={longshot} horseOdds={horseOdds} winCoef={data.ml?.valueModel?.win ?? null} evidence={data.ml?.marksEvidence ?? null} betsEvidence={data.ml?.betsEvidence ?? null}
-        valueCoef={data.ml?.valueModel?.combined ?? null} raceClass={data.raceConditions?.raceClass ?? null} skipClasses={data.ml?.betsSkipClasses ?? ["新馬"]} extras={data.ml?.betsExtras ?? null} /></div>}
+        valueCoef={data.ml?.valueModel?.combined ?? null} raceClass={data.raceConditions?.raceClass ?? null} skipClasses={data.ml?.betsSkipClasses ?? ["新馬"]} extras={data.ml?.betsExtras ?? null}
+        graded={isGradedRace(data.raceConditions?.grade)} highProbEvidence={data.ml?.highProbEvidence ?? null} /></div>}
       {activeTab === "prediction" && <section className="prediction-panel" role="tabpanel">
         {data.ml?.status === "available" ? <>
           <div className="ai-conditions">

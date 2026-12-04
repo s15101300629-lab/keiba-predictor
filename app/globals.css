@@ -454,6 +454,8 @@ footer span { letter-spacing:0; }
 .bet-group.off { opacity: .45; }
 .bet-names small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; white-space: normal; }
 .bet-warn { color: #f0b860; font-weight: 700; }
+.mark-bet-card li:has(.bet-below) { flex-wrap: wrap; }
+.bet-below { flex-basis: 100%; width: fit-content; max-width: fit-content; padding: 1px 6px; border: 1px solid #f0b860; border-radius: 6px; color: #f0b860; font-size: 11px; font-weight: 700; white-space: nowrap; } /* 重賞で基準未満の1点（2026-12-05） */
 .bet-summary:not(.check-summary) { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; margin: 4px 0 8px; }
 .bet-summary:not(.check-summary) div { padding: 6px 8px; border-radius: 9px; background: var(--panel-2); }
 .bet-summary:not(.check-summary) small { display: block; color: var(--muted); font-size: 10px; }

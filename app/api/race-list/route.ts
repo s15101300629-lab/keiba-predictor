@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseGrade } from "@/app/lib/grade";
 
 export const runtime = "nodejs";
 
@@ -51,17 +52,6 @@ function extractInner(html: string, className: string) {
     new RegExp(`<([a-z0-9]+)\\b[^>]*class=["'][^"']*\\b${escaped}\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/\\1>`, "i")
   );
   return match?.[2] ?? "";
-}
-
-function parseGrade(title: string): string | null {
-  const normalized = title
-    .replace(/Ｇ/g, "G")
-    .replace(/[Ⅰ１]/g, "1")
-    .replace(/[Ⅱ２]/g, "2")
-    .replace(/[Ⅲ３]/g, "3")
-    .replace(/\s+/g, "");
-  const match = normalized.match(/G([123])/i);
-  return match ? `G${match[1]}` : null;
 }
 
 function parseRaces(html: string, raceDate: string): RaceItem[] {
