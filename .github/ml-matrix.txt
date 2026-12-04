@@ -1,5 +1,5 @@
 # 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
 # このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-python holdout_check.py report
-python holdout_check.py nar
-python train_longshot.py && npx tsx parity_longshot.ts && python backtest_value.py && python backtest_marks.py
+# 2026-12-04：買い目「確率が高い」の過去成績（画面と同じ計算）と、画面の確認用に API の結果を保存
+python high_prob_inputs.py && npx tsx high_prob_bets.ts
+bash screen_fetch.sh 202608050411

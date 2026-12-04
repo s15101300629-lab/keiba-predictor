@@ -122,26 +122,46 @@ def tune(n_trials: int) -> None:
     print("best", study.best_value, study.best_params, file=sys.stderr)
 
 
-def evaluate(X, y, year, race_id, finish, params: dict) -> dict:
+def evaluate(X, y, year, race_id, finish, params: dict, seeds=None) -> dict:
+    """前年までで学習して 2024〜2026年を予測（木の本数はその前年で決める）.
+
+    seeds を渡すと（例 [1, 2, 3]）、seed ごとに学習して確率を平均した値で数字を出し、1本ずつの値も "single" に並べる
+    （2026-12-04 から、比較は seed 3本以上の平均どうしで行う。CLAUDE.md「決まりごと」）。seeds なしは今までどおり params の seed の1本.
+    ml-matrix で seed ごとに別のジョブに分けるときは seed_compare.py を使う.
+    """
     res = {}
+    seed_list = list(seeds) if seeds else [None]
     for ty in ["2024", "2025", "2026"]:
         vy = str(int(ty) - 1)
         fit, val, tr, te = year < vy, year == vy, year < ty, year == ty
-        dfit = lgb.Dataset(X[fit], y[fit])
-        b = lgb.train(params, dfit, 6000, valid_sets=[lgb.Dataset(X[val], y[val], reference=dfit)],
-                      callbacks=[lgb.early_stopping(100, verbose=False)])
-        rounds = max(b.best_iteration, 50)
-        m = lgb.train(params, lgb.Dataset(X[tr], y[tr]), rounds)
-        p = m.predict(X[te])
-        pn = normalize_sum(race_id[te], p)
-        res[ty] = {"rounds": rounds, "auc": roc_auc_score(y[te], p), "logloss": log_loss(y[te], p),
-                   "top3_hit": race_top3_hit(race_id[te], y[te], p),
-                   "logloss_sum3": log_loss(y[te], pn), "auc_sum3": roc_auc_score(y[te], pn),
-                   "top1_win": float(np.mean([finish[te][race_id[te] == r][np.argmax(p[race_id[te] == r])] == 1
-                                              for r in np.unique(race_id[te])]))}
+        preds, rounds_list = [], []
+        for s in seed_list:
+            ps = params if s is None else dict(params, seed=s)
+            dfit = lgb.Dataset(X[fit], y[fit])
+            b = lgb.train(ps, dfit, 6000, valid_sets=[lgb.Dataset(X[val], y[val], reference=dfit)],
+                          callbacks=[lgb.early_stopping(100, verbose=False)])
+            rounds = max(b.best_iteration, 50)
+            m = lgb.train(ps, lgb.Dataset(X[tr], y[tr]), rounds)
+            preds.append(m.predict(X[te]))
+            rounds_list.append(rounds)
+        res[ty] = metrics(y[te], race_id[te], finish[te], np.mean(preds, axis=0))
+        res[ty]["rounds"] = rounds_list[0] if seeds is None else rounds_list
+        if seeds:
+            res[ty]["seeds"] = seed_list
+            res[ty]["single"] = {k: [metrics(y[te], race_id[te], finish[te], p)[k] for p in preds]
+                                 for k in ("logloss_sum3", "auc", "top3_hit", "top1_win")}
         print(ty, res[ty], file=sys.stderr, flush=True)
-    res["mean"] = {k: float(np.mean([res[t][k] for t in ["2024", "2025", "2026"]])) for k in res["2024"]}
+    keys = [k for k in res["2024"] if k not in ("rounds", "seeds", "single")]
+    res["mean"] = {k: float(np.mean([res[t][k] for t in ["2024", "2025", "2026"]])) for k in keys}
     return res
+
+
+def metrics(y, race_id, finish, p) -> dict:
+    """1年分の数字（logloss_sum3 は合計3にそろえた後）."""
+    pn = normalize_sum(race_id, p)
+    return {"auc": roc_auc_score(y, p), "logloss": log_loss(y, p), "top3_hit": race_top3_hit(race_id, y, p),
+            "logloss_sum3": log_loss(y, pn), "auc_sum3": roc_auc_score(y, pn),
+            "top1_win": float(np.mean([finish[race_id == r][np.argmax(p[race_id == r])] == 1 for r in np.unique(race_id)]))}
 
 
 def main() -> None:
