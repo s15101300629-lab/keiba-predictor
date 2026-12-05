@@ -715,7 +715,15 @@ def main() -> None:
         if not days:
             print(f"{date}: 結果ページなし", file=sys.stderr)
             return
-        save_raw(date, days)
+        # 過去の日を取り直すと JRA の結果ページに馬の ID のリンクがない（2026-12-05 に 11-29 で確認）。
+        # 保存済みの結果のほうが馬の ID が多ければ、そちらを使い、上書きしない
+        n_ids = lambda ds: sum(1 for d in ds for r in d["races"] for h in r["results"] if h.get("horse_id"))  # noqa: E731
+        old = json.loads((RAW / f"{date}.json").read_text(encoding="utf-8"))["days"] if (RAW / f"{date}.json").exists() else None
+        if old and n_ids(old) > n_ids(days):
+            print(f"::warning::{date}: 取り直した結果は馬の ID が {n_ids(days)} 頭分（保存済みは {n_ids(old)}）。保存済みの結果を使う", flush=True)
+            days = old
+        else:
+            save_raw(date, days)
     days = copy.deepcopy(days)
     repair_results(days)
     if not os.environ.get("NO_OWNER_FILL"):  # NO_OWNER_FILL=1：直す前（2026-11-22 より前）の動きを再現する（入力の見張りの確かめ用）
