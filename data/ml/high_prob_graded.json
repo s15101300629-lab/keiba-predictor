@@ -1,0 +1,3671 @@
+{
+ "note": "買い目「確率が高い」の重賞の形（2026-12-05、依頼者の方針）の過去成績。検証のためで、採否の基準ではない.\n\n    cd scripts/ml && python high_prob_graded.py   # high_prob_bets.ts の記録を読む → data/ml/high_prob_graded.json\n\n重賞（G1・G2・G3。J・G は除く。成績表のレース名の（ＧⅠ）など）で、「確率が高い」のしきい値以上の組が1つもない券種は、\n確率順の一番上の1点を「基準未満」として出す（app/lib/raceBets.ts の betLists の graded）。画面と同じ計算（high_prob_bets.ts）。\n- 年（2023〜2026。2026 は 11-21 以降も含む）・重賞全体と G1 だけ\n- 「確率が高い」で買い目が1点も出なかったレースの数と割合（券種ごと・全券種）\n- 「基準未満」の1点だけの的中率・回収率、重賞の形の全体、確率順（同じレース）との比較\n- 1点100円・確定オッズ・確定の払戻。95% はレースを選び直すブートストラップ（2,000回）",
+ "groups": {
+  "2023｜重賞": {
+   "races": 112,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 98,
+     "share": 0.875
+    },
+    "馬連": {
+     "races": 90,
+     "share": 0.8036
+    },
+    "馬単": {
+     "races": 91,
+     "share": 0.8125
+    },
+    "3連複": {
+     "races": 93,
+     "share": 0.8304
+    },
+    "3連単": {
+     "races": 108,
+     "share": 0.9643
+    },
+    "全券種": {
+     "races": 85,
+     "share": 0.7589
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 98,
+     "hits": 29,
+     "hit_races": 29,
+     "bought_races": 98,
+     "hit_per_point": 0.2959,
+     "roi": 1.0214,
+     "roi_95": [
+      0.7,
+      1.3739
+     ]
+    },
+    "馬連": {
+     "points": 90,
+     "hits": 9,
+     "hit_races": 9,
+     "bought_races": 90,
+     "hit_per_point": 0.1,
+     "roi": 0.7389,
+     "roi_95": [
+      0.3034,
+      1.258
+     ]
+    },
+    "馬単": {
+     "points": 91,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 91,
+     "hit_per_point": 0.0549,
+     "roi": 0.6011,
+     "roi_95": [
+      0.125,
+      1.1762
+     ]
+    },
+    "3連複": {
+     "points": 93,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 93,
+     "hit_per_point": 0.0538,
+     "roi": 0.9054,
+     "roi_95": [
+      0.2105,
+      1.837
+     ]
+    },
+    "3連単": {
+     "points": 108,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 108,
+     "hit_per_point": 0.0093,
+     "roi": 0.6537,
+     "roi_95": [
+      0.0,
+      2.0171
+     ]
+    },
+    "全券種": {
+     "points": 480,
+     "hits": 49,
+     "hit_races": 29,
+     "bought_races": 108,
+     "hit_per_point": 0.1021,
+     "roi": 0.7835,
+     "roi_95": [
+      0.3418,
+      1.4243
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 115,
+     "hits": 39,
+     "hit_races": 37,
+     "bought_races": 112,
+     "hit_per_point": 0.3391,
+     "roi": 1.0165,
+     "roi_95": [
+      0.7321,
+      1.3207
+     ]
+    },
+    "馬連": {
+     "points": 114,
+     "hits": 15,
+     "hit_races": 15,
+     "bought_races": 112,
+     "hit_per_point": 0.1316,
+     "roi": 0.743,
+     "roi_95": [
+      0.3831,
+      1.157
+     ]
+    },
+    "馬単": {
+     "points": 128,
+     "hits": 11,
+     "hit_races": 11,
+     "bought_races": 112,
+     "hit_per_point": 0.0859,
+     "roi": 0.668,
+     "roi_95": [
+      0.2736,
+      1.1197
+     ]
+    },
+    "3連複": {
+     "points": 121,
+     "hits": 9,
+     "hit_races": 9,
+     "bought_races": 112,
+     "hit_per_point": 0.0744,
+     "roi": 0.9331,
+     "roi_95": [
+      0.331,
+      1.6668
+     ]
+    },
+    "3連単": {
+     "points": 116,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 112,
+     "hit_per_point": 0.0086,
+     "roi": 0.6086,
+     "roi_95": [
+      0.0,
+      1.8911
+     ]
+    },
+    "全券種": {
+     "points": 594,
+     "hits": 75,
+     "hit_races": 37,
+     "bought_races": 112,
+     "hit_per_point": 0.1263,
+     "roi": 0.7923,
+     "roi_95": [
+      0.4096,
+      1.3336
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 336,
+     "hits": 78,
+     "hit_races": 62,
+     "bought_races": 112,
+     "hit_per_point": 0.2321,
+     "roi": 0.8985,
+     "roi_95": [
+      0.7077,
+      1.1078
+     ]
+    },
+    "馬連": {
+     "points": 336,
+     "hits": 28,
+     "hit_races": 28,
+     "bought_races": 112,
+     "hit_per_point": 0.0833,
+     "roi": 0.7363,
+     "roi_95": [
+      0.4673,
+      1.0554
+     ]
+    },
+    "馬単": {
+     "points": 336,
+     "hits": 19,
+     "hit_races": 19,
+     "bought_races": 112,
+     "hit_per_point": 0.0565,
+     "roi": 0.6122,
+     "roi_95": [
+      0.3396,
+      0.9137
+     ]
+    },
+    "3連複": {
+     "points": 560,
+     "hits": 27,
+     "hit_races": 27,
+     "bought_races": 112,
+     "hit_per_point": 0.0482,
+     "roi": 0.9957,
+     "roi_95": [
+      0.6144,
+      1.4161
+     ]
+    },
+    "3連単": {
+     "points": 672,
+     "hits": 10,
+     "hit_races": 10,
+     "bought_races": 112,
+     "hit_per_point": 0.0149,
+     "roi": 0.7132,
+     "roi_95": [
+      0.271,
+      1.2505
+     ]
+    },
+    "全券種": {
+     "points": 2240,
+     "hits": 162,
+     "hit_races": 62,
+     "bought_races": 112,
+     "hit_per_point": 0.0723,
+     "roi": 0.8,
+     "roi_95": [
+      0.5492,
+      1.0997
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 17,
+     "hits": 10,
+     "hit_races": 8,
+     "bought_races": 14,
+     "hit_per_point": 0.5882,
+     "roi": 0.9882,
+     "roi_95": [
+      0.5198,
+      1.4002
+     ]
+    },
+    "馬連": {
+     "points": 24,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 22,
+     "hit_per_point": 0.25,
+     "roi": 0.7583,
+     "roi_95": [
+      0.2651,
+      1.37
+     ]
+    },
+    "馬単": {
+     "points": 37,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 21,
+     "hit_per_point": 0.1622,
+     "roi": 0.8324,
+     "roi_95": [
+      0.2742,
+      1.4863
+     ]
+    },
+    "3連複": {
+     "points": 28,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 19,
+     "hit_per_point": 0.1429,
+     "roi": 1.025,
+     "roi_95": [
+      0.0846,
+      2.3121
+     ]
+    },
+    "3連単": {
+     "points": 8,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 4,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 114,
+     "hits": 26,
+     "hit_races": 11,
+     "bought_races": 27,
+     "hit_per_point": 0.2281,
+     "roi": 0.8289,
+     "roi_95": [
+      0.4271,
+      1.3659
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": 0.118,
+     "roi_diff_95": [
+      -0.14,
+      0.3811
+     ]
+    },
+    "馬連": {
+     "roi_diff": 0.0067,
+     "roi_diff_95": [
+      -0.4048,
+      0.413
+     ]
+    },
+    "馬単": {
+     "roi_diff": 0.0558,
+     "roi_diff_95": [
+      -0.315,
+      0.4178
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.0626,
+     "roi_diff_95": [
+      -0.7154,
+      0.6552
+     ]
+    },
+    "3連単": {
+     "roi_diff": -0.1046,
+     "roi_diff_95": [
+      -1.0032,
+      1.1475
+     ]
+    },
+    "全券種": {
+     "roi_diff": -0.0077,
+     "roi_diff_95": [
+      -0.2982,
+      0.3885
+     ]
+    }
+   }
+  },
+  "2023｜G1": {
+   "races": 23,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 20,
+     "share": 0.8696
+    },
+    "馬連": {
+     "races": 15,
+     "share": 0.6522
+    },
+    "馬単": {
+     "races": 16,
+     "share": 0.6957
+    },
+    "3連複": {
+     "races": 18,
+     "share": 0.7826
+    },
+    "3連単": {
+     "races": 22,
+     "share": 0.9565
+    },
+    "全券種": {
+     "races": 15,
+     "share": 0.6522
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 20,
+     "hits": 10,
+     "hit_races": 10,
+     "bought_races": 20,
+     "hit_per_point": 0.5,
+     "roi": 1.775,
+     "roi_95": [
+      0.9053,
+      2.6824
+     ]
+    },
+    "馬連": {
+     "points": 15,
+     "hits": 3,
+     "hit_races": 3,
+     "bought_races": 15,
+     "hit_per_point": 0.2,
+     "roi": 1.3,
+     "roi_95": [
+      0.0,
+      2.8501
+     ]
+    },
+    "馬単": {
+     "points": 16,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 16,
+     "hit_per_point": 0.125,
+     "roi": 1.1438,
+     "roi_95": [
+      0.0,
+      2.95
+     ]
+    },
+    "3連複": {
+     "points": 18,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 18,
+     "hit_per_point": 0.0556,
+     "roi": 0.6722,
+     "roi_95": [
+      0.0,
+      2.2687
+     ]
+    },
+    "3連単": {
+     "points": 22,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 22,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 91,
+     "hits": 16,
+     "hit_races": 10,
+     "bought_races": 22,
+     "hit_per_point": 0.1758,
+     "roi": 0.9385,
+     "roi_95": [
+      0.3986,
+      1.5535
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 23,
+     "hits": 11,
+     "hit_races": 11,
+     "bought_races": 23,
+     "hit_per_point": 0.4783,
+     "roi": 1.6,
+     "roi_95": [
+      0.8348,
+      2.4
+     ]
+    },
+    "馬連": {
+     "points": 23,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 23,
+     "hit_per_point": 0.1739,
+     "roi": 0.9261,
+     "roi_95": [
+      0.0783,
+      1.9522
+     ]
+    },
+    "馬単": {
+     "points": 28,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 23,
+     "hit_per_point": 0.1429,
+     "roi": 0.9964,
+     "roi_95": [
+      0.1,
+      2.1135
+     ]
+    },
+    "3連複": {
+     "points": 26,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 23,
+     "hit_per_point": 0.0769,
+     "roi": 0.6962,
+     "roi_95": [
+      0.0,
+      1.7889
+     ]
+    },
+    "3連単": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 123,
+     "hits": 21,
+     "hit_races": 11,
+     "bought_races": 23,
+     "hit_per_point": 0.1707,
+     "roi": 0.8463,
+     "roi_95": [
+      0.388,
+      1.3808
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 69,
+     "hits": 19,
+     "hit_races": 16,
+     "bought_races": 23,
+     "hit_per_point": 0.2754,
+     "roi": 0.9841,
+     "roi_95": [
+      0.6362,
+      1.3333
+     ]
+    },
+    "馬連": {
+     "points": 69,
+     "hits": 7,
+     "hit_races": 7,
+     "bought_races": 23,
+     "hit_per_point": 0.1014,
+     "roi": 0.6304,
+     "roi_95": [
+      0.226,
+      1.0971
+     ]
+    },
+    "馬単": {
+     "points": 69,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 23,
+     "hit_per_point": 0.087,
+     "roi": 0.8391,
+     "roi_95": [
+      0.229,
+      1.5363
+     ]
+    },
+    "3連複": {
+     "points": 115,
+     "hits": 8,
+     "hit_races": 8,
+     "bought_races": 23,
+     "hit_per_point": 0.0696,
+     "roi": 1.5704,
+     "roi_95": [
+      0.6339,
+      2.5558
+     ]
+    },
+    "3連単": {
+     "points": 138,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 23,
+     "hit_per_point": 0.0145,
+     "roi": 0.3167,
+     "roi_95": [
+      0.0,
+      0.8681
+     ]
+    },
+    "全券種": {
+     "points": 460,
+     "hits": 42,
+     "hit_races": 16,
+     "bought_races": 23,
+     "hit_per_point": 0.0913,
+     "roi": 0.8557,
+     "roi_95": [
+      0.4664,
+      1.2709
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 3,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 3,
+     "hit_per_point": 0.3333,
+     "roi": 0.4333,
+     "roi_95": [
+      0.0,
+      1.3
+     ]
+    },
+    "馬連": {
+     "points": 8,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 8,
+     "hit_per_point": 0.125,
+     "roi": 0.225,
+     "roi_95": [
+      0.0,
+      0.72
+     ]
+    },
+    "馬単": {
+     "points": 12,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 7,
+     "hit_per_point": 0.1667,
+     "roi": 0.8,
+     "roi_95": [
+      0.0,
+      2.1
+     ]
+    },
+    "3連複": {
+     "points": 8,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 5,
+     "hit_per_point": 0.125,
+     "roi": 0.75,
+     "roi_95": [
+      0.0,
+      1.6364
+     ]
+    },
+    "3連単": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 32,
+     "hits": 5,
+     "hit_races": 2,
+     "bought_races": 8,
+     "hit_per_point": 0.1562,
+     "roi": 0.5844,
+     "roi_95": [
+      0.0,
+      1.2668
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": 0.6159,
+     "roi_diff_95": [
+      -0.0784,
+      1.3145
+     ]
+    },
+    "馬連": {
+     "roi_diff": 0.2957,
+     "roi_diff_95": [
+      -0.4203,
+      1.0436
+     ]
+    },
+    "馬単": {
+     "roi_diff": 0.1573,
+     "roi_diff_95": [
+      -0.734,
+      1.0416
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.8742,
+     "roi_diff_95": [
+      -2.215,
+      0.4694
+     ]
+    },
+    "3連単": {
+     "roi_diff": -0.3167,
+     "roi_diff_95": [
+      -0.8681,
+      0.0
+     ]
+    },
+    "全券種": {
+     "roi_diff": -0.0094,
+     "roi_diff_95": [
+      -0.455,
+      0.4449
+     ]
+    }
+   }
+  },
+  "2024｜重賞": {
+   "races": 112,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 103,
+     "share": 0.9196
+    },
+    "馬連": {
+     "races": 99,
+     "share": 0.8839
+    },
+    "馬単": {
+     "races": 101,
+     "share": 0.9018
+    },
+    "3連複": {
+     "races": 101,
+     "share": 0.9018
+    },
+    "3連単": {
+     "races": 111,
+     "share": 0.9911
+    },
+    "全券種": {
+     "races": 97,
+     "share": 0.8661
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 103,
+     "hits": 21,
+     "hit_races": 21,
+     "bought_races": 103,
+     "hit_per_point": 0.2039,
+     "roi": 0.6777,
+     "roi_95": [
+      0.3971,
+      0.9595
+     ]
+    },
+    "馬連": {
+     "points": 99,
+     "hits": 11,
+     "hit_races": 11,
+     "bought_races": 99,
+     "hit_per_point": 0.1111,
+     "roi": 0.8374,
+     "roi_95": [
+      0.3654,
+      1.3648
+     ]
+    },
+    "馬単": {
+     "points": 101,
+     "hits": 3,
+     "hit_races": 3,
+     "bought_races": 101,
+     "hit_per_point": 0.0297,
+     "roi": 0.496,
+     "roi_95": [
+      0.0,
+      1.2528
+     ]
+    },
+    "3連複": {
+     "points": 101,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 101,
+     "hit_per_point": 0.0198,
+     "roi": 0.2228,
+     "roi_95": [
+      0.0,
+      0.5677
+     ]
+    },
+    "3連単": {
+     "points": 111,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 111,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 515,
+     "hits": 37,
+     "hit_races": 21,
+     "bought_races": 111,
+     "hit_per_point": 0.0718,
+     "roi": 0.4375,
+     "roi_95": [
+      0.208,
+      0.7154
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 113,
+     "hits": 25,
+     "hit_races": 25,
+     "bought_races": 112,
+     "hit_per_point": 0.2212,
+     "roi": 0.6788,
+     "roi_95": [
+      0.4345,
+      0.9455
+     ]
+    },
+    "馬連": {
+     "points": 114,
+     "hits": 16,
+     "hit_races": 16,
+     "bought_races": 112,
+     "hit_per_point": 0.1404,
+     "roi": 0.9053,
+     "roi_95": [
+      0.4608,
+      1.3696
+     ]
+    },
+    "馬単": {
+     "points": 119,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 112,
+     "hit_per_point": 0.042,
+     "roi": 0.5387,
+     "roi_95": [
+      0.0617,
+      1.1948
+     ]
+    },
+    "3連複": {
+     "points": 119,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 112,
+     "hit_per_point": 0.042,
+     "roi": 0.3353,
+     "roi_95": [
+      0.0719,
+      0.6664
+     ]
+    },
+    "3連単": {
+     "points": 112,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 112,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 577,
+     "hits": 51,
+     "hit_races": 26,
+     "bought_races": 112,
+     "hit_per_point": 0.0884,
+     "roi": 0.492,
+     "roi_95": [
+      0.2728,
+      0.7525
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 336,
+     "hits": 60,
+     "hit_races": 48,
+     "bought_races": 112,
+     "hit_per_point": 0.1786,
+     "roi": 0.6723,
+     "roi_95": [
+      0.5027,
+      0.8396
+     ]
+    },
+    "馬連": {
+     "points": 336,
+     "hits": 28,
+     "hit_races": 28,
+     "bought_races": 112,
+     "hit_per_point": 0.0833,
+     "roi": 0.7068,
+     "roi_95": [
+      0.4455,
+      0.9837
+     ]
+    },
+    "馬単": {
+     "points": 336,
+     "hits": 20,
+     "hit_races": 20,
+     "bought_races": 112,
+     "hit_per_point": 0.0595,
+     "roi": 0.756,
+     "roi_95": [
+      0.4392,
+      1.1055
+     ]
+    },
+    "3連複": {
+     "points": 560,
+     "hits": 17,
+     "hit_races": 17,
+     "bought_races": 112,
+     "hit_per_point": 0.0304,
+     "roi": 0.6221,
+     "roi_95": [
+      0.3146,
+      0.9811
+     ]
+    },
+    "3連単": {
+     "points": 672,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 112,
+     "hit_per_point": 0.0089,
+     "roi": 0.3183,
+     "roi_95": [
+      0.0881,
+      0.618
+     ]
+    },
+    "全券種": {
+     "points": 2240,
+     "hits": 131,
+     "hit_races": 48,
+     "bought_races": 112,
+     "hit_per_point": 0.0585,
+     "roi": 0.5713,
+     "roi_95": [
+      0.3948,
+      0.7602
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 10,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 9,
+     "hit_per_point": 0.4,
+     "roi": 0.69,
+     "roi_95": [
+      0.17,
+      1.3501
+     ]
+    },
+    "馬連": {
+     "points": 15,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 13,
+     "hit_per_point": 0.3333,
+     "roi": 1.3533,
+     "roi_95": [
+      0.4,
+      2.39
+     ]
+    },
+    "馬単": {
+     "points": 18,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 11,
+     "hit_per_point": 0.1111,
+     "roi": 0.7778,
+     "roi_95": [
+      0.0,
+      1.8265
+     ]
+    },
+    "3連複": {
+     "points": 18,
+     "hits": 3,
+     "hit_races": 3,
+     "bought_races": 11,
+     "hit_per_point": 0.1667,
+     "roi": 0.9667,
+     "roi_95": [
+      0.0,
+      2.3111
+     ]
+    },
+    "3連単": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 62,
+     "hits": 14,
+     "hit_races": 7,
+     "bought_races": 15,
+     "hit_per_point": 0.2258,
+     "roi": 0.9452,
+     "roi_95": [
+      0.3444,
+      1.7095
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": 0.0065,
+     "roi_diff_95": [
+      -0.227,
+      0.2317
+     ]
+    },
+    "馬連": {
+     "roi_diff": 0.1985,
+     "roi_diff_95": [
+      -0.2099,
+      0.6079
+     ]
+    },
+    "馬単": {
+     "roi_diff": -0.2173,
+     "roi_diff_95": [
+      -0.6695,
+      0.2704
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.2868,
+     "roi_diff_95": [
+      -0.7185,
+      0.1406
+     ]
+    },
+    "3連単": {
+     "roi_diff": -0.3183,
+     "roi_diff_95": [
+      -0.618,
+      -0.0881
+     ]
+    },
+    "全券種": {
+     "roi_diff": -0.0793,
+     "roi_diff_95": [
+      -0.2409,
+      0.1206
+     ]
+    }
+   }
+  },
+  "2024｜G1": {
+   "races": 23,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 22,
+     "share": 0.9565
+    },
+    "馬連": {
+     "races": 22,
+     "share": 0.9565
+    },
+    "馬単": {
+     "races": 22,
+     "share": 0.9565
+    },
+    "3連複": {
+     "races": 23,
+     "share": 1.0
+    },
+    "3連単": {
+     "races": 23,
+     "share": 1.0
+    },
+    "全券種": {
+     "races": 22,
+     "share": 0.9565
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 22,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 22,
+     "hit_per_point": 0.2273,
+     "roi": 0.6182,
+     "roi_95": [
+      0.1773,
+      1.1525
+     ]
+    },
+    "馬連": {
+     "points": 22,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 22,
+     "hit_per_point": 0.1818,
+     "roi": 1.0955,
+     "roi_95": [
+      0.2548,
+      2.1719
+     ]
+    },
+    "馬単": {
+     "points": 22,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 22,
+     "hit_per_point": 0.0455,
+     "roi": 0.5409,
+     "roi_95": [
+      0.0,
+      1.6227
+     ]
+    },
+    "3連複": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連単": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 112,
+     "hits": 10,
+     "hit_races": 5,
+     "bought_races": 23,
+     "hit_per_point": 0.0893,
+     "roi": 0.4429,
+     "roi_95": [
+      0.0783,
+      0.9411
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 23,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 23,
+     "hit_per_point": 0.2174,
+     "roi": 0.5913,
+     "roi_95": [
+      0.1696,
+      1.1088
+     ]
+    },
+    "馬連": {
+     "points": 23,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 23,
+     "hit_per_point": 0.1739,
+     "roi": 1.0478,
+     "roi_95": [
+      0.254,
+      2.0957
+     ]
+    },
+    "馬単": {
+     "points": 24,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 23,
+     "hit_per_point": 0.0417,
+     "roi": 0.4958,
+     "roi_95": [
+      0.0,
+      1.5522
+     ]
+    },
+    "3連複": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連単": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 116,
+     "hits": 10,
+     "hit_races": 5,
+     "bought_races": 23,
+     "hit_per_point": 0.0862,
+     "roi": 0.4276,
+     "roi_95": [
+      0.0762,
+      0.9105
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 69,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 23,
+     "hit_per_point": 0.087,
+     "roi": 0.2652,
+     "roi_95": [
+      0.0956,
+      0.4638
+     ]
+    },
+    "馬連": {
+     "points": 69,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 23,
+     "hit_per_point": 0.058,
+     "roi": 0.3493,
+     "roi_95": [
+      0.0847,
+      0.6986
+     ]
+    },
+    "馬単": {
+     "points": 69,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 23,
+     "hit_per_point": 0.058,
+     "roi": 0.642,
+     "roi_95": [
+      0.1707,
+      1.2755
+     ]
+    },
+    "3連複": {
+     "points": 115,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 23,
+     "hit_per_point": 0.0087,
+     "roi": 0.2209,
+     "roi_95": [
+      0.0,
+      0.6626
+     ]
+    },
+    "3連単": {
+     "points": 138,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 460,
+     "hits": 15,
+     "hit_races": 6,
+     "bought_races": 23,
+     "hit_per_point": 0.0326,
+     "roi": 0.2437,
+     "roi_95": [
+      0.0614,
+      0.4677
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "馬連": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "馬単": {
+     "points": 2,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連複": {
+     "points": 0,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 0
+    },
+    "3連単": {
+     "points": 0,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 0
+    },
+    "全券種": {
+     "points": 4,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": 0.3261,
+     "roi_diff_95": [
+      -0.0073,
+      0.6957
+     ]
+    },
+    "馬連": {
+     "roi_diff": 0.6985,
+     "roi_diff_95": [
+      0.1693,
+      1.3971
+     ]
+    },
+    "馬単": {
+     "roi_diff": -0.1462,
+     "roi_diff_95": [
+      -0.9217,
+      0.6889
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.2209,
+     "roi_diff_95": [
+      -0.6626,
+      0.0
+     ]
+    },
+    "3連単": {
+     "roi_diff": 0.0,
+     "roi_diff_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "roi_diff": 0.1839,
+     "roi_diff_95": [
+      -0.0552,
+      0.5302
+     ]
+    }
+   }
+  },
+  "2025｜重賞": {
+   "races": 117,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 110,
+     "share": 0.9402
+    },
+    "馬連": {
+     "races": 99,
+     "share": 0.8462
+    },
+    "馬単": {
+     "races": 102,
+     "share": 0.8718
+    },
+    "3連複": {
+     "races": 100,
+     "share": 0.8547
+    },
+    "3連単": {
+     "races": 116,
+     "share": 0.9915
+    },
+    "全券種": {
+     "races": 92,
+     "share": 0.7863
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 110,
+     "hits": 24,
+     "hit_races": 24,
+     "bought_races": 110,
+     "hit_per_point": 0.2182,
+     "roi": 0.8555,
+     "roi_95": [
+      0.5223,
+      1.2104
+     ]
+    },
+    "馬連": {
+     "points": 99,
+     "hits": 12,
+     "hit_races": 12,
+     "bought_races": 99,
+     "hit_per_point": 0.1212,
+     "roi": 0.9636,
+     "roi_95": [
+      0.4587,
+      1.5168
+     ]
+    },
+    "馬単": {
+     "points": 102,
+     "hits": 3,
+     "hit_races": 3,
+     "bought_races": 102,
+     "hit_per_point": 0.0294,
+     "roi": 0.4706,
+     "roi_95": [
+      0.0,
+      1.0271
+     ]
+    },
+    "3連複": {
+     "points": 100,
+     "hits": 3,
+     "hit_races": 3,
+     "bought_races": 100,
+     "hit_per_point": 0.03,
+     "roi": 0.836,
+     "roi_95": [
+      0.0,
+      2.339
+     ]
+    },
+    "3連単": {
+     "points": 116,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 116,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 527,
+     "hits": 42,
+     "hit_races": 24,
+     "bought_races": 116,
+     "hit_per_point": 0.0797,
+     "roi": 0.6093,
+     "roi_95": [
+      0.3157,
+      0.9941
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 120,
+     "hits": 30,
+     "hit_races": 30,
+     "bought_races": 117,
+     "hit_per_point": 0.25,
+     "roi": 0.8783,
+     "roi_95": [
+      0.5787,
+      1.1899
+     ]
+    },
+    "馬連": {
+     "points": 120,
+     "hits": 16,
+     "hit_races": 16,
+     "bought_races": 117,
+     "hit_per_point": 0.1333,
+     "roi": 0.9208,
+     "roi_95": [
+      0.5033,
+      1.3887
+     ]
+    },
+    "馬単": {
+     "points": 127,
+     "hits": 7,
+     "hit_races": 7,
+     "bought_races": 117,
+     "hit_per_point": 0.0551,
+     "roi": 0.6102,
+     "roi_95": [
+      0.1877,
+      1.0957
+     ]
+    },
+    "3連複": {
+     "points": 118,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 117,
+     "hit_per_point": 0.0424,
+     "roi": 0.8229,
+     "roi_95": [
+      0.1025,
+      2.0803
+     ]
+    },
+    "3連単": {
+     "points": 117,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 117,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 602,
+     "hits": 58,
+     "hit_races": 30,
+     "bought_races": 117,
+     "hit_per_point": 0.0963,
+     "roi": 0.6487,
+     "roi_95": [
+      0.3752,
+      0.9938
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 351,
+     "hits": 72,
+     "hit_races": 57,
+     "bought_races": 117,
+     "hit_per_point": 0.2051,
+     "roi": 0.8883,
+     "roi_95": [
+      0.6709,
+      1.1476
+     ]
+    },
+    "馬連": {
+     "points": 351,
+     "hits": 35,
+     "hit_races": 35,
+     "bought_races": 117,
+     "hit_per_point": 0.0997,
+     "roi": 1.0031,
+     "roi_95": [
+      0.6499,
+      1.3955
+     ]
+    },
+    "馬単": {
+     "points": 351,
+     "hits": 19,
+     "hit_races": 19,
+     "bought_races": 117,
+     "hit_per_point": 0.0541,
+     "roi": 0.835,
+     "roi_95": [
+      0.4587,
+      1.2909
+     ]
+    },
+    "3連複": {
+     "points": 585,
+     "hits": 26,
+     "hit_races": 26,
+     "bought_races": 117,
+     "hit_per_point": 0.0444,
+     "roi": 1.006,
+     "roi_95": [
+      0.6045,
+      1.5048
+     ]
+    },
+    "3連単": {
+     "points": 702,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 117,
+     "hit_per_point": 0.0085,
+     "roi": 0.7524,
+     "roi_95": [
+      0.1067,
+      1.8628
+     ]
+    },
+    "全券種": {
+     "points": 2340,
+     "hits": 158,
+     "hit_races": 57,
+     "bought_races": 117,
+     "hit_per_point": 0.0675,
+     "roi": 0.8862,
+     "roi_95": [
+      0.547,
+      1.4081
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 10,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 7,
+     "hit_per_point": 0.6,
+     "roi": 1.13,
+     "roi_95": [
+      0.6529,
+      1.926
+     ]
+    },
+    "馬連": {
+     "points": 21,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 18,
+     "hit_per_point": 0.1905,
+     "roi": 0.719,
+     "roi_95": [
+      0.1619,
+      1.4072
+     ]
+    },
+    "馬単": {
+     "points": 25,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 15,
+     "hit_per_point": 0.16,
+     "roi": 1.18,
+     "roi_95": [
+      0.273,
+      2.2196
+     ]
+    },
+    "3連複": {
+     "points": 18,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 17,
+     "hit_per_point": 0.1111,
+     "roi": 0.75,
+     "roi_95": [
+      0.0,
+      2.0222
+     ]
+    },
+    "3連単": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 75,
+     "hits": 16,
+     "hit_races": 7,
+     "bought_races": 25,
+     "hit_per_point": 0.2133,
+     "roi": 0.9253,
+     "roi_95": [
+      0.3282,
+      1.5357
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": -0.01,
+     "roi_diff_95": [
+      -0.2909,
+      0.2512
+     ]
+    },
+    "馬連": {
+     "roi_diff": -0.0823,
+     "roi_diff_95": [
+      -0.5819,
+      0.3978
+     ]
+    },
+    "馬単": {
+     "roi_diff": -0.2248,
+     "roi_diff_95": [
+      -0.7247,
+      0.2622
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.1831,
+     "roi_diff_95": [
+      -0.965,
+      0.8681
+     ]
+    },
+    "3連単": {
+     "roi_diff": -0.7524,
+     "roi_diff_95": [
+      -1.8628,
+      -0.1067
+     ]
+    },
+    "全券種": {
+     "roi_diff": -0.2375,
+     "roi_diff_95": [
+      -0.5309,
+      0.0022
+     ]
+    }
+   }
+  },
+  "2025｜G1": {
+   "races": 23,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 23,
+     "share": 1.0
+    },
+    "馬連": {
+     "races": 22,
+     "share": 0.9565
+    },
+    "馬単": {
+     "races": 22,
+     "share": 0.9565
+    },
+    "3連複": {
+     "races": 21,
+     "share": 0.913
+    },
+    "3連単": {
+     "races": 23,
+     "share": 1.0
+    },
+    "全券種": {
+     "races": 20,
+     "share": 0.8696
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 23,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 23,
+     "hit_per_point": 0.2609,
+     "roi": 1.0217,
+     "roi_95": [
+      0.3217,
+      1.7786
+     ]
+    },
+    "馬連": {
+     "points": 22,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 22,
+     "hit_per_point": 0.1818,
+     "roi": 1.6,
+     "roi_95": [
+      0.3238,
+      3.1487
+     ]
+    },
+    "馬単": {
+     "points": 22,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 22,
+     "hit_per_point": 0.0909,
+     "roi": 1.5864,
+     "roi_95": [
+      0.0,
+      4.0028
+     ]
+    },
+    "3連複": {
+     "points": 21,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 21,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連単": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 111,
+     "hits": 12,
+     "hit_races": 6,
+     "bought_races": 23,
+     "hit_per_point": 0.1081,
+     "roi": 0.8432,
+     "roi_95": [
+      0.162,
+      1.7057
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 23,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 23,
+     "hit_per_point": 0.2609,
+     "roi": 1.0217,
+     "roi_95": [
+      0.3217,
+      1.7786
+     ]
+    },
+    "馬連": {
+     "points": 23,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 23,
+     "hit_per_point": 0.1739,
+     "roi": 1.5304,
+     "roi_95": [
+      0.2957,
+      3.0699
+     ]
+    },
+    "馬単": {
+     "points": 23,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 23,
+     "hit_per_point": 0.087,
+     "roi": 1.5174,
+     "roi_95": [
+      0.0,
+      3.9478
+     ]
+    },
+    "3連複": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連単": {
+     "points": 23,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 115,
+     "hits": 12,
+     "hit_races": 6,
+     "bought_races": 23,
+     "hit_per_point": 0.1043,
+     "roi": 0.8139,
+     "roi_95": [
+      0.1563,
+      1.653
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 69,
+     "hits": 14,
+     "hit_races": 13,
+     "bought_races": 23,
+     "hit_per_point": 0.2029,
+     "roi": 0.8449,
+     "roi_95": [
+      0.5058,
+      1.2058
+     ]
+    },
+    "馬連": {
+     "points": 69,
+     "hits": 8,
+     "hit_races": 8,
+     "bought_races": 23,
+     "hit_per_point": 0.1159,
+     "roi": 1.0145,
+     "roi_95": [
+      0.4637,
+      1.6319
+     ]
+    },
+    "馬単": {
+     "points": 69,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 23,
+     "hit_per_point": 0.0725,
+     "roi": 1.2014,
+     "roi_95": [
+      0.3275,
+      2.2247
+     ]
+    },
+    "3連複": {
+     "points": 115,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 23,
+     "hit_per_point": 0.0174,
+     "roi": 0.3774,
+     "roi_95": [
+      0.0,
+      0.9461
+     ]
+    },
+    "3連単": {
+     "points": 138,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 23,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 460,
+     "hits": 29,
+     "hit_races": 13,
+     "bought_races": 23,
+     "hit_per_point": 0.063,
+     "roi": 0.5535,
+     "roi_95": [
+      0.2956,
+      0.8298
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 0,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 0
+    },
+    "馬連": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "馬単": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連複": {
+     "points": 2,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 2,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連単": {
+     "points": 0,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 0
+    },
+    "全券種": {
+     "points": 4,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 3,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": 0.1768,
+     "roi_diff_95": [
+      -0.4435,
+      0.835
+     ]
+    },
+    "馬連": {
+     "roi_diff": 0.5159,
+     "roi_diff_95": [
+      -0.5594,
+      1.7508
+     ]
+    },
+    "馬単": {
+     "roi_diff": 0.316,
+     "roi_diff_95": [
+      -1.2,
+      2.0972
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.3774,
+     "roi_diff_95": [
+      -0.9461,
+      0.0
+     ]
+    },
+    "3連単": {
+     "roi_diff": 0.0,
+     "roi_diff_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "roi_diff": 0.2604,
+     "roi_diff_95": [
+      -0.2959,
+      0.9531
+     ]
+    }
+   }
+  },
+  "2026｜重賞": {
+   "races": 107,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 98,
+     "share": 0.9159
+    },
+    "馬連": {
+     "races": 97,
+     "share": 0.9065
+    },
+    "馬単": {
+     "races": 97,
+     "share": 0.9065
+    },
+    "3連複": {
+     "races": 94,
+     "share": 0.8785
+    },
+    "3連単": {
+     "races": 105,
+     "share": 0.9813
+    },
+    "全券種": {
+     "races": 91,
+     "share": 0.8505
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 98,
+     "hits": 20,
+     "hit_races": 20,
+     "bought_races": 98,
+     "hit_per_point": 0.2041,
+     "roi": 0.6837,
+     "roi_95": [
+      0.4131,
+      0.9782
+     ]
+    },
+    "馬連": {
+     "points": 97,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 97,
+     "hit_per_point": 0.0619,
+     "roi": 0.4299,
+     "roi_95": [
+      0.133,
+      0.8232
+     ]
+    },
+    "馬単": {
+     "points": 97,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 97,
+     "hit_per_point": 0.0515,
+     "roi": 0.6165,
+     "roi_95": [
+      0.1318,
+      1.2468
+     ]
+    },
+    "3連複": {
+     "points": 94,
+     "hits": 7,
+     "hit_races": 7,
+     "bought_races": 94,
+     "hit_per_point": 0.0745,
+     "roi": 1.0691,
+     "roi_95": [
+      0.3691,
+      1.9776
+     ]
+    },
+    "3連単": {
+     "points": 105,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 105,
+     "hit_per_point": 0.019,
+     "roi": 1.0867,
+     "roi_95": [
+      0.0,
+      2.9486
+     ]
+    },
+    "全券種": {
+     "points": 491,
+     "hits": 40,
+     "hit_races": 20,
+     "bought_races": 105,
+     "hit_per_point": 0.0815,
+     "roi": 0.7802,
+     "roi_95": [
+      0.2919,
+      1.4922
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 110,
+     "hits": 25,
+     "hit_races": 25,
+     "bought_races": 107,
+     "hit_per_point": 0.2273,
+     "roi": 0.6818,
+     "roi_95": [
+      0.4354,
+      0.9469
+     ]
+    },
+    "馬連": {
+     "points": 110,
+     "hits": 8,
+     "hit_races": 8,
+     "bought_races": 107,
+     "hit_per_point": 0.0727,
+     "roi": 0.4391,
+     "roi_95": [
+      0.1734,
+      0.7956
+     ]
+    },
+    "馬単": {
+     "points": 119,
+     "hits": 7,
+     "hit_races": 7,
+     "bought_races": 107,
+     "hit_per_point": 0.0588,
+     "roi": 0.5882,
+     "roi_95": [
+      0.2017,
+      1.1228
+     ]
+    },
+    "3連複": {
+     "points": 113,
+     "hits": 11,
+     "hit_races": 11,
+     "bought_races": 107,
+     "hit_per_point": 0.0973,
+     "roi": 1.1239,
+     "roi_95": [
+      0.4675,
+      1.8946
+     ]
+    },
+    "3連単": {
+     "points": 108,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 107,
+     "hit_per_point": 0.0185,
+     "roi": 1.0565,
+     "roi_95": [
+      0.0,
+      2.8561
+     ]
+    },
+    "全券種": {
+     "points": 560,
+     "hits": 53,
+     "hit_races": 25,
+     "bought_races": 107,
+     "hit_per_point": 0.0946,
+     "roi": 0.7757,
+     "roi_95": [
+      0.349,
+      1.4087
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 321,
+     "hits": 61,
+     "hit_races": 47,
+     "bought_races": 107,
+     "hit_per_point": 0.19,
+     "roi": 0.7234,
+     "roi_95": [
+      0.5395,
+      0.9035
+     ]
+    },
+    "馬連": {
+     "points": 321,
+     "hits": 19,
+     "hit_races": 19,
+     "bought_races": 107,
+     "hit_per_point": 0.0592,
+     "roi": 0.4701,
+     "roi_95": [
+      0.2791,
+      0.7022
+     ]
+    },
+    "馬単": {
+     "points": 321,
+     "hits": 13,
+     "hit_races": 13,
+     "bought_races": 107,
+     "hit_per_point": 0.0405,
+     "roi": 0.4903,
+     "roi_95": [
+      0.2401,
+      0.7736
+     ]
+    },
+    "3連複": {
+     "points": 535,
+     "hits": 19,
+     "hit_races": 19,
+     "bought_races": 107,
+     "hit_per_point": 0.0355,
+     "roi": 0.6731,
+     "roi_95": [
+      0.3191,
+      1.1178
+     ]
+    },
+    "3連単": {
+     "points": 642,
+     "hits": 10,
+     "hit_races": 10,
+     "bought_races": 107,
+     "hit_per_point": 0.0156,
+     "roi": 0.6674,
+     "roi_95": [
+      0.2808,
+      1.141
+     ]
+    },
+    "全券種": {
+     "points": 2140,
+     "hits": 122,
+     "hit_races": 47,
+     "bought_races": 107,
+     "hit_per_point": 0.057,
+     "roi": 0.6211,
+     "roi_95": [
+      0.4017,
+      0.8717
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 12,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 9,
+     "hit_per_point": 0.4167,
+     "roi": 0.6667,
+     "roi_95": [
+      0.3,
+      1.0
+     ]
+    },
+    "馬連": {
+     "points": 13,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 10,
+     "hit_per_point": 0.1538,
+     "roi": 0.5077,
+     "roi_95": [
+      0.0,
+      1.2
+     ]
+    },
+    "馬単": {
+     "points": 22,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 10,
+     "hit_per_point": 0.0909,
+     "roi": 0.4636,
+     "roi_95": [
+      0.0,
+      1.2
+     ]
+    },
+    "3連複": {
+     "points": 19,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 13,
+     "hit_per_point": 0.2105,
+     "roi": 1.3947,
+     "roi_95": [
+      0.28,
+      2.4545
+     ]
+    },
+    "3連単": {
+     "points": 3,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 2,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 69,
+     "hits": 13,
+     "hit_races": 6,
+     "bought_races": 16,
+     "hit_per_point": 0.1884,
+     "roi": 0.7435,
+     "roi_95": [
+      0.289,
+      1.2485
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": -0.0416,
+     "roi_diff_95": [
+      -0.2735,
+      0.1931
+     ]
+    },
+    "馬連": {
+     "roi_diff": -0.031,
+     "roi_diff_95": [
+      -0.3132,
+      0.282
+     ]
+    },
+    "馬単": {
+     "roi_diff": 0.0979,
+     "roi_diff_95": [
+      -0.2616,
+      0.5176
+     ]
+    },
+    "3連複": {
+     "roi_diff": 0.4508,
+     "roi_diff_95": [
+      -0.2294,
+      1.1603
+     ]
+    },
+    "3連単": {
+     "roi_diff": 0.3891,
+     "roi_diff_95": [
+      -0.6575,
+      1.9969
+     ]
+    },
+    "全券種": {
+     "roi_diff": 0.1546,
+     "roi_diff_95": [
+      -0.1805,
+      0.6376
+     ]
+    }
+   }
+  },
+  "2026｜G1": {
+   "races": 19,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 16,
+     "share": 0.8421
+    },
+    "馬連": {
+     "races": 16,
+     "share": 0.8421
+    },
+    "馬単": {
+     "races": 15,
+     "share": 0.7895
+    },
+    "3連複": {
+     "races": 17,
+     "share": 0.8947
+    },
+    "3連単": {
+     "races": 18,
+     "share": 0.9474
+    },
+    "全券種": {
+     "races": 15,
+     "share": 0.7895
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 16,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 16,
+     "hit_per_point": 0.375,
+     "roi": 1.0125,
+     "roi_95": [
+      0.3927,
+      1.6626
+     ]
+    },
+    "馬連": {
+     "points": 16,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 16,
+     "hit_per_point": 0.125,
+     "roi": 0.7438,
+     "roi_95": [
+      0.0,
+      1.8311
+     ]
+    },
+    "馬単": {
+     "points": 15,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 15,
+     "hit_per_point": 0.0667,
+     "roi": 0.54,
+     "roi_95": [
+      0.0,
+      1.7357
+     ]
+    },
+    "3連複": {
+     "points": 17,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 17,
+     "hit_per_point": 0.2353,
+     "roi": 2.8765,
+     "roi_95": [
+      0.6562,
+      5.5167
+     ]
+    },
+    "3連単": {
+     "points": 18,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 18,
+     "hit_per_point": 0.0556,
+     "roi": 2.0389,
+     "roi_95": [
+      0.0,
+      6.4765
+     ]
+    },
+    "全券種": {
+     "points": 82,
+     "hits": 14,
+     "hit_races": 6,
+     "bought_races": 18,
+     "hit_per_point": 0.1707,
+     "roi": 1.4854,
+     "roi_95": [
+      0.2572,
+      3.316
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 20,
+     "hits": 7,
+     "hit_races": 7,
+     "bought_races": 19,
+     "hit_per_point": 0.35,
+     "roi": 0.895,
+     "roi_95": [
+      0.4105,
+      1.4401
+     ]
+    },
+    "馬連": {
+     "points": 20,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 19,
+     "hit_per_point": 0.1,
+     "roi": 0.595,
+     "roi_95": [
+      0.0,
+      1.5006
+     ]
+    },
+    "馬単": {
+     "points": 23,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 19,
+     "hit_per_point": 0.0435,
+     "roi": 0.3522,
+     "roi_95": [
+      0.0,
+      1.1571
+     ]
+    },
+    "3連複": {
+     "points": 19,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 19,
+     "hit_per_point": 0.2105,
+     "roi": 2.5737,
+     "roi_95": [
+      0.5684,
+      4.9741
+     ]
+    },
+    "3連単": {
+     "points": 19,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 19,
+     "hit_per_point": 0.0526,
+     "roi": 1.9316,
+     "roi_95": [
+      0.0,
+      5.7947
+     ]
+    },
+    "全券種": {
+     "points": 101,
+     "hits": 15,
+     "hit_races": 7,
+     "bought_races": 19,
+     "hit_per_point": 0.1485,
+     "roi": 1.2228,
+     "roi_95": [
+      0.2121,
+      2.8189
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 57,
+     "hits": 17,
+     "hit_races": 12,
+     "bought_races": 19,
+     "hit_per_point": 0.2982,
+     "roi": 1.1228,
+     "roi_95": [
+      0.7,
+      1.6158
+     ]
+    },
+    "馬連": {
+     "points": 57,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 19,
+     "hit_per_point": 0.0877,
+     "roi": 0.7474,
+     "roi_95": [
+      0.2088,
+      1.4246
+     ]
+    },
+    "馬単": {
+     "points": 57,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 19,
+     "hit_per_point": 0.0877,
+     "roi": 1.3404,
+     "roi_95": [
+      0.3807,
+      2.5282
+     ]
+    },
+    "3連複": {
+     "points": 95,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 19,
+     "hit_per_point": 0.0632,
+     "roi": 0.9926,
+     "roi_95": [
+      0.3284,
+      1.8537
+     ]
+    },
+    "3連単": {
+     "points": 114,
+     "hits": 4,
+     "hit_races": 4,
+     "bought_races": 19,
+     "hit_per_point": 0.0351,
+     "roi": 1.757,
+     "roi_95": [
+      0.4456,
+      3.417
+     ]
+    },
+    "全券種": {
+     "points": 380,
+     "hits": 37,
+     "hit_races": 12,
+     "bought_races": 19,
+     "hit_per_point": 0.0974,
+     "roi": 1.2568,
+     "roi_95": [
+      0.5,
+      2.1151
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 4,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 3,
+     "hit_per_point": 0.25,
+     "roi": 0.425,
+     "roi_95": [
+      0.0,
+      0.85
+     ]
+    },
+    "馬連": {
+     "points": 4,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 3,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "馬単": {
+     "points": 8,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 4,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連複": {
+     "points": 2,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 2,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "3連単": {
+     "points": 1,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 1,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 19,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 4,
+     "hit_per_point": 0.0526,
+     "roi": 0.0895,
+     "roi_95": [
+      0.0,
+      0.1889
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": -0.2278,
+     "roi_diff_95": [
+      -0.7293,
+      0.2598
+     ]
+    },
+    "馬連": {
+     "roi_diff": -0.1524,
+     "roi_diff_95": [
+      -0.9624,
+      0.6454
+     ]
+    },
+    "馬単": {
+     "roi_diff": -0.9882,
+     "roi_diff_95": [
+      -2.2755,
+      0.1394
+     ]
+    },
+    "3連複": {
+     "roi_diff": 1.5811,
+     "roi_diff_95": [
+      -0.2463,
+      3.7516
+     ]
+    },
+    "3連単": {
+     "roi_diff": 0.1746,
+     "roi_diff_95": [
+      -2.8705,
+      4.3009
+     ]
+    },
+    "全券種": {
+     "roi_diff": -0.034,
+     "roi_diff_95": [
+      -0.8366,
+      1.1897
+     ]
+    }
+   }
+  },
+  "2023〜2026｜重賞": {
+   "races": 448,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 409,
+     "share": 0.9129
+    },
+    "馬連": {
+     "races": 385,
+     "share": 0.8594
+    },
+    "馬単": {
+     "races": 391,
+     "share": 0.8728
+    },
+    "3連複": {
+     "races": 388,
+     "share": 0.8661
+    },
+    "3連単": {
+     "races": 440,
+     "share": 0.9821
+    },
+    "全券種": {
+     "races": 365,
+     "share": 0.8147
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 409,
+     "hits": 94,
+     "hit_races": 94,
+     "bought_races": 409,
+     "hit_per_point": 0.2298,
+     "roi": 0.8093,
+     "roi_95": [
+      0.6581,
+      0.9638
+     ]
+    },
+    "馬連": {
+     "points": 385,
+     "hits": 38,
+     "hit_races": 38,
+     "bought_races": 385,
+     "hit_per_point": 0.0987,
+     "roi": 0.7442,
+     "roi_95": [
+      0.5216,
+      0.9867
+     ]
+    },
+    "馬単": {
+     "points": 391,
+     "hits": 16,
+     "hit_races": 16,
+     "bought_races": 391,
+     "hit_per_point": 0.0409,
+     "roi": 0.5437,
+     "roi_95": [
+      0.2874,
+      0.8541
+     ]
+    },
+    "3連複": {
+     "points": 388,
+     "hits": 17,
+     "hit_races": 17,
+     "bought_races": 388,
+     "hit_per_point": 0.0438,
+     "roi": 0.7495,
+     "roi_95": [
+      0.371,
+      1.1961
+     ]
+    },
+    "3連単": {
+     "points": 440,
+     "hits": 3,
+     "hit_races": 3,
+     "bought_races": 440,
+     "hit_per_point": 0.0068,
+     "roi": 0.4198,
+     "roi_95": [
+      0.0,
+      0.9369
+     ]
+    },
+    "全券種": {
+     "points": 2013,
+     "hits": 168,
+     "hit_races": 94,
+     "bought_races": 440,
+     "hit_per_point": 0.0835,
+     "roi": 0.6486,
+     "roi_95": [
+      0.4407,
+      0.8964
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 458,
+     "hits": 119,
+     "hit_races": 117,
+     "bought_races": 448,
+     "hit_per_point": 0.2598,
+     "roi": 0.8166,
+     "roi_95": [
+      0.68,
+      0.9605
+     ]
+    },
+    "馬連": {
+     "points": 458,
+     "hits": 55,
+     "hit_races": 55,
+     "bought_races": 448,
+     "hit_per_point": 0.1201,
+     "roi": 0.757,
+     "roi_95": [
+      0.5667,
+      0.9682
+     ]
+    },
+    "馬単": {
+     "points": 493,
+     "hits": 30,
+     "hit_races": 30,
+     "bought_races": 448,
+     "hit_per_point": 0.0609,
+     "roi": 0.6026,
+     "roi_95": [
+      0.3849,
+      0.8545
+     ]
+    },
+    "3連複": {
+     "points": 471,
+     "hits": 30,
+     "hit_races": 30,
+     "bought_races": 448,
+     "hit_per_point": 0.0637,
+     "roi": 0.8002,
+     "roi_95": [
+      0.4756,
+      1.1787
+     ]
+    },
+    "3連単": {
+     "points": 453,
+     "hits": 3,
+     "hit_races": 3,
+     "bought_races": 448,
+     "hit_per_point": 0.0066,
+     "roi": 0.4077,
+     "roi_95": [
+      0.0,
+      0.9075
+     ]
+    },
+    "全券種": {
+     "points": 2333,
+     "hits": 237,
+     "hit_races": 118,
+     "bought_races": 448,
+     "hit_per_point": 0.1016,
+     "roi": 0.677,
+     "roi_95": [
+      0.4964,
+      0.8905
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 1344,
+     "hits": 271,
+     "hit_races": 214,
+     "bought_races": 448,
+     "hit_per_point": 0.2016,
+     "roi": 0.7975,
+     "roi_95": [
+      0.6993,
+      0.8973
+     ]
+    },
+    "馬連": {
+     "points": 1344,
+     "hits": 110,
+     "hit_races": 110,
+     "bought_races": 448,
+     "hit_per_point": 0.0818,
+     "roi": 0.735,
+     "roi_95": [
+      0.5958,
+      0.8839
+     ]
+    },
+    "馬単": {
+     "points": 1344,
+     "hits": 71,
+     "hit_races": 71,
+     "bought_races": 448,
+     "hit_per_point": 0.0528,
+     "roi": 0.6772,
+     "roi_95": [
+      0.5195,
+      0.853
+     ]
+    },
+    "3連複": {
+     "points": 2240,
+     "hits": 89,
+     "hit_races": 89,
+     "bought_races": 448,
+     "hit_per_point": 0.0397,
+     "roi": 0.8279,
+     "roi_95": [
+      0.6379,
+      1.0325
+     ]
+    },
+    "3連単": {
+     "points": 2688,
+     "hits": 32,
+     "hit_races": 32,
+     "bought_races": 448,
+     "hit_per_point": 0.0119,
+     "roi": 0.6138,
+     "roi_95": [
+      0.363,
+      0.9288
+     ]
+    },
+    "全券種": {
+     "points": 8960,
+     "hits": 573,
+     "hit_races": 214,
+     "bought_races": 448,
+     "hit_per_point": 0.064,
+     "roi": 0.7226,
+     "roi_95": [
+      0.5856,
+      0.8845
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 49,
+     "hits": 25,
+     "hit_races": 23,
+     "bought_races": 39,
+     "hit_per_point": 0.5102,
+     "roi": 0.8776,
+     "roi_95": [
+      0.634,
+      1.1097
+     ]
+    },
+    "馬連": {
+     "points": 73,
+     "hits": 17,
+     "hit_races": 17,
+     "bought_races": 63,
+     "hit_per_point": 0.2329,
+     "roi": 0.8247,
+     "roi_95": [
+      0.4966,
+      1.1912
+     ]
+    },
+    "馬単": {
+     "points": 102,
+     "hits": 14,
+     "hit_races": 14,
+     "bought_races": 57,
+     "hit_per_point": 0.1373,
+     "roi": 0.8284,
+     "roi_95": [
+      0.4491,
+      1.238
+     ]
+    },
+    "3連複": {
+     "points": 83,
+     "hits": 13,
+     "hit_races": 13,
+     "bought_races": 60,
+     "hit_per_point": 0.1566,
+     "roi": 1.0373,
+     "roi_95": [
+      0.5214,
+      1.5934
+     ]
+    },
+    "3連単": {
+     "points": 13,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 8,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 320,
+     "hits": 69,
+     "hit_races": 31,
+     "bought_races": 83,
+     "hit_per_point": 0.2156,
+     "roi": 0.8556,
+     "roi_95": [
+      0.5855,
+      1.1336
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": 0.0191,
+     "roi_diff_95": [
+      -0.1094,
+      0.1415
+     ]
+    },
+    "馬連": {
+     "roi_diff": 0.022,
+     "roi_diff_95": [
+      -0.1913,
+      0.2213
+     ]
+    },
+    "馬単": {
+     "roi_diff": -0.0746,
+     "roi_diff_95": [
+      -0.2856,
+      0.1346
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.0277,
+     "roi_diff_95": [
+      -0.3626,
+      0.3389
+     ]
+    },
+    "3連単": {
+     "roi_diff": -0.2061,
+     "roi_diff_95": [
+      -0.6585,
+      0.2917
+     ]
+    },
+    "全券種": {
+     "roi_diff": -0.0456,
+     "roi_diff_95": [
+      -0.1906,
+      0.1111
+     ]
+    }
+   }
+  },
+  "2023〜2026｜G1": {
+   "races": 88,
+   "no_bet_high": {
+    "ワイド": {
+     "races": 81,
+     "share": 0.9205
+    },
+    "馬連": {
+     "races": 75,
+     "share": 0.8523
+    },
+    "馬単": {
+     "races": 75,
+     "share": 0.8523
+    },
+    "3連複": {
+     "races": 79,
+     "share": 0.8977
+    },
+    "3連単": {
+     "races": 86,
+     "share": 0.9773
+    },
+    "全券種": {
+     "races": 72,
+     "share": 0.8182
+    }
+   },
+   "below_only": {
+    "ワイド": {
+     "points": 81,
+     "hits": 27,
+     "hit_races": 27,
+     "bought_races": 81,
+     "hit_per_point": 0.3333,
+     "roi": 1.0963,
+     "roi_95": [
+      0.7519,
+      1.4762
+     ]
+    },
+    "馬連": {
+     "points": 75,
+     "hits": 13,
+     "hit_races": 13,
+     "bought_races": 75,
+     "hit_per_point": 0.1733,
+     "roi": 1.2093,
+     "roi_95": [
+      0.6297,
+      1.8321
+     ]
+    },
+    "馬単": {
+     "points": 75,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 75,
+     "hit_per_point": 0.08,
+     "roi": 0.976,
+     "roi_95": [
+      0.267,
+      1.8601
+     ]
+    },
+    "3連複": {
+     "points": 79,
+     "hits": 5,
+     "hit_races": 5,
+     "bought_races": 79,
+     "hit_per_point": 0.0633,
+     "roi": 0.7722,
+     "roi_95": [
+      0.1494,
+      1.4989
+     ]
+    },
+    "3連単": {
+     "points": 86,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 86,
+     "hit_per_point": 0.0116,
+     "roi": 0.4267,
+     "roi_95": [
+      0.0,
+      1.3427
+     ]
+    },
+    "全券種": {
+     "points": 396,
+     "hits": 52,
+     "hit_races": 27,
+     "bought_races": 86,
+     "hit_per_point": 0.1313,
+     "roi": 0.8848,
+     "roi_95": [
+      0.4934,
+      1.3682
+     ]
+    }
+   },
+   "graded_form": {
+    "ワイド": {
+     "points": 89,
+     "hits": 29,
+     "hit_races": 29,
+     "bought_races": 88,
+     "hit_per_point": 0.3258,
+     "roi": 1.0315,
+     "roi_95": [
+      0.7238,
+      1.3776
+     ]
+    },
+    "馬連": {
+     "points": 89,
+     "hits": 14,
+     "hit_races": 14,
+     "bought_races": 88,
+     "hit_per_point": 0.1573,
+     "roi": 1.0393,
+     "roi_95": [
+      0.5521,
+      1.5822
+     ]
+    },
+    "馬単": {
+     "points": 98,
+     "hits": 8,
+     "hit_races": 8,
+     "bought_races": 88,
+     "hit_per_point": 0.0816,
+     "roi": 0.8449,
+     "roi_95": [
+      0.2684,
+      1.5267
+     ]
+    },
+    "3連複": {
+     "points": 91,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 88,
+     "hit_per_point": 0.0659,
+     "roi": 0.7363,
+     "roi_95": [
+      0.1988,
+      1.3728
+     ]
+    },
+    "3連単": {
+     "points": 88,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 88,
+     "hit_per_point": 0.0114,
+     "roi": 0.417,
+     "roi_95": [
+      0.0,
+      1.2511
+     ]
+    },
+    "全券種": {
+     "points": 455,
+     "hits": 58,
+     "hit_races": 29,
+     "bought_races": 88,
+     "hit_per_point": 0.1275,
+     "roi": 0.8149,
+     "roi_95": [
+      0.4601,
+      1.2378
+     ]
+    }
+   },
+   "prob": {
+    "ワイド": {
+     "points": 264,
+     "hits": 56,
+     "hit_races": 47,
+     "bought_races": 88,
+     "hit_per_point": 0.2121,
+     "roi": 0.7898,
+     "roi_95": [
+      0.6132,
+      0.9656
+     ]
+    },
+    "馬連": {
+     "points": 264,
+     "hits": 24,
+     "hit_races": 24,
+     "bought_races": 88,
+     "hit_per_point": 0.0909,
+     "roi": 0.6826,
+     "roi_95": [
+      0.4511,
+      0.9448
+     ]
+    },
+    "馬単": {
+     "points": 264,
+     "hits": 20,
+     "hit_races": 20,
+     "bought_races": 88,
+     "hit_per_point": 0.0758,
+     "roi": 0.9905,
+     "roi_95": [
+      0.6091,
+      1.4383
+     ]
+    },
+    "3連複": {
+     "points": 440,
+     "hits": 17,
+     "hit_races": 17,
+     "bought_races": 88,
+     "hit_per_point": 0.0386,
+     "roi": 0.7811,
+     "roi_95": [
+      0.4275,
+      1.1737
+     ]
+    },
+    "3連単": {
+     "points": 528,
+     "hits": 6,
+     "hit_races": 6,
+     "bought_races": 88,
+     "hit_per_point": 0.0114,
+     "roi": 0.4621,
+     "roi_95": [
+      0.1143,
+      0.8927
+     ]
+    },
+    "全券種": {
+     "points": 1760,
+     "hits": 123,
+     "hit_races": 47,
+     "bought_races": 88,
+     "hit_per_point": 0.0699,
+     "roi": 0.7034,
+     "roi_95": [
+      0.4814,
+      0.9444
+     ]
+    }
+   },
+   "high_now": {
+    "ワイド": {
+     "points": 8,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 7,
+     "hit_per_point": 0.25,
+     "roi": 0.375,
+     "roi_95": [
+      0.0,
+      0.78
+     ]
+    },
+    "馬連": {
+     "points": 14,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 13,
+     "hit_per_point": 0.0714,
+     "roi": 0.1286,
+     "roi_95": [
+      0.0,
+      0.45
+     ]
+    },
+    "馬単": {
+     "points": 23,
+     "hits": 2,
+     "hit_races": 2,
+     "bought_races": 13,
+     "hit_per_point": 0.087,
+     "roi": 0.4174,
+     "roi_95": [
+      0.0,
+      1.1335
+     ]
+    },
+    "3連複": {
+     "points": 12,
+     "hits": 1,
+     "hit_races": 1,
+     "bought_races": 9,
+     "hit_per_point": 0.0833,
+     "roi": 0.5,
+     "roi_95": [
+      0.0,
+      1.2
+     ]
+    },
+    "3連単": {
+     "points": 2,
+     "hits": 0,
+     "hit_races": 0,
+     "bought_races": 2,
+     "hit_per_point": 0.0,
+     "roi": 0.0,
+     "roi_95": [
+      0.0,
+      0.0
+     ]
+    },
+    "全券種": {
+     "points": 59,
+     "hits": 6,
+     "hit_races": 3,
+     "bought_races": 16,
+     "hit_per_point": 0.1017,
+     "roi": 0.3458,
+     "roi_95": [
+      0.0,
+      0.7792
+     ]
+    }
+   },
+   "graded_minus_prob": {
+    "ワイド": {
+     "roi_diff": 0.2417,
+     "roi_diff_95": [
+      -0.0363,
+      0.5174
+     ]
+    },
+    "馬連": {
+     "roi_diff": 0.3567,
+     "roi_diff_95": [
+      -0.0519,
+      0.7877
+     ]
+    },
+    "馬単": {
+     "roi_diff": -0.1456,
+     "roi_diff_95": [
+      -0.7115,
+      0.4574
+     ]
+    },
+    "3連複": {
+     "roi_diff": -0.0448,
+     "roi_diff_95": [
+      -0.6642,
+      0.6017
+     ]
+    },
+    "3連単": {
+     "roi_diff": -0.0451,
+     "roi_diff_95": [
+      -0.7213,
+      0.921
+     ]
+    },
+    "全券種": {
+     "roi_diff": 0.1115,
+     "roi_diff_95": [
+      -0.1673,
+      0.4561
+     ]
+    }
+   }
+  }
+ }
+}
