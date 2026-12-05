@@ -772,6 +772,10 @@ def main() -> None:
         (tmp / "training" / "extra.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in tr), encoding="utf-8")
     ped_src = DATA.parent / "pedigree" / "all" / "runner_features.csv"
     (tmp / "pedigree" / "all").mkdir(parents=True)
+    # 系統（父の父）×コース（features.add_line_features）が読む全馬の血統・重賞の血統表（2026-12-05。無いと bff_* が全頭欠けになっていた）
+    for rel in ("all/horses.json", "all/race_horses.json", "horses.json"):
+        if (DATA.parent / "pedigree" / rel).exists():
+            (tmp / "pedigree" / rel).symlink_to((DATA.parent / "pedigree" / rel).resolve())
     lines = ped_src.read_text(encoding="utf-8").splitlines()
     head = lines[0].split(",")
     seen: dict[str, list] = {}
