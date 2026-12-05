@@ -333,7 +333,7 @@ def netkeiba_performances(horse_id: str) -> list[dict]:
         res = None
         for attempt in range(3):
             try:
-                res = requests.get(url, timeout=30)
+                res = requests.get(url, headers={"User-Agent": "data-collector/1.0"}, timeout=30)  # 付けないと CloudFront が 400（2026-12-05〜）
                 if res.ok:
                     break
             except requests.RequestException:
