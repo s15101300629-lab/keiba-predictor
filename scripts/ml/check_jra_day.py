@@ -224,16 +224,57 @@ def fetch_day(date: str) -> list[dict]:
     return days
 
 
+# --- netkeiba が続けて失敗したら、その日はもう取りに行かない（2026-12-05。全馬 HTTP 400 で 120分の上限に達したため）.
+# 戦績（海外・地方の交流重賞の走）・調教評価なしで答え合わせを続け、day_check/日付.json の "netkeiba" に残す
+NETKEIBA_MAX_FAIL = int(os.environ.get("NETKEIBA_MAX_FAIL", "5"))
+NETKEIBA = {"ok": 0, "failed": 0, "stopped": None, "first_error": None}
+_nk_streak = 0
+
+
+def netkeiba_down() -> bool:
+    return NETKEIBA["stopped"] is not None
+
+
+def netkeiba_result(res, what: str, key: str) -> None:
+    """netkeiba の1回の取得の成否を数える。続けて NETKEIBA_MAX_FAIL 回失敗したら止める."""
+    global _nk_streak
+    if res is not None and res.ok:
+        NETKEIBA["ok"] += 1
+        _nk_streak = 0
+        return
+    NETKEIBA["failed"] += 1
+    _nk_streak += 1
+    code = res.status_code if res is not None else "-"
+    if NETKEIBA["first_error"] is None:  # 原因を調べるために、最初の失敗の応答の一部を残す
+        NETKEIBA["first_error"] = {"what": what, "key": key, "status": code,
+                                   "headers": {k: v for k, v in (res.headers.items() if res is not None else []) if k.lower() in ("server", "content-type", "cf-ray", "x-cache", "via", "retry-after")},
+                                   "body": (res.content[:300].decode("utf-8", "replace") if res is not None else "")}
+        print("netkeiba 最初の失敗:", json.dumps(NETKEIBA["first_error"], ensure_ascii=False), file=sys.stderr, flush=True)
+    if _nk_streak >= NETKEIBA_MAX_FAIL and not netkeiba_down():
+        NETKEIBA["stopped"] = f"{what} で {_nk_streak} 回続けて失敗（HTTP {code}）"
+        msg = f"netkeiba を止めた：{NETKEIBA['stopped']}。海外・地方の交流重賞の走、調教評価なしで続ける"
+        print(f"::warning::{msg}", flush=True)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+                fh.write(f"### {msg}\n\n")
+
+
 def fetch_training(race_ids: list[str]) -> list[dict]:
     from collect_training import URL, WAIT_SECONDS, parse
     out = []
     for rid in race_ids:
-        res = requests.get(URL.format(rid), headers={"User-Agent": "data-collector/1.0", "Connection": "close"}, timeout=20)
-        res.encoding = "utf-8"
-        if res.ok:
+        if netkeiba_down():
+            break
+        try:
+            res = requests.get(URL.format(rid), headers={"User-Agent": "data-collector/1.0", "Connection": "close"}, timeout=20)
+        except requests.RequestException:
+            res = None
+        netkeiba_result(res, "調教評価", rid)
+        if res is not None and res.ok:
+            res.encoding = "utf-8"
             out.append({"race_id": rid, "horses": parse(res.text)})
         else:
-            print("training HTTP", res.status_code, rid, file=sys.stderr)
+            print("training HTTP", res.status_code if res is not None else "-", rid, file=sys.stderr)
         time.sleep(WAIT_SECONDS)
     return out
 
@@ -285,18 +326,23 @@ def netkeiba_performances(horse_id: str) -> list[dict]:
     rows: list[dict] = []
     pages, seen = [1], set()
     while pages:
+        if netkeiba_down():
+            break
         page = pages.pop(0)
         url = f"https://db.netkeiba.com/horse/result/{horse_id}/" + (f"?page={page}" if page > 1 else "")
         res = None
         for attempt in range(3):
             try:
-                res = requests.get(url, timeout=30)
+                res = requests.get(url, headers={"User-Agent": "data-collector/1.0"}, timeout=30)  # 付けないと CloudFront が 400（2026-12-05〜）
                 if res.ok:
                     break
             except requests.RequestException:
                 res = None
+            if res is not None and 400 <= res.status_code < 500 and res.status_code != 429:
+                break  # 400・403・404 などはやり直しても同じなので待たない
             time.sleep(5 * (attempt + 1))
         time.sleep(1)
+        netkeiba_result(res, "戦績", horse_id)
         if res is None or not res.ok:
             print(f"netkeiba HTTP {res.status_code if res is not None else '-'} {horse_id}", file=sys.stderr, flush=True)
             break
@@ -448,6 +494,8 @@ def update_nar_races(perfs: dict[str, list[dict]]) -> None:
         return
     print(f"新しい交流重賞のレース結果を取る: {len(new)}", file=sys.stderr, flush=True)
     for rid in new:
+        if netkeiba_down():
+            break
         try:
             res = requests.get(f"https://db.netkeiba.com/race/{rid}/", headers={"User-Agent": "data-collector/1.0"}, timeout=30)
         except requests.RequestException:
@@ -804,7 +852,7 @@ def main() -> None:
                 for x in drift_flags[:30]:
                     fh.write(f"- {x['feature']}（{'・'.join(x['flags'])}）欠け {x['missing_day']:.0%}（学習 {x['missing_train']:.0%}）平均のずれ {x['mean_z']}\n")
     n = len(races_out)
-    out = {"date": date, "races": n, "runners": len(rows), "training": "--training" in sys.argv,
+    out = {"date": date, "races": n, "runners": len(rows), "training": "--training" in sys.argv, "netkeiba": NETKEIBA,
            "train_rank_coverage": round(float(np.mean([r.get("train_rank") is not None and not (isinstance(r.get("train_rank"), float) and math.isnan(r["train_rank"])) for r in rows])), 3),
            "ped_coverage": round(float(np.mean([not math.isnan(r.get("ped_top3", float("nan")) or float("nan")) for r in rows])), 3),
            "logloss": round(float(log_loss(y, p)), 4), "auc": round(float(roc_auc_score(y, p)), 4),
