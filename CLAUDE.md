@@ -34,7 +34,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 | `data/` のほか | `training`（調教評価 2020〜2026）、`pedigree`（重賞の4代血統・`all/` 全馬の父・母父・母母父・`stallions.json`）、`baba`（クッション値など）、`nar`・`overseas`（地方・海外の走）、`jra-odds`（全組み合わせの確定オッズ）、`jra-results`、`jra-lap` |
 
 ワークフロー（`.github/workflows/`）
-- `jra-seiseki.yml`（土日 20:17・月火 12:17 JST）→ 終わると `ml-train.yml`（調教評価・馬場・血統の取得 → `train.py` → `parity.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `drift.py build`。上限 340分。2026-11-29 の実行で 3時間23分）
+- `jra-seiseki.yml`（土日 20:17・月火 12:17 JST）→ 終わると `ml-train.yml`（調教評価・馬場・血統の取得 → `train.py` → `parity.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `drift.py build`。上限 340分。2026-12-05 の実行（☆10本の形で最初）で 4時間48分＝288分。余りは 52分。history.md「☆10本での最初の再学習の時間（2026-12-05）」）
 - `day-check.yml`（毎日 17:31）：当日の結果と AI 予想の突き合わせ・全レースの一致テスト（`parity_day.ts`）・入力の見張り
 - `odds-snapshot.yml`（9:05・14:20・19:50）：発走15分前・5分前、当日 9:30、前日 20:00 のオッズを Supabase の `odds_snapshots` に保存
 - `pedigree-upcoming.yml`（19:43）：4日分の出走馬の種牡馬の成績。`jra-lap.yml`（日月火 18:07）：JRA の各馬ラップ（G1）
@@ -170,7 +170,7 @@ netkeiba（`db.netkeiba.com` など）は UTF-8。`fetchHtml` はページが示
 
 ## 今やっていること・次の候補（2026-12-04 時点）
 
-- ☆の2段目「2020年から・10本の平均」：2026-12-04 に main に反映（依頼者の指示）。次の毎週の再学習（ml-train.yml）が10本の形で最後まで通るか・かかった時間を見る（見積もり 3時間半前後、上限 340分）
+- ☆の2段目「2020年から・10本の平均」：2026-12-04 に main に反映（依頼者の指示）。2026-12-05 の再学習は最後まで通った（4時間48分。見積もりの 3時間半より長く、上限 340分まで 52分）。今後データが増えて 340分を超えそうなら、☆の本数かステップの分け方を依頼者と決める
 - 取っておいたレース（2026-11-21〜）での確かめと、seed 3本でのやり直しは終わった（history.md「取っておいたレースでの確かめ（2026-12-04）」）。採否は変えていない
 - 2026-12-29 ごろ：人気の急な変化（急上昇・急降下の馬の3着内率と市場の見積もり）を報告。基準は依頼者が決める
 - 発走前オッズ（15分前・5分前）がたまったら：危ない人気馬・期待値順の買い目の確かめ（やるかは依頼者）。馬連・3連複の実際のオッズと合わせる形（未検証）は `data/jra-odds` がたまったら
