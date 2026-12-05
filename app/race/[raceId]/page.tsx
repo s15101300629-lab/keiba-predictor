@@ -819,11 +819,6 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
     return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
   };
   const scores = useMemo(() => scoreDeviations(horses), [horses]);
-  // 「確率が高い」の過去の回収率の幅（high_prob_bets.json の 2023年。券種ごとの最小〜最大）
-  const highProbRange = (() => {
-    const rois = highProbEvidence ? Object.values(highProbEvidence.types).map((v) => v.roi) : [];
-    return rois.length ? `${Math.round(Math.min(...rois) * 100)}〜${Math.round(Math.max(...rois) * 100)}%` : null;
-  })();
   // 案5：☆の馬のワイド ◎-☆・○-☆、3連複 ◎○-☆
   const stars = useMemo(() => starTickets(planHorses, marks, horseOdds, odds), [planHorses, marks, horseOdds, odds]);
   const extraAvg = (kind: string) => {
@@ -893,10 +888,9 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
             </li>)}
           </ul>
         </details>}
-        <p className="bet-note">{betMode === "high" ? <>当たる確率が高い買い目だけを出す。確率の見積もりは実際の的中率とよく合っていたが、確率が高い組は人気の組で払戻が安いため、<b className="bet-warn">回収率は過去どの券種も 100% を超えていない{highProbRange ? `（しきい値を決めるのに使っていない ${highProbEvidence!.year}年で ${highProbRange}）` : ""}</b>。</>
-          : betMode === "prob" ? <>当たる確率を優先した買い目で、<b className="bet-warn">回収率は過去どの券種も 70〜80% 台（100% は超えていない）</b>。</>
+        {betMode !== "high" && <p className="bet-note">{betMode === "prob" ? <>当たる確率を優先した買い目で、<b className="bet-warn">回収率は過去どの券種も 70〜80% 台（100% は超えていない）</b>。</>
           : <><b className="bet-warn">期待値順は過去の成績を確かめていない</b>（全部の組の過去のオッズを持っていないため）。期待値が1を超えていても、確率の見込みのずれでそう見えているだけのことが多い。</>}
-          馬単のオッズは取得していない。確率は勝率から1着・2着・3着を順に決める見込み（2着・3着は勝率を少し平らにして計算する Benter の補正）。期待値＝確率×オッズ（1を超えると、見込みどおりなら買うほど得）。</p>
+          馬単のオッズは取得していない。確率は勝率から1着・2着・3着を順に決める見込み（2着・3着は勝率を少し平らにして計算する Benter の補正）。期待値＝確率×オッズ（1を超えると、見込みどおりなら買うほど得）。</p>}
       </div>}
       {evidence && <details className="model-note" open>
         <summary>印の意味と過去の成績</summary>
