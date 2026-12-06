@@ -8,62 +8,62 @@
  ],
  "races": 92,
  "runners": 675,
- "mle_beta": 1.6163271354483058,
+ "mle_beta": 1.5647418911791697,
  "mle_ci95": [
-  -0.589038091691984,
-  3.8216923625885952
+  -0.6489724331204827,
+  3.778456215478822
  ],
  "cv_logloss": {
-  "none": 298.8745445873095,
-  "beta1": 297.97417589282145,
-  "estimated": 298.2272303106383
+  "none": 296.67306498029825,
+  "beta1": 295.8218153006479,
+  "estimated": 296.13736105755095
  },
  "years_improved": 3,
  "per_year": {
   "2023": {
    "runners": 198,
-   "beta_without_year": 2.2070899076293555,
-   "logloss_none": 88.11333151212325,
-   "logloss_beta1": 88.1795904614087,
-   "logloss_estimated": 88.56932640562883
+   "beta_without_year": 2.1934743124094007,
+   "logloss_none": 87.06718187650286,
+   "logloss_beta1": 87.16994665255302,
+   "logloss_estimated": 87.59105596887369
   },
   "2024": {
    "runners": 133,
-   "beta_without_year": 1.530874661288731,
-   "logloss_none": 65.55487365640465,
-   "logloss_beta1": 65.3432151039171,
-   "logloss_estimated": 65.28817324871667
+   "beta_without_year": 1.5176972658292056,
+   "logloss_none": 65.40451995453877,
+   "logloss_beta1": 65.22670192078968,
+   "logloss_estimated": 65.18953760652332
   },
   "2025": {
    "runners": 168,
-   "beta_without_year": 1.1290139371386125,
-   "logloss_none": 75.7338024359494,
-   "logloss_beta1": 75.21625115498966,
-   "logloss_estimated": 75.16447625955718
+   "beta_without_year": 1.0581854749845712,
+   "logloss_none": 75.0919963747644,
+   "logloss_beta1": 74.57756574322251,
+   "logloss_estimated": 74.55391761848168
   },
   "2026": {
    "runners": 176,
-   "beta_without_year": 1.65242664942702,
-   "logloss_none": 69.47253698283222,
-   "logloss_beta1": 69.235119172506,
-   "logloss_estimated": 69.2052543967356
+   "beta_without_year": 1.5364731687665785,
+   "logloss_none": 69.10936677449222,
+   "logloss_beta1": 68.84760098408272,
+   "logloss_estimated": 68.80284986367226
   }
  },
  "by_going": {
   "稍重": {
    "runners": 451,
-   "logloss_none": 201.08871198638116,
-   "logloss_adopted": 200.84655536820594
+   "logloss_none": 199.624830709006,
+   "logloss_adopted": 199.397528185396
   },
   "重": {
    "runners": 174,
-   "logloss_none": 77.6456627985367,
-   "logloss_adopted": 77.25698528842999
+   "logloss_none": 77.26830417265091,
+   "logloss_adopted": 76.9052496756294
   },
   "不良": {
    "runners": 50,
-   "logloss_none": 20.14016980239167,
-   "logloss_adopted": 19.87063523618552
+   "logloss_none": 19.77993009864134,
+   "logloss_adopted": 19.519037439622505
   }
  }
 }
