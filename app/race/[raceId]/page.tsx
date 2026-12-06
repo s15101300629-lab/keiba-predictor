@@ -816,7 +816,9 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
     return n ? xs.reduce((a, x) => a + x.n * x.top3_rate!, 0) / n : null;
   };
   const recEvidence = evidence ? { rec: pooled("recommend"), other: pooled("triangleOther") } : null;
-  const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m));
+  // 同じ印の中では推奨を先頭に、あとは馬番の順
+  const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m)
+    .sort((a, b) => Number(!!marks.get(b.horseId)?.recommend) - Number(!!marks.get(a.horseId)?.recommend)));
   const betPlans = useMemo(() => planBets(planHorses, marks, horseOdds, odds, values, valueCoef), [planHorses, marks, horseOdds, odds, values, valueCoef]);
   const [betMode, setBetMode] = useState<"prob" | "ev" | "high">("high");
   const betOdds = (t: MarkBetType, key: string): string | null => {

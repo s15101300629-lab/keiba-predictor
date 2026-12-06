@@ -63,7 +63,7 @@ export function assignAiMarks(hs: MarkInput[], winCoef: { ai: number; market: nu
   if (rec) {
     const mid = hasOdds && rec.popularity != null && rec.popularity >= MIDDLE_POP[0] && rec.popularity <= MIDDLE_POP[1];
     const r = out.get(rec.id)!;
-    out.set(rec.id, { ...r, recommend: mid ? "推奨・中穴" : "推奨", reason: r.reason + "（△の中で一番）" });
+    out.set(rec.id, { ...r, recommend: mid ? "推奨・中穴" : "推奨" });
   }
   if (hasOdds) {
     for (const h of hs) {
