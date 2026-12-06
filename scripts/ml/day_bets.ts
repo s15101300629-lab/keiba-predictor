@@ -13,6 +13,8 @@ import { longshotRatios, type LongshotModel } from "@/app/lib/longshot";
 import { MARK_BET_POINTS, MARK_BET_TYPES } from "@/app/lib/markBets";
 import { normalizeSum } from "@/app/lib/ml/model";
 import { betLists, horseOddsOf, planBets, planMarks, starTickets, type PlanHorse, type PlanOdds } from "@/app/lib/raceBets";
+// 印の決め方の版（2026-12-06 から ◎○▲＝AI の勝率1・2・3位。app/lib/marks.ts）。答え合わせの画面は、この版の日だけで印ごとの成績を出す
+const MARKS_RULE = "2026-12-06";
 
 const ROOT = path.resolve(__dirname, "../..");
 const ML = path.join(ROOT, "data", "ml");
@@ -83,14 +85,15 @@ function runDay(date: string) {
     // 新馬：JRA の結果ページでは「メイクデビュー○○」という名前（2026-11-25 に直した。前は「新馬」だけ見ていて、新馬を除くが効いていなかった）
     return {
       race_id: r.race_id, venue: r.venue, race_no: r.race_no, race_name: r.race_name, course: r.course,
-      shinba: /新馬|メイクデビュー/.test(r.race_name), payouts_ok: Object.keys(r.payouts).length > 0, odds_ok: !!odds,
-      marks: hs.map((h) => ({ n: h.n, horse: h.horse, mark: marks.get(String(h.n))?.mark ?? null, finish: h.finish,
+      shinba: /新馬|メイクデビュー/.test(r.race_name), marks_rule: MARKS_RULE, payouts_ok: Object.keys(r.payouts).length > 0, odds_ok: !!odds,
+      marks: hs.map((h) => ({ n: h.n, horse: h.horse, mark: marks.get(String(h.n))?.mark ?? null,
+        ...(marks.get(String(h.n))?.expensive ? { ex: true } : {}), ...(marks.get(String(h.n))?.recommend ? { rec: marks.get(String(h.n))!.recommend } : {}), finish: h.finish,
         pop: horseOdds.get(String(h.n))?.popularity ?? null, win_pay: pay("単勝", String(h.n)), place_pay: pay("複勝", String(h.n)) }))
         .filter((m) => m.mark).sort((a, b) => "◎○▲☆△消".indexOf(a.mark!) - "◎○▲☆△消".indexOf(b.mark!)),
       bets: { prob: grade("prob"), ev: grade("ev") }, stars,
     };
   });
-  const out = { date, model: inp.model, model_dir: inp.model_dir ?? "", note: "1点100円・確定の払戻。印・買い目は確定オッズで決めた（画面は取ったときのオッズ）",
+  const out = { date, model: inp.model, model_dir: inp.model_dir ?? "", marks_rule: MARKS_RULE, note: "1点100円・確定の払戻。印・買い目は確定オッズで決めた（画面は取ったときのオッズ）",
     points: MARK_BET_POINTS, types: MARK_BET_TYPES, races };
   mkdirSync(path.join(ML, "day_bets"), { recursive: true });
   writeFileSync(path.join(ML, "day_bets", `${date}.json`), JSON.stringify(out) + "\n");

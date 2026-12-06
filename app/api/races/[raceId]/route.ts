@@ -961,10 +961,12 @@ function loadMlAssets() {
       // 勝率（1着）・連対率（2着以内）のモデル（scripts/ml/train.py が書き出す）。なければ出さない
       // 画面の目安（妙味あり・妥当・割高）の係数（scripts/ml/backtest_value.py が書き出す）。なければ目安は出さない
       const valueModel = await readFile(path.join(dir, "value_combine.json"), "utf8").then((text) => JSON.parse(text) as unknown).catch(() => null);
-      // AI印の過去の成績（scripts/ml/backtest_marks.py。▲は決め方 B）
+      // AI印の過去の成績（scripts/ml/backtest_marks.py）。2026-12-06 からの印の決め方（rule）で作ったものだけ使う（前の決め方の成績は出さない）
+      // recommend：推奨の△、triangleOther：推奨以外の△
       const marksEvidence = await readFile(path.join(dir, "marks_backtest.json"), "utf8").then((text) => {
-        const json = JSON.parse(text) as { years: Record<string, Record<string, unknown>> };
-        return Object.fromEntries(Object.entries(json.years).map(([y, v]) => [y, { marks: v.triangle_B, popLe3: v.pop_le3 }]));
+        const json = JSON.parse(text) as { rule?: string; years: Record<string, Record<string, unknown>> };
+        if (json.rule !== "2026-12-06") return null;
+        return Object.fromEntries(Object.entries(json.years).map(([y, v]) => [y, { marks: v.marks, popLe3: v.pop_le3, recommend: v.recommend, triangleOther: v.triangle_other }]));
       }).catch(() => null);
       // AI印から作る買い目の過去の成績（scripts/ml/backtest_mark_bets.py の「合わせた勝率｜確率上位 N点」。券種ごとの点数は app/lib/markBets.ts）
       // 2026-11-24 から：backtest_bets2.py の「案1・ハービル（決まった点数）」（強さの逆算）。見送りは新馬だけ（案3）、☆の買い目（案5）も

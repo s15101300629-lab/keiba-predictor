@@ -648,9 +648,10 @@ footer span { letter-spacing:0; }
 
 /* ===== AI印タブ（2026-11-21） ===== */
 .ai-mark-list { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
-.ai-mark-list li { display: grid; grid-template-columns: 34px 30px 1fr 52px 48px; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+.ai-mark-list li { display: grid; grid-template-columns: 42px 30px 1fr 48px 44px; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
 .ai-mark-list li:last-child { border-bottom: 0; }
 .ai-mark { font-size: 24px; font-weight: 900; text-align: center; color: var(--accent); }
+.ai-mark-pop { display: block; margin-top: 1px; font-size: 9px; font-weight: 700; line-height: 1.1; color: var(--muted); white-space: nowrap; }
 .mark-本命 .ai-mark, .mark-対抗 .ai-mark { color: #ff6b5e; }
 .mark-穴 .ai-mark { color: #8be3a1; }
 .mark-消し .ai-mark { color: var(--muted); }
@@ -933,3 +934,9 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .odds-move-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
 .odds-move-legend .up::before { border: 2px solid #e0473c; }
 .odds-move-legend .down::before { border: 2px solid #4a8fe0; }
+
+/* AI印の「割高」「推奨」「推奨・中穴」（2026-12-06） */
+.mark-chip { display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 6px; font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; vertical-align: 1px; }
+.chip-ex { color: #d0d4dc; background: rgba(150, 156, 170, 0.28); }
+.chip-rec { color: #10161f; background: #ffd166; }
+.chip-rec.chip-mid { background: #8be3a1; }

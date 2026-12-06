@@ -2,7 +2,7 @@
 // レース詳細の画面（app/race/[raceId]/page.tsx の MarksPanel）と、毎日の買い方の成績（scripts/ml/day_bets.ts）の両方がこれを使う。
 // 同じ入力なら画面と同じ印・買い目になる。
 
-import { assignAiMarks, type AiMark, type MarkResult } from "./marks";
+import { assignAiMarks, type AiMark, type MarkInput, type MarkResult } from "./marks";
 import { evPlan, hitProbOf, MARK_BET_POINTS, MARK_BET_TYPES, markBetCandidates, poolWithComboOdds, strengthsFromTop3,
   type MarkBetTicket, type MarkBetType } from "./markBets";
 import type { OddsTable, ValueResult } from "./market";
@@ -30,16 +30,21 @@ export function horseOddsOf(hs: { id: string; num: number | null }[], odds: Plan
   return out;
 }
 
+/** 印の入力（planMarks と、印の前→今の比較 scripts/ml/marks_compare.ts が使う）. */
+export function markInputs(hs: PlanHorse[], values: Map<number, ValueResult> | null, longshot: Map<number, number> | null,
+  horseOdds: Map<string, HorseOddsInfo>): MarkInput[] {
+  return hs.filter((h) => h.baseWin != null).map((h) => {
+    const v = values?.get(h.num) ?? null;
+    const o = horseOdds.get(h.id);
+    return { id: h.id, num: h.num, win: h.baseWin!, top3: h.top3, ratio: v?.ratio ?? null, odds: o?.win ?? null, popularity: o?.popularity ?? null,
+      longshot: longshot?.get(h.num) ?? null };
+  });
+}
+
 /** AI印. values：目安（valueLabels）、longshot：馬番 → ☆の2段目の倍率. */
 export function planMarks(hs: PlanHorse[], odds: PlanOdds | null, values: Map<number, ValueResult> | null, longshot: Map<number, number> | null,
   horseOdds: Map<string, HorseOddsInfo>, winCoef: { ai: number; market: number } | null): Map<string, MarkResult> {
-  const rows = hs.filter((h) => h.baseWin != null);
-  return assignAiMarks(rows.map((h) => {
-    const v = values?.get(h.num) ?? null;
-    const o = horseOdds.get(h.id);
-    return { id: h.id, win: h.baseWin!, top3: h.top3, ratio: v?.ratio ?? null, odds: o?.win ?? null, popularity: o?.popularity ?? null,
-      longshot: longshot?.get(h.num) ?? null };
-  }), odds && values ? winCoef : null);
+  return assignAiMarks(markInputs(hs, values, longshot, horseOdds), odds && values ? winCoef : null);
 }
 
 export type BetPlans = { all: Record<MarkBetType, MarkBetTicket[]> | null; p: number[]; usedCombined: boolean; pooled: MarkBetType[] };

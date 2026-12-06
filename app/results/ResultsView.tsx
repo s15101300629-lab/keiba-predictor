@@ -11,7 +11,8 @@ export type Day = { date: string; detail: RaceDetail[]; drift?: Drift[] | null }
 type BetTicket = { key: string; marks: string[]; prob: number; odds: number | null; hit: boolean; pay: number };
 export type BetRace = {
   race_id: string; venue: string; race_no: number; race_name: string; shinba: boolean; payouts_ok: boolean; odds_ok: boolean;
-  marks: { n: number; horse: string; mark: string; finish: number | null; pop: number | null; win_pay: number; place_pay: number }[];
+  marks_rule?: string; // 印の決め方の版（"2026-12-06"＝◎○▲が AI の勝率1・2・3位。ないのはそれより前の決め方）
+  marks: { n: number; horse: string; mark: string; ex?: boolean; rec?: string; finish: number | null; pop: number | null; win_pay: number; place_pay: number }[];
   bets: Record<"prob" | "ev", Record<string, BetTicket[]>>; stars: { kind: string; key: string; hit: boolean; pay: number }[];
 };
 export type BetDay = { date: string; races: BetRace[] };
@@ -19,6 +20,7 @@ export type BetDay = { date: string; races: BetRace[] };
 const BET_TYPES = ["ワイド", "馬連", "馬単", "3連複", "3連単"];
 const STAR_KINDS = ["ワイド◎-☆", "ワイド○-☆", "3連複◎○-☆"];
 const MARKS = ["◎", "○", "▲", "☆", "△", "消"];
+const MARKS_RULE = "2026-12-06"; // 今の印の決め方（app/lib/marks.ts）。AI印別の成績は、この決め方で付けた日だけで出す
 const yen = (x: number) => x.toLocaleString("ja-JP") + "円";
 
 /** 券種ごと：買ったレース数・点数・当たったレース数・払戻. */
@@ -42,8 +44,12 @@ function betStats(races: BetRace[], mode: "prob" | "ev") {
 }
 
 function markStats(races: BetRace[]) {
-  return MARKS.map((m) => {
-    const hs = races.flatMap((r) => r.marks.filter((h) => h.mark === m));
+  const rows: { m: string; pick: (h: BetRace["marks"][number]) => boolean }[] = [
+    ...MARKS.map((m) => ({ m, pick: (h: BetRace["marks"][number]) => h.mark === m })),
+    { m: "△推奨", pick: (h) => h.mark === "△" && !!h.rec }, { m: "◎○▲割高", pick: (h) => !!h.ex },
+  ];
+  return rows.map(({ m, pick }) => {
+    const hs = races.filter((r) => r.marks_rule === MARKS_RULE).flatMap((r) => r.marks.filter(pick));
     const n = hs.length;
     return { m, n, win: n ? hs.filter((h) => h.finish === 1).length / n : NaN, in3: n ? hs.filter((h) => h.finish != null && h.finish <= 3).length / n : NaN,
       winRoi: n ? hs.reduce((s, h) => s + h.win_pay, 0) / (100 * n) : NaN, placeRoi: n ? hs.reduce((s, h) => s + h.place_pay, 0) / (100 * n) : NaN };
@@ -102,6 +108,7 @@ function BetSummary({ races, label }: { races: BetRace[]; label: string }) {
             <td>{pct(r.win)}</td><td>{pct(r.in3)}</td><td>{pct(r.winRoi)}</td><td>{pct(r.placeRoi)}</td></tr>)}</tbody>
         </table>
       </div>
+      <p className="check-note">2026-12-06 から印の意味を変えた（◎○▲＝AIの勝率1・2・3位）。この表は新しい印を付けた日だけ。買い目の表は前の印の日も含む</p>
     </section>
     <p className="check-note">1点100円・確定の払戻。印と買い目は画面と同じ計算だが、オッズは確定オッズで決めた（レース前に見た印・買い目と違うことがある）。
       期待値順もオッズは確定オッズ。的中したレース＝その券種の買い目のどれかが当たったレースの割合</p>

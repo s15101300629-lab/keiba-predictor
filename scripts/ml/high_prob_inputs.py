@@ -58,7 +58,7 @@ def main() -> None:
     pop = popularity(d)
     X2 = stage2_matrix(d, pop)
     y3 = d["is_top3"].astype(float)
-    pay = load_payouts(YEARS)
+    pay = load_payouts(YEARS, TYPES + ["単勝", "複勝"])  # 単勝・複勝は印の成績（marks_compare.ts）用。2026-12-06
     classes = load_classes(YEARS)
     dates, grades = load_dates(YEARS)
     dst = OUT / "cache" / "high_prob"

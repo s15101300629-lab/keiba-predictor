@@ -1,0 +1,4055 @@
+{
+ "note": "前＝2026-12-05 までの印（◎＝勝率1位で割高なら次、○＝残りで3着以内確率1位、▲＝勝率上位4頭で単勝の回収見込み1位）、今＝◎○▲＝AI の勝率1・2・3位。画面と同じ計算（raceBets.ts）。前年までで学習したモデル。確定オッズ・確定の払戻（買う時点のオッズではない）。2026 は 2026-11-21 以降も含む。買い目は組み合わせのオッズと合わせる部分なし。95% はレースを選び直すブートストラップ（2,000回）。market_top3 は補正した市場の3着以内（オッズの見込み）",
+ "criterion": "推奨の△の3着内率が 2024・2025・2026年の3年とも推奨以外の△より高い（全部のレース）なら推奨を表示する（結果を見る前に決めた）",
+ "results": {
+  "2024｜全部": {
+   "races": 3340,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 3340,
+      "win_rate": 0.3198,
+      "top3_rate": 0.6347,
+      "win_roi": 0.8418,
+      "place_roi": 0.8723
+     },
+     "now": {
+      "n": 3340,
+      "win_rate": 0.3201,
+      "top3_rate": 0.6347,
+      "win_roi": 0.8429,
+      "place_roi": 0.8722
+     }
+    },
+    "○": {
+     "old": {
+      "n": 3340,
+      "win_rate": 0.1844,
+      "top3_rate": 0.4949,
+      "win_roi": 0.8062,
+      "place_roi": 0.8155
+     },
+     "now": {
+      "n": 3340,
+      "win_rate": 0.182,
+      "top3_rate": 0.4829,
+      "win_roi": 0.7814,
+      "place_roi": 0.8038
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 3340,
+      "win_rate": 0.0937,
+      "top3_rate": 0.3302,
+      "win_roi": 0.7707,
+      "place_roi": 0.8122
+     },
+     "now": {
+      "n": 3340,
+      "win_rate": 0.1296,
+      "top3_rate": 0.4057,
+      "win_roi": 0.7881,
+      "place_roi": 0.8096
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 2826,
+      "win_rate": 0.029,
+      "top3_rate": 0.1246,
+      "win_roi": 1.0449,
+      "place_roi": 0.8571
+     },
+     "now": {
+      "n": 2960,
+      "win_rate": 0.0284,
+      "top3_rate": 0.1267,
+      "win_roi": 1.0238,
+      "place_roi": 0.8508
+     }
+    },
+    "△": {
+     "old": {
+      "n": 9264,
+      "win_rate": 0.093,
+      "top3_rate": 0.3076,
+      "win_roi": 0.7386,
+      "place_roi": 0.7745
+     },
+     "now": {
+      "n": 9094,
+      "win_rate": 0.082,
+      "top3_rate": 0.2874,
+      "win_roi": 0.7399,
+      "place_roi": 0.7808
+     }
+    },
+    "消": {
+     "old": {
+      "n": 344,
+      "win_rate": 0.0988,
+      "top3_rate": 0.3459,
+      "win_roi": 0.5628,
+      "place_roi": 0.7137
+     },
+     "now": {
+      "n": 332,
+      "win_rate": 0.0994,
+      "top3_rate": 0.3494,
+      "win_roi": 0.5633,
+      "place_roi": 0.7208
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 3340,
+     "win_rate": 0.3446,
+     "top3_rate": 0.6611,
+     "win_roi": 0.8024,
+     "place_roi": 0.8592
+    },
+    "2番人気": {
+     "n": 3340,
+     "win_rate": 0.1955,
+     "top3_rate": 0.5165,
+     "win_roi": 0.7902,
+     "place_roi": 0.8178
+    },
+    "3番人気": {
+     "n": 3340,
+     "win_rate": 0.1365,
+     "top3_rate": 0.4269,
+     "win_roi": 0.7736,
+     "place_roi": 0.8122
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3340,
+     "same_share": 0.6383,
+     "differ_races": 1208,
+     "differ_honmei": {
+      "n": 1208,
+      "win_rate": 0.1821,
+      "top3_rate": 0.4925,
+      "win_roi": 0.8125,
+      "place_roi": 0.833
+     },
+     "differ_fav": {
+      "n": 1208,
+      "win_rate": 0.2508,
+      "top3_rate": 0.5654,
+      "win_roi": 0.7036,
+      "place_roi": 0.7967
+     }
+    },
+    "now": {
+     "races": 3340,
+     "same_share": 0.6389,
+     "differ_races": 1206,
+     "differ_honmei": {
+      "n": 1206,
+      "win_rate": 0.1824,
+      "top3_rate": 0.4925,
+      "win_roi": 0.8138,
+      "place_roi": 0.8326
+     },
+     "differ_fav": {
+      "n": 1206,
+      "win_rate": 0.2504,
+      "top3_rate": 0.5655,
+      "win_roi": 0.7017,
+      "place_roi": 0.7965
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 3340,
+     "changed_share": 0.0009
+    },
+    "○": {
+     "races": 3340,
+     "changed_share": 0.2808
+    },
+    "▲": {
+     "races": 3340,
+     "changed_share": 0.5395
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 3,
+     "win_rate": 0.3333,
+     "top3_rate": 0.3333,
+     "win_roi": 1.2333,
+     "place_roi": 0.6
+    },
+    "○": {
+     "n": 18,
+     "win_rate": 0.1111,
+     "top3_rate": 0.5556,
+     "win_roi": 0.3722,
+     "place_roi": 0.8667
+    },
+    "▲": {
+     "n": 58,
+     "win_rate": 0.0862,
+     "top3_rate": 0.3103,
+     "win_roi": 0.2897,
+     "place_roi": 0.5483
+    },
+    "◎○▲": {
+     "n": 79,
+     "win_rate": 0.1013,
+     "top3_rate": 0.3671,
+     "win_roi": 0.3443,
+     "place_roi": 0.6228
+    },
+    "◎○▲（割高でない）": {
+     "n": 9941,
+     "win_rate": 0.2114,
+     "top3_rate": 0.5089,
+     "win_roi": 0.8078,
+     "place_roi": 0.8302
+    }
+   },
+   "recommend": {
+    "n": 3339,
+    "win_rate": 0.1039,
+    "top3_rate": 0.3468,
+    "win_roi": 0.7782,
+    "place_roi": 0.7972,
+    "top3_95": [
+     0.3317,
+     0.3631
+    ],
+    "other_triangle": {
+     "n": 5755,
+     "win_rate": 0.0693,
+     "top3_rate": 0.253,
+     "win_roi": 0.7177,
+     "place_roi": 0.7713,
+     "top3_95": [
+      0.2426,
+      0.2638
+     ]
+    },
+    "diff": 0.0938,
+    "diff_95": [
+     0.0733,
+     0.1146
+    ]
+   },
+   "recommend_middle": {
+    "n": 1248,
+    "top3_rate": 0.2596,
+    "market_top3": 0.2262,
+    "diff": 0.0334,
+    "diff_95": [
+     0.0097,
+     0.0578
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 3339,
+    "share": 0.3279,
+    "recommend": {
+     "n": 1095,
+     "win_rate": 0.126,
+     "top3_rate": 0.3991,
+     "win_roi": 0.8587,
+     "place_roi": 0.8618
+    },
+    "san": {
+     "n": 1095,
+     "win_rate": 0.0968,
+     "top3_rate": 0.3215,
+     "win_roi": 0.6924,
+     "place_roi": 0.7457
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 901,
+       "points": 1254,
+       "hit_per_point": 0.5056,
+       "roi": 0.8688
+      },
+      "now": {
+       "bought_races": 901,
+       "points": 1254,
+       "hit_per_point": 0.5056,
+       "roi": 0.8688
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 1222,
+       "points": 1602,
+       "hit_per_point": 0.2522,
+       "roi": 0.8969
+      },
+      "now": {
+       "bought_races": 1222,
+       "points": 1602,
+       "hit_per_point": 0.2522,
+       "roi": 0.8969
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 1116,
+       "points": 2278,
+       "hit_per_point": 0.1475,
+       "roi": 0.8609
+      },
+      "now": {
+       "bought_races": 1116,
+       "points": 2278,
+       "hit_per_point": 0.1475,
+       "roi": 0.8609
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 1243,
+       "points": 1972,
+       "hit_per_point": 0.1466,
+       "roi": 0.7836
+      },
+      "now": {
+       "bought_races": 1244,
+       "points": 1973,
+       "hit_per_point": 0.1465,
+       "roi": 0.7832
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 249,
+       "points": 659,
+       "hit_per_point": 0.0895,
+       "roi": 0.9258
+      },
+      "now": {
+       "bought_races": 249,
+       "points": 659,
+       "hit_per_point": 0.0895,
+       "roi": 0.9258
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1479,
+       "points": 7765,
+       "hit_per_point": 0.2218,
+       "roi": 0.8555
+      },
+      "now": {
+       "bought_races": 1479,
+       "points": 7766,
+       "hit_per_point": 0.2217,
+       "roi": 0.8554
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 3340,
+       "points": 10020,
+       "hit_per_point": 0.2666,
+       "roi": 0.8291
+      },
+      "now": {
+       "bought_races": 3340,
+       "points": 10020,
+       "hit_per_point": 0.2668,
+       "roi": 0.8288
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 3340,
+       "points": 10020,
+       "hit_per_point": 0.1194,
+       "roi": 0.8036
+      },
+      "now": {
+       "bought_races": 3340,
+       "points": 10020,
+       "hit_per_point": 0.1198,
+       "roi": 0.8068
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 3340,
+       "points": 10020,
+       "hit_per_point": 0.0787,
+       "roi": 0.7787
+      },
+      "now": {
+       "bought_races": 3340,
+       "points": 10020,
+       "hit_per_point": 0.0788,
+       "roi": 0.7779
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 3340,
+       "points": 16700,
+       "hit_per_point": 0.0587,
+       "roi": 0.8396
+      },
+      "now": {
+       "bought_races": 3340,
+       "points": 16700,
+       "hit_per_point": 0.0589,
+       "roi": 0.8466
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 3340,
+       "points": 20040,
+       "hit_per_point": 0.0175,
+       "roi": 0.6459
+      },
+      "now": {
+       "bought_races": 3340,
+       "points": 20040,
+       "hit_per_point": 0.0175,
+       "roi": 0.6507
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 3340,
+       "points": 66800,
+       "hit_per_point": 0.0896,
+       "roi": 0.7654
+      },
+      "now": {
+       "bought_races": 3340,
+       "points": 66800,
+       "hit_per_point": 0.0898,
+       "roi": 0.7689
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 1819,
+       "points": 2826,
+       "hit_per_point": 0.0559,
+       "roi": 0.868
+      },
+      "now": {
+       "bought_races": 1869,
+       "points": 2960,
+       "hit_per_point": 0.0581,
+       "roi": 0.8707
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 1819,
+       "points": 2826,
+       "hit_per_point": 0.0453,
+       "roi": 0.7916
+      },
+      "now": {
+       "bought_races": 1869,
+       "points": 2960,
+       "hit_per_point": 0.0429,
+       "roi": 0.7578
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 1819,
+       "points": 2826,
+       "hit_per_point": 0.0152,
+       "roi": 0.7533
+      },
+      "now": {
+       "bought_races": 1869,
+       "points": 2960,
+       "hit_per_point": 0.0172,
+       "roi": 0.977
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1819,
+       "points": 8478,
+       "hit_per_point": 0.0388,
+       "roi": 0.8043
+      },
+      "now": {
+       "bought_races": 1869,
+       "points": 8880,
+       "hit_per_point": 0.0394,
+       "roi": 0.8685
+      }
+     }
+    }
+   }
+  },
+  "2024｜新馬を除く": {
+   "races": 3038,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 3038,
+      "win_rate": 0.3236,
+      "top3_rate": 0.6406,
+      "win_roi": 0.8541,
+      "place_roi": 0.8831
+     },
+     "now": {
+      "n": 3038,
+      "win_rate": 0.3239,
+      "top3_rate": 0.6406,
+      "win_roi": 0.8554,
+      "place_roi": 0.883
+     }
+    },
+    "○": {
+     "old": {
+      "n": 3038,
+      "win_rate": 0.1847,
+      "top3_rate": 0.497,
+      "win_roi": 0.7992,
+      "place_roi": 0.8148
+     },
+     "now": {
+      "n": 3038,
+      "win_rate": 0.1807,
+      "top3_rate": 0.4829,
+      "win_roi": 0.7756,
+      "place_roi": 0.8027
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 3038,
+      "win_rate": 0.0971,
+      "top3_rate": 0.3357,
+      "win_roi": 0.7978,
+      "place_roi": 0.8152
+     },
+     "now": {
+      "n": 3038,
+      "win_rate": 0.1267,
+      "top3_rate": 0.4045,
+      "win_roi": 0.7723,
+      "place_roi": 0.8043
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 2777,
+      "win_rate": 0.0288,
+      "top3_rate": 0.1228,
+      "win_roi": 1.0487,
+      "place_roi": 0.8581
+     },
+     "now": {
+      "n": 2904,
+      "win_rate": 0.0282,
+      "top3_rate": 0.1247,
+      "win_roi": 1.0295,
+      "place_roi": 0.8526
+     }
+    },
+    "△": {
+     "old": {
+      "n": 8385,
+      "win_rate": 0.0909,
+      "top3_rate": 0.3067,
+      "win_roi": 0.7359,
+      "place_roi": 0.7778
+     },
+     "now": {
+      "n": 8228,
+      "win_rate": 0.0826,
+      "top3_rate": 0.2897,
+      "win_roi": 0.7512,
+      "place_roi": 0.7867
+     }
+    },
+    "消": {
+     "old": {
+      "n": 289,
+      "win_rate": 0.1107,
+      "top3_rate": 0.3426,
+      "win_roi": 0.6301,
+      "place_roi": 0.7149
+     },
+     "now": {
+      "n": 277,
+      "win_rate": 0.1119,
+      "top3_rate": 0.3466,
+      "win_roi": 0.6336,
+      "place_roi": 0.7235
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 3038,
+     "win_rate": 0.343,
+     "top3_rate": 0.659,
+     "win_roi": 0.8014,
+     "place_roi": 0.8588
+    },
+    "2番人気": {
+     "n": 3038,
+     "win_rate": 0.1929,
+     "top3_rate": 0.5158,
+     "win_roi": 0.7826,
+     "place_roi": 0.8203
+    },
+    "3番人気": {
+     "n": 3038,
+     "win_rate": 0.1379,
+     "top3_rate": 0.4276,
+     "win_roi": 0.7817,
+     "place_roi": 0.8155
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3038,
+     "same_share": 0.6478,
+     "differ_races": 1070,
+     "differ_honmei": {
+      "n": 1070,
+      "win_rate": 0.1841,
+      "top3_rate": 0.4991,
+      "win_roi": 0.8332,
+      "place_roi": 0.8554
+     },
+     "differ_fav": {
+      "n": 1070,
+      "win_rate": 0.2393,
+      "top3_rate": 0.5514,
+      "win_roi": 0.6834,
+      "place_roi": 0.7862
+     }
+    },
+    "now": {
+     "races": 3038,
+     "same_share": 0.6485,
+     "differ_races": 1068,
+     "differ_honmei": {
+      "n": 1068,
+      "win_rate": 0.1845,
+      "top3_rate": 0.4991,
+      "win_roi": 0.8347,
+      "place_roi": 0.855
+     },
+     "differ_fav": {
+      "n": 1068,
+      "win_rate": 0.2388,
+      "top3_rate": 0.5515,
+      "win_roi": 0.6812,
+      "place_roi": 0.786
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 3038,
+     "changed_share": 0.001
+    },
+    "○": {
+     "races": 3038,
+     "changed_share": 0.286
+    },
+    "▲": {
+     "races": 3038,
+     "changed_share": 0.5342
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 3,
+     "win_rate": 0.3333,
+     "top3_rate": 0.3333,
+     "win_roi": 1.2333,
+     "place_roi": 0.6
+    },
+    "○": {
+     "n": 17,
+     "win_rate": 0.1176,
+     "top3_rate": 0.5294,
+     "win_roi": 0.3941,
+     "place_roi": 0.8471
+    },
+    "▲": {
+     "n": 54,
+     "win_rate": 0.0556,
+     "top3_rate": 0.2778,
+     "win_roi": 0.2444,
+     "place_roi": 0.5204
+    },
+    "◎○▲": {
+     "n": 74,
+     "win_rate": 0.0811,
+     "top3_rate": 0.3378,
+     "win_roi": 0.3189,
+     "place_roi": 0.5986
+    },
+    "◎○▲（割高でない）": {
+     "n": 9040,
+     "win_rate": 0.2115,
+     "top3_rate": 0.5107,
+     "win_roi": 0.805,
+     "place_roi": 0.8319
+    }
+   },
+   "recommend": {
+    "n": 3037,
+    "win_rate": 0.1057,
+    "top3_rate": 0.351,
+    "win_roi": 0.8054,
+    "place_roi": 0.8039,
+    "top3_95": [
+     0.3349,
+     0.3685
+    ],
+    "other_triangle": {
+     "n": 5191,
+     "win_rate": 0.0692,
+     "top3_rate": 0.2539,
+     "win_roi": 0.7195,
+     "place_roi": 0.7766,
+     "top3_95": [
+      0.2432,
+      0.2653
+     ]
+    },
+    "diff": 0.0971,
+    "diff_95": [
+     0.0748,
+     0.1193
+    ]
+   },
+   "recommend_middle": {
+    "n": 1114,
+    "top3_rate": 0.2675,
+    "market_top3": 0.2285,
+    "diff": 0.039,
+    "diff_95": [
+     0.0137,
+     0.0637
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 3037,
+    "share": 0.3322,
+    "recommend": {
+     "n": 1009,
+     "win_rate": 0.1278,
+     "top3_rate": 0.4054,
+     "win_roi": 0.8979,
+     "place_roi": 0.8794
+    },
+    "san": {
+     "n": 1009,
+     "win_rate": 0.0971,
+     "top3_rate": 0.3191,
+     "win_roi": 0.7001,
+     "place_roi": 0.7494
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 823,
+       "points": 1149,
+       "hit_per_point": 0.5048,
+       "roi": 0.8666
+      },
+      "now": {
+       "bought_races": 823,
+       "points": 1149,
+       "hit_per_point": 0.5048,
+       "roi": 0.8666
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 1114,
+       "points": 1465,
+       "hit_per_point": 0.2512,
+       "roi": 0.8976
+      },
+      "now": {
+       "bought_races": 1114,
+       "points": 1465,
+       "hit_per_point": 0.2512,
+       "roi": 0.8976
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 1016,
+       "points": 2084,
+       "hit_per_point": 0.1468,
+       "roi": 0.8564
+      },
+      "now": {
+       "bought_races": 1016,
+       "points": 2084,
+       "hit_per_point": 0.1468,
+       "roi": 0.8564
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 1135,
+       "points": 1802,
+       "hit_per_point": 0.1487,
+       "roi": 0.7971
+      },
+      "now": {
+       "bought_races": 1136,
+       "points": 1803,
+       "hit_per_point": 0.1486,
+       "roi": 0.7967
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 234,
+       "points": 617,
+       "hit_per_point": 0.0908,
+       "roi": 0.9452
+      },
+      "now": {
+       "bought_races": 234,
+       "points": 617,
+       "hit_per_point": 0.0908,
+       "roi": 0.9452
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1350,
+       "points": 7117,
+       "hit_per_point": 0.2217,
+       "roi": 0.8592
+      },
+      "now": {
+       "bought_races": 1350,
+       "points": 7118,
+       "hit_per_point": 0.2217,
+       "roi": 0.8591
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 3038,
+       "points": 9114,
+       "hit_per_point": 0.2666,
+       "roi": 0.832
+      },
+      "now": {
+       "bought_races": 3038,
+       "points": 9114,
+       "hit_per_point": 0.2668,
+       "roi": 0.8317
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 3038,
+       "points": 9114,
+       "hit_per_point": 0.1184,
+       "roi": 0.8041
+      },
+      "now": {
+       "bought_races": 3038,
+       "points": 9114,
+       "hit_per_point": 0.1188,
+       "roi": 0.8077
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 3038,
+       "points": 9114,
+       "hit_per_point": 0.078,
+       "roi": 0.7756
+      },
+      "now": {
+       "bought_races": 3038,
+       "points": 9114,
+       "hit_per_point": 0.0781,
+       "roi": 0.7747
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 3038,
+       "points": 15190,
+       "hit_per_point": 0.0592,
+       "roi": 0.849
+      },
+      "now": {
+       "bought_races": 3038,
+       "points": 15190,
+       "hit_per_point": 0.0594,
+       "roi": 0.8567
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 3038,
+       "points": 18228,
+       "hit_per_point": 0.0175,
+       "roi": 0.6607
+      },
+      "now": {
+       "bought_races": 3038,
+       "points": 18228,
+       "hit_per_point": 0.0176,
+       "roi": 0.666
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 3038,
+       "points": 60760,
+       "hit_per_point": 0.0895,
+       "roi": 0.7722
+      },
+      "now": {
+       "bought_races": 3038,
+       "points": 60760,
+       "hit_per_point": 0.0897,
+       "roi": 0.7761
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 1771,
+       "points": 2777,
+       "hit_per_point": 0.0562,
+       "roi": 0.8777
+      },
+      "now": {
+       "bought_races": 1814,
+       "points": 2904,
+       "hit_per_point": 0.0582,
+       "roi": 0.8797
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 1771,
+       "points": 2777,
+       "hit_per_point": 0.0436,
+       "roi": 0.7766
+      },
+      "now": {
+       "bought_races": 1814,
+       "points": 2904,
+       "hit_per_point": 0.041,
+       "roi": 0.7403
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 1771,
+       "points": 2777,
+       "hit_per_point": 0.0155,
+       "roi": 0.7665
+      },
+      "now": {
+       "bought_races": 1814,
+       "points": 2904,
+       "hit_per_point": 0.0172,
+       "roi": 0.9838
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1771,
+       "points": 8331,
+       "hit_per_point": 0.0384,
+       "roi": 0.8069
+      },
+      "now": {
+       "bought_races": 1814,
+       "points": 8712,
+       "hit_per_point": 0.0388,
+       "roi": 0.8679
+      }
+     }
+    }
+   }
+  },
+  "2025｜全部": {
+   "races": 3352,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 3352,
+      "win_rate": 0.3106,
+      "top3_rate": 0.6334,
+      "win_roi": 0.8332,
+      "place_roi": 0.8761
+     },
+     "now": {
+      "n": 3352,
+      "win_rate": 0.3109,
+      "top3_rate": 0.6337,
+      "win_roi": 0.834,
+      "place_roi": 0.8766
+     }
+    },
+    "○": {
+     "old": {
+      "n": 3352,
+      "win_rate": 0.1832,
+      "top3_rate": 0.4976,
+      "win_roi": 0.7643,
+      "place_roi": 0.8261
+     },
+     "now": {
+      "n": 3352,
+      "win_rate": 0.1876,
+      "top3_rate": 0.4866,
+      "win_roi": 0.8085,
+      "place_roi": 0.8351
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 3352,
+      "win_rate": 0.0961,
+      "top3_rate": 0.3344,
+      "win_roi": 0.779,
+      "place_roi": 0.7999
+     },
+     "now": {
+      "n": 3352,
+      "win_rate": 0.1232,
+      "top3_rate": 0.398,
+      "win_roi": 0.7222,
+      "place_roi": 0.7942
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 2707,
+      "win_rate": 0.0262,
+      "top3_rate": 0.1371,
+      "win_roi": 0.9645,
+      "place_roi": 0.8681
+     },
+     "now": {
+      "n": 2793,
+      "win_rate": 0.0276,
+      "top3_rate": 0.1375,
+      "win_roi": 0.9753,
+      "place_roi": 0.8605
+     }
+    },
+    "△": {
+     "old": {
+      "n": 9241,
+      "win_rate": 0.0888,
+      "top3_rate": 0.2978,
+      "win_roi": 0.7547,
+      "place_roi": 0.7696
+     },
+     "now": {
+      "n": 9124,
+      "win_rate": 0.0772,
+      "top3_rate": 0.28,
+      "win_roi": 0.7488,
+      "place_roi": 0.7674
+     }
+    },
+    "消": {
+     "old": {
+      "n": 350,
+      "win_rate": 0.1486,
+      "top3_rate": 0.3629,
+      "win_roi": 0.8269,
+      "place_roi": 0.7971
+     },
+     "now": {
+      "n": 345,
+      "win_rate": 0.1507,
+      "top3_rate": 0.3681,
+      "win_roi": 0.8388,
+      "place_roi": 0.8087
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 3352,
+     "win_rate": 0.3308,
+     "top3_rate": 0.6498,
+     "win_roi": 0.7808,
+     "place_roi": 0.8439
+    },
+    "2番人気": {
+     "n": 3352,
+     "win_rate": 0.2103,
+     "top3_rate": 0.528,
+     "win_roi": 0.851,
+     "place_roi": 0.8578
+    },
+    "3番人気": {
+     "n": 3352,
+     "win_rate": 0.1277,
+     "top3_rate": 0.409,
+     "win_roi": 0.7425,
+     "place_roi": 0.7861
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3352,
+     "same_share": 0.6563,
+     "differ_races": 1152,
+     "differ_honmei": {
+      "n": 1152,
+      "win_rate": 0.1997,
+      "top3_rate": 0.5078,
+      "win_roi": 0.8873,
+      "place_roi": 0.8674
+     },
+     "differ_fav": {
+      "n": 1152,
+      "win_rate": 0.2587,
+      "top3_rate": 0.5556,
+      "win_roi": 0.7349,
+      "place_roi": 0.7737
+     }
+    },
+    "now": {
+     "races": 3352,
+     "same_share": 0.6572,
+     "differ_races": 1149,
+     "differ_honmei": {
+      "n": 1149,
+      "win_rate": 0.2002,
+      "top3_rate": 0.5091,
+      "win_roi": 0.8896,
+      "place_roi": 0.8697
+     },
+     "differ_fav": {
+      "n": 1149,
+      "win_rate": 0.2585,
+      "top3_rate": 0.5561,
+      "win_roi": 0.7346,
+      "place_roi": 0.7743
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 3352,
+     "changed_share": 0.0015
+    },
+    "○": {
+     "races": 3352,
+     "changed_share": 0.2965
+    },
+    "▲": {
+     "races": 3352,
+     "changed_share": 0.4782
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 5,
+     "win_rate": 0.2,
+     "top3_rate": 0.2,
+     "win_roi": 0.5,
+     "place_roi": 0.32
+    },
+    "○": {
+     "n": 26,
+     "win_rate": 0.1154,
+     "top3_rate": 0.4231,
+     "win_roi": 0.3308,
+     "place_roi": 0.8731
+    },
+    "▲": {
+     "n": 72,
+     "win_rate": 0.0833,
+     "top3_rate": 0.3611,
+     "win_roi": 0.3167,
+     "place_roi": 0.6514
+    },
+    "◎○▲": {
+     "n": 103,
+     "win_rate": 0.0971,
+     "top3_rate": 0.3689,
+     "win_roi": 0.3291,
+     "place_roi": 0.6913
+    },
+    "◎○▲（割高でない）": {
+     "n": 9953,
+     "win_rate": 0.2084,
+     "top3_rate": 0.5075,
+     "win_roi": 0.793,
+     "place_roi": 0.8368
+    }
+   },
+   "recommend": {
+    "n": 3351,
+    "win_rate": 0.0991,
+    "top3_rate": 0.3312,
+    "win_roi": 0.753,
+    "place_roi": 0.7641,
+    "top3_95": [
+     0.3147,
+     0.3478
+    ],
+    "other_triangle": {
+     "n": 5773,
+     "win_rate": 0.0644,
+     "top3_rate": 0.2503,
+     "win_roi": 0.7464,
+     "place_roi": 0.7694,
+     "top3_95": [
+      0.2399,
+      0.2611
+     ]
+    },
+    "diff": 0.0809,
+    "diff_95": [
+     0.0605,
+     0.1019
+    ]
+   },
+   "recommend_middle": {
+    "n": 1218,
+    "top3_rate": 0.2323,
+    "market_top3": 0.228,
+    "diff": 0.0044,
+    "diff_95": [
+     -0.0182,
+     0.0272
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 3351,
+    "share": 0.319,
+    "recommend": {
+     "n": 1069,
+     "win_rate": 0.1029,
+     "top3_rate": 0.3564,
+     "win_roi": 0.6237,
+     "place_roi": 0.7644
+    },
+    "san": {
+     "n": 1069,
+     "win_rate": 0.0935,
+     "top3_rate": 0.319,
+     "win_roi": 0.6982,
+     "place_roi": 0.7514
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 984,
+       "points": 1385,
+       "hit_per_point": 0.4881,
+       "roi": 0.8451
+      },
+      "now": {
+       "bought_races": 984,
+       "points": 1385,
+       "hit_per_point": 0.4881,
+       "roi": 0.8451
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 1283,
+       "points": 1683,
+       "hit_per_point": 0.2442,
+       "roi": 0.8671
+      },
+      "now": {
+       "bought_races": 1283,
+       "points": 1683,
+       "hit_per_point": 0.2442,
+       "roi": 0.8671
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 1185,
+       "points": 2464,
+       "hit_per_point": 0.1461,
+       "roi": 0.8756
+      },
+      "now": {
+       "bought_races": 1185,
+       "points": 2464,
+       "hit_per_point": 0.1461,
+       "roi": 0.8756
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 1286,
+       "points": 2087,
+       "hit_per_point": 0.1548,
+       "roi": 0.8885
+      },
+      "now": {
+       "bought_races": 1286,
+       "points": 2087,
+       "hit_per_point": 0.1548,
+       "roi": 0.8885
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 293,
+       "points": 865,
+       "hit_per_point": 0.074,
+       "roi": 0.8332
+      },
+      "now": {
+       "bought_races": 293,
+       "points": 865,
+       "hit_per_point": 0.074,
+       "roi": 0.8332
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1533,
+       "points": 8484,
+       "hit_per_point": 0.2162,
+       "roi": 0.8678
+      },
+      "now": {
+       "bought_races": 1533,
+       "points": 8484,
+       "hit_per_point": 0.2162,
+       "roi": 0.8678
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 3352,
+       "points": 10056,
+       "hit_per_point": 0.2607,
+       "roi": 0.8212
+      },
+      "now": {
+       "bought_races": 3352,
+       "points": 10056,
+       "hit_per_point": 0.2606,
+       "roi": 0.8207
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 3352,
+       "points": 10056,
+       "hit_per_point": 0.1178,
+       "roi": 0.8096
+      },
+      "now": {
+       "bought_races": 3352,
+       "points": 10056,
+       "hit_per_point": 0.1178,
+       "roi": 0.8096
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 3352,
+       "points": 10056,
+       "hit_per_point": 0.0805,
+       "roi": 0.8358
+      },
+      "now": {
+       "bought_races": 3352,
+       "points": 10056,
+       "hit_per_point": 0.0806,
+       "roi": 0.8386
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 3352,
+       "points": 16760,
+       "hit_per_point": 0.0573,
+       "roi": 0.8096
+      },
+      "now": {
+       "bought_races": 3352,
+       "points": 16760,
+       "hit_per_point": 0.0572,
+       "roi": 0.8007
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 3352,
+       "points": 20112,
+       "hit_per_point": 0.0189,
+       "roi": 0.74
+      },
+      "now": {
+       "bought_races": 3352,
+       "points": 20112,
+       "hit_per_point": 0.0189,
+       "roi": 0.7337
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 3352,
+       "points": 67040,
+       "hit_per_point": 0.0889,
+       "roi": 0.7944
+      },
+      "now": {
+       "bought_races": 3352,
+       "points": 67040,
+       "hit_per_point": 0.0888,
+       "roi": 0.7906
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 1766,
+       "points": 2707,
+       "hit_per_point": 0.0621,
+       "roi": 0.8655
+      },
+      "now": {
+       "bought_races": 1805,
+       "points": 2793,
+       "hit_per_point": 0.0612,
+       "roi": 0.8525
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 1766,
+       "points": 2707,
+       "hit_per_point": 0.0517,
+       "roi": 1.011
+      },
+      "now": {
+       "bought_races": 1805,
+       "points": 2793,
+       "hit_per_point": 0.0498,
+       "roi": 0.9583
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 1766,
+       "points": 2707,
+       "hit_per_point": 0.0163,
+       "roi": 1.0844
+      },
+      "now": {
+       "bought_races": 1805,
+       "points": 2793,
+       "hit_per_point": 0.0165,
+       "roi": 0.9372
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1766,
+       "points": 8121,
+       "hit_per_point": 0.0433,
+       "roi": 0.9869
+      },
+      "now": {
+       "bought_races": 1805,
+       "points": 8379,
+       "hit_per_point": 0.0425,
+       "roi": 0.916
+      }
+     }
+    }
+   }
+  },
+  "2025｜新馬を除く": {
+   "races": 3048,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 3048,
+      "win_rate": 0.3146,
+      "top3_rate": 0.6342,
+      "win_roi": 0.8479,
+      "place_roi": 0.8805
+     },
+     "now": {
+      "n": 3048,
+      "win_rate": 0.315,
+      "top3_rate": 0.6345,
+      "win_roi": 0.8487,
+      "place_roi": 0.881
+     }
+    },
+    "○": {
+     "old": {
+      "n": 3048,
+      "win_rate": 0.1811,
+      "top3_rate": 0.498,
+      "win_roi": 0.7567,
+      "place_roi": 0.8302
+     },
+     "now": {
+      "n": 3048,
+      "win_rate": 0.187,
+      "top3_rate": 0.4846,
+      "win_roi": 0.803,
+      "place_roi": 0.832
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 3048,
+      "win_rate": 0.0978,
+      "top3_rate": 0.3383,
+      "win_roi": 0.7869,
+      "place_roi": 0.7919
+     },
+     "now": {
+      "n": 3048,
+      "win_rate": 0.1198,
+      "top3_rate": 0.3973,
+      "win_roi": 0.712,
+      "place_roi": 0.7932
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 2648,
+      "win_rate": 0.0264,
+      "top3_rate": 0.1363,
+      "win_roi": 0.9813,
+      "place_roi": 0.8736
+     },
+     "now": {
+      "n": 2732,
+      "win_rate": 0.0278,
+      "top3_rate": 0.1369,
+      "win_roi": 0.9926,
+      "place_roi": 0.8663
+     }
+    },
+    "△": {
+     "old": {
+      "n": 8366,
+      "win_rate": 0.0879,
+      "top3_rate": 0.295,
+      "win_roi": 0.7563,
+      "place_roi": 0.7723
+     },
+     "now": {
+      "n": 8254,
+      "win_rate": 0.0774,
+      "top3_rate": 0.2796,
+      "win_roi": 0.7548,
+      "place_roi": 0.7697
+     }
+    },
+    "消": {
+     "old": {
+      "n": 293,
+      "win_rate": 0.1331,
+      "top3_rate": 0.3447,
+      "win_roi": 0.7652,
+      "place_roi": 0.7857
+     },
+     "now": {
+      "n": 288,
+      "win_rate": 0.1354,
+      "top3_rate": 0.3507,
+      "win_roi": 0.7785,
+      "place_roi": 0.7993
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 3048,
+     "win_rate": 0.331,
+     "top3_rate": 0.6437,
+     "win_roi": 0.783,
+     "place_roi": 0.8378
+    },
+    "2番人気": {
+     "n": 3048,
+     "win_rate": 0.2047,
+     "top3_rate": 0.5194,
+     "win_roi": 0.8314,
+     "place_roi": 0.8515
+    },
+    "3番人気": {
+     "n": 3048,
+     "win_rate": 0.1257,
+     "top3_rate": 0.4065,
+     "win_roi": 0.7321,
+     "place_roi": 0.7846
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3048,
+     "same_share": 0.6634,
+     "differ_races": 1026,
+     "differ_honmei": {
+      "n": 1026,
+      "win_rate": 0.2047,
+      "top3_rate": 0.5146,
+      "win_roi": 0.9194,
+      "place_roi": 0.8894
+     },
+     "differ_fav": {
+      "n": 1026,
+      "win_rate": 0.2534,
+      "top3_rate": 0.5429,
+      "win_roi": 0.7267,
+      "place_roi": 0.7625
+     }
+    },
+    "now": {
+     "races": 3048,
+     "same_share": 0.664,
+     "differ_races": 1024,
+     "differ_honmei": {
+      "n": 1024,
+      "win_rate": 0.2051,
+      "top3_rate": 0.5156,
+      "win_roi": 0.9212,
+      "place_roi": 0.8911
+     },
+     "differ_fav": {
+      "n": 1024,
+      "win_rate": 0.2529,
+      "top3_rate": 0.543,
+      "win_roi": 0.7257,
+      "place_roi": 0.7624
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 3048,
+     "changed_share": 0.0013
+    },
+    "○": {
+     "races": 3048,
+     "changed_share": 0.2972
+    },
+    "▲": {
+     "races": 3048,
+     "changed_share": 0.4708
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 4,
+     "win_rate": 0.25,
+     "top3_rate": 0.25,
+     "win_roi": 0.625,
+     "place_roi": 0.4
+    },
+    "○": {
+     "n": 25,
+     "win_rate": 0.12,
+     "top3_rate": 0.4,
+     "win_roi": 0.344,
+     "place_roi": 0.848
+    },
+    "▲": {
+     "n": 68,
+     "win_rate": 0.0735,
+     "top3_rate": 0.3382,
+     "win_roi": 0.2853,
+     "place_roi": 0.6221
+    },
+    "◎○▲": {
+     "n": 97,
+     "win_rate": 0.0928,
+     "top3_rate": 0.3505,
+     "win_roi": 0.3144,
+     "place_roi": 0.6711
+    },
+    "◎○▲（割高でない）": {
+     "n": 9047,
+     "win_rate": 0.2085,
+     "top3_rate": 0.5071,
+     "win_roi": 0.793,
+     "place_roi": 0.8372
+    }
+   },
+   "recommend": {
+    "n": 3047,
+    "win_rate": 0.1001,
+    "top3_rate": 0.3325,
+    "win_roi": 0.7659,
+    "place_roi": 0.7665,
+    "top3_95": [
+     0.316,
+     0.3491
+    ],
+    "other_triangle": {
+     "n": 5207,
+     "win_rate": 0.0641,
+     "top3_rate": 0.2487,
+     "win_roi": 0.7483,
+     "place_roi": 0.7715,
+     "top3_95": [
+      0.2367,
+      0.2598
+     ]
+    },
+    "diff": 0.0838,
+    "diff_95": [
+     0.0633,
+     0.1052
+    ]
+   },
+   "recommend_middle": {
+    "n": 1101,
+    "top3_rate": 0.2407,
+    "market_top3": 0.2313,
+    "diff": 0.0093,
+    "diff_95": [
+     -0.0151,
+     0.0335
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 3047,
+    "share": 0.322,
+    "recommend": {
+     "n": 981,
+     "win_rate": 0.1091,
+     "top3_rate": 0.3619,
+     "win_roi": 0.6505,
+     "place_roi": 0.7701
+    },
+    "san": {
+     "n": 981,
+     "win_rate": 0.0907,
+     "top3_rate": 0.3201,
+     "win_roi": 0.6531,
+     "place_roi": 0.7502
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 897,
+       "points": 1258,
+       "hit_per_point": 0.4769,
+       "roi": 0.8309
+      },
+      "now": {
+       "bought_races": 897,
+       "points": 1258,
+       "hit_per_point": 0.4769,
+       "roi": 0.8309
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 1167,
+       "points": 1527,
+       "hit_per_point": 0.2403,
+       "roi": 0.859
+      },
+      "now": {
+       "bought_races": 1167,
+       "points": 1527,
+       "hit_per_point": 0.2403,
+       "roi": 0.859
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 1079,
+       "points": 2236,
+       "hit_per_point": 0.1445,
+       "roi": 0.8682
+      },
+      "now": {
+       "bought_races": 1079,
+       "points": 2236,
+       "hit_per_point": 0.1445,
+       "roi": 0.8682
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 1170,
+       "points": 1884,
+       "hit_per_point": 0.1539,
+       "roi": 0.899
+      },
+      "now": {
+       "bought_races": 1170,
+       "points": 1884,
+       "hit_per_point": 0.1539,
+       "roi": 0.899
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 264,
+       "points": 775,
+       "hit_per_point": 0.0723,
+       "roi": 0.8285
+      },
+      "now": {
+       "bought_races": 264,
+       "points": 775,
+       "hit_per_point": 0.0723,
+       "roi": 0.8285
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1398,
+       "points": 7680,
+       "hit_per_point": 0.213,
+       "roi": 0.8638
+      },
+      "now": {
+       "bought_races": 1398,
+       "points": 7680,
+       "hit_per_point": 0.213,
+       "roi": 0.8638
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 3048,
+       "points": 9144,
+       "hit_per_point": 0.2577,
+       "roi": 0.817
+      },
+      "now": {
+       "bought_races": 3048,
+       "points": 9144,
+       "hit_per_point": 0.2575,
+       "roi": 0.8166
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 3048,
+       "points": 9144,
+       "hit_per_point": 0.1167,
+       "roi": 0.8079
+      },
+      "now": {
+       "bought_races": 3048,
+       "points": 9144,
+       "hit_per_point": 0.1167,
+       "roi": 0.8078
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 3048,
+       "points": 9144,
+       "hit_per_point": 0.0791,
+       "roi": 0.8205
+      },
+      "now": {
+       "bought_races": 3048,
+       "points": 9144,
+       "hit_per_point": 0.0792,
+       "roi": 0.8237
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 3048,
+       "points": 15240,
+       "hit_per_point": 0.0567,
+       "roi": 0.8036
+      },
+      "now": {
+       "bought_races": 3048,
+       "points": 15240,
+       "hit_per_point": 0.0565,
+       "roi": 0.7939
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 3048,
+       "points": 18288,
+       "hit_per_point": 0.0185,
+       "roi": 0.7222
+      },
+      "now": {
+       "bought_races": 3048,
+       "points": 18288,
+       "hit_per_point": 0.0185,
+       "roi": 0.7153
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 3048,
+       "points": 60960,
+       "hit_per_point": 0.0877,
+       "roi": 0.7844
+      },
+      "now": {
+       "bought_races": 3048,
+       "points": 60960,
+       "hit_per_point": 0.0877,
+       "roi": 0.7803
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 1709,
+       "points": 2648,
+       "hit_per_point": 0.0608,
+       "roi": 0.8613
+      },
+      "now": {
+       "bought_races": 1746,
+       "points": 2732,
+       "hit_per_point": 0.06,
+       "roi": 0.8487
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 1709,
+       "points": 2648,
+       "hit_per_point": 0.0525,
+       "roi": 1.0313
+      },
+      "now": {
+       "bought_races": 1746,
+       "points": 2732,
+       "hit_per_point": 0.0505,
+       "roi": 0.9776
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 1709,
+       "points": 2648,
+       "hit_per_point": 0.0166,
+       "roi": 1.1086
+      },
+      "now": {
+       "bought_races": 1746,
+       "points": 2732,
+       "hit_per_point": 0.0168,
+       "roi": 0.9581
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1709,
+       "points": 7944,
+       "hit_per_point": 0.0433,
+       "roi": 1.0004
+      },
+      "now": {
+       "bought_races": 1746,
+       "points": 8196,
+       "hit_per_point": 0.0425,
+       "roi": 0.9281
+      }
+     }
+    }
+   }
+  },
+  "2026｜全部": {
+   "races": 3102,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 3102,
+      "win_rate": 0.3063,
+      "top3_rate": 0.6225,
+      "win_roi": 0.8063,
+      "place_roi": 0.845
+     },
+     "now": {
+      "n": 3102,
+      "win_rate": 0.3059,
+      "top3_rate": 0.6222,
+      "win_roi": 0.8036,
+      "place_roi": 0.8441
+     }
+    },
+    "○": {
+     "old": {
+      "n": 3102,
+      "win_rate": 0.1828,
+      "top3_rate": 0.5103,
+      "win_roi": 0.79,
+      "place_roi": 0.8491
+     },
+     "now": {
+      "n": 3102,
+      "win_rate": 0.186,
+      "top3_rate": 0.5045,
+      "win_roi": 0.7894,
+      "place_roi": 0.8422
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 3102,
+      "win_rate": 0.0874,
+      "top3_rate": 0.315,
+      "win_roi": 0.7997,
+      "place_roi": 0.813
+     },
+     "now": {
+      "n": 3102,
+      "win_rate": 0.1328,
+      "top3_rate": 0.3972,
+      "win_roi": 0.8356,
+      "place_roi": 0.8074
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 3311,
+      "win_rate": 0.032,
+      "top3_rate": 0.1404,
+      "win_roi": 0.8614,
+      "place_roi": 0.8364
+     },
+     "now": {
+      "n": 3446,
+      "win_rate": 0.0325,
+      "top3_rate": 0.1436,
+      "win_roi": 0.8507,
+      "place_roi": 0.8372
+     }
+    },
+    "△": {
+     "old": {
+      "n": 8330,
+      "win_rate": 0.0975,
+      "top3_rate": 0.3125,
+      "win_roi": 0.8175,
+      "place_roi": 0.7778
+     },
+     "now": {
+      "n": 8135,
+      "win_rate": 0.0801,
+      "top3_rate": 0.2856,
+      "win_roi": 0.8069,
+      "place_roi": 0.7781
+     }
+    },
+    "消": {
+     "old": {
+      "n": 286,
+      "win_rate": 0.1189,
+      "top3_rate": 0.3392,
+      "win_roi": 0.7042,
+      "place_roi": 0.7304
+     },
+     "now": {
+      "n": 287,
+      "win_rate": 0.1185,
+      "top3_rate": 0.338,
+      "win_roi": 0.7017,
+      "place_roi": 0.7279
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 3102,
+     "win_rate": 0.3414,
+     "top3_rate": 0.6699,
+     "win_roi": 0.807,
+     "place_roi": 0.866
+    },
+    "2番人気": {
+     "n": 3102,
+     "win_rate": 0.1905,
+     "top3_rate": 0.5261,
+     "win_roi": 0.7666,
+     "place_roi": 0.8433
+    },
+    "3番人気": {
+     "n": 3102,
+     "win_rate": 0.1215,
+     "top3_rate": 0.4004,
+     "win_roi": 0.7216,
+     "place_roi": 0.7833
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3102,
+     "same_share": 0.6522,
+     "differ_races": 1079,
+     "differ_honmei": {
+      "n": 1079,
+      "win_rate": 0.1779,
+      "top3_rate": 0.468,
+      "win_roi": 0.7928,
+      "place_roi": 0.7845
+     },
+     "differ_fav": {
+      "n": 1079,
+      "win_rate": 0.279,
+      "top3_rate": 0.6043,
+      "win_roi": 0.7947,
+      "place_roi": 0.8448
+     }
+    },
+    "now": {
+     "races": 3102,
+     "same_share": 0.6522,
+     "differ_races": 1079,
+     "differ_honmei": {
+      "n": 1079,
+      "win_rate": 0.177,
+      "top3_rate": 0.4671,
+      "win_roi": 0.785,
+      "place_roi": 0.7818
+     },
+     "differ_fav": {
+      "n": 1079,
+      "win_rate": 0.279,
+      "top3_rate": 0.6043,
+      "win_roi": 0.7947,
+      "place_roi": 0.8448
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 3102,
+     "changed_share": 0.0006
+    },
+    "○": {
+     "races": 3102,
+     "changed_share": 0.2737
+    },
+    "▲": {
+     "races": 3102,
+     "changed_share": 0.5542
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 2,
+     "win_rate": 0,
+     "top3_rate": 0,
+     "win_roi": 0,
+     "place_roi": 0
+    },
+    "○": {
+     "n": 11,
+     "win_rate": 0,
+     "top3_rate": 0.3636,
+     "win_roi": 0,
+     "place_roi": 0.5455
+    },
+    "▲": {
+     "n": 29,
+     "win_rate": 0.1034,
+     "top3_rate": 0.3103,
+     "win_roi": 0.4069,
+     "place_roi": 0.5552
+    },
+    "◎○▲": {
+     "n": 42,
+     "win_rate": 0.0714,
+     "top3_rate": 0.3095,
+     "win_roi": 0.281,
+     "place_roi": 0.5262
+    },
+    "◎○▲（割高でない）": {
+     "n": 9264,
+     "win_rate": 0.2089,
+     "top3_rate": 0.5089,
+     "win_roi": 0.8119,
+     "place_roi": 0.8326
+    }
+   },
+   "recommend": {
+    "n": 3097,
+    "win_rate": 0.0998,
+    "top3_rate": 0.3532,
+    "win_roi": 0.77,
+    "place_roi": 0.8097,
+    "top3_95": [
+     0.3366,
+     0.3708
+    ],
+    "other_triangle": {
+     "n": 5038,
+     "win_rate": 0.0681,
+     "top3_rate": 0.2439,
+     "win_roi": 0.8295,
+     "place_roi": 0.7588,
+     "top3_95": [
+      0.2319,
+      0.2549
+     ]
+    },
+    "diff": 0.1093,
+    "diff_95": [
+     0.0877,
+     0.1307
+    ]
+   },
+   "recommend_middle": {
+    "n": 1100,
+    "top3_rate": 0.2691,
+    "market_top3": 0.2292,
+    "diff": 0.0398,
+    "diff_95": [
+     0.015,
+     0.0651
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 3097,
+    "share": 0.298,
+    "recommend": {
+     "n": 923,
+     "win_rate": 0.1083,
+     "top3_rate": 0.4052,
+     "win_roi": 0.7638,
+     "place_roi": 0.8775
+    },
+    "san": {
+     "n": 923,
+     "win_rate": 0.1181,
+     "top3_rate": 0.3456,
+     "win_roi": 1.0416,
+     "place_roi": 0.8229
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 862,
+       "points": 1179,
+       "hit_per_point": 0.4936,
+       "roi": 0.8483
+      },
+      "now": {
+       "bought_races": 862,
+       "points": 1179,
+       "hit_per_point": 0.4936,
+       "roi": 0.8483
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 1153,
+       "points": 1518,
+       "hit_per_point": 0.2372,
+       "roi": 0.8321
+      },
+      "now": {
+       "bought_races": 1153,
+       "points": 1518,
+       "hit_per_point": 0.2372,
+       "roi": 0.8321
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 1054,
+       "points": 2162,
+       "hit_per_point": 0.136,
+       "roi": 0.7634
+      },
+      "now": {
+       "bought_races": 1054,
+       "points": 2162,
+       "hit_per_point": 0.136,
+       "roi": 0.7634
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 1117,
+       "points": 1792,
+       "hit_per_point": 0.1663,
+       "roi": 0.9239
+      },
+      "now": {
+       "bought_races": 1118,
+       "points": 1793,
+       "hit_per_point": 0.1662,
+       "roi": 0.9234
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 224,
+       "points": 604,
+       "hit_per_point": 0.0844,
+       "roi": 0.9114
+      },
+      "now": {
+       "bought_races": 224,
+       "points": 604,
+       "hit_per_point": 0.0844,
+       "roi": 0.9114
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1347,
+       "points": 7255,
+       "hit_per_point": 0.2185,
+       "roi": 0.8435
+      },
+      "now": {
+       "bought_races": 1347,
+       "points": 7256,
+       "hit_per_point": 0.2184,
+       "roi": 0.8434
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 3102,
+       "points": 9306,
+       "hit_per_point": 0.2638,
+       "roi": 0.8091
+      },
+      "now": {
+       "bought_races": 3102,
+       "points": 9306,
+       "hit_per_point": 0.2639,
+       "roi": 0.8095
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 3102,
+       "points": 9306,
+       "hit_per_point": 0.1156,
+       "roi": 0.7885
+      },
+      "now": {
+       "bought_races": 3102,
+       "points": 9306,
+       "hit_per_point": 0.1156,
+       "roi": 0.7885
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 3102,
+       "points": 9306,
+       "hit_per_point": 0.0758,
+       "roi": 0.7416
+      },
+      "now": {
+       "bought_races": 3102,
+       "points": 9306,
+       "hit_per_point": 0.0758,
+       "roi": 0.7416
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 3102,
+       "points": 15510,
+       "hit_per_point": 0.0573,
+       "roi": 0.7807
+      },
+      "now": {
+       "bought_races": 3102,
+       "points": 15510,
+       "hit_per_point": 0.0573,
+       "roi": 0.7789
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 3102,
+       "points": 18612,
+       "hit_per_point": 0.0194,
+       "roi": 0.7316
+      },
+      "now": {
+       "bought_races": 3102,
+       "points": 18612,
+       "hit_per_point": 0.0195,
+       "roi": 0.7358
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 3102,
+       "points": 62040,
+       "hit_per_point": 0.0884,
+       "roi": 0.7655
+      },
+      "now": {
+       "bought_races": 3102,
+       "points": 62040,
+       "hit_per_point": 0.0885,
+       "roi": 0.7664
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 1930,
+       "points": 3311,
+       "hit_per_point": 0.0661,
+       "roi": 0.8915
+      },
+      "now": {
+       "bought_races": 1977,
+       "points": 3446,
+       "hit_per_point": 0.0662,
+       "roi": 0.8708
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 1930,
+       "points": 3311,
+       "hit_per_point": 0.0568,
+       "roi": 0.9257
+      },
+      "now": {
+       "bought_races": 1977,
+       "points": 3446,
+       "hit_per_point": 0.0517,
+       "roi": 0.858
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 1930,
+       "points": 3311,
+       "hit_per_point": 0.0193,
+       "roi": 0.7734
+      },
+      "now": {
+       "bought_races": 1977,
+       "points": 3446,
+       "hit_per_point": 0.0165,
+       "roi": 0.6462
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1930,
+       "points": 9933,
+       "hit_per_point": 0.0474,
+       "roi": 0.8635
+      },
+      "now": {
+       "bought_races": 1977,
+       "points": 10338,
+       "hit_per_point": 0.0448,
+       "roi": 0.7917
+      }
+     }
+    }
+   }
+  },
+  "2026｜新馬を除く": {
+   "races": 2825,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 2825,
+      "win_rate": 0.3065,
+      "top3_rate": 0.6269,
+      "win_roi": 0.8111,
+      "place_roi": 0.8532
+     },
+     "now": {
+      "n": 2825,
+      "win_rate": 0.3062,
+      "top3_rate": 0.6265,
+      "win_roi": 0.8081,
+      "place_roi": 0.8522
+     }
+    },
+    "○": {
+     "old": {
+      "n": 2825,
+      "win_rate": 0.1834,
+      "top3_rate": 0.514,
+      "win_roi": 0.8002,
+      "place_roi": 0.8611
+     },
+     "now": {
+      "n": 2825,
+      "win_rate": 0.1858,
+      "top3_rate": 0.5051,
+      "win_roi": 0.7936,
+      "place_roi": 0.8474
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 2825,
+      "win_rate": 0.0892,
+      "top3_rate": 0.3182,
+      "win_roi": 0.8191,
+      "place_roi": 0.8224
+     },
+     "now": {
+      "n": 2825,
+      "win_rate": 0.1317,
+      "top3_rate": 0.3961,
+      "win_roi": 0.8241,
+      "place_roi": 0.8107
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 3259,
+      "win_rate": 0.0322,
+      "top3_rate": 0.1405,
+      "win_roi": 0.8658,
+      "place_roi": 0.8403
+     },
+     "now": {
+      "n": 3386,
+      "win_rate": 0.0328,
+      "top3_rate": 0.1438,
+      "win_roi": 0.8568,
+      "place_roi": 0.8417
+     }
+    },
+    "△": {
+     "old": {
+      "n": 7531,
+      "win_rate": 0.0972,
+      "top3_rate": 0.3114,
+      "win_roi": 0.796,
+      "place_roi": 0.7768
+     },
+     "now": {
+      "n": 7349,
+      "win_rate": 0.0811,
+      "top3_rate": 0.2868,
+      "win_roi": 0.7977,
+      "place_roi": 0.7808
+     }
+    },
+    "消": {
+     "old": {
+      "n": 236,
+      "win_rate": 0.0975,
+      "top3_rate": 0.3178,
+      "win_roi": 0.6424,
+      "place_roi": 0.7292
+     },
+     "now": {
+      "n": 237,
+      "win_rate": 0.097,
+      "top3_rate": 0.3165,
+      "win_roi": 0.6397,
+      "place_roi": 0.7262
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 2825,
+     "win_rate": 0.3359,
+     "top3_rate": 0.6651,
+     "win_roi": 0.8016,
+     "place_roi": 0.862
+    },
+    "2番人気": {
+     "n": 2825,
+     "win_rate": 0.1915,
+     "top3_rate": 0.526,
+     "win_roi": 0.7738,
+     "place_roi": 0.8479
+    },
+    "3番人気": {
+     "n": 2825,
+     "win_rate": 0.1214,
+     "top3_rate": 0.3982,
+     "win_roi": 0.7182,
+     "place_roi": 0.7876
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 2825,
+     "same_share": 0.6634,
+     "differ_races": 951,
+     "differ_honmei": {
+      "n": 951,
+      "win_rate": 0.1798,
+      "top3_rate": 0.4732,
+      "win_roi": 0.8069,
+      "place_roi": 0.8
+     },
+     "differ_fav": {
+      "n": 951,
+      "win_rate": 0.2671,
+      "top3_rate": 0.5868,
+      "win_roi": 0.7789,
+      "place_roi": 0.8262
+     }
+    },
+    "now": {
+     "races": 2825,
+     "same_share": 0.6634,
+     "differ_races": 951,
+     "differ_honmei": {
+      "n": 951,
+      "win_rate": 0.1788,
+      "top3_rate": 0.4721,
+      "win_roi": 0.7981,
+      "place_roi": 0.797
+     },
+     "differ_fav": {
+      "n": 951,
+      "win_rate": 0.2671,
+      "top3_rate": 0.5868,
+      "win_roi": 0.7789,
+      "place_roi": 0.8262
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 2825,
+     "changed_share": 0.0007
+    },
+    "○": {
+     "races": 2825,
+     "changed_share": 0.2857
+    },
+    "▲": {
+     "races": 2825,
+     "changed_share": 0.554
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 2,
+     "win_rate": 0,
+     "top3_rate": 0,
+     "win_roi": 0,
+     "place_roi": 0
+    },
+    "○": {
+     "n": 11,
+     "win_rate": 0,
+     "top3_rate": 0.3636,
+     "win_roi": 0,
+     "place_roi": 0.5455
+    },
+    "▲": {
+     "n": 28,
+     "win_rate": 0.1071,
+     "top3_rate": 0.2857,
+     "win_roi": 0.4214,
+     "place_roi": 0.5214
+    },
+    "◎○▲": {
+     "n": 41,
+     "win_rate": 0.0732,
+     "top3_rate": 0.2927,
+     "win_roi": 0.2878,
+     "place_roi": 0.5024
+    },
+    "◎○▲（割高でない）": {
+     "n": 8434,
+     "win_rate": 0.2086,
+     "top3_rate": 0.5103,
+     "win_roi": 0.8111,
+     "place_roi": 0.8384
+    }
+   },
+   "recommend": {
+    "n": 2820,
+    "win_rate": 0.1014,
+    "top3_rate": 0.3564,
+    "win_roi": 0.7937,
+    "place_roi": 0.8183,
+    "top3_95": [
+     0.3382,
+     0.3747
+    ],
+    "other_triangle": {
+     "n": 4529,
+     "win_rate": 0.0684,
+     "top3_rate": 0.2435,
+     "win_roi": 0.8002,
+     "place_roi": 0.7574,
+     "top3_95": [
+      0.2316,
+      0.2558
+     ]
+    },
+    "diff": 0.1129,
+    "diff_95": [
+     0.09,
+     0.1361
+    ]
+   },
+   "recommend_middle": {
+    "n": 990,
+    "top3_rate": 0.2818,
+    "market_top3": 0.2319,
+    "diff": 0.0499,
+    "diff_95": [
+     0.0205,
+     0.0768
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 2820,
+    "share": 0.3043,
+    "recommend": {
+     "n": 858,
+     "win_rate": 0.1119,
+     "top3_rate": 0.4161,
+     "win_roi": 0.7886,
+     "place_roi": 0.907
+    },
+    "san": {
+     "n": 858,
+     "win_rate": 0.1189,
+     "top3_rate": 0.345,
+     "win_roi": 1.0185,
+     "place_roi": 0.8248
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 768,
+       "points": 1041,
+       "hit_per_point": 0.4957,
+       "roi": 0.856
+      },
+      "now": {
+       "bought_races": 768,
+       "points": 1041,
+       "hit_per_point": 0.4957,
+       "roi": 0.856
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 1030,
+       "points": 1352,
+       "hit_per_point": 0.2293,
+       "roi": 0.805
+      },
+      "now": {
+       "bought_races": 1030,
+       "points": 1352,
+       "hit_per_point": 0.2293,
+       "roi": 0.805
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 935,
+       "points": 1912,
+       "hit_per_point": 0.1334,
+       "roi": 0.7543
+      },
+      "now": {
+       "bought_races": 935,
+       "points": 1912,
+       "hit_per_point": 0.1334,
+       "roi": 0.7543
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 993,
+       "points": 1597,
+       "hit_per_point": 0.1641,
+       "roi": 0.9233
+      },
+      "now": {
+       "bought_races": 993,
+       "points": 1597,
+       "hit_per_point": 0.1641,
+       "roi": 0.9233
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 196,
+       "points": 523,
+       "hit_per_point": 0.0784,
+       "roi": 0.891
+      },
+      "now": {
+       "bought_races": 196,
+       "points": 523,
+       "hit_per_point": 0.0784,
+       "roi": 0.891
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1202,
+       "points": 6425,
+       "hit_per_point": 0.2154,
+       "roi": 0.8346
+      },
+      "now": {
+       "bought_races": 1202,
+       "points": 6425,
+       "hit_per_point": 0.2154,
+       "roi": 0.8346
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 2825,
+       "points": 8475,
+       "hit_per_point": 0.2618,
+       "roi": 0.809
+      },
+      "now": {
+       "bought_races": 2825,
+       "points": 8475,
+       "hit_per_point": 0.2619,
+       "roi": 0.8095
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 2825,
+       "points": 8475,
+       "hit_per_point": 0.1141,
+       "roi": 0.786
+      },
+      "now": {
+       "bought_races": 2825,
+       "points": 8475,
+       "hit_per_point": 0.1141,
+       "roi": 0.786
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 2825,
+       "points": 8475,
+       "hit_per_point": 0.0742,
+       "roi": 0.7389
+      },
+      "now": {
+       "bought_races": 2825,
+       "points": 8475,
+       "hit_per_point": 0.0742,
+       "roi": 0.7389
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 2825,
+       "points": 14125,
+       "hit_per_point": 0.0578,
+       "roi": 0.7952
+      },
+      "now": {
+       "bought_races": 2825,
+       "points": 14125,
+       "hit_per_point": 0.0578,
+       "roi": 0.7932
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 2825,
+       "points": 16950,
+       "hit_per_point": 0.0191,
+       "roi": 0.7432
+      },
+      "now": {
+       "bought_races": 2825,
+       "points": 16950,
+       "hit_per_point": 0.0192,
+       "roi": 0.7478
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 2825,
+       "points": 56500,
+       "hit_per_point": 0.0877,
+       "roi": 0.7718
+      },
+      "now": {
+       "bought_races": 2825,
+       "points": 56500,
+       "hit_per_point": 0.0878,
+       "roi": 0.7728
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 1883,
+       "points": 3259,
+       "hit_per_point": 0.0669,
+       "roi": 0.9033
+      },
+      "now": {
+       "bought_races": 1924,
+       "points": 3386,
+       "hit_per_point": 0.0667,
+       "roi": 0.8814
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 1883,
+       "points": 3259,
+       "hit_per_point": 0.0571,
+       "roi": 0.9339
+      },
+      "now": {
+       "bought_races": 1924,
+       "points": 3386,
+       "hit_per_point": 0.0514,
+       "roi": 0.8594
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 1883,
+       "points": 3259,
+       "hit_per_point": 0.0196,
+       "roi": 0.7857
+      },
+      "now": {
+       "bought_races": 1924,
+       "points": 3386,
+       "hit_per_point": 0.0162,
+       "roi": 0.6392
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 1883,
+       "points": 9777,
+       "hit_per_point": 0.0479,
+       "roi": 0.8743
+      },
+      "now": {
+       "bought_races": 1924,
+       "points": 10158,
+       "hit_per_point": 0.0448,
+       "roi": 0.7933
+      }
+     }
+    }
+   }
+  },
+  "2024〜2026｜全部": {
+   "races": 9794,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 9794,
+      "win_rate": 0.3123,
+      "top3_rate": 0.6304,
+      "win_roi": 0.8276,
+      "place_roi": 0.865
+     },
+     "now": {
+      "n": 9794,
+      "win_rate": 0.3124,
+      "top3_rate": 0.6304,
+      "win_roi": 0.8274,
+      "place_roi": 0.8648
+     }
+    },
+    "○": {
+     "old": {
+      "n": 9794,
+      "win_rate": 0.1835,
+      "top3_rate": 0.5007,
+      "win_roi": 0.7867,
+      "place_roi": 0.8298
+     },
+     "now": {
+      "n": 9794,
+      "win_rate": 0.1852,
+      "top3_rate": 0.491,
+      "win_roi": 0.7932,
+      "place_roi": 0.8267
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 9794,
+      "win_rate": 0.0925,
+      "top3_rate": 0.3268,
+      "win_roi": 0.7827,
+      "place_roi": 0.8082
+     },
+     "now": {
+      "n": 9794,
+      "win_rate": 0.1284,
+      "top3_rate": 0.4003,
+      "win_roi": 0.7806,
+      "place_roi": 0.8036
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 8844,
+      "win_rate": 0.0293,
+      "top3_rate": 0.1343,
+      "win_roi": 0.9516,
+      "place_roi": 0.8527
+     },
+     "now": {
+      "n": 9199,
+      "win_rate": 0.0297,
+      "top3_rate": 0.1363,
+      "win_roi": 0.9442,
+      "place_roi": 0.8487
+     }
+    },
+    "△": {
+     "old": {
+      "n": 26835,
+      "win_rate": 0.093,
+      "top3_rate": 0.3058,
+      "win_roi": 0.7686,
+      "place_roi": 0.7738
+     },
+     "now": {
+      "n": 26353,
+      "win_rate": 0.0798,
+      "top3_rate": 0.2843,
+      "win_roi": 0.7637,
+      "place_roi": 0.7754
+     }
+    },
+    "消": {
+     "old": {
+      "n": 980,
+      "win_rate": 0.1224,
+      "top3_rate": 0.35,
+      "win_roi": 0.6984,
+      "place_roi": 0.7484
+     },
+     "now": {
+      "n": 964,
+      "win_rate": 0.1234,
+      "top3_rate": 0.3527,
+      "win_roi": 0.7031,
+      "place_roi": 0.7544
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 9794,
+     "win_rate": 0.3389,
+     "top3_rate": 0.66,
+     "win_roi": 0.7965,
+     "place_roi": 0.8561
+    },
+    "2番人気": {
+     "n": 9794,
+     "win_rate": 0.199,
+     "top3_rate": 0.5235,
+     "win_roi": 0.8035,
+     "place_roi": 0.8396
+    },
+    "3番人気": {
+     "n": 9794,
+     "win_rate": 0.1288,
+     "top3_rate": 0.4124,
+     "win_roi": 0.7465,
+     "place_roi": 0.7941
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 9794,
+     "same_share": 0.6489,
+     "differ_races": 3439,
+     "differ_honmei": {
+      "n": 3439,
+      "win_rate": 0.1867,
+      "top3_rate": 0.49,
+      "win_roi": 0.8314,
+      "place_roi": 0.8293
+     },
+     "differ_fav": {
+      "n": 3439,
+      "win_rate": 0.2623,
+      "top3_rate": 0.5743,
+      "win_roi": 0.7427,
+      "place_roi": 0.8041
+     }
+    },
+    "now": {
+     "races": 9794,
+     "same_share": 0.6494,
+     "differ_races": 3434,
+     "differ_honmei": {
+      "n": 3434,
+      "win_rate": 0.1867,
+      "top3_rate": 0.4901,
+      "win_roi": 0.8301,
+      "place_roi": 0.8291
+     },
+     "differ_fav": {
+      "n": 3434,
+      "win_rate": 0.2621,
+      "top3_rate": 0.5745,
+      "win_roi": 0.742,
+      "place_roi": 0.8043
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 9794,
+     "changed_share": 0.001
+    },
+    "○": {
+     "races": 9794,
+     "changed_share": 0.2839
+    },
+    "▲": {
+     "races": 9794,
+     "changed_share": 0.5232
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 10,
+     "win_rate": 0.2,
+     "top3_rate": 0.2,
+     "win_roi": 0.62,
+     "place_roi": 0.34
+    },
+    "○": {
+     "n": 55,
+     "win_rate": 0.0909,
+     "top3_rate": 0.4545,
+     "win_roi": 0.2782,
+     "place_roi": 0.8055
+    },
+    "▲": {
+     "n": 159,
+     "win_rate": 0.0881,
+     "top3_rate": 0.3333,
+     "win_roi": 0.3233,
+     "place_roi": 0.5962
+    },
+    "◎○▲": {
+     "n": 224,
+     "win_rate": 0.0938,
+     "top3_rate": 0.3571,
+     "win_roi": 0.3254,
+     "place_roi": 0.6362
+    },
+    "◎○▲（割高でない）": {
+     "n": 29158,
+     "win_rate": 0.2096,
+     "top3_rate": 0.5084,
+     "win_roi": 0.804,
+     "place_roi": 0.8332
+    }
+   },
+   "recommend": {
+    "n": 9787,
+    "win_rate": 0.101,
+    "top3_rate": 0.3435,
+    "win_roi": 0.767,
+    "place_roi": 0.7898,
+    "top3_95": [
+     0.3342,
+     0.3528
+    ],
+    "other_triangle": {
+     "n": 16566,
+     "win_rate": 0.0672,
+     "top3_rate": 0.2493,
+     "win_roi": 0.7617,
+     "place_roi": 0.7668,
+     "top3_95": [
+      0.243,
+      0.2555
+     ]
+    },
+    "diff": 0.0942,
+    "diff_95": [
+     0.0815,
+     0.1058
+    ]
+   },
+   "recommend_middle": {
+    "n": 3566,
+    "top3_rate": 0.2532,
+    "market_top3": 0.2278,
+    "diff": 0.0255,
+    "diff_95": [
+     0.0114,
+     0.0395
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 9787,
+    "share": 0.3154,
+    "recommend": {
+     "n": 3087,
+     "win_rate": 0.1127,
+     "top3_rate": 0.3861,
+     "win_roi": 0.7489,
+     "place_roi": 0.8328
+    },
+    "san": {
+     "n": 3087,
+     "win_rate": 0.102,
+     "top3_rate": 0.3278,
+     "win_roi": 0.7988,
+     "place_roi": 0.7707
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 2747,
+       "points": 3818,
+       "hit_per_point": 0.4955,
+       "roi": 0.8539
+      },
+      "now": {
+       "bought_races": 2747,
+       "points": 3818,
+       "hit_per_point": 0.4955,
+       "roi": 0.8539
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 3658,
+       "points": 4803,
+       "hit_per_point": 0.2446,
+       "roi": 0.866
+      },
+      "now": {
+       "bought_races": 3658,
+       "points": 4803,
+       "hit_per_point": 0.2446,
+       "roi": 0.866
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 3355,
+       "points": 6904,
+       "hit_per_point": 0.1434,
+       "roi": 0.8356
+      },
+      "now": {
+       "bought_races": 3355,
+       "points": 6904,
+       "hit_per_point": 0.1434,
+       "roi": 0.8356
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 3646,
+       "points": 5851,
+       "hit_per_point": 0.1555,
+       "roi": 0.864
+      },
+      "now": {
+       "bought_races": 3648,
+       "points": 5853,
+       "hit_per_point": 0.1555,
+       "roi": 0.8637
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 766,
+       "points": 2128,
+       "hit_per_point": 0.0818,
+       "roi": 0.8841
+      },
+      "now": {
+       "bought_races": 766,
+       "points": 2128,
+       "hit_per_point": 0.0818,
+       "roi": 0.8841
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 4359,
+       "points": 23504,
+       "hit_per_point": 0.2187,
+       "roi": 0.8562
+      },
+      "now": {
+       "bought_races": 4359,
+       "points": 23506,
+       "hit_per_point": 0.2187,
+       "roi": 0.8562
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 9794,
+       "points": 29382,
+       "hit_per_point": 0.2637,
+       "roi": 0.82
+      },
+      "now": {
+       "bought_races": 9794,
+       "points": 29382,
+       "hit_per_point": 0.2638,
+       "roi": 0.8199
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 9794,
+       "points": 29382,
+       "hit_per_point": 0.1177,
+       "roi": 0.8009
+      },
+      "now": {
+       "bought_races": 9794,
+       "points": 29382,
+       "hit_per_point": 0.1178,
+       "roi": 0.802
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 9794,
+       "points": 29382,
+       "hit_per_point": 0.0784,
+       "roi": 0.7864
+      },
+      "now": {
+       "bought_races": 9794,
+       "points": 29382,
+       "hit_per_point": 0.0785,
+       "roi": 0.7872
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 9794,
+       "points": 48970,
+       "hit_per_point": 0.0578,
+       "roi": 0.8107
+      },
+      "now": {
+       "bought_races": 9794,
+       "points": 48970,
+       "hit_per_point": 0.0578,
+       "roi": 0.8095
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 9794,
+       "points": 58764,
+       "hit_per_point": 0.0186,
+       "roi": 0.7053
+      },
+      "now": {
+       "bought_races": 9794,
+       "points": 58764,
+       "hit_per_point": 0.0186,
+       "roi": 0.7061
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 9794,
+       "points": 195880,
+       "hit_per_point": 0.089,
+       "roi": 0.7754
+      },
+      "now": {
+       "bought_races": 9794,
+       "points": 195880,
+       "hit_per_point": 0.089,
+       "roi": 0.7755
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 5515,
+       "points": 8844,
+       "hit_per_point": 0.0616,
+       "roi": 0.876
+      },
+      "now": {
+       "bought_races": 5651,
+       "points": 9199,
+       "hit_per_point": 0.0621,
+       "roi": 0.8652
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 5515,
+       "points": 8844,
+       "hit_per_point": 0.0516,
+       "roi": 0.909
+      },
+      "now": {
+       "bought_races": 5651,
+       "points": 9199,
+       "hit_per_point": 0.0483,
+       "roi": 0.8562
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 5515,
+       "points": 8844,
+       "hit_per_point": 0.0171,
+       "roi": 0.8621
+      },
+      "now": {
+       "bought_races": 5651,
+       "points": 9199,
+       "hit_per_point": 0.0167,
+       "roi": 0.841
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 5515,
+       "points": 26532,
+       "hit_per_point": 0.0434,
+       "roi": 0.8824
+      },
+      "now": {
+       "bought_races": 5651,
+       "points": 27597,
+       "hit_per_point": 0.0424,
+       "roi": 0.8541
+      }
+     }
+    }
+   }
+  },
+  "2024〜2026｜新馬を除く": {
+   "races": 8911,
+   "marks": {
+    "◎": {
+     "old": {
+      "n": 8911,
+      "win_rate": 0.3151,
+      "top3_rate": 0.634,
+      "win_roi": 0.8384,
+      "place_roi": 0.8728
+     },
+     "now": {
+      "n": 8911,
+      "win_rate": 0.3152,
+      "top3_rate": 0.634,
+      "win_roi": 0.8381,
+      "place_roi": 0.8726
+     }
+    },
+    "○": {
+     "old": {
+      "n": 8911,
+      "win_rate": 0.183,
+      "top3_rate": 0.5027,
+      "win_roi": 0.785,
+      "place_roi": 0.8347
+     },
+     "now": {
+      "n": 8911,
+      "win_rate": 0.1845,
+      "top3_rate": 0.4905,
+      "win_roi": 0.7907,
+      "place_roi": 0.8269
+     }
+    },
+    "▲": {
+     "old": {
+      "n": 8911,
+      "win_rate": 0.0948,
+      "top3_rate": 0.3311,
+      "win_roi": 0.8008,
+      "place_roi": 0.8095
+     },
+     "now": {
+      "n": 8911,
+      "win_rate": 0.1259,
+      "top3_rate": 0.3994,
+      "win_roi": 0.7681,
+      "place_roi": 0.8026
+     }
+    },
+    "☆": {
+     "old": {
+      "n": 8684,
+      "win_rate": 0.0294,
+      "top3_rate": 0.1336,
+      "win_roi": 0.9595,
+      "place_roi": 0.8561
+     },
+     "now": {
+      "n": 9022,
+      "win_rate": 0.0298,
+      "top3_rate": 0.1356,
+      "win_roi": 0.9535,
+      "place_roi": 0.8526
+     }
+    },
+    "△": {
+     "old": {
+      "n": 24282,
+      "win_rate": 0.0918,
+      "top3_rate": 0.3041,
+      "win_roi": 0.7616,
+      "place_roi": 0.7756
+     },
+     "now": {
+      "n": 23831,
+      "win_rate": 0.0804,
+      "top3_rate": 0.2853,
+      "win_roi": 0.7668,
+      "place_roi": 0.779
+     }
+    },
+    "消": {
+     "old": {
+      "n": 818,
+      "win_rate": 0.1149,
+      "top3_rate": 0.3362,
+      "win_roi": 0.682,
+      "place_roi": 0.7444
+     },
+     "now": {
+      "n": 802,
+      "win_rate": 0.116,
+      "top3_rate": 0.3392,
+      "win_roi": 0.6874,
+      "place_roi": 0.7515
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 8911,
+     "win_rate": 0.3367,
+     "top3_rate": 0.6557,
+     "win_roi": 0.7952,
+     "place_roi": 0.8526
+    },
+    "2番人気": {
+     "n": 8911,
+     "win_rate": 0.1965,
+     "top3_rate": 0.5203,
+     "win_roi": 0.7965,
+     "place_roi": 0.8397
+    },
+    "3番人気": {
+     "n": 8911,
+     "win_rate": 0.1285,
+     "top3_rate": 0.4111,
+     "win_roi": 0.7446,
+     "place_roi": 0.7961
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 8911,
+     "same_share": 0.6581,
+     "differ_races": 3047,
+     "differ_honmei": {
+      "n": 3047,
+      "win_rate": 0.1897,
+      "top3_rate": 0.4962,
+      "win_roi": 0.854,
+      "place_roi": 0.8496
+     },
+     "differ_fav": {
+      "n": 3047,
+      "win_rate": 0.2527,
+      "top3_rate": 0.5596,
+      "win_roi": 0.7278,
+      "place_roi": 0.7907
+     }
+    },
+    "now": {
+     "races": 8911,
+     "same_share": 0.6585,
+     "differ_races": 3043,
+     "differ_honmei": {
+      "n": 3043,
+      "win_rate": 0.1896,
+      "top3_rate": 0.4962,
+      "win_roi": 0.8524,
+      "place_roi": 0.849
+     },
+     "differ_fav": {
+      "n": 3043,
+      "win_rate": 0.2524,
+      "top3_rate": 0.5596,
+      "win_roi": 0.7267,
+      "place_roi": 0.7906
+     }
+    }
+   },
+   "changed": {
+    "◎": {
+     "races": 8911,
+     "changed_share": 0.001
+    },
+    "○": {
+     "races": 8911,
+     "changed_share": 0.2898
+    },
+    "▲": {
+     "races": 8911,
+     "changed_share": 0.5188
+    }
+   },
+   "expensive": {
+    "◎": {
+     "n": 9,
+     "win_rate": 0.2222,
+     "top3_rate": 0.2222,
+     "win_roi": 0.6889,
+     "place_roi": 0.3778
+    },
+    "○": {
+     "n": 53,
+     "win_rate": 0.0943,
+     "top3_rate": 0.434,
+     "win_roi": 0.2887,
+     "place_roi": 0.7849
+    },
+    "▲": {
+     "n": 150,
+     "win_rate": 0.0733,
+     "top3_rate": 0.3067,
+     "win_roi": 0.296,
+     "place_roi": 0.5667
+    },
+    "◎○▲": {
+     "n": 212,
+     "win_rate": 0.0849,
+     "top3_rate": 0.3349,
+     "win_roi": 0.3108,
+     "place_roi": 0.6132
+    },
+    "◎○▲（割高でない）": {
+     "n": 26521,
+     "win_rate": 0.2095,
+     "top3_rate": 0.5094,
+     "win_roi": 0.8029,
+     "place_roi": 0.8358
+    }
+   },
+   "recommend": {
+    "n": 8904,
+    "win_rate": 0.1024,
+    "top3_rate": 0.3464,
+    "win_roi": 0.7882,
+    "place_roi": 0.7957,
+    "top3_95": [
+     0.3373,
+     0.3562
+    ],
+    "other_triangle": {
+     "n": 14927,
+     "win_rate": 0.0672,
+     "top3_rate": 0.2489,
+     "win_roi": 0.754,
+     "place_roi": 0.769,
+     "top3_95": [
+      0.242,
+      0.2555
+     ]
+    },
+    "diff": 0.0975,
+    "diff_95": [
+     0.0848,
+     0.1101
+    ]
+   },
+   "recommend_middle": {
+    "n": 3205,
+    "top3_rate": 0.2627,
+    "market_top3": 0.2305,
+    "diff": 0.0322,
+    "diff_95": [
+     0.0166,
+     0.0467
+    ],
+    "pop_range": [
+     5,
+     9
+    ]
+   },
+   "recommend_over_san": {
+    "races": 8904,
+    "share": 0.3199,
+    "recommend": {
+     "n": 2848,
+     "win_rate": 0.1166,
+     "top3_rate": 0.3936,
+     "win_roi": 0.7797,
+     "place_roi": 0.8501
+    },
+    "san": {
+     "n": 2848,
+     "win_rate": 0.1015,
+     "top3_rate": 0.3272,
+     "win_roi": 0.7798,
+     "place_roi": 0.7724
+    }
+   },
+   "bets": {
+    "確率が高い": {
+     "ワイド": {
+      "old": {
+       "bought_races": 2488,
+       "points": 3448,
+       "hit_per_point": 0.4919,
+       "roi": 0.8504
+      },
+      "now": {
+       "bought_races": 2488,
+       "points": 3448,
+       "hit_per_point": 0.4919,
+       "roi": 0.8504
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 3311,
+       "points": 4344,
+       "hit_per_point": 0.2406,
+       "roi": 0.8552
+      },
+      "now": {
+       "bought_races": 3311,
+       "points": 4344,
+       "hit_per_point": 0.2406,
+       "roi": 0.8552
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 3030,
+       "points": 6232,
+       "hit_per_point": 0.1418,
+       "roi": 0.8293
+      },
+      "now": {
+       "bought_races": 3030,
+       "points": 6232,
+       "hit_per_point": 0.1418,
+       "roi": 0.8293
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 3298,
+       "points": 5283,
+       "hit_per_point": 0.1552,
+       "roi": 0.8716
+      },
+      "now": {
+       "bought_races": 3299,
+       "points": 5284,
+       "hit_per_point": 0.1552,
+       "roi": 0.8714
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 694,
+       "points": 1915,
+       "hit_per_point": 0.0799,
+       "roi": 0.8832
+      },
+      "now": {
+       "bought_races": 694,
+       "points": 1915,
+       "hit_per_point": 0.0799,
+       "roi": 0.8832
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 3950,
+       "points": 21222,
+       "hit_per_point": 0.2167,
+       "roi": 0.8534
+      },
+      "now": {
+       "bought_races": 3950,
+       "points": 21223,
+       "hit_per_point": 0.2167,
+       "roi": 0.8534
+      }
+     }
+    },
+    "確率順（印から作る買い目）": {
+     "ワイド": {
+      "old": {
+       "bought_races": 8911,
+       "points": 26733,
+       "hit_per_point": 0.262,
+       "roi": 0.8196
+      },
+      "now": {
+       "bought_races": 8911,
+       "points": 26733,
+       "hit_per_point": 0.2621,
+       "roi": 0.8195
+      }
+     },
+     "馬連": {
+      "old": {
+       "bought_races": 8911,
+       "points": 26733,
+       "hit_per_point": 0.1164,
+       "roi": 0.7997
+      },
+      "now": {
+       "bought_races": 8911,
+       "points": 26733,
+       "hit_per_point": 0.1166,
+       "roi": 0.8009
+      }
+     },
+     "馬単": {
+      "old": {
+       "bought_races": 8911,
+       "points": 26733,
+       "hit_per_point": 0.0772,
+       "roi": 0.7793
+      },
+      "now": {
+       "bought_races": 8911,
+       "points": 26733,
+       "hit_per_point": 0.0772,
+       "roi": 0.7801
+      }
+     },
+     "3連複": {
+      "old": {
+       "bought_races": 8911,
+       "points": 44555,
+       "hit_per_point": 0.0579,
+       "roi": 0.8164
+      },
+      "now": {
+       "bought_races": 8911,
+       "points": 44555,
+       "hit_per_point": 0.0579,
+       "roi": 0.8151
+      }
+     },
+     "3連単": {
+      "old": {
+       "bought_races": 8911,
+       "points": 53466,
+       "hit_per_point": 0.0184,
+       "roi": 0.7079
+      },
+      "now": {
+       "bought_races": 8911,
+       "points": 53466,
+       "hit_per_point": 0.0184,
+       "roi": 0.7088
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 8911,
+       "points": 178220,
+       "hit_per_point": 0.0883,
+       "roi": 0.7763
+      },
+      "now": {
+       "bought_races": 8911,
+       "points": 178220,
+       "hit_per_point": 0.0884,
+       "roi": 0.7765
+      }
+     }
+    },
+    "☆の買い目": {
+     "ワイド◎-☆": {
+      "old": {
+       "bought_races": 5363,
+       "points": 8684,
+       "hit_per_point": 0.0616,
+       "roi": 0.8823
+      },
+      "now": {
+       "bought_races": 5484,
+       "points": 9022,
+       "hit_per_point": 0.062,
+       "roi": 0.8709
+      }
+     },
+     "ワイド○-☆": {
+      "old": {
+       "bought_races": 5363,
+       "points": 8684,
+       "hit_per_point": 0.0514,
+       "roi": 0.9133
+      },
+      "now": {
+       "bought_races": 5484,
+       "points": 9022,
+       "hit_per_point": 0.0478,
+       "roi": 0.8569
+      }
+     },
+     "3連複◎○-☆": {
+      "old": {
+       "bought_races": 5363,
+       "points": 8684,
+       "hit_per_point": 0.0174,
+       "roi": 0.878
+      },
+      "now": {
+       "bought_races": 5484,
+       "points": 9022,
+       "hit_per_point": 0.0167,
+       "roi": 0.8467
+      }
+     },
+     "全券種": {
+      "old": {
+       "bought_races": 5363,
+       "points": 26052,
+       "hit_per_point": 0.0435,
+       "roi": 0.8912
+      },
+      "now": {
+       "bought_races": 5484,
+       "points": 27066,
+       "hit_per_point": 0.0422,
+       "roi": 0.8582
+      }
+     }
+    }
+   }
+  }
+ },
+ "criterion_passed": true
+}

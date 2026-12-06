@@ -102,7 +102,7 @@ type MlSummary = {
   metrics?: { auc: number; raceTop3Hit: number; testYear: string };
   valueModel?: ValueModel | null;
   longshotReady?: boolean;
-  marksEvidence?: Record<string, { marks: Record<string, MarkStats>; popLe3: MarkStats }> | null;
+  marksEvidence?: MarksEvidence | null;
   betsEvidence?: BetsEvidence | null;
   betsSkipClasses?: string[] | null;
   betsExtras?: Record<string, Record<string, { points: number; hit_rate: number; roi: number }>> | null;
@@ -110,6 +110,8 @@ type MlSummary = {
 };
 type BetsEvidence = Record<string, Record<string, { points_per_race: number; hit_rate: number; roi: number } | null>>;
 type MarkStats = { n: number; win_rate?: number; top3_rate?: number; win_roi?: number; place_roi?: number; place_roi_market_matched?: number };
+// 年 → 印ごとの成績（marks_backtest.json。2026-12-06 からの決め方）。recommend：推奨の△、triangleOther：推奨以外の△
+type MarksEvidence = Record<string, { marks: Record<string, MarkStats>; popLe3: MarkStats; recommend?: MarkStats; triangleOther?: MarkStats }>;
 type Horse = {
   horseId: string; name: string; status: string; raceEntry: Entry | null;
   pedigree?: Pedigree | null;
@@ -781,12 +783,16 @@ const BET_TYPES: BetType[] = ["単勝", "複勝", "ワイド", "馬連", "3連�
 const MARK_MEANING: Record<AiMark, string> = {
   "◎": "本命", "○": "対抗", "▲": "単穴", "☆": "穴", "△": "連下", "消": "消し",
 };
+// 印の説明（2026-12-06 から。app/lib/marks.ts）
+const MARK_LEGEND = "◎本命（AIの勝率1位）・○対抗（勝率2位）・▲単穴（勝率3位）・☆人気薄の狙い目・△連下（AIの3着以内確率の上位）・消（人気だが割高）。"
+  + "◎○▲△はAIだけの意見で、オッズは見ていない（☆・消・「割高」だけオッズと比べる）。"
+  + "◎○▲が割高（オッズの割に来にくい）なら「割高」と添える。△の中で3着以内確率が一番高い馬が「推奨」（5〜9番人気なら「推奨・中穴」）。☆△消は複数頭に付くことがある。";
 
 function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, winCoef, evidence, betsEvidence, valueCoef, raceClass, skipClasses, extras, graded, highProbEvidence }: {
   horses: Horse[]; inTraining: boolean; odds: OddsData | null; values: Map<number, ValueResult> | null;
   longshot: Map<number, number> | null;
   horseOdds: Map<string, HorseOdds>; winCoef: { ai: number; market: number } | null;
-  evidence: Record<string, { marks: Record<string, MarkStats>; popLe3: MarkStats }> | null;
+  evidence: MarksEvidence | null;
   betsEvidence: BetsEvidence | null;
   valueCoef: { ai: number; market: number } | null; // 3着以内の合わせ方（value_combine の combined）。案2で組み合わせの確率を合わせる重み
   raceClass: string | null; skipClasses: string[]; // 案3：買い目の見送りを勧めるクラス（backtest_bets2.py）
@@ -804,7 +810,16 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
     return xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null;
   };
   const pct = (x: number | null) => (x == null ? "-" : Math.round(x * 100) + "%");
-  const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m));
+  // 推奨の△と推奨以外の△の3着内率（年をまとめて、頭数で重み付け）
+  const pooled = (k: "recommend" | "triangleOther") => {
+    const xs = years.map((y) => evidence![y][k]).filter((x): x is MarkStats => !!x && x.n > 0 && x.top3_rate != null);
+    const n = xs.reduce((a, x) => a + x.n, 0);
+    return n ? xs.reduce((a, x) => a + x.n * x.top3_rate!, 0) / n : null;
+  };
+  const recEvidence = evidence ? { rec: pooled("recommend"), other: pooled("triangleOther") } : null;
+  // 同じ印の中では推奨を先頭に、あとは馬番の順
+  const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m)
+    .sort((a, b) => Number(!!marks.get(b.horseId)?.recommend) - Number(!!marks.get(a.horseId)?.recommend)));
   const betPlans = useMemo(() => planBets(planHorses, marks, horseOdds, odds, values, valueCoef), [planHorses, marks, horseOdds, odds, values, valueCoef]);
   const [betMode, setBetMode] = useState<"prob" | "ev" | "high">("high");
   const betOdds = (t: MarkBetType, key: string): string | null => {
@@ -831,16 +846,17 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
   return <section className="bets-panel">
     {inTraining && <p className="heavy-note" role="note">⚠ このレースの結果はAIの学習データに入っている。印は参考として見ること。</p>}
     {!marks.size ? <p className="state-panel">AIの勝率が出ていないため、印を付けられない。</p> : <>
-      {!odds && <p className="bet-note">オッズを取得すると、☆（穴）・消と、▲の妙味の判定が加わる。</p>}
+      {!odds && <p className="bet-note">オッズを取得すると、☆（穴）・消と「割高」の判定が加わる。</p>}
       <ul className="ai-mark-list">
         {marked.map((h) => {
           const r = marks.get(h.horseId)!;
           const o = horseOdds.get(h.horseId);
           return <li key={h.horseId} className={"mark-" + MARK_MEANING[r.mark]}>
-            <span className="ai-mark">{r.mark}</span>
+            <span className="ai-mark">{r.mark}{o?.popularity != null && <small className="ai-mark-pop">{o.popularity}番人気</small>}</span>
             <HorseNumberBadge entry={h.raceEntry} />
-            <span className="ai-mark-name"><b>{h.name}</b><small>{r.reason}</small></span>
-            <span className="ai-odds">{o?.win != null ? <><b>{o.win.toFixed(1)}</b><small>{o.popularity}番人気</small></> : <small>-</small>}</span>
+            <span className="ai-mark-name"><b>{h.name}</b>
+              <small>{r.expensive && <i className="mark-chip chip-ex">割高</i>}{r.recommend && <i className={"mark-chip chip-rec" + (r.recommend === "推奨・中穴" ? " chip-mid" : "")}>{r.recommend}</i>}{r.reason}</small></span>
+            <span className="ai-odds">{o?.win != null ? <><b>{o.win.toFixed(1)}</b><small>倍</small></> : <small>-</small>}</span>
             <span className="ai-mark-score"><b>{Math.round(scores.get(h.horseId) ?? 50)}</b><small>AIスコア</small></span>
           </li>;
         })}
@@ -892,9 +908,10 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
           : <><b className="bet-warn">期待値順は過去の成績を確かめていない</b>（全部の組の過去のオッズを持っていないため）。期待値が1を超えていても、確率の見込みのずれでそう見えているだけのことが多い。</>}
           馬単のオッズは取得していない。確率は勝率から1着・2着・3着を順に決める見込み（2着・3着は勝率を少し平らにして計算する Benter の補正）。期待値＝確率×オッズ（1を超えると、見込みどおりなら買うほど得）。</p>}
       </div>}
-      {evidence && <details className="model-note" open>
+      <details className="model-note" open>
         <summary>印の意味と過去の成績</summary>
-        <div className="mark-table-wrap">
+        <p>{MARK_LEGEND}</p>
+        {evidence && <><div className="mark-table-wrap">
           <table className="mark-table">
             <thead><tr><th>印</th><th>勝率</th><th>3着内率</th><th>複勝回収率</th></tr></thead>
             <tbody>{AI_MARK_ORDER.map((m) => <tr key={m}>
@@ -904,9 +921,10 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
           </table>
         </div>
         <p>{years.join("・")}年の全レース（前年までで学習したAIで印を付け、確定オッズで計算）の平均。基準は、同じくらいの人気の馬を全部買ったときの複勝回収率。</p>
-        <p>◎ 勝率1位（割高なら次点）／○ 残りで3着以内確率1位／▲ 勝率上位4頭のうち単勝の妙味が一番／☆ 6番人気以下で、人気薄専用のAI（182項目＋オッズ）の3着以内確率がオッズから見た確率の1.2倍以上／△ 残りで3着以内確率6位以内／消 3番人気以内で割高。▲☆△消は複数頭に付くことがある。</p>
+        {recEvidence?.rec != null && recEvidence.other != null && <p>推奨の△：3着内率 {pct(recEvidence.rec)}（他の△ {pct(recEvidence.other)}）。{years[0]}〜{years[years.length - 1]}年、確定の結果。</p>}</>}
+        <p>☆は6番人気以下で、人気薄専用のAI（本体の項目＋オッズ）の3着以内確率がオッズから見た確率の1.2倍以上。△は◎○▲☆の後の残りで3着以内確率6位以内。消は3番人気以内で割高。</p>
         <p className="bet-warn">☆は人気の割に来やすく、基準より複勝回収率が高かった（2024〜2026年、確定オッズ）が、100%を安定して超えてはいない。消は3番人気以内の馬全体（3着内率 約53%）よりはっきり走っていない。</p>
-      </details>}
+      </details>
     </>}
   </section>;
 }
