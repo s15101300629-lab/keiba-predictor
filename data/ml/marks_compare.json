@@ -102,6 +102,69 @@
      }
     }
    },
+   "popularity": {
+    "1番人気": {
+     "n": 3340,
+     "win_rate": 0.3446,
+     "top3_rate": 0.6611,
+     "win_roi": 0.8024,
+     "place_roi": 0.8592
+    },
+    "2番人気": {
+     "n": 3340,
+     "win_rate": 0.1955,
+     "top3_rate": 0.5165,
+     "win_roi": 0.7902,
+     "place_roi": 0.8178
+    },
+    "3番人気": {
+     "n": 3340,
+     "win_rate": 0.1365,
+     "top3_rate": 0.4269,
+     "win_roi": 0.7736,
+     "place_roi": 0.8122
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3340,
+     "same_share": 0.6383,
+     "differ_races": 1208,
+     "differ_honmei": {
+      "n": 1208,
+      "win_rate": 0.1821,
+      "top3_rate": 0.4925,
+      "win_roi": 0.8125,
+      "place_roi": 0.833
+     },
+     "differ_fav": {
+      "n": 1208,
+      "win_rate": 0.2508,
+      "top3_rate": 0.5654,
+      "win_roi": 0.7036,
+      "place_roi": 0.7967
+     }
+    },
+    "now": {
+     "races": 3340,
+     "same_share": 0.6389,
+     "differ_races": 1206,
+     "differ_honmei": {
+      "n": 1206,
+      "win_rate": 0.1824,
+      "top3_rate": 0.4925,
+      "win_roi": 0.8138,
+      "place_roi": 0.8326
+     },
+     "differ_fav": {
+      "n": 1206,
+      "win_rate": 0.2504,
+      "top3_rate": 0.5655,
+      "win_roi": 0.7017,
+      "place_roi": 0.7965
+     }
+    }
+   },
    "changed": {
     "◎": {
      "races": 3340,
@@ -542,6 +605,69 @@
       "top3_rate": 0.3466,
       "win_roi": 0.6336,
       "place_roi": 0.7235
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 3038,
+     "win_rate": 0.343,
+     "top3_rate": 0.659,
+     "win_roi": 0.8014,
+     "place_roi": 0.8588
+    },
+    "2番人気": {
+     "n": 3038,
+     "win_rate": 0.1929,
+     "top3_rate": 0.5158,
+     "win_roi": 0.7826,
+     "place_roi": 0.8203
+    },
+    "3番人気": {
+     "n": 3038,
+     "win_rate": 0.1379,
+     "top3_rate": 0.4276,
+     "win_roi": 0.7817,
+     "place_roi": 0.8155
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3038,
+     "same_share": 0.6478,
+     "differ_races": 1070,
+     "differ_honmei": {
+      "n": 1070,
+      "win_rate": 0.1841,
+      "top3_rate": 0.4991,
+      "win_roi": 0.8332,
+      "place_roi": 0.8554
+     },
+     "differ_fav": {
+      "n": 1070,
+      "win_rate": 0.2393,
+      "top3_rate": 0.5514,
+      "win_roi": 0.6834,
+      "place_roi": 0.7862
+     }
+    },
+    "now": {
+     "races": 3038,
+     "same_share": 0.6485,
+     "differ_races": 1068,
+     "differ_honmei": {
+      "n": 1068,
+      "win_rate": 0.1845,
+      "top3_rate": 0.4991,
+      "win_roi": 0.8347,
+      "place_roi": 0.855
+     },
+     "differ_fav": {
+      "n": 1068,
+      "win_rate": 0.2388,
+      "top3_rate": 0.5515,
+      "win_roi": 0.6812,
+      "place_roi": 0.786
      }
     }
    },
@@ -988,6 +1114,69 @@
      }
     }
    },
+   "popularity": {
+    "1番人気": {
+     "n": 3352,
+     "win_rate": 0.3308,
+     "top3_rate": 0.6498,
+     "win_roi": 0.7808,
+     "place_roi": 0.8439
+    },
+    "2番人気": {
+     "n": 3352,
+     "win_rate": 0.2103,
+     "top3_rate": 0.528,
+     "win_roi": 0.851,
+     "place_roi": 0.8578
+    },
+    "3番人気": {
+     "n": 3352,
+     "win_rate": 0.1277,
+     "top3_rate": 0.409,
+     "win_roi": 0.7425,
+     "place_roi": 0.7861
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3352,
+     "same_share": 0.6563,
+     "differ_races": 1152,
+     "differ_honmei": {
+      "n": 1152,
+      "win_rate": 0.1997,
+      "top3_rate": 0.5078,
+      "win_roi": 0.8873,
+      "place_roi": 0.8674
+     },
+     "differ_fav": {
+      "n": 1152,
+      "win_rate": 0.2587,
+      "top3_rate": 0.5556,
+      "win_roi": 0.7349,
+      "place_roi": 0.7737
+     }
+    },
+    "now": {
+     "races": 3352,
+     "same_share": 0.6572,
+     "differ_races": 1149,
+     "differ_honmei": {
+      "n": 1149,
+      "win_rate": 0.2002,
+      "top3_rate": 0.5091,
+      "win_roi": 0.8896,
+      "place_roi": 0.8697
+     },
+     "differ_fav": {
+      "n": 1149,
+      "win_rate": 0.2585,
+      "top3_rate": 0.5561,
+      "win_roi": 0.7346,
+      "place_roi": 0.7743
+     }
+    }
+   },
    "changed": {
     "◎": {
      "races": 3352,
@@ -1428,6 +1617,69 @@
       "top3_rate": 0.3507,
       "win_roi": 0.7785,
       "place_roi": 0.7993
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 3048,
+     "win_rate": 0.331,
+     "top3_rate": 0.6437,
+     "win_roi": 0.783,
+     "place_roi": 0.8378
+    },
+    "2番人気": {
+     "n": 3048,
+     "win_rate": 0.2047,
+     "top3_rate": 0.5194,
+     "win_roi": 0.8314,
+     "place_roi": 0.8515
+    },
+    "3番人気": {
+     "n": 3048,
+     "win_rate": 0.1257,
+     "top3_rate": 0.4065,
+     "win_roi": 0.7321,
+     "place_roi": 0.7846
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3048,
+     "same_share": 0.6634,
+     "differ_races": 1026,
+     "differ_honmei": {
+      "n": 1026,
+      "win_rate": 0.2047,
+      "top3_rate": 0.5146,
+      "win_roi": 0.9194,
+      "place_roi": 0.8894
+     },
+     "differ_fav": {
+      "n": 1026,
+      "win_rate": 0.2534,
+      "top3_rate": 0.5429,
+      "win_roi": 0.7267,
+      "place_roi": 0.7625
+     }
+    },
+    "now": {
+     "races": 3048,
+     "same_share": 0.664,
+     "differ_races": 1024,
+     "differ_honmei": {
+      "n": 1024,
+      "win_rate": 0.2051,
+      "top3_rate": 0.5156,
+      "win_roi": 0.9212,
+      "place_roi": 0.8911
+     },
+     "differ_fav": {
+      "n": 1024,
+      "win_rate": 0.2529,
+      "top3_rate": 0.543,
+      "win_roi": 0.7257,
+      "place_roi": 0.7624
      }
     }
    },
@@ -1874,6 +2126,69 @@
      }
     }
    },
+   "popularity": {
+    "1番人気": {
+     "n": 3102,
+     "win_rate": 0.3414,
+     "top3_rate": 0.6699,
+     "win_roi": 0.807,
+     "place_roi": 0.866
+    },
+    "2番人気": {
+     "n": 3102,
+     "win_rate": 0.1905,
+     "top3_rate": 0.5261,
+     "win_roi": 0.7666,
+     "place_roi": 0.8433
+    },
+    "3番人気": {
+     "n": 3102,
+     "win_rate": 0.1215,
+     "top3_rate": 0.4004,
+     "win_roi": 0.7216,
+     "place_roi": 0.7833
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 3102,
+     "same_share": 0.6522,
+     "differ_races": 1079,
+     "differ_honmei": {
+      "n": 1079,
+      "win_rate": 0.1779,
+      "top3_rate": 0.468,
+      "win_roi": 0.7928,
+      "place_roi": 0.7845
+     },
+     "differ_fav": {
+      "n": 1079,
+      "win_rate": 0.279,
+      "top3_rate": 0.6043,
+      "win_roi": 0.7947,
+      "place_roi": 0.8448
+     }
+    },
+    "now": {
+     "races": 3102,
+     "same_share": 0.6522,
+     "differ_races": 1079,
+     "differ_honmei": {
+      "n": 1079,
+      "win_rate": 0.177,
+      "top3_rate": 0.4671,
+      "win_roi": 0.785,
+      "place_roi": 0.7818
+     },
+     "differ_fav": {
+      "n": 1079,
+      "win_rate": 0.279,
+      "top3_rate": 0.6043,
+      "win_roi": 0.7947,
+      "place_roi": 0.8448
+     }
+    }
+   },
    "changed": {
     "◎": {
      "races": 3102,
@@ -2314,6 +2629,69 @@
       "top3_rate": 0.3165,
       "win_roi": 0.6397,
       "place_roi": 0.7262
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 2825,
+     "win_rate": 0.3359,
+     "top3_rate": 0.6651,
+     "win_roi": 0.8016,
+     "place_roi": 0.862
+    },
+    "2番人気": {
+     "n": 2825,
+     "win_rate": 0.1915,
+     "top3_rate": 0.526,
+     "win_roi": 0.7738,
+     "place_roi": 0.8479
+    },
+    "3番人気": {
+     "n": 2825,
+     "win_rate": 0.1214,
+     "top3_rate": 0.3982,
+     "win_roi": 0.7182,
+     "place_roi": 0.7876
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 2825,
+     "same_share": 0.6634,
+     "differ_races": 951,
+     "differ_honmei": {
+      "n": 951,
+      "win_rate": 0.1798,
+      "top3_rate": 0.4732,
+      "win_roi": 0.8069,
+      "place_roi": 0.8
+     },
+     "differ_fav": {
+      "n": 951,
+      "win_rate": 0.2671,
+      "top3_rate": 0.5868,
+      "win_roi": 0.7789,
+      "place_roi": 0.8262
+     }
+    },
+    "now": {
+     "races": 2825,
+     "same_share": 0.6634,
+     "differ_races": 951,
+     "differ_honmei": {
+      "n": 951,
+      "win_rate": 0.1788,
+      "top3_rate": 0.4721,
+      "win_roi": 0.7981,
+      "place_roi": 0.797
+     },
+     "differ_fav": {
+      "n": 951,
+      "win_rate": 0.2671,
+      "top3_rate": 0.5868,
+      "win_roi": 0.7789,
+      "place_roi": 0.8262
      }
     }
    },
@@ -2760,6 +3138,69 @@
      }
     }
    },
+   "popularity": {
+    "1番人気": {
+     "n": 9794,
+     "win_rate": 0.3389,
+     "top3_rate": 0.66,
+     "win_roi": 0.7965,
+     "place_roi": 0.8561
+    },
+    "2番人気": {
+     "n": 9794,
+     "win_rate": 0.199,
+     "top3_rate": 0.5235,
+     "win_roi": 0.8035,
+     "place_roi": 0.8396
+    },
+    "3番人気": {
+     "n": 9794,
+     "win_rate": 0.1288,
+     "top3_rate": 0.4124,
+     "win_roi": 0.7465,
+     "place_roi": 0.7941
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 9794,
+     "same_share": 0.6489,
+     "differ_races": 3439,
+     "differ_honmei": {
+      "n": 3439,
+      "win_rate": 0.1867,
+      "top3_rate": 0.49,
+      "win_roi": 0.8314,
+      "place_roi": 0.8293
+     },
+     "differ_fav": {
+      "n": 3439,
+      "win_rate": 0.2623,
+      "top3_rate": 0.5743,
+      "win_roi": 0.7427,
+      "place_roi": 0.8041
+     }
+    },
+    "now": {
+     "races": 9794,
+     "same_share": 0.6494,
+     "differ_races": 3434,
+     "differ_honmei": {
+      "n": 3434,
+      "win_rate": 0.1867,
+      "top3_rate": 0.4901,
+      "win_roi": 0.8301,
+      "place_roi": 0.8291
+     },
+     "differ_fav": {
+      "n": 3434,
+      "win_rate": 0.2621,
+      "top3_rate": 0.5745,
+      "win_roi": 0.742,
+      "place_roi": 0.8043
+     }
+    }
+   },
    "changed": {
     "◎": {
      "races": 9794,
@@ -3200,6 +3641,69 @@
       "top3_rate": 0.3392,
       "win_roi": 0.6874,
       "place_roi": 0.7515
+     }
+    }
+   },
+   "popularity": {
+    "1番人気": {
+     "n": 8911,
+     "win_rate": 0.3367,
+     "top3_rate": 0.6557,
+     "win_roi": 0.7952,
+     "place_roi": 0.8526
+    },
+    "2番人気": {
+     "n": 8911,
+     "win_rate": 0.1965,
+     "top3_rate": 0.5203,
+     "win_roi": 0.7965,
+     "place_roi": 0.8397
+    },
+    "3番人気": {
+     "n": 8911,
+     "win_rate": 0.1285,
+     "top3_rate": 0.4111,
+     "win_roi": 0.7446,
+     "place_roi": 0.7961
+    }
+   },
+   "honmei_fav": {
+    "old": {
+     "races": 8911,
+     "same_share": 0.6581,
+     "differ_races": 3047,
+     "differ_honmei": {
+      "n": 3047,
+      "win_rate": 0.1897,
+      "top3_rate": 0.4962,
+      "win_roi": 0.854,
+      "place_roi": 0.8496
+     },
+     "differ_fav": {
+      "n": 3047,
+      "win_rate": 0.2527,
+      "top3_rate": 0.5596,
+      "win_roi": 0.7278,
+      "place_roi": 0.7907
+     }
+    },
+    "now": {
+     "races": 8911,
+     "same_share": 0.6585,
+     "differ_races": 3043,
+     "differ_honmei": {
+      "n": 3043,
+      "win_rate": 0.1896,
+      "top3_rate": 0.4962,
+      "win_roi": 0.8524,
+      "place_roi": 0.849
+     },
+     "differ_fav": {
+      "n": 3043,
+      "win_rate": 0.2524,
+      "top3_rate": 0.5596,
+      "win_roi": 0.7267,
+      "place_roi": 0.7906
      }
     }
    },
