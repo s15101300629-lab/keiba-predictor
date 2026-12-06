@@ -1,2 +1,2 @@
-# 2026-12-06（3回目）：2回目は保存で衝突したので出し直し（人気1〜3番・◎＝1番人気の割合）。結果はログにも出す
-python high_prob_inputs.py && npx tsx marks_compare.ts && python -c "import json;print(json.dumps(json.load(open('../../data/ml/marks_compare.json'))['results'],ensure_ascii=False))"
+# 2026-12-06（4回目）：3回目は1行の引用符の誤りで止まったので出し直し（人気1〜3番・◎＝1番人気の割合）。結果はログにも出す
+python high_prob_inputs.py && npx tsx marks_compare.ts && gzip -c ../../data/ml/marks_compare.json | base64 -w0
