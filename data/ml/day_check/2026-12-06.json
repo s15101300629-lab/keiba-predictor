@@ -1,0 +1,2210 @@
+{
+ "date": "2026-12-06",
+ "races": 35,
+ "runners": 457,
+ "training": true,
+ "netkeiba": {
+  "ok": 438,
+  "failed": 0,
+  "stopped": null,
+  "first_error": null
+ },
+ "train_rank_coverage": 0.989,
+ "ped_coverage": 0.827,
+ "logloss": 0.4513,
+ "auc": 0.7733,
+ "ai_top3_hit": 0.4476,
+ "pop_top3_hit": 0.4952,
+ "ai_top1_win": 0.2571,
+ "ai_top1_top3": 0.6,
+ "drift": [
+  {
+   "feature": "pb_f_band_top3",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.206,
+   "missing_train": 0.02698,
+   "mean_z": 0.09,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "ped_top3",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00024,
+   "mean_z": 0.1,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "pb_band_top3",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00024,
+   "mean_z": 0.1,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "pb_win",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00024,
+   "mean_z": 0.07,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "ped_heavy",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00067,
+   "mean_z": 0.02,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "ped_wet",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00067,
+   "mean_z": 0.09,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "pb_going_top3",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00067,
+   "mean_z": 0.1,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "pb_recent_top3",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00069,
+   "mean_z": 0.11,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "ped_dist",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.173,
+   "missing_train": 0.00086,
+   "mean_z": 0.01,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "owner_top3_py",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.151,
+   "missing_train": 0.02543,
+   "mean_z": 0.06,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  },
+  {
+   "feature": "breeder_top3_py",
+   "flags": [
+    "欠け"
+   ],
+   "missing_day": 0.131,
+   "missing_train": 0.01915,
+   "mean_z": 0.03,
+   "th_missing": 0.1,
+   "th_mean_z": 0.5
+  }
+ ],
+ "detail": [
+  {
+   "race_id": "202606050201",
+   "venue": "中山",
+   "race_no": 1,
+   "race_name": "2歳未勝利",
+   "course": "ダート1200",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 10,
+     "horse": "ギムナシオン",
+     "p": 0.608,
+     "finish": 16,
+     "pop": 1,
+     "odds": 1.7
+    },
+    {
+     "umaban": 3,
+     "horse": "アーバーバイティ",
+     "p": 0.432,
+     "finish": 12,
+     "pop": 6,
+     "odds": 15.6
+    },
+    {
+     "umaban": 5,
+     "horse": "クロスペンダント",
+     "p": 0.361,
+     "finish": 7,
+     "pop": 2,
+     "odds": 4.6
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 12,
+     "horse": "ブルドッグドン",
+     "pop": 7,
+     "odds": 20.9,
+     "ai_rank": 6
+    },
+    {
+     "umaban": 16,
+     "horse": "モリノヤマセミ",
+     "pop": 5,
+     "odds": 14.7,
+     "ai_rank": 8
+    },
+    {
+     "umaban": 7,
+     "horse": "メテオテソーロ",
+     "pop": 9,
+     "odds": 69.8,
+     "ai_rank": 10
+    }
+   ],
+   "ai_hits": 0,
+   "pop_hits": 0
+  },
+  {
+   "race_id": "202606050202",
+   "venue": "中山",
+   "race_no": 2,
+   "race_name": "2歳未勝利",
+   "course": "ダート1800",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 14,
+     "horse": "スーパーユタカ",
+     "p": 0.824,
+     "finish": 10,
+     "pop": 1,
+     "odds": 2.1
+    },
+    {
+     "umaban": 10,
+     "horse": "ジーティーカグラ",
+     "p": 0.463,
+     "finish": 1,
+     "pop": 2,
+     "odds": 3.6
+    },
+    {
+     "umaban": 8,
+     "horse": "ルバート",
+     "p": 0.398,
+     "finish": 7,
+     "pop": 6,
+     "odds": 21.7
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 10,
+     "horse": "ジーティーカグラ",
+     "pop": 2,
+     "odds": 3.6,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 6,
+     "horse": "インヴィディア",
+     "pop": 3,
+     "odds": 5.8,
+     "ai_rank": 9
+    },
+    {
+     "umaban": 12,
+     "horse": "ポッドレーヴ",
+     "pop": 5,
+     "odds": 15.1,
+     "ai_rank": 4
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202606050203",
+   "venue": "中山",
+   "race_no": 3,
+   "race_name": "2歳未勝利",
+   "course": "芝1800",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 2,
+     "horse": "ペントザリス",
+     "p": 0.843,
+     "finish": 3,
+     "pop": 1,
+     "odds": 1.4
+    },
+    {
+     "umaban": 12,
+     "horse": "リボンロード",
+     "p": 0.5,
+     "finish": 1,
+     "pop": 3,
+     "odds": 5.8
+    },
+    {
+     "umaban": 3,
+     "horse": "セレスタイト",
+     "p": 0.316,
+     "finish": 12,
+     "pop": 5,
+     "odds": 28.2
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 12,
+     "horse": "リボンロード",
+     "pop": 3,
+     "odds": 5.8,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 6,
+     "horse": "シダモフレイバー",
+     "pop": 2,
+     "odds": 5.5,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 2,
+     "horse": "ペントザリス",
+     "pop": 1,
+     "odds": 1.4,
+     "ai_rank": 1
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 3
+  },
+  {
+   "race_id": "202606050205",
+   "venue": "中山",
+   "race_no": 5,
+   "race_name": "メイクデビュー中山",
+   "course": "芝1200",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 6,
+     "horse": "サンショウ",
+     "p": 0.437,
+     "finish": 8,
+     "pop": 2,
+     "odds": 4.6
+    },
+    {
+     "umaban": 10,
+     "horse": "ソーンブッシュ",
+     "p": 0.422,
+     "finish": 2,
+     "pop": 5,
+     "odds": 8.0
+    },
+    {
+     "umaban": 12,
+     "horse": "ヴァインフェスト",
+     "p": 0.413,
+     "finish": 6,
+     "pop": 4,
+     "odds": 7.5
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 7,
+     "horse": "カリーナネビュラ",
+     "pop": 6,
+     "odds": 15.2,
+     "ai_rank": 8
+    },
+    {
+     "umaban": 10,
+     "horse": "ソーンブッシュ",
+     "pop": 5,
+     "odds": 8.0,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 9,
+     "horse": "オーナイロマンシー",
+     "pop": 7,
+     "odds": 22.9,
+     "ai_rank": 5
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 0
+  },
+  {
+   "race_id": "202606050206",
+   "venue": "中山",
+   "race_no": 6,
+   "race_name": "メイクデビュー中山",
+   "course": "ダート1200",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 8,
+     "horse": "マザーバタフライ",
+     "p": 0.759,
+     "finish": 1,
+     "pop": 1,
+     "odds": 1.2
+    },
+    {
+     "umaban": 1,
+     "horse": "キングボーイ",
+     "p": 0.573,
+     "finish": 5,
+     "pop": 3,
+     "odds": 11.0
+    },
+    {
+     "umaban": 4,
+     "horse": "ヴェルデノヴァ",
+     "p": 0.427,
+     "finish": 2,
+     "pop": 2,
+     "odds": 5.8
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 8,
+     "horse": "マザーバタフライ",
+     "pop": 1,
+     "odds": 1.2,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 4,
+     "horse": "ヴェルデノヴァ",
+     "pop": 2,
+     "odds": 5.8,
+     "ai_rank": 3
+    },
+    {
+     "umaban": 10,
+     "horse": "イチザハッピー",
+     "pop": 7,
+     "odds": 38.3,
+     "ai_rank": 5
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202606050207",
+   "venue": "中山",
+   "race_no": 7,
+   "race_name": "3歳以上2勝クラス",
+   "course": "芝2500",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 2,
+     "horse": "ラーシャローム",
+     "p": 0.675,
+     "finish": 4,
+     "pop": 3,
+     "odds": 4.1
+    },
+    {
+     "umaban": 5,
+     "horse": "キングズトゥルー",
+     "p": 0.643,
+     "finish": 1,
+     "pop": 1,
+     "odds": 2.9
+    },
+    {
+     "umaban": 1,
+     "horse": "アスクデッドヒート",
+     "p": 0.618,
+     "finish": 5,
+     "pop": 2,
+     "odds": 3.3
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 5,
+     "horse": "キングズトゥルー",
+     "pop": 1,
+     "odds": 2.9,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 3,
+     "horse": "ヴァイザーバルコ",
+     "pop": 5,
+     "odds": 14.6,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 6,
+     "horse": "ダノンハドソン",
+     "pop": 4,
+     "odds": 4.2,
+     "ai_rank": 4
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202606050208",
+   "venue": "中山",
+   "race_no": 8,
+   "race_name": "3歳以上2勝クラス",
+   "course": "ダート1200",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 13,
+     "horse": "エリカマユーリ",
+     "p": 0.685,
+     "finish": 8,
+     "pop": 1,
+     "odds": 2.3
+    },
+    {
+     "umaban": 7,
+     "horse": "ショウナンタハティ",
+     "p": 0.42,
+     "finish": 2,
+     "pop": 2,
+     "odds": 5.8
+    },
+    {
+     "umaban": 2,
+     "horse": "バシレイア",
+     "p": 0.221,
+     "finish": 14,
+     "pop": 11,
+     "odds": 31.3
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 8,
+     "horse": "ケンキョ",
+     "pop": 15,
+     "odds": 103.9,
+     "ai_rank": 15
+    },
+    {
+     "umaban": 7,
+     "horse": "ショウナンタハティ",
+     "pop": 2,
+     "odds": 5.8,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 4,
+     "horse": "ホウオウプレミア",
+     "pop": 13,
+     "odds": 52.5,
+     "ai_rank": 12
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202606050209",
+   "venue": "中山",
+   "race_no": 9,
+   "race_name": "南総ステークス",
+   "course": "芝1200",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 7,
+     "horse": "カーヌスティ",
+     "p": 0.638,
+     "finish": 1,
+     "pop": 1,
+     "odds": 2.6
+    },
+    {
+     "umaban": 9,
+     "horse": "サトノワーグナー",
+     "p": 0.59,
+     "finish": 2,
+     "pop": 2,
+     "odds": 2.7
+    },
+    {
+     "umaban": 6,
+     "horse": "カウンターセブン",
+     "p": 0.463,
+     "finish": 9,
+     "pop": 4,
+     "odds": 12.7
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 7,
+     "horse": "カーヌスティ",
+     "pop": 1,
+     "odds": 2.6,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 9,
+     "horse": "サトノワーグナー",
+     "pop": 2,
+     "odds": 2.7,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 3,
+     "horse": "クリエープキー",
+     "pop": 12,
+     "odds": 93.5,
+     "ai_rank": 10
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202606050210",
+   "venue": "中山",
+   "race_no": 10,
+   "race_name": "市川ステークス",
+   "course": "ダート1800",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 16,
+     "horse": "チャーリー",
+     "p": 0.636,
+     "finish": 3,
+     "pop": 1,
+     "odds": 3.1
+    },
+    {
+     "umaban": 3,
+     "horse": "リフレックス",
+     "p": 0.513,
+     "finish": 4,
+     "pop": 4,
+     "odds": 4.9
+    },
+    {
+     "umaban": 9,
+     "horse": "エアトベーレ",
+     "p": 0.386,
+     "finish": 9,
+     "pop": 2,
+     "odds": 4.6
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 4,
+     "horse": "ハッスルダンク",
+     "pop": 11,
+     "odds": 46.8,
+     "ai_rank": 12
+    },
+    {
+     "umaban": 10,
+     "horse": "リアライズグリント",
+     "pop": 3,
+     "odds": 4.7,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 16,
+     "horse": "チャーリー",
+     "pop": 1,
+     "odds": 3.1,
+     "ai_rank": 1
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202606050211",
+   "venue": "中山",
+   "race_no": 11,
+   "race_name": "ラピスラズリステークス",
+   "course": "芝1200",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 10,
+     "horse": "ロジケープ",
+     "p": 0.448,
+     "finish": 3,
+     "pop": 1,
+     "odds": 4.0
+    },
+    {
+     "umaban": 4,
+     "horse": "レッドエヴァンス",
+     "p": 0.427,
+     "finish": 4,
+     "pop": 2,
+     "odds": 4.6
+    },
+    {
+     "umaban": 5,
+     "horse": "ヒシアイラ",
+     "p": 0.425,
+     "finish": 9,
+     "pop": 4,
+     "odds": 5.8
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 1,
+     "horse": "ロードフォアエース",
+     "pop": 3,
+     "odds": 5.1,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 2,
+     "horse": "カンシン",
+     "pop": 5,
+     "odds": 10.9,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 10,
+     "horse": "ロジケープ",
+     "pop": 1,
+     "odds": 4.0,
+     "ai_rank": 1
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202606050212",
+   "venue": "中山",
+   "race_no": 12,
+   "race_name": "3歳以上1勝クラス",
+   "course": "ダート1800",
+   "going": "良",
+   "ai_top3": [
+    {
+     "umaban": 11,
+     "horse": "レボルシオン",
+     "p": 0.588,
+     "finish": 2,
+     "pop": 1,
+     "odds": 3.4
+    },
+    {
+     "umaban": 3,
+     "horse": "モンスターラッシュ",
+     "p": 0.458,
+     "finish": 5,
+     "pop": 3,
+     "odds": 4.0
+    },
+    {
+     "umaban": 1,
+     "horse": "ルシャルムール",
+     "p": 0.398,
+     "finish": 1,
+     "pop": 2,
+     "odds": 3.5
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 1,
+     "horse": "ルシャルムール",
+     "pop": 2,
+     "odds": 3.5,
+     "ai_rank": 3
+    },
+    {
+     "umaban": 11,
+     "horse": "レボルシオン",
+     "pop": 1,
+     "odds": 3.4,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 9,
+     "horse": "ロードフロリゼル",
+     "pop": 6,
+     "odds": 24.8,
+     "ai_rank": 6
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202607040201",
+   "venue": "中京",
+   "race_no": 1,
+   "race_name": "2歳未勝利",
+   "course": "ダート1800",
+   "going": "稍重",
+   "ai_top3": [
+    {
+     "umaban": 4,
+     "horse": "プリメラエストレラ",
+     "p": 0.753,
+     "finish": 5,
+     "pop": 1,
+     "odds": 1.8
+    },
+    {
+     "umaban": 11,
+     "horse": "ヴェールダムール",
+     "p": 0.517,
+     "finish": 7,
+     "pop": 3,
+     "odds": 8.1
+    },
+    {
+     "umaban": 2,
+     "horse": "エルゴスフィア",
+     "p": 0.411,
+     "finish": 9,
+     "pop": 2,
+     "odds": 4.7
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 6,
+     "horse": "テムスターオー",
+     "pop": 6,
+     "odds": 13.3,
+     "ai_rank": 8
+    },
+    {
+     "umaban": 5,
+     "horse": "キフクマル",
+     "pop": 4,
+     "odds": 8.1,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 3,
+     "horse": "カフジカニステル",
+     "pop": 5,
+     "odds": 13.2,
+     "ai_rank": 6
+    }
+   ],
+   "ai_hits": 0,
+   "pop_hits": 0
+  },
+  {
+   "race_id": "202607040202",
+   "venue": "中京",
+   "race_no": 2,
+   "race_name": "3歳以上1勝クラス",
+   "course": "ダート1200",
+   "going": "稍重",
+   "ai_top3": [
+    {
+     "umaban": 8,
+     "horse": "ラフォン",
+     "p": 0.594,
+     "finish": 8,
+     "pop": 2,
+     "odds": 3.2
+    },
+    {
+     "umaban": 11,
+     "horse": "ヒッグスボソン",
+     "p": 0.492,
+     "finish": 1,
+     "pop": 3,
+     "odds": 4.1
+    },
+    {
+     "umaban": 10,
+     "horse": "ランスオブキング",
+     "p": 0.45,
+     "finish": 10,
+     "pop": 1,
+     "odds": 3.0
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 11,
+     "horse": "ヒッグスボソン",
+     "pop": 3,
+     "odds": 4.1,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 3,
+     "horse": "グレイトソン",
+     "pop": 4,
+     "odds": 6.0,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 5,
+     "horse": "タイセイドゥマーニ",
+     "pop": 9,
+     "odds": 54.5,
+     "ai_rank": 9
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202607040203",
+   "venue": "中京",
+   "race_no": 3,
+   "race_name": "3歳以上1勝クラス",
+   "course": "ダート1800",
+   "going": "稍重",
+   "ai_top3": [
+    {
+     "umaban": 7,
+     "horse": "テクノピーチ",
+     "p": 0.694,
+     "finish": 10,
+     "pop": 2,
+     "odds": 3.3
+    },
+    {
+     "umaban": 8,
+     "horse": "ナムラヒナギク",
+     "p": 0.476,
+     "finish": 5,
+     "pop": 1,
+     "odds": 2.8
+    },
+    {
+     "umaban": 3,
+     "horse": "サウンドルーチェ",
+     "p": 0.383,
+     "finish": 8,
+     "pop": 5,
+     "odds": 12.3
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 10,
+     "horse": "ブラックドレス",
+     "pop": 3,
+     "odds": 6.1,
+     "ai_rank": 9
+    },
+    {
+     "umaban": 1,
+     "horse": "ギンケイ",
+     "pop": 7,
+     "odds": 18.7,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 5,
+     "horse": "グランコネクシオン",
+     "pop": 8,
+     "odds": 21.1,
+     "ai_rank": 7
+    }
+   ],
+   "ai_hits": 0,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202607040204",
+   "venue": "中京",
+   "race_no": 4,
+   "race_name": "2歳未勝利",
+   "course": "芝1200",
+   "going": "稍重",
+   "ai_top3": [
+    {
+     "umaban": 17,
+     "horse": "フォルトゥナロッサ",
+     "p": 0.65,
+     "finish": 8,
+     "pop": 1,
+     "odds": 3.8
+    },
+    {
+     "umaban": 18,
+     "horse": "コルベータ",
+     "p": 0.372,
+     "finish": 10,
+     "pop": 3,
+     "odds": 6.3
+    },
+    {
+     "umaban": 13,
+     "horse": "カツダルマ",
+     "p": 0.319,
+     "finish": 5,
+     "pop": 2,
+     "odds": 3.9
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 2,
+     "horse": "ベルジャンブ",
+     "pop": 4,
+     "odds": 9.1,
+     "ai_rank": 8
+    },
+    {
+     "umaban": 3,
+     "horse": "メジェグレイス",
+     "pop": 7,
+     "odds": 12.6,
+     "ai_rank": 7
+    },
+    {
+     "umaban": 8,
+     "horse": "スターオブザイヤー",
+     "pop": 10,
+     "odds": 33.5,
+     "ai_rank": 9
+    }
+   ],
+   "ai_hits": 0,
+   "pop_hits": 0
+  },
+  {
+   "race_id": "202607040205",
+   "venue": "中京",
+   "race_no": 5,
+   "race_name": "メイクデビュー中京",
+   "course": "芝1600",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 2,
+     "horse": "テーオーマカロン",
+     "p": 0.636,
+     "finish": 4,
+     "pop": 1,
+     "odds": 2.5
+    },
+    {
+     "umaban": 6,
+     "horse": "モンシャルム",
+     "p": 0.564,
+     "finish": 3,
+     "pop": 3,
+     "odds": 3.6
+    },
+    {
+     "umaban": 5,
+     "horse": "リアライズビリーヴ",
+     "p": 0.504,
+     "finish": 6,
+     "pop": 5,
+     "odds": 11.2
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 7,
+     "horse": "ナムラファントム",
+     "pop": 4,
+     "odds": 6.5,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 9,
+     "horse": "ワイドジーガー",
+     "pop": 2,
+     "odds": 3.3,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 6,
+     "horse": "モンシャルム",
+     "pop": 3,
+     "odds": 3.6,
+     "ai_rank": 2
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202607040206",
+   "venue": "中京",
+   "race_no": 6,
+   "race_name": "3歳以上1勝クラス",
+   "course": "ダート1400",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 5,
+     "horse": "フィデリス",
+     "p": 0.563,
+     "finish": 9,
+     "pop": 3,
+     "odds": 5.0
+    },
+    {
+     "umaban": 7,
+     "horse": "ナムラティアラ",
+     "p": 0.445,
+     "finish": 1,
+     "pop": 2,
+     "odds": 3.5
+    },
+    {
+     "umaban": 9,
+     "horse": "ツァレヴナ",
+     "p": 0.405,
+     "finish": 5,
+     "pop": 4,
+     "odds": 10.4
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 7,
+     "horse": "ナムラティアラ",
+     "pop": 2,
+     "odds": 3.5,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 11,
+     "horse": "メイショウナナユキ",
+     "pop": 1,
+     "odds": 2.4,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 1,
+     "horse": "ショウナンラウール",
+     "pop": 10,
+     "odds": 41.0,
+     "ai_rank": 8
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202607040207",
+   "venue": "中京",
+   "race_no": 7,
+   "race_name": "3歳以上1勝クラス",
+   "course": "芝1600",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 16,
+     "horse": "ムーンライトダイヤ",
+     "p": 0.426,
+     "finish": 1,
+     "pop": 3,
+     "odds": 6.3
+    },
+    {
+     "umaban": 2,
+     "horse": "サンプレクス",
+     "p": 0.42,
+     "finish": 15,
+     "pop": 1,
+     "odds": 3.3
+    },
+    {
+     "umaban": 15,
+     "horse": "ダーコ",
+     "p": 0.397,
+     "finish": 3,
+     "pop": 2,
+     "odds": 3.7
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 16,
+     "horse": "ムーンライトダイヤ",
+     "pop": 3,
+     "odds": 6.3,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 4,
+     "horse": "シャオママル",
+     "pop": 8,
+     "odds": 21.8,
+     "ai_rank": 9
+    },
+    {
+     "umaban": 15,
+     "horse": "ダーコ",
+     "pop": 2,
+     "odds": 3.7,
+     "ai_rank": 3
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202607040208",
+   "venue": "中京",
+   "race_no": 8,
+   "race_name": "3歳以上1勝クラス",
+   "course": "ダート1800",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 5,
+     "horse": "ココロヅヨサ",
+     "p": 0.899,
+     "finish": 2,
+     "pop": 1,
+     "odds": 2.0
+    },
+    {
+     "umaban": 3,
+     "horse": "ホールオブミラーズ",
+     "p": 0.774,
+     "finish": 1,
+     "pop": 3,
+     "odds": 3.4
+    },
+    {
+     "umaban": 7,
+     "horse": "サイン",
+     "p": 0.506,
+     "finish": 3,
+     "pop": 2,
+     "odds": 2.8
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 3,
+     "horse": "ホールオブミラーズ",
+     "pop": 3,
+     "odds": 3.4,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 5,
+     "horse": "ココロヅヨサ",
+     "pop": 1,
+     "odds": 2.0,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 7,
+     "horse": "サイン",
+     "pop": 2,
+     "odds": 2.8,
+     "ai_rank": 3
+    }
+   ],
+   "ai_hits": 3,
+   "pop_hits": 3
+  },
+  {
+   "race_id": "202607040209",
+   "venue": "中京",
+   "race_no": 9,
+   "race_name": "栄特別",
+   "course": "芝2200",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 8,
+     "horse": "エイシンイグニース",
+     "p": 0.481,
+     "finish": 1,
+     "pop": 1,
+     "odds": 3.5
+    },
+    {
+     "umaban": 2,
+     "horse": "オプレントジュエル",
+     "p": 0.382,
+     "finish": 2,
+     "pop": 5,
+     "odds": 8.1
+    },
+    {
+     "umaban": 6,
+     "horse": "ゴールドアクセス",
+     "p": 0.298,
+     "finish": 9,
+     "pop": 3,
+     "odds": 5.5
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 8,
+     "horse": "エイシンイグニース",
+     "pop": 1,
+     "odds": 3.5,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 2,
+     "horse": "オプレントジュエル",
+     "pop": 5,
+     "odds": 8.1,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 5,
+     "horse": "マジックファイヤー",
+     "pop": 15,
+     "odds": 125.5,
+     "ai_rank": 15
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202607040210",
+   "venue": "中京",
+   "race_no": 10,
+   "race_name": "志摩特別",
+   "course": "芝1600",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 4,
+     "horse": "アンダーザライト",
+     "p": 0.488,
+     "finish": 5,
+     "pop": 4,
+     "odds": 6.0
+    },
+    {
+     "umaban": 11,
+     "horse": "ストップザタイム",
+     "p": 0.359,
+     "finish": 4,
+     "pop": 2,
+     "odds": 4.3
+    },
+    {
+     "umaban": 3,
+     "horse": "クールデイトナ",
+     "p": 0.349,
+     "finish": 1,
+     "pop": 1,
+     "odds": 4.1
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 3,
+     "horse": "クールデイトナ",
+     "pop": 1,
+     "odds": 4.1,
+     "ai_rank": 3
+    },
+    {
+     "umaban": 1,
+     "horse": "オーシャントライブ",
+     "pop": 9,
+     "odds": 19.5,
+     "ai_rank": 10
+    },
+    {
+     "umaban": 9,
+     "horse": "イージーライダー",
+     "pop": 3,
+     "odds": 4.6,
+     "ai_rank": 5
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202607040211",
+   "venue": "中京",
+   "race_no": 11,
+   "race_name": "チャンピオンズカップ",
+   "course": "ダート1800",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 11,
+     "horse": "ミッキーファイト",
+     "p": 0.486,
+     "finish": 1,
+     "pop": 1,
+     "odds": 1.9
+    },
+    {
+     "umaban": 5,
+     "horse": "シルバーレシオ",
+     "p": 0.468,
+     "finish": 6,
+     "pop": 3,
+     "odds": 7.6
+    },
+    {
+     "umaban": 12,
+     "horse": "ウィルソンテソーロ",
+     "p": 0.433,
+     "finish": 2,
+     "pop": 4,
+     "odds": 8.9
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 11,
+     "horse": "ミッキーファイト",
+     "pop": 1,
+     "odds": 1.9,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 12,
+     "horse": "ウィルソンテソーロ",
+     "pop": 4,
+     "odds": 8.9,
+     "ai_rank": 3
+    },
+    {
+     "umaban": 4,
+     "horse": "パイロマンサー",
+     "pop": 7,
+     "odds": 23.8,
+     "ai_rank": 4
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202607040212",
+   "venue": "中京",
+   "race_no": 12,
+   "race_name": "鳴海特別",
+   "course": "ダート1400",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 12,
+     "horse": "ルビドゥソレイユ",
+     "p": 0.469,
+     "finish": 2,
+     "pop": 1,
+     "odds": 3.1
+    },
+    {
+     "umaban": 3,
+     "horse": "マーゴットサンズ",
+     "p": 0.435,
+     "finish": 1,
+     "pop": 4,
+     "odds": 7.4
+    },
+    {
+     "umaban": 8,
+     "horse": "ジャックナダル",
+     "p": 0.43,
+     "finish": 14,
+     "pop": 2,
+     "odds": 4.2
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 3,
+     "horse": "マーゴットサンズ",
+     "pop": 4,
+     "odds": 7.4,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 12,
+     "horse": "ルビドゥソレイユ",
+     "pop": 1,
+     "odds": 3.1,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 5,
+     "horse": "ワイズギャング",
+     "pop": 6,
+     "odds": 19.9,
+     "ai_rank": 8
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202609050201",
+   "venue": "阪神",
+   "race_no": 1,
+   "race_name": "2歳未勝利",
+   "course": "ダート1800",
+   "going": "不良",
+   "ai_top3": [
+    {
+     "umaban": 7,
+     "horse": "マンノアルテミス",
+     "p": 0.735,
+     "finish": 3,
+     "pop": 2,
+     "odds": 2.8
+    },
+    {
+     "umaban": 6,
+     "horse": "エイントノーウェイ",
+     "p": 0.7,
+     "finish": 5,
+     "pop": 1,
+     "odds": 2.7
+    },
+    {
+     "umaban": 3,
+     "horse": "バケットリズム",
+     "p": 0.432,
+     "finish": 1,
+     "pop": 3,
+     "odds": 6.6
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 3,
+     "horse": "バケットリズム",
+     "pop": 3,
+     "odds": 6.6,
+     "ai_rank": 3
+    },
+    {
+     "umaban": 2,
+     "horse": "ヒガンバナ",
+     "pop": 8,
+     "odds": 27.4,
+     "ai_rank": 10
+    },
+    {
+     "umaban": 7,
+     "horse": "マンノアルテミス",
+     "pop": 2,
+     "odds": 2.8,
+     "ai_rank": 1
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050202",
+   "venue": "阪神",
+   "race_no": 2,
+   "race_name": "2歳未勝利",
+   "course": "ダート1200",
+   "going": "不良",
+   "ai_top3": [
+    {
+     "umaban": 10,
+     "horse": "ライフイズアソング",
+     "p": 0.786,
+     "finish": 1,
+     "pop": 1,
+     "odds": 1.7
+    },
+    {
+     "umaban": 8,
+     "horse": "ポッドハンター",
+     "p": 0.6,
+     "finish": 6,
+     "pop": 2,
+     "odds": 4.1
+    },
+    {
+     "umaban": 7,
+     "horse": "レグルスロウ",
+     "p": 0.523,
+     "finish": 3,
+     "pop": 3,
+     "odds": 7.5
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 10,
+     "horse": "ライフイズアソング",
+     "pop": 1,
+     "odds": 1.7,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 6,
+     "horse": "ジョリープリュム",
+     "pop": 5,
+     "odds": 10.9,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 7,
+     "horse": "レグルスロウ",
+     "pop": 3,
+     "odds": 7.5,
+     "ai_rank": 3
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050203",
+   "venue": "阪神",
+   "race_no": 3,
+   "race_name": "2歳未勝利",
+   "course": "芝1400",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 14,
+     "horse": "アルジャンレオ",
+     "p": 0.678,
+     "finish": 2,
+     "pop": 1,
+     "odds": 2.9
+    },
+    {
+     "umaban": 9,
+     "horse": "コジアン",
+     "p": 0.441,
+     "finish": 7,
+     "pop": 2,
+     "odds": 5.5
+    },
+    {
+     "umaban": 15,
+     "horse": "シュプレヒコール",
+     "p": 0.327,
+     "finish": 3,
+     "pop": 6,
+     "odds": 14.2
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 10,
+     "horse": "タントスペランツァ",
+     "pop": 5,
+     "odds": 11.8,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 14,
+     "horse": "アルジャンレオ",
+     "pop": 1,
+     "odds": 2.9,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 15,
+     "horse": "シュプレヒコール",
+     "pop": 6,
+     "odds": 14.2,
+     "ai_rank": 3
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202609050204",
+   "venue": "阪神",
+   "race_no": 4,
+   "race_name": "2歳未勝利",
+   "course": "芝2000",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 10,
+     "horse": "ホウオウビースト",
+     "p": 0.596,
+     "finish": 2,
+     "pop": 1,
+     "odds": 3.7
+    },
+    {
+     "umaban": 7,
+     "horse": "サンティエリュール",
+     "p": 0.525,
+     "finish": 6,
+     "pop": 3,
+     "odds": 4.6
+    },
+    {
+     "umaban": 3,
+     "horse": "ルーモマカーリ",
+     "p": 0.458,
+     "finish": 9,
+     "pop": 4,
+     "odds": 5.3
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 6,
+     "horse": "ロードラムセス",
+     "pop": 2,
+     "odds": 4.4,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 10,
+     "horse": "ホウオウビースト",
+     "pop": 1,
+     "odds": 3.7,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 5,
+     "horse": "テールルージュ",
+     "pop": 6,
+     "odds": 8.3,
+     "ai_rank": 6
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050205",
+   "venue": "阪神",
+   "race_no": 5,
+   "race_name": "メイクデビュー阪神",
+   "course": "芝1600",
+   "going": "重",
+   "ai_top3": [
+    {
+     "umaban": 5,
+     "horse": "セレニティマリン",
+     "p": 0.526,
+     "finish": 3,
+     "pop": 1,
+     "odds": 2.2
+    },
+    {
+     "umaban": 11,
+     "horse": "シャンスノワール",
+     "p": 0.477,
+     "finish": 1,
+     "pop": 4,
+     "odds": 6.9
+    },
+    {
+     "umaban": 3,
+     "horse": "ニホンピロオーラム",
+     "p": 0.325,
+     "finish": 9,
+     "pop": 2,
+     "odds": 4.0
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 11,
+     "horse": "シャンスノワール",
+     "pop": 4,
+     "odds": 6.9,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 2,
+     "horse": "ベラジオフェリス",
+     "pop": 3,
+     "odds": 6.1,
+     "ai_rank": 6
+    },
+    {
+     "umaban": 5,
+     "horse": "セレニティマリン",
+     "pop": 1,
+     "odds": 2.2,
+     "ai_rank": 1
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050206",
+   "venue": "阪神",
+   "race_no": 6,
+   "race_name": "メイクデビュー阪神",
+   "course": "ダート1800",
+   "going": "不良",
+   "ai_top3": [
+    {
+     "umaban": 12,
+     "horse": "テクノロージア",
+     "p": 0.476,
+     "finish": 6,
+     "pop": 2,
+     "odds": 3.4
+    },
+    {
+     "umaban": 9,
+     "horse": "ヴァルキリーソア",
+     "p": 0.442,
+     "finish": 7,
+     "pop": 3,
+     "odds": 5.6
+    },
+    {
+     "umaban": 10,
+     "horse": "サンライズレガシー",
+     "p": 0.401,
+     "finish": 1,
+     "pop": 1,
+     "odds": 2.7
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 10,
+     "horse": "サンライズレガシー",
+     "pop": 1,
+     "odds": 2.7,
+     "ai_rank": 3
+    },
+    {
+     "umaban": 3,
+     "horse": "ラッシャー",
+     "pop": 6,
+     "odds": 13.1,
+     "ai_rank": 9
+    },
+    {
+     "umaban": 1,
+     "horse": "キタノライコウ",
+     "pop": 8,
+     "odds": 27.5,
+     "ai_rank": 7
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202609050207",
+   "venue": "阪神",
+   "race_no": 7,
+   "race_name": "2歳1勝クラス",
+   "course": "ダート1200",
+   "going": "不良",
+   "ai_top3": [
+    {
+     "umaban": 4,
+     "horse": "ノリヤンモーニン",
+     "p": 0.832,
+     "finish": 1,
+     "pop": 1,
+     "odds": 1.6
+    },
+    {
+     "umaban": 3,
+     "horse": "フィリップヴィル",
+     "p": 0.756,
+     "finish": 4,
+     "pop": 2,
+     "odds": 2.9
+    },
+    {
+     "umaban": 1,
+     "horse": "アワードリームス",
+     "p": 0.529,
+     "finish": 6,
+     "pop": 3,
+     "odds": 6.6
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 4,
+     "horse": "ノリヤンモーニン",
+     "pop": 1,
+     "odds": 1.6,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 2,
+     "horse": "スクワミッシュ",
+     "pop": 4,
+     "odds": 11.9,
+     "ai_rank": 4
+    },
+    {
+     "umaban": 6,
+     "horse": "ジゼルアリーナ",
+     "pop": 7,
+     "odds": 51.1,
+     "ai_rank": 7
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 1
+  },
+  {
+   "race_id": "202609050208",
+   "venue": "阪神",
+   "race_no": 8,
+   "race_name": "3歳以上2勝クラス",
+   "course": "ダート1800",
+   "going": "不良",
+   "ai_top3": [
+    {
+     "umaban": 12,
+     "horse": "チュウワカーネギー",
+     "p": 0.686,
+     "finish": 2,
+     "pop": 1,
+     "odds": 2.6
+    },
+    {
+     "umaban": 5,
+     "horse": "キープシャイニング",
+     "p": 0.543,
+     "finish": 7,
+     "pop": 6,
+     "odds": 12.5
+    },
+    {
+     "umaban": 4,
+     "horse": "シーミハットク",
+     "p": 0.351,
+     "finish": 1,
+     "pop": 3,
+     "odds": 4.7
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 4,
+     "horse": "シーミハットク",
+     "pop": 3,
+     "odds": 4.7,
+     "ai_rank": 3
+    },
+    {
+     "umaban": 12,
+     "horse": "チュウワカーネギー",
+     "pop": 1,
+     "odds": 2.6,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 10,
+     "horse": "ロードアマルフィ",
+     "pop": 4,
+     "odds": 9.2,
+     "ai_rank": 5
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050209",
+   "venue": "阪神",
+   "race_no": 9,
+   "race_name": "豊中特別",
+   "course": "芝1800",
+   "going": "稍重",
+   "ai_top3": [
+    {
+     "umaban": 2,
+     "horse": "アンジュドジョワ",
+     "p": 0.849,
+     "finish": 3,
+     "pop": 1,
+     "odds": 1.6
+    },
+    {
+     "umaban": 6,
+     "horse": "グレーヌドジョワ",
+     "p": 0.597,
+     "finish": 1,
+     "pop": 2,
+     "odds": 4.4
+    },
+    {
+     "umaban": 8,
+     "horse": "シャドウマスター",
+     "p": 0.547,
+     "finish": 7,
+     "pop": 3,
+     "odds": 6.5
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 6,
+     "horse": "グレーヌドジョワ",
+     "pop": 2,
+     "odds": 4.4,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 1,
+     "horse": "ユメハハテシナク",
+     "pop": 4,
+     "odds": 12.5,
+     "ai_rank": 5
+    },
+    {
+     "umaban": 2,
+     "horse": "アンジュドジョワ",
+     "pop": 1,
+     "odds": 1.6,
+     "ai_rank": 1
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050210",
+   "venue": "阪神",
+   "race_no": 10,
+   "race_name": "元町ステークス",
+   "course": "芝1800",
+   "going": "稍重",
+   "ai_top3": [
+    {
+     "umaban": 6,
+     "horse": "アクセス",
+     "p": 0.742,
+     "finish": 1,
+     "pop": 1,
+     "odds": 1.4
+    },
+    {
+     "umaban": 4,
+     "horse": "フェアリーライク",
+     "p": 0.374,
+     "finish": 5,
+     "pop": 4,
+     "odds": 9.9
+    },
+    {
+     "umaban": 8,
+     "horse": "スウィートハピネス",
+     "p": 0.345,
+     "finish": 7,
+     "pop": 2,
+     "odds": 8.1
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 6,
+     "horse": "アクセス",
+     "pop": 1,
+     "odds": 1.4,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 10,
+     "horse": "シャハザマーン",
+     "pop": 3,
+     "odds": 8.2,
+     "ai_rank": 7
+    },
+    {
+     "umaban": 1,
+     "horse": "ダノンジャイアン",
+     "pop": 7,
+     "odds": 30.9,
+     "ai_rank": 5
+    }
+   ],
+   "ai_hits": 1,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050211",
+   "venue": "阪神",
+   "race_no": 11,
+   "race_name": "りんくうステークス",
+   "course": "ダート1200",
+   "going": "不良",
+   "ai_top3": [
+    {
+     "umaban": 9,
+     "horse": "ジョーメッドヴィン",
+     "p": 0.409,
+     "finish": 1,
+     "pop": 3,
+     "odds": 6.7
+    },
+    {
+     "umaban": 6,
+     "horse": "ファムエレガンテ",
+     "p": 0.409,
+     "finish": 2,
+     "pop": 1,
+     "odds": 3.5
+    },
+    {
+     "umaban": 3,
+     "horse": "メイショウホウレン",
+     "p": 0.289,
+     "finish": 12,
+     "pop": 2,
+     "odds": 5.6
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 9,
+     "horse": "ジョーメッドヴィン",
+     "pop": 3,
+     "odds": 6.7,
+     "ai_rank": 1
+    },
+    {
+     "umaban": 6,
+     "horse": "ファムエレガンテ",
+     "pop": 1,
+     "odds": 3.5,
+     "ai_rank": 2
+    },
+    {
+     "umaban": 12,
+     "horse": "ポールセン",
+     "pop": 5,
+     "odds": 9.6,
+     "ai_rank": 7
+    }
+   ],
+   "ai_hits": 2,
+   "pop_hits": 2
+  },
+  {
+   "race_id": "202609050212",
+   "venue": "阪神",
+   "race_no": 12,
+   "race_name": "3歳以上2勝クラス",
+   "course": "芝1400",
+   "going": "稍重",
+   "ai_top3": [
+    {
+     "umaban": 2,
+     "horse": "マーゴットラヴミー",
+     "p": 0.535,
+     "finish": 16,
+     "pop": 1,
+     "odds": 2.3
+    },
+    {
+     "umaban": 11,
+     "horse": "ネッタイヤライ",
+     "p": 0.327,
+     "finish": 5,
+     "pop": 2,
+     "odds": 5.7
+    },
+    {
+     "umaban": 3,
+     "horse": "サディーク",
+     "p": 0.28,
+     "finish": 4,
+     "pop": 5,
+     "odds": 13.7
+    }
+   ],
+   "result_top3": [
+    {
+     "umaban": 5,
+     "horse": "トウカイエルデ",
+     "pop": 10,
+     "odds": 22.7,
+     "ai_rank": 6
+    },
+    {
+     "umaban": 16,
+     "horse": "タナスーペルノーバ",
+     "pop": 9,
+     "odds": 20.8,
+     "ai_rank": 7
+    },
+    {
+     "umaban": 6,
+     "horse": "ワインクーラー",
+     "pop": 8,
+     "odds": 18.2,
+     "ai_rank": 5
+    }
+   ],
+   "ai_hits": 0,
+   "pop_hits": 0
+  }
+ ]
+}
