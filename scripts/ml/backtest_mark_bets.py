@@ -38,13 +38,13 @@ FIXED_N = {"ワイド": 3, "馬連": 3, "馬単": 3, "3連複": 5, "3連単": 6}
 USE = ["◎", "○", "▲", "☆", "△"]
 
 
-def load_payouts(years) -> dict:
+def load_payouts(years, types=TYPES) -> dict:
     out: dict[str, dict[str, dict[str, float]]] = {}
     for y in years:
         path = DATA / "csv" / y / "payouts.csv"
         with path.open(encoding="utf-8") as f:
             for r in csv.DictReader(f):
-                if r["type"] in TYPES and r["combo"] and r["payout"]:
+                if r["type"] in types and r["combo"] and r["payout"]:
                     t = out.setdefault(r["race_id"], {}).setdefault(r["type"], {})
                     t[r["combo"]] = t.get(r["combo"], 0) + float(r["payout"])
     return out

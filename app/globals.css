@@ -933,3 +933,9 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .odds-move-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
 .odds-move-legend .up::before { border: 2px solid #e0473c; }
 .odds-move-legend .down::before { border: 2px solid #4a8fe0; }
+
+/* AI印の「割高」「推奨」「推奨・中穴」（2026-12-06） */
+.mark-chip { display: inline-block; margin-right: 4px; padding: 0 5px; border-radius: 6px; font-style: normal; font-size: 10px; font-weight: 700; line-height: 15px; vertical-align: 1px; }
+.chip-ex { color: #d0d4dc; background: rgba(150, 156, 170, 0.28); }
+.chip-rec { color: #10161f; background: #ffd166; }
+.chip-rec.chip-mid { background: #8be3a1; }

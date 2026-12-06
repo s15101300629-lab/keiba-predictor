@@ -108,6 +108,10 @@ jobs:
         working-directory: scripts/ml
         run: python backtest_marks.py
 
+      # 印の決め方が Python（backtest_marks.py）と画面（app/lib/marks.ts）で同じか（2026-12-06）
+      - name: Check Python/TypeScript AI mark parity
+        run: npx tsx scripts/ml/parity_marks.ts
+
       # 入力の見張り（drift.py）の基準を、今の本体の項目で作り直す（2026-12-03、依頼者の判断。前は 216項目のままで、新しい項目が見張られていなかった）
       - name: Rebuild feature drift stats
         working-directory: scripts/ml
