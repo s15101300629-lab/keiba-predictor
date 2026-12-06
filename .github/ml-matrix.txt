@@ -1,5 +1,2 @@
-# 1行1コマンド（scripts/ml で動かす）。行ごとに別のジョブで同時に回す（.github/workflows/ml-matrix.yml）。
-# このファイルを変えて push すると起動する（書いてあるコマンドを全部回すので、済んだものは消す）
-# 2026-12-06：印の意味の変更（◎○▲＝AI の勝率1・2・3位）と推奨馬。前→今の比べ（marks_compare.ts）・「確率が高い」の過去成績の出し直し、印の過去成績（backtest_marks.py）と一致テスト
+# 2026-12-06（2回目）：依頼の追加（人気1〜3番の並び・◎＝1番人気の割合）を入れた marks_compare
 python high_prob_inputs.py && npx tsx marks_compare.ts && npx tsx high_prob_bets.ts
-python backtest_marks.py && npx tsx parity_marks.ts 2>&1 | tee ../../data/ml/parity_marks_result.txt

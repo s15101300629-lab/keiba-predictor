@@ -142,6 +142,16 @@ function summarize(rs: RaceRec[]) {
   }));
   const ex = Object.fromEntries((["◎", "○", "▲"] as const).map((x) => [x, horseStats(all("now").filter((h) => h.mark === x && h.ex))]));
   ex["◎○▲"] = horseStats(all("now").filter((h) => h.ex));
+  // 人気順の1・2・3番人気（印と同じ表に並べる。前・今で同じ）
+  const popRows = Object.fromEntries([1, 2, 3].map((k) => [`${k}番人気`, horseStats(all("now").filter((h) => h.pop === k))]));
+  // ◎が1番人気と同じだったレース（前・今）と、違ったレースの◎と1番人気
+  const honmei = (k: "old" | "now") => {
+    const rr = rs.filter((r) => r[k].some((h) => h.mark === "◎") && r[k].some((h) => h.pop === 1));
+    const diff = rr.filter((r) => !r[k].some((h) => h.mark === "◎" && h.pop === 1));
+    return { races: rr.length, same_share: r4(1 - diff.length / (rr.length || 1)), differ_races: diff.length,
+      differ_honmei: horseStats(diff.flatMap((r) => r[k].filter((h) => h.mark === "◎"))), differ_fav: horseStats(diff.flatMap((r) => r[k].filter((h) => h.pop === 1))) };
+  };
+  const honmeiFav = { old: honmei("old"), now: honmei("now") };
   ex["◎○▲（割高でない）"] = horseStats(all("now").filter((h) => ["◎", "○", "▲"].includes(h.mark) && !h.ex));
   // 推奨の△と、推奨以外の△
   const perRec: [number, number, number, number][] = rs.map((r) => {
@@ -184,7 +194,7 @@ function summarize(rs: RaceRec[]) {
     bets[mode === "high" ? "確率が高い" : mode === "prob" ? "確率順（印から作る買い目）" : "☆の買い目"] = byType;
   }
   return {
-    races: rs.length, marks, changed, expensive: ex,
+    races: rs.length, marks, popularity: popRows, honmei_fav: honmeiFav, changed, expensive: ex,
     recommend: { ...recStats, top3_95: bootRatio(perRec.map((x) => [x[0], x[1]])), other_triangle: { ...otherStats, top3_95: bootRatio(perRec.map((x) => [x[2], x[3]])) },
       diff: r4((recStats.top3_rate ?? 0) - (otherStats.top3_rate ?? 0)), diff_95: bootDiff(perRec) },
     recommend_middle: { n: mid.length, top3_rate: r4(midIn3), market_top3: r4(midMkt), diff: r4(midIn3 - midMkt), diff_95: bootDiff(perMid), pop_range: MIDDLE_POP },
@@ -215,6 +225,6 @@ out.criterion_passed = passed;
 writeFileSync(path.join(ML, "marks_compare.json"), JSON.stringify(out, null, 1) + "\n");
 for (const y of YEARS) {
   const s = res[`${y}｜全部`] as ReturnType<typeof summarize>;
-  console.log(y, JSON.stringify(s.changed), "推奨", JSON.stringify(s.recommend));
+  console.log(y, "◎＝1番人気", JSON.stringify(s.honmei_fav.now.same_share), JSON.stringify(s.changed), "推奨", JSON.stringify(s.recommend));
 }
 console.log("推奨の基準", passed ? "満たす" : "満たさない");

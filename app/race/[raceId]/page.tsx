@@ -784,7 +784,8 @@ const MARK_MEANING: Record<AiMark, string> = {
   "◎": "本命", "○": "対抗", "▲": "単穴", "☆": "穴", "△": "連下", "消": "消し",
 };
 // 印の説明（2026-12-06 から。app/lib/marks.ts）
-const MARK_LEGEND = "◎本命（AIの勝率1位）・○対抗（勝率2位）・▲単穴（勝率3位）・☆人気薄の狙い目・△連下（3着以内なら）・消（人気だが割高）。"
+const MARK_LEGEND = "◎本命（AIの勝率1位）・○対抗（勝率2位）・▲単穴（勝率3位）・☆人気薄の狙い目・△連下（AIの3着以内確率の上位）・消（人気だが割高）。"
+  + "◎○▲△はAIだけの意見で、オッズは見ていない（☆・消・「割高」だけオッズと比べる）。"
   + "◎○▲が割高（オッズの割に来にくい）なら「割高」と添える。△の中で3着以内確率が一番高い馬が「推奨」（5〜9番人気なら「推奨・中穴」）。☆△消は複数頭に付くことがある。";
 
 function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, winCoef, evidence, betsEvidence, valueCoef, raceClass, skipClasses, extras, graded, highProbEvidence }: {
@@ -851,11 +852,11 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
           const r = marks.get(h.horseId)!;
           const o = horseOdds.get(h.horseId);
           return <li key={h.horseId} className={"mark-" + MARK_MEANING[r.mark]}>
-            <span className="ai-mark">{r.mark}</span>
+            <span className="ai-mark">{r.mark}{o?.popularity != null && <small className="ai-mark-pop">{o.popularity}番人気</small>}</span>
             <HorseNumberBadge entry={h.raceEntry} />
             <span className="ai-mark-name"><b>{h.name}</b>
               <small>{r.expensive && <i className="mark-chip chip-ex">割高</i>}{r.recommend && <i className={"mark-chip chip-rec" + (r.recommend === "推奨・中穴" ? " chip-mid" : "")}>{r.recommend}</i>}{r.reason}</small></span>
-            <span className="ai-odds">{o?.win != null ? <><b>{o.win.toFixed(1)}</b><small>{o.popularity}番人気</small></> : <small>-</small>}</span>
+            <span className="ai-odds">{o?.win != null ? <><b>{o.win.toFixed(1)}</b><small>倍</small></> : <small>-</small>}</span>
             <span className="ai-mark-score"><b>{Math.round(scores.get(h.horseId) ?? 50)}</b><small>AIスコア</small></span>
           </li>;
         })}

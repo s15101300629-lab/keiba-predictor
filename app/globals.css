@@ -648,9 +648,10 @@ footer span { letter-spacing:0; }
 
 /* ===== AI印タブ（2026-11-21） ===== */
 .ai-mark-list { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); overflow: hidden; }
-.ai-mark-list li { display: grid; grid-template-columns: 34px 30px 1fr 52px 48px; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
+.ai-mark-list li { display: grid; grid-template-columns: 42px 30px 1fr 48px 44px; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
 .ai-mark-list li:last-child { border-bottom: 0; }
 .ai-mark { font-size: 24px; font-weight: 900; text-align: center; color: var(--accent); }
+.ai-mark-pop { display: block; margin-top: 1px; font-size: 9px; font-weight: 700; line-height: 1.1; color: var(--muted); white-space: nowrap; }
 .mark-本命 .ai-mark, .mark-対抗 .ai-mark { color: #ff6b5e; }
 .mark-穴 .ai-mark { color: #8be3a1; }
 .mark-消し .ai-mark { color: var(--muted); }
