@@ -12,6 +12,10 @@ on:
         description: "日付（YYYY-MM-DD。空なら今日）"
         required: false
         default: ""
+      model_dir:
+        description: "モデルの一式のフォルダ（data/ml からの相対。例 asof_2026-12-05。空なら本番の data/ml）"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -51,7 +55,7 @@ jobs:
       # 調教評価（netkeiba の調教ページ）も当日分を取って入れる
       - name: Check results
         working-directory: scripts/ml
-        run: python check_jra_day.py ${{ github.event.inputs.date }} --training
+        run: python check_jra_day.py ${{ github.event.inputs.date }} --training ${{ github.event.inputs.model_dir && format('--model=../../data/ml/{0}/model.json', github.event.inputs.model_dir) || '' }}
 
       # 一致テスト（その日の全レース・全項目。Python の入力とアプリと同じ TS の計算を比べる。依頼者の案 5）
       - name: Parity (all races)
