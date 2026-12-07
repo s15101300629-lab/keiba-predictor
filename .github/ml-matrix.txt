@@ -1,8 +1,3 @@
-# 2026-12-07：入力データの直し（障害の混入・同じ名前の別の馬・地方所属と旧名の付記・4回くり返し）の前と後を seed 3本で比べる。
-# 「前」は直す前のコミットで表を作り直して学習する（約40分＋学習）。比べるのは両方にある行だけ（seed_compare.py report --align）
-git fetch -q --depth=1 origin c3cbcc805bef3858aadb9ed0fa8f10e3d0f55925 && git worktree add -q /tmp/old FETCH_HEAD && cp ../../data/pedigree/all/runner_features.csv /tmp/old/data/pedigree/all/ && (cd /tmp/old/scripts/ml && python cache_dataset.py /tmp/old.npz) && python seed_compare.py fit clean 前 1 --dataset /tmp/old.npz
-git fetch -q --depth=1 origin c3cbcc805bef3858aadb9ed0fa8f10e3d0f55925 && git worktree add -q /tmp/old FETCH_HEAD && cp ../../data/pedigree/all/runner_features.csv /tmp/old/data/pedigree/all/ && (cd /tmp/old/scripts/ml && python cache_dataset.py /tmp/old.npz) && python seed_compare.py fit clean 前 2 --dataset /tmp/old.npz
-git fetch -q --depth=1 origin c3cbcc805bef3858aadb9ed0fa8f10e3d0f55925 && git worktree add -q /tmp/old FETCH_HEAD && cp ../../data/pedigree/all/runner_features.csv /tmp/old/data/pedigree/all/ && (cd /tmp/old/scripts/ml && python cache_dataset.py /tmp/old.npz) && python seed_compare.py fit clean 前 3 --dataset /tmp/old.npz
-python seed_compare.py fit clean 直した 1
-python seed_compare.py fit clean 直した 2
-python seed_compare.py fit clean 直した 3
+# 2026-12-07：入力データの直しの比較は終わった（data/ml/seed_compare/clean/report.json）。
+# 直した形で本番と同じ学習（train.py）をして、Python と TS の一致テスト（parity.ts）を回す。モデル・store は commit しない（結果の文字だけ残す）
+python train.py > /tmp/train.log 2>&1; tail -30 /tmp/train.log; cd ../.. && (node --experimental-strip-types scripts/ml/parity.ts > /tmp/parity.txt 2>&1; echo "exit $?" >> /tmp/parity.txt); git checkout -- data/ml; mkdir -p data/ml/seed_compare/clean && cp /tmp/parity.txt data/ml/seed_compare/clean/parity_result.txt && tail -40 /tmp/parity.txt
