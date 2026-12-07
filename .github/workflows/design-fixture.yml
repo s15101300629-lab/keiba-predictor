@@ -1,0 +1,49 @@
+name: 画面確認用のデータを保存（デザイン作業ブランチ用）
+
+# クラウドのセッションからは netkeiba につながらないので、Actions でアプリの API の返り値を取り、
+# design/fixtures に保存する。画面の確認（Playwright）で API の代わりに使う。データ処理には使わない。
+on:
+  push:
+    branches: [claude/project-thread-xa8bng]
+    paths: [.github/workflows/design-fixture.yml, design/fixture-races.txt]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Fetch API responses
+        env:
+          APP_PASSWORD: x
+          AUTH_SECRET: y
+        run: |
+          npx next dev -p 3000 > /tmp/dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -s -o /dev/null http://localhost:3000/login && break; sleep 2; done
+          TOK=$(node -e 'console.log(require("crypto").createHmac("sha256","y").update("x").digest("base64url"))')
+          get() { curl -sS --max-time 300 -b "app_auth=$TOK" "http://localhost:3000$1" -o "$2" -w "$1 %{http_code}\n" || true; }
+          mkdir -p design/fixtures
+          get /api/race-list design/fixtures/race-list.json
+          grep -v '^\s*#' design/fixture-races.txt | grep -v '^\s*$' | while read -r id; do
+            get /api/races/$id design/fixtures/races-$id.json
+            get /api/odds/$id design/fixtures/odds-$id.json
+            get /api/odds-move/$id design/fixtures/odds-move-$id.json
+          done
+          tail -20 /tmp/dev.log
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add design/fixtures
+          git diff --cached --quiet && exit 0
+          git commit -q -m "design: 画面確認用の API の返り値を保存"
+          for i in 1 2 3 4; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 10)); done
