@@ -23,7 +23,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from features import build_dataset  # noqa: E402
+from dataset_cache import build_dataset_cached  # noqa: E402
 from train import DATA, OUT, PARAMS, TRAIN_FROM, matrix  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -119,7 +119,7 @@ def oof_base(keys: set, years: list[str]):
     戻り値: base[(race_id, umaban)] = 確率, context[(race_id, umaban)] = (馬場コード, 重不良の出走数)
     """
     rounds = json.loads((OUT / "metrics.json").read_text())["best_iteration"]
-    rows, _ = build_dataset(DATA)
+    rows = build_dataset_cached(DATA)
     rows = [r for r in rows if r["date"] >= TRAIN_FROM]
     base: dict[tuple[str, int], float] = {}
     context: dict[tuple[str, int], tuple] = {}

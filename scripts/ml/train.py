@@ -23,6 +23,7 @@ from sklearn.metrics import log_loss, roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import features  # noqa: E402
+from dataset_cache import save_rows  # noqa: E402
 from features import FEATURES, build_dataset  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
@@ -260,6 +261,7 @@ def train_extra_targets(rows: list[dict], test_year: str) -> dict:
 
 def main() -> None:
     rows, hist = build_dataset(DATA)
+    save_rows(rows, DATA)  # 同じ再学習の中の後の手順が作り直さないように（dataset_cache.py）
     if sys.argv[1:] == ["extra"]:  # 勝率・連対率のモデルだけ学習し直す
         rows = [r for r in rows if r["date"] >= TRAIN_FROM]
         metrics = json.loads((OUT / "metrics.json").read_text(encoding="utf-8"))
