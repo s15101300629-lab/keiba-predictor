@@ -1,0 +1,16 @@
+{
+ "name": "gear",
+ "seed": 1,
+ "add": [
+  "gear"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 249,
+ "params_override": {},
+ "rounds": {
+  "2024": 1444,
+  "2025": 1641,
+  "2026": 1507
+ }
+}
