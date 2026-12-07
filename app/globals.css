@@ -3,13 +3,12 @@
 :root { color-scheme: dark; --bg:#0b0a08; --panel:#17140e; --line:#332c1e; --muted:#a59b85; --text:#f5efe1; --accent:#d4af37; --accent-strong:#f0d27a; --accent-soft:#d4af3726; --text-sub:#ddd3bd; }
 * { box-sizing: border-box; }
 html, body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif; }
-body { background: radial-gradient(ellipse at 80% -10%, #2a2311 0, transparent 38%), var(--bg); }
 .shell { width:min(100% - 32px, 760px); margin:0 auto; padding-bottom:42px; }
 .topbar { height:76px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #ffffff12; }
 .brand { display:flex; align-items:center; gap:11px; }
 .brand-mark { width:38px; height:38px; display:grid; place-items:center; border-radius:12px; background:var(--accent); color:#07131b; font-weight:900; font-size:22px; }
 .brand strong { display:block; font-size:13px; letter-spacing:.12em; }
-.brand small { display:block; margin-top:4px; color:var(--muted); font-size:9px; letter-spacing:.16em; }
+.brand small { display:block; margin-top:4px; color:var(--muted); font-size:10px; letter-spacing:.16em; }
 .private-pill,.date-chip { border:1px solid #5a4a24; color:var(--accent); border-radius:999px; padding:6px 10px; font-size:10px; letter-spacing:.12em; }
 .hero { padding:44px 0 30px; }
 .eyebrow { margin:0 0 10px; color:var(--accent); font-size:10px; letter-spacing:.2em; font-weight:700; }
@@ -40,15 +39,17 @@ h2 { margin:0; font-size:22px; letter-spacing:-.03em; }
 .tool-card span { display:block; color:var(--accent); font-size:10px; margin-bottom:13px; }
 .tool-card b { font-size:13px; }
 .tool-card p { margin:7px 0 0; color:var(--muted); font-size:10px; line-height:1.6; }
-footer { display:flex; justify-content:space-between; gap:10px; margin-top:38px; padding-top:17px; border-top:1px solid #ffffff14; color:#958b75; font-size:9px; letter-spacing:.1em; }
+footer { display:flex; justify-content:space-between; gap:10px; margin-top:38px; padding-top:17px; border-top:1px solid #ffffff14; color:#958b75; font-size:10px; letter-spacing:.1em; }
 footer span { letter-spacing:0; }
 @media (min-width:640px) { .hero { padding-top:62px; } .race-card { padding:18px; } }
 
 
-.state-panel { border:1px solid var(--line); background:var(--panel); border-radius:14px; padding:20px 16px; color:var(--text-sub); font-size:13px; line-height:1.8; }
-.state-panel p { margin:7px 0 0; color:var(--muted); font-size:11px; }
+.state-panel { border:1px solid var(--line); background:var(--panel); border-radius:12px; padding:14px 16px; color:var(--text-sub); font-size:13px; line-height:1.7; }
+.state-panel p { margin:4px 0 0; color:var(--muted); font-size:12px; }
+.state-panel > p:first-child { margin-top:0; }
 .error-panel { border-color:#704047; }
-.retry-button { margin-top:13px; padding:9px 14px; border:1px solid #776a4d; border-radius:8px; background:#1a2940; color:var(--text); font-size:12px; }
+.state-panel + .state-panel { margin-top:10px; }
+.retry-button { margin-top:12px; padding:9px 14px; border:1px solid var(--accent); border-radius:9px; background:transparent; color:var(--accent); font:inherit; font-size:13px; font-weight:700; }
 .venue-list { display:grid; gap:22px; margin-top:14px; }
 .venue-section { min-width:0; }
 .venue-heading { display:flex; justify-content:space-between; align-items:center; margin:0 2px 10px; }
@@ -59,7 +60,7 @@ footer span { letter-spacing:0; }
 .venue-section .race-time { min-width:48px; padding-top:2px; }
 .venue-section .race-title { display:block; font-size:14px; line-height:1.5; }
 .race-labels { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
-.race-label { display:inline-flex; align-items:center; border-radius:6px; padding:4px 7px; font-size:9px; font-weight:700; }
+.race-label { display:inline-flex; align-items:center; border-radius:6px; padding:4px 7px; font-size:10px; font-weight:700; }
 .main-label { background:#2c2412; color:#e5c96d; border:1px solid #5e4d1f; }
 .grade-label { background:#3a2d1b; color:#f0cd86; border:1px solid #70552d; }
 .race-number { color:#b3a88f; border:1px solid #433926; border-radius:7px; padding:5px 7px; font-size:10px; white-space:nowrap; }
@@ -190,7 +191,7 @@ footer span { letter-spacing:0; }
 .deviation-label { display:flex; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:11px; }
 .deviation-label b { color:var(--accent); font-variant-numeric:tabular-nums; }
 .deviation-track { position:relative; height:9px; overflow:hidden; border-radius:999px; background:#3a3222; }
-.deviation-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#8f7531,var(--accent)); }
+.deviation-fill { height:100%; border-radius:999px; background:var(--accent); }
 .deviation-average { position:absolute; left:62.5%; top:0; width:1px; height:100%; background:#f0cd86; opacity:.9; }
 .deviation-row small { display:block; margin-top:5px; color:var(--muted); font-size:10px; }
 .prediction-no-data { margin:12px 0 0; color:var(--muted); font-size:11px; }
@@ -218,7 +219,7 @@ footer span { letter-spacing:0; }
 .category-score-track { height: 9px; overflow: hidden; border-radius: 999px; background: #3a3222; }
 .overall-chart-fill,
 .overall-score-fill,
-.category-score-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg,#8f7531,var(--accent)); }
+.category-score-fill { height: 100%; border-radius: 999px; background: var(--accent); }
 .chart-unranked-note { margin: 8px 2px 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .horse-results-section { margin-top: 24px; }
 .prediction-horse-details { margin-top: 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); overflow: hidden; }
@@ -230,7 +231,7 @@ footer span { letter-spacing:0; }
 .horse-inline-score { flex: 0 0 74px; display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
 .horse-inline-score strong { text-align: right; font-size: 12px; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .horse-inline-score-track { display: block; height: 6px; overflow: hidden; border-radius: 999px; background: #3a3222; }
-.horse-inline-score-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg,#8f7531,var(--accent)); }
+.horse-inline-score-fill { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .prediction-expand::after { content: "＋"; }
 .prediction-horse-details[open] .prediction-expand::after { content: "－"; }
 .horse-result-content { padding: 0 12px 14px; border-top: 1px solid var(--line); }
@@ -249,7 +250,7 @@ footer span { letter-spacing:0; }
 .result-category-heading strong { color: var(--accent); font-size: 10px; white-space: nowrap; }
 .result-category-card p { margin: 8px 0 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
 .category-score-track { height: 6px; margin-top: 8px; }
-.result-category-rank { margin-top: 5px; color: var(--text-sub); font-size: 9px; text-align: right; }
+.result-category-rank { margin-top: 5px; color: var(--text-sub); font-size: 10px; text-align: right; }
 @media (min-width: 640px) {
   .result-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -273,7 +274,7 @@ footer span { letter-spacing:0; }
 .summary-item { min-width: 0; padding: 10px 10px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .summary-item small { display: block; color: var(--muted); font-size: 10px; }
 .summary-item b { display: block; margin-top: 4px; font-size: 17px; font-variant-numeric: tabular-nums; }
-.summary-item span { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.summary-item span { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .summary-item select { width: 100%; margin-top: 4px; padding: 3px 4px; border: 1px solid #6b5a33; border-radius: 7px; background: #211c12; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; }
 .prediction-heading { margin: 22px 0 10px; font-size: 16px; }
 .top-picks { display: grid; gap: 7px; }
@@ -293,10 +294,10 @@ footer span { letter-spacing:0; }
 .prediction-horse-summary { min-height: 56px; padding: 9px 10px; gap: 10px; }
 .prediction-horse-summary .horse-main b { font-size: 14px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .horse-mark { color: var(--gold); font-weight: 900; }
-.heavy-flag { padding: 1px 5px; border: 1px solid #8a6a33; border-radius: 5px; color: #f0b860; font-size: 9px; font-weight: 700; }
+.heavy-flag { padding: 1px 5px; border: 1px solid #8a6a33; border-radius: 5px; color: #f0b860; font-size: 10px; font-weight: 700; }
 .horse-inline-score { flex: 0 0 78px; gap: 4px; }
 .horse-inline-score strong { font-size: 15px; }
-.horse-inline-rank { color: var(--muted); font-size: 9px; text-align: right; }
+.horse-inline-rank { color: var(--muted); font-size: 10px; text-align: right; }
 .tier-top { border-color: #6d5a26; }
 .tier-top .horse-inline-score strong { color: var(--accent); }
 .tier-top .horse-inline-score-fill { background: linear-gradient(90deg, #b8962e, #f0d78a); }
@@ -380,9 +381,9 @@ footer span { letter-spacing:0; }
 .run-table th, .run-table td { padding: 7px 8px; }
 .run-table th { position: sticky; top: 0; background: var(--panel-2); color: var(--muted); font-weight: 600; }
 .run-table tbody tr:nth-child(even) { background: #ffffff05; }
-.run-race span { display: block; color: var(--muted); font-size: 9px; }
+.run-race span { display: block; color: var(--muted); font-size: 10px; }
 .run-finish { font-weight: 800; font-size: 13px; }
-.run-finish small { color: var(--muted); font-weight: 400; font-size: 9px; }
+.run-finish small { color: var(--muted); font-weight: 400; font-size: 10px; }
 .run-finish.place-1 { color: var(--gold); }
 .run-finish.place-2 { color: var(--text-sub); }
 .run-finish.place-3 { color: #e0a878; }
@@ -463,20 +464,19 @@ footer span { letter-spacing:0; }
 .bet-type { margin-right: 4px; padding: 1px 5px; border-radius: 5px; background: var(--panel); color: var(--muted); font-size: 10px; font-style: normal; white-space: nowrap; }
 
 /* ===== 共通ヘッダー・フッター（2026-11 黒＋金の配色） ===== */
-.site-header { border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #15110a, var(--bg)); }
+.site-header { border-bottom: 1px solid var(--line); background: var(--bg); }
 .site-header-inner { width: min(100% - 32px, 900px); margin: 0 auto; height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .site-header .brand { color: var(--text); text-decoration: none; }
-.site-header .brand-logo { width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #000; }
+.site-header .brand-logo { width: 36px; height: 36px; border-radius: 10px; object-fit: cover; background: #000; }
 .site-header .brand-mark { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(145deg, var(--accent-strong), var(--accent)); color: #1a1405; font-size: 19px; }
-.site-header .brand strong { font-size: 12px; letter-spacing: .14em; color: var(--accent-strong); }
-.site-header .brand small { margin-top: 3px; font-size: 9px; letter-spacing: .08em; }
+.site-header .brand strong { font-size: 16px; font-weight: 700; letter-spacing: .01em; color: var(--accent-strong); }
+.site-header .brand small { margin-top: 1px; font-size: 12px; letter-spacing: .01em; }
 .header-back { padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--accent); font-size: 12px; text-decoration: none; white-space: nowrap; }
 .site-footer { margin-top: 28px; border-top: 1px solid var(--line); background: #080705; }
-.site-footer-inner { width: min(100% - 32px, 900px); margin: 0 auto; padding: 18px 0 28px; color: var(--muted); font-size: 10px; line-height: 1.8; }
+.site-footer-inner { width: min(100% - 32px, 900px); margin: 0 auto; padding: 18px 0 28px; color: var(--muted); font-size: 11px; line-height: 1.8; }
 .site-footer-inner p { margin: 0; }
 .site-footer-warn { margin-top: 6px !important; color: #c9a85a; }
-.site-footer-brand { margin-top: 10px !important; color: var(--accent); letter-spacing: .2em; font-weight: 700; }
-.month-caption { margin: 16px 0 0; color: var(--accent); font-size: 11px; letter-spacing: .12em; font-weight: 700; }
+.month-caption { margin: 18px 0 10px; color: var(--text-sub); font-size: 15px; font-weight: 700; }
 
 /* ===== オッズ・市場比較（2026-11-20） ===== */
 .race-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -519,14 +519,14 @@ footer span { letter-spacing:0; }
 .ai-odds { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .ai-odds b { font-size: 14px; }
 .ai-odds b.fav { color: #ff6b5e; }
-.ai-odds small { margin-top: 3px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+.ai-odds small { margin-top: 3px; color: var(--muted); font-size: 10px; white-space: nowrap; }
 .ai-score { display: flex; align-items: center; gap: 5px; }
 .ai-score strong { flex: 0 0 22px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
-.ai-score-track { position: relative; flex: 1; height: 12px; border-radius: 999px; background: #e9e4d6; overflow: visible; }
-.ai-score-fill { display: block; height: 100%; border-radius: 999px; background: #8c8676; }
-.tier-top .ai-score-fill { background: #e0473c; }
-.tier-top .ai-score strong { color: #ff6b5e; }
-.ai-score-avg { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #3fae5a; }
+.ai-score-track { position: relative; flex: 1; height: 8px; border-radius: 999px; background: #3a3222; overflow: visible; }
+.ai-score-fill { display: block; height: 100%; border-radius: 999px; background: #7a6f58; }
+.tier-top .ai-score-fill { background: var(--accent); }
+.tier-top .ai-score strong { color: var(--accent-strong); }
+.ai-score-avg { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #f5efe1b3; }
 .ai-value { display: inline-flex; justify-content: center; align-items: center; min-width: 52px; padding: 4px 4px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .ai-value.good { background: #1f4d2c; color: #8be3a1; border: 1px solid #3fae5a; }
 .ai-value.even { background: #2a2720; color: var(--muted); border: 1px solid var(--line); }
@@ -546,8 +546,8 @@ footer span { letter-spacing:0; }
 .ai-detail-score small { color: var(--text-sub); font-size: 10px; }
 .ai-detail-score strong { font-size: 30px; line-height: 1.1; }
 .ai-points { margin: 8px 0; padding: 10px 12px; border-radius: 12px; }
-.ai-points.plus { background: #3a1e1c; }
-.ai-points.minus { background: #1d2430; }
+.ai-points.plus { background: #ffffff08; box-shadow: inset 3px 0 0 var(--accent); }
+.ai-points.minus { background: #ffffff08; box-shadow: inset 3px 0 0 #6b7a90; }
 .ai-points h4 { margin: 0; font-size: 14px; }
 .ai-points p { margin: 2px 0 8px; color: var(--muted); font-size: 10px; }
 .ai-breakdown { margin: 8px 0; }
@@ -562,18 +562,18 @@ footer span { letter-spacing:0; }
 .ai-ranks summary::-webkit-details-marker { display: none; }
 .ai-ranks summary b { font-size: 20px; font-variant-numeric: tabular-nums; }
 .ai-ranks summary small { color: var(--muted); font-size: 11px; margin-left: 4px; }
-.ai-ranks details.top > summary { color: #ff6b5e; }
+.ai-ranks details.top > summary { color: var(--accent-strong); }
 .ai-ranks .rank-label { display: flex; flex-direction: column; }
 .ai-ranks .rank-label small { margin: 2px 0 0; font-weight: 400; }
 .ai-ranks .rank-bar { flex: 0 0 58%; display: flex; align-items: center; gap: 8px; }
 .ai-ranks .rank-bar b { flex: 0 0 26px; text-align: right; font-size: 18px; }
 .ai-ranks .rank-only { flex: 0 0 auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ai-ranks .rank-only small { margin-left: 2px; }
-.rank-track { position: relative; flex: 1; height: 12px; border-radius: 999px; background: #e9e4d6; }
-.rank-fill { display: block; height: 100%; border-radius: 999px; background: #8c8676; }
-.ai-ranks details.top > summary .rank-fill { background: #e0473c; }
+.rank-track { position: relative; flex: 1; height: 8px; border-radius: 999px; background: #3a3222; }
+.rank-fill { display: block; height: 100%; border-radius: 999px; background: #7a6f58; }
+.ai-ranks details.top > summary .rank-fill { background: var(--accent); }
 .rank-grid { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 1px dashed rgba(255, 255, 255, 0.55); }
-.rank-avg { position: absolute; top: -6px; bottom: -6px; width: 2px; margin-left: -1px; background: #3fae5a; }
+.rank-avg { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #f5efe1b3; }
 .ai-ranks details p { margin: 0 4px 10px; color: var(--muted); font-size: 11px; line-height: 1.6; }
 .ai-ranks-note { margin: 10px 2px 0; color: var(--muted); font-size: 10px; }
 
@@ -583,7 +583,7 @@ footer span { letter-spacing:0; }
 .entry-row .horse-main b { display: block; min-width: 0; font-size: clamp(10px, 3.3vw, 13px); line-height: 1.25; white-space: nowrap; overflow: visible; text-overflow: clip; }
 .entry-row .entry-body-weight { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .entry-row .entry-body-weight b { font-size: 12px; }
-.entry-row .entry-body-weight small { margin-top: 3px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+.entry-row .entry-body-weight small { margin-top: 3px; color: var(--muted); font-size: 10px; white-space: nowrap; }
 .entry-row .horse-main small { margin-top: 2px; font-size: 11px; }
 .entry-row .horse-mark-slot { justify-self: end; }
 .entry-row .horse-mark-select { width: 60px; padding: 6px 4px; font-size: 13px; }
@@ -639,7 +639,7 @@ footer span { letter-spacing:0; }
 .bet-type-card .simple-tickets li.value .ticket-ev b { color: #8be3a1; }
 .ticket-ev { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; min-width: 64px; }
 .ticket-ev b { font-size: 17px; color: var(--text); font-variant-numeric: tabular-nums; }
-.ticket-ev small { color: var(--muted); font-size: 9px; }
+.ticket-ev small { color: var(--muted); font-size: 10px; }
 .ticket-tags { display: flex; gap: 3px; margin-bottom: 2px; }
 .ticket-tags em { font-style: normal; }
 .ticket-tags .ai-value { min-width: 0; padding: 1px 6px; font-size: 10px; }
@@ -651,7 +651,7 @@ footer span { letter-spacing:0; }
 .ai-mark-list li { display: grid; grid-template-columns: 42px 30px 1fr 48px 44px; align-items: center; gap: 8px; padding: 10px; border-bottom: 1px solid var(--line); }
 .ai-mark-list li:last-child { border-bottom: 0; }
 .ai-mark { font-size: 24px; font-weight: 900; text-align: center; color: var(--accent); }
-.ai-mark-pop { display: block; margin-top: 1px; font-size: 9px; font-weight: 700; line-height: 1.1; color: var(--muted); white-space: nowrap; }
+.ai-mark-pop { display: block; margin-top: 1px; font-size: 10px; font-weight: 700; line-height: 1.1; color: var(--muted); white-space: nowrap; }
 .mark-本命 .ai-mark, .mark-対抗 .ai-mark { color: #ff6b5e; }
 .mark-穴 .ai-mark { color: #8be3a1; }
 .mark-消し .ai-mark { color: var(--muted); }
@@ -661,7 +661,7 @@ footer span { letter-spacing:0; }
 .ai-mark-name small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
 .ai-mark-score { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
 .ai-mark-score b { font-size: 16px; }
-.ai-mark-score small { color: var(--muted); font-size: 9px; }
+.ai-mark-score small { color: var(--muted); font-size: 10px; }
 .mark-table-wrap { overflow-x: auto; }
 .mark-table { width: 100%; border-collapse: collapse; font-size: 12px; }
 .mark-table th, .mark-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
@@ -704,15 +704,15 @@ footer span { letter-spacing:0; }
 .check-score.s2, .check-score.s3 { color: #1a1405; background: var(--accent); border-color: var(--accent); }
 .check-score.s1 { color: var(--accent-strong); border-color: #5a4a24; }
 .check-table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; }
-.check-table th { color: var(--muted); font-size: 10px; font-weight: 400; text-align: left; padding: 0 6px 4px; }
-.check-table td { padding: 7px 6px; border-top: 1px solid #ffffff0d; white-space: nowrap; }
-.check-table td:first-child { white-space: normal; }
+.check-table th { color: var(--muted); font-size: 10px; font-weight: 400; text-align: left; padding: 0 4px 4px; white-space: nowrap; }
+.check-table td { padding: 7px 4px; border-top: 1px solid #ffffff0d; white-space: nowrap; }
+.check-table td:first-child { white-space: nowrap; }
 .check-table td small { display: block; margin: 2px 0 0 26px; color: var(--muted); font-size: 10px; }
 .check-table td.strong { color: var(--text); font-weight: 700; }
 .check-table td:nth-child(2), .check-table td:nth-child(3) { color: var(--muted); width: 52px; }
 .check-num { display: inline-block; min-width: 20px; margin-right: 6px; color: var(--accent-strong); }
 .check-table tr.row-的中 td { background: var(--accent-soft); }
-.check-label { display: inline-block; min-width: 46px; padding: 3px 0; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 700; }
+.check-label { display: inline-block; min-width: 40px; padding: 3px 0; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 700; }
 .check-label.的中 { background: var(--accent); color: #1a1405; }
 .check-label.外れ { background: #e07f6e22; color: var(--bad); box-shadow: inset 0 0 0 1px #e07f6e66; }
 .check-label.見逃し { background: #ffffff0d; color: var(--text-sub); box-shadow: inset 0 0 0 1px var(--line); }
@@ -797,7 +797,7 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .ai-score-num { flex: 0 0 30px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; }
 .ai-score-num strong { font-size: 14px; font-variant-numeric: tabular-nums; }
 .ai-score-num small { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.tier-top .ai-score-num strong { color: #ff6b5e; }
+.tier-top .ai-score-num strong { color: var(--accent-strong); }
 
 /* AI成績：買い方の成績（2026-11-24） */
 /* ☆の買い目・AI印別の成績は指標を独立列で表示 */
@@ -928,8 +928,8 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .ai-ranks .rank-bar b.dev-num small { margin: 0; font-size: 10px; font-weight: 400; color: var(--muted); }
 
 /* 人気の急な変化（2026-12-01）。馬の行の枠の色で出す（急上昇＝赤・急降下＝青） */
-.horse-detail.odds-move-up, .prediction-horse-details.odds-move-up { border: 2px solid #e0473c; }
-.horse-detail.odds-move-down, .prediction-horse-details.odds-move-down { border: 2px solid #4a8fe0; }
+.horse-detail.odds-move-up, .prediction-horse-details.odds-move-up { box-shadow: inset 0 0 0 2px #e0473c; }
+.horse-detail.odds-move-down, .prediction-horse-details.odds-move-down { box-shadow: inset 0 0 0 2px #4a8fe0; }
 .odds-move-legend { display: flex; gap: 12px; margin: 8px 2px 0; font-size: 11px; color: var(--muted); }
 .odds-move-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
 .odds-move-legend .up::before { border: 2px solid #e0473c; }
@@ -940,3 +940,28 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .chip-ex { color: #d0d4dc; background: rgba(150, 156, 170, 0.28); }
 .chip-rec { color: #10161f; background: #ffd166; }
 .chip-rec.chip-mid { background: #8be3a1; }
+
+/* ===== 黒金の整理（2026-12-07） ===== */
+/* 馬の行：1頭ずつのカードをやめ、1枚の表に。間は線だけ */
+.horse-detail, .prediction-horse-details { margin-top: 0; border-radius: 0; border-bottom-width: 0; }
+.horse-detail:not(.horse-detail + .horse-detail), .prediction-horse-details:not(.prediction-horse-details + .prediction-horse-details) { margin-top: 8px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.horse-detail:not(:has(+ .horse-detail)), .prediction-horse-details:not(:has(+ .prediction-horse-details)) { border-bottom-width: 1px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+.prediction-horse-details.tier-top { border-color: var(--line); background: #1f1a10; }
+.horse-detail[open], .prediction-horse-details[open] { background: #1c1810; }
+/* レースの条件：枠線の札をやめ、文字だけ並べる */
+.race-info-panel .condition-chip { padding: 3px 8px; border: 0; background: #ffffff0d; }
+/* 印の選択：未選択は目立たせず、選んだ馬だけ金で */
+.horse-mark-select { border-color: var(--line); background: transparent; }
+.horse-mark-select.marked { border-color: #8a7444; background: #2b2416; }
+/* トップのレース一覧も1枚の表に */
+.race-list { gap: 0; }
+.race-list > .race-card { border-radius: 0; border-bottom-width: 0; }
+.race-list > .race-card:first-child { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.race-list > .race-card:last-child { border-bottom-width: 1px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+
+/* 買い目の券種：1枚の表に */
+.mark-bet-card { margin-top: 0; border-radius: 0; border-bottom-width: 0; }
+.mark-bet-card:not(.mark-bet-card + .mark-bet-card) { margin-top: 8px; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.mark-bet-card:not(:has(+ .mark-bet-card)) { border-bottom-width: 1px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+/* 成績：箱の中の箱をやめ、見出しと線で区切る */
+.bet-summary .bet-result-section { margin-top: 14px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }

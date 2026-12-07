@@ -73,6 +73,13 @@ function formatTabDate(date: string) {
   return `${Number(date.slice(4, 6))}/${Number(date.slice(6, 8))}（${weekday}）`;
 }
 
+// 取得できなかった日：3日までは並べ、それより多いときは最初と最後の日と日数だけ出す
+function failedDatesLabel(dates: string[]) {
+  if (dates.length <= 3) return dates.map(formatTabDate).join("、");
+  const sorted = [...dates].sort();
+  return `${formatTabDate(sorted[0])}〜${formatTabDate(sorted[sorted.length - 1])}のうち${dates.length}日分`;
+}
+
 export default function Home() {
   const [races, setRaces] = useState<RaceItem[]>([]);
   const [raceDates, setRaceDates] = useState<string[]>([]);
@@ -136,7 +143,7 @@ export default function Home() {
           setSelectedDate((current) => pickDate(dates, current));
           saveRaceListCache(data);
           const failed = data.failedDates ?? [];
-          setNotice(failed.length ? `一部の日（${failed.map(formatTabDate).join("・")}）の開催情報を取得できなかった。時間をおいて再読み込みしてほしい。` : "");
+          setNotice(failed.length ? `${failedDatesLabel(failed)}の開催情報を取得できなかった。時間をおいて再読み込みしてほしい。` : "");
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : "開催情報の取得に失敗しました。";
@@ -203,7 +210,7 @@ export default function Home() {
           <button className="retry-button" onClick={() => window.location.reload()}>再読み込み</button>
         </div>
       )}
-      {!loading && !error && raceDates.length === 0 && (
+      {!loading && !error && !notice && raceDates.length === 0 && (
         <div className="state-panel">
           <b>開催予定はありません</b>
           <p>当月のこれからの開催日から、表示対象レースを取得できませんでした。</p>
