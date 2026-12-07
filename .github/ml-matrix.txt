@@ -1,3 +1,3 @@
 # 2026-12-07：入力データの直しの比較は終わった（data/ml/seed_compare/clean/report.json）。
-# 直した形で本番と同じ学習（train.py）をして、Python と TS の一致テスト（parity.ts）を回す。モデル・store は commit しない（結果の文字だけ残す）
-python train.py > /tmp/train.log 2>&1; tail -30 /tmp/train.log; cd ../.. && (node --experimental-strip-types scripts/ml/parity.ts > /tmp/parity.txt 2>&1; echo "exit $?" >> /tmp/parity.txt); git checkout -- data/ml; mkdir -p data/ml/seed_compare/clean && cp /tmp/parity.txt data/ml/seed_compare/clean/parity_result.txt && tail -40 /tmp/parity.txt
+# 直した形で本番と同じ学習（train.py）をして、Python と TS の一致テスト（parity.ts）を回す（clean_parity.sh。結果の文字だけ残す）
+bash clean_parity.sh
