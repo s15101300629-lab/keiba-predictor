@@ -31,6 +31,8 @@ export type Store = {
   ratings?: Record<string, [number, number, number, number, number, number]>;
   // 含水率の平均："競馬場コード-芝ダ" → 年 → その年より前（2020年〜）の平均（scripts/ml/features.py の BABA_MEAN）
   babaMean?: Record<string, Record<string, number>>;
+  // 馬のキー → 生まれ年（2026-12-07。同じ馬名の別の馬を分ける。scripts/ml/features.py の split_reused_names）
+  horseBirth?: Record<string, number>;
   // 外国馬の扱い（2026-11-26。applyForeign*）。store.json にはなく、data/overseas の別のファイルから足す
   // 短期免許の外国人騎手（成績表で「R.ムーア(英)」の形）の JRA での全部の騎乗 [date, venue, surface, distance, top3]（jockey_career.json）
   jockeyCareer?: Record<string, [string, number, number, number | null, number][]>;
@@ -119,9 +121,19 @@ export type RunnerInput = {
 
 const HEAD_COUNT_NOTE = /[（(][0-9０-９]+頭[）)]/g;
 const FOREIGN_NAME = /^([^（(]+)[（(]+[A-Za-z]/;
+const TRAILING_NOTE = /[（(][^（）()]*[）)]$/;
+
+/** 同じ文字列が4回続く変換の誤りを1回にする（scripts/ml/features.py の collapse4）. */
+export function collapse4(s: string): string {
+  const ch = [...s];
+  if (ch.length === 0 || ch.length % 4) return s;
+  const q = ch.slice(0, ch.length / 4).join("");
+  return q.repeat(4) === s ? q : s;
+}
 
 /** 馬名をそろえる。scripts/ml/features.py の clean_horse_name と同じ規則：「（12頭）」を外し、外国馬の
- * 「カランダガン（Calandagan（IRE））（仏）」はカナだけにする。カナが2回続く変換の誤りは1回にする. */
+ * 「カランダガン（Calandagan（IRE））（仏）」はカナだけにする。カナが2回続く変換の誤りは1回にする。
+ * 末尾の括弧（地方の所属・改名前の名前）を外し、4回続く変換の誤りは1回にする（2026-12-07）. */
 export function cleanHorseName(name: string): string {
   let s = name.replace(HEAD_COUNT_NOTE, "").trim();
   const m = s.match(FOREIGN_NAME);
@@ -130,12 +142,25 @@ export function cleanHorseName(name: string): string {
     const h = Math.floor(ch.length / 2);
     s = ch.length % 2 === 0 && ch.slice(0, h).join("") === ch.slice(h).join("") ? ch.slice(0, h).join("") : ch.join("");
   }
-  return s;
+  s = s.replace(TRAILING_NOTE, "").trim();
+  return collapse4(s);
 }
 
 const horseAlias = new WeakMap<Store, Map<string, string>>();
-/** netkeiba・JRA の馬名 → store.horses のキー。store が前の規則（英字名・国の付いた馬名）で作られていてもつなぐ. */
-export function storeHorseKey(store: Store, name: string): string {
+/** netkeiba・JRA の馬名 → store.horses のキー。store が前の規則（英字名・国の付いた馬名）で作られていてもつなぐ.
+ * birthYear（レースの年 − 年齢）を渡すと、同じ馬名の別の馬（馬名の再利用。生まれ年が2年以上違う）の過去走をつながない（2026-12-07）. */
+export function storeHorseKey(store: Store, name: string, birthYear?: number | null): string {
+  const key = storeHorseKeyByName(store, name);
+  const by = store.horseBirth?.[key];
+  if (birthYear != null && by != null && by - birthYear >= 2) {
+    const own = `${cleanHorseName(name)}（${birthYear}年生）`;
+    return own; // 前の馬（store では「馬名（2013年生）」）。store に残っていればその走、なければ過去走なし
+  }
+  if (birthYear != null && by != null && birthYear - by >= 2) return `${cleanHorseName(name)}（${birthYear}年生・新）`; // store にない新しい馬
+  return key;
+}
+
+function storeHorseKeyByName(store: Store, name: string): string {
   if (store.horses[name]) return name;
   let alias = horseAlias.get(store);
   if (!alias) {

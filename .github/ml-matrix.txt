@@ -1,1 +1,1 @@
-# 2026-12-06：印の比べは終わった（結果は data/ml/marks_compare.json）
+# 2026-12-07：入力データの直しの比較と一致テストは終わった（data/ml/seed_compare/clean）

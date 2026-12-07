@@ -542,6 +542,8 @@ def clean_horse_name(name: str | None) -> str | None:
     その馬の過去走から抜けていた）。地方の所属「（北海道）」・改名前の名前「（旧名）」はそのまま。
     外国馬の「カランダガン（Calandagan（IRE））（仏）」は、英字名と国の部分を外してカナだけにする（2026-11-26。netkeiba の出馬表・
     JRA の結果ページの馬名とつなぐため）。変換の誤りでカナが2回続く「ロマンチックウォリアーロマンチックウォリアー（（…」は1回にする。
+    2026-12-07（入力データの健康診断）：末尾の括弧（地方の所属「（北海道）」・改名前の名前「（アドマイヤシャリオ）」）も外す
+    （付いた走が同じ馬の過去走から抜けていた。326頭）。変換の誤りで馬名が4回続く「セルバーグセルバーグセルバーグセルバーグ」は1回にする。
     app/lib/ml/features.ts の cleanHorseName と同じ規則"""
     if not name:
         return name
@@ -552,7 +554,51 @@ def clean_horse_name(name: str | None) -> str | None:
         h = len(s) // 2
         if len(s) % 2 == 0 and s[:h] == s[h:]:
             s = s[:h]
-    return s
+    s = TRAILING_NOTE.sub("", s).strip()
+    return collapse4(s)
+
+
+TRAILING_NOTE = re.compile(r"[（(][^（）()]*[）)]$")
+
+
+def collapse4(s: str | None) -> str | None:
+    """成績表の変換の誤りで、同じ文字列が4回続くもの（202307011012 の馬名・騎手・毛色など）を1回にする.
+    2回続く実在の馬名（「ドーサンドーサン」）があるので、4回のときだけ."""
+    if not s or len(s) % 4:
+        return s
+    q = len(s) // 4
+    return s[:q] if s == s[:q] * 4 else s
+
+
+def is_jump_as_turf(r: dict) -> bool:
+    """障害の特別・重賞（「東京ジャンプS」など）が成績表の変換で「芝」になったもの（2026-12-07。170レース）.
+    平地の芝のコースは必ず 右・左・直線 のどれかが付く。障害は「芝」「芝・ダート」「芝・外内」など向きがない."""
+    course = r.get("course") or ""
+    return r.get("surface") == "芝" and not any(x in course for x in ("右", "左", "直線"))
+
+
+def split_reused_names(races: list[dict]) -> None:
+    """同じ馬名の別の馬（馬名の再利用）を分ける（2026-12-07。156の名前）。生まれ年（年 − 年齢）が一番新しい馬は馬名のまま、
+    それより2年以上前に生まれた馬は「馬名（2013年生）」にする。1年の違いは年齢の読み違いの見込みがあるので同じ馬とみる.
+    アプリ（app/lib/ml/features.ts の storeHorseKey）は store の horseBirth と出走馬の生まれ年が2年以上違えば、過去走なしにする."""
+    births: dict[str, set[int]] = defaultdict(set)
+    for r in races:
+        for h in r["runners"]:
+            if h.get("age"):
+                births[h["horse"]].add(int(r["date"][:4]) - int(h["age"]))
+    HORSE_BIRTH.clear()
+    for r in races:
+        for h in r["runners"]:
+            bys = births.get(h["horse"])
+            if not bys or not h.get("age"):
+                continue
+            by = int(r["date"][:4]) - int(h["age"])
+            if max(bys) - by >= 2:
+                h["horse"] = f"{h['horse']}（{by}年生）"
+            HORSE_BIRTH[h["horse"]] = by
+
+
+HORSE_BIRTH: dict[str, int] = {}  # 馬のキー → 生まれ年（store の horseBirth）
 
 
 def baba_features(baba: dict | None, venue: int, surface: int, day: str, letter: int | None) -> dict:
@@ -578,7 +624,7 @@ def load_races(data_root: Path) -> list[dict]:
         lm = re.search(r"[（(]芝([A-DＡ-Ｄ])コース[）)]", json.dumps(day, ensure_ascii=False))
         letter = COURSE_LETTER[lm.group(1)] if lm else None
         for r in day["races"]:
-            if r.get("surface") not in SURFACE or not r.get("race_id") or not r.get("date"):
+            if r.get("surface") not in SURFACE or not r.get("race_id") or not r.get("date") or is_jump_as_turf(r):
                 continue
             starters = [h for h in r["results"] if h.get("status") not in ("取消", "除外")]
             if len(starters) < 2:
@@ -593,7 +639,8 @@ def load_races(data_root: Path) -> list[dict]:
                 td = None
                 if finish is not None and h.get("time_sec") and win_time is not None:
                     td = max(0.0, round(h["time_sec"] - win_time, 1))
-                runners.append({**h, "horse": clean_horse_name(h.get("horse")), "finish": finish, "time_diff": td, "victim": 1 if h.get("umaban") in victims else 0,
+                runners.append({**h, **{k: collapse4(h.get(k)) for k in ("jockey", "trainer", "owner", "breeder") if h.get(k)},
+                                "horse": clean_horse_name(h.get("horse")), "finish": finish, "time_diff": td, "victim": 1 if h.get("umaban") in victims else 0,
                                 "train_rank": ranks.get((r["race_id"], h.get("umaban"))),
                                 "pedigree": peds.get((r["race_id"], h.get("umaban")))})
             races.append({
@@ -610,6 +657,7 @@ def load_races(data_root: Path) -> list[dict]:
                                       letter if letter is not None else (baba.get((r["date"], int(day["venue_code"]))) or {}).get("course")),
             })
     races.sort(key=lambda x: (x["date"], x["race_id"]))
+    split_reused_names(races)
     # ペース判定: 芝ダ×距離帯ごとに pace_index を3等分（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない
     groups: dict[str, list[float]] = defaultdict(list)
     for r in races:

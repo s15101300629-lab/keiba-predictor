@@ -1,0 +1,23 @@
+== train.py（最後の30行）
+rows: fit 321669 / val 46320 / train 367989 / test 43066 (test year 2026)
+{
+ "test_year": "2026",
+ "train_rows": 367989,
+ "test_rows": 43066,
+ "best_iteration": 1198,
+ "auc": 0.8052325328093566,
+ "logloss": 0.41409880807566946,
+ "base_rate": 0.2176659081409929,
+ "race_top3_hit": 0.5135106269358112,
+ "race_top3_hit_popularity": 0.5307059703086617
+}
+win {'best_iteration': 787, 'auc': 0.8132050307455014, 'logloss': 0.21327346164730177, 'base_rate': 0.07251660242418613}
+top2 {'best_iteration': 1229, 'auc': 0.8083259582790091, 'logloss': 0.33156768864414093, 'base_rate': 0.14512608554311987}
+wrote /home/runner/work/keiba-predictor/keiba-predictor/data/ml
+== parity.ts
+rows 446, feature mismatches 0, max feature diff 4.547473508864641e-13, max prediction diff 1.1102230246251565e-16, max shap diff 4.999953749640351e-11, skipped lv_* (old prev run) 0
+(node:2884) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/keiba-predictor/keiba-predictor/scripts/ml/parity.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/keiba-predictor/keiba-predictor/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit 0

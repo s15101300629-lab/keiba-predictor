@@ -1,0 +1,14 @@
+{
+ "name": "前",
+ "seed": 3,
+ "dataset": "/tmp/old.npz",
+ "rows": 410529,
+ "drop": [],
+ "n_features": 239,
+ "params_override": {},
+ "rounds": {
+  "2024": 1638,
+  "2025": 1280,
+  "2026": 1283
+ }
+}
