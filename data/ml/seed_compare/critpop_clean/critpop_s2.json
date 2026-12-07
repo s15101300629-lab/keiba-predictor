@@ -1,0 +1,14 @@
+{
+ "name": "critpop",
+ "seed": 2,
+ "dataset": "data/ml/cache/dataset.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 1340,
+  "2025": 1333,
+  "2026": 1644
+ }
+}
