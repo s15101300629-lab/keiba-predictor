@@ -1,0 +1,16 @@
+{
+ "name": "crit",
+ "seed": 1,
+ "add": [
+  "crit"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 245,
+ "params_override": {},
+ "rounds": {
+  "2024": 1240,
+  "2025": 1452,
+  "2026": 1609
+ }
+}
