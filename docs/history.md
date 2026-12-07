@@ -1486,3 +1486,4 @@ logloss の差＝今 − その項目なし（負＝その項目で良くなる�
 - 採否は依頼者が決める。一致テスト（parity.ts）は直した形の本番と同じ学習で ml-matrix で回す（結果は `data/ml/seed_compare/clean/parity_result.txt`）
 - main に入れるときは、再学習で store.json に `horseBirth` が入るまで、アプリの生まれ年の判定は働かない（`horseBirth` がなければ前と同じ）
 - 依頼者の判断（2026-12-07 16:34 JST）：採用する。main への反映は一致テストが通ってから、依頼者の指示で
+- 一致テスト（2026-12-07、ml-matrix の `clean_parity.sh`。直した形で本番と同じ `train.py` → `parity.ts`）：446頭で特徴量のずれ 0件（最大差 4.5e-13）、予測の最大差 1.1e-16、SHAP の最大差 5.0e-11。通った。このときの学習：木 1,198本、2026年 AUC 0.8052・logloss 0.4141・上位3頭の3着内率 51.35%（`parity_result.txt`）
