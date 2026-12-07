@@ -1,0 +1,14 @@
+{
+ "name": "soft",
+ "seed": 3,
+ "add": [],
+ "drop": [],
+ "soft": "0.5,0.3",
+ "n_features": 239,
+ "params_override": {},
+ "rounds": {
+  "2024": 2377,
+  "2025": 2132,
+  "2026": 1645
+ }
+}
