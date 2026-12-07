@@ -10,7 +10,7 @@ export default function SiteHeader() {
     <div className="site-header-inner">
       <Link href="/" className="brand" aria-label="トップへ戻る">
         <img src="/logo-mark.png" alt="" className="brand-logo" width={40} height={40} />
-        <span><strong>RACEHORSE INSIGHT</strong><small>ANALYTICS</small></span>
+        <span><strong>Racehorse Insight</strong><small>Analytics</small></span>
       </Link>
       {onRace && <Link href="/" className="header-back">← レース一覧</Link>}
     </div>
