@@ -1,25 +1,10 @@
-# 2026-12-07 精度を上げる案（idea_cols.py・idea_compare.py）。TAG ideas1、seed 3本ずつ。今 は market_seg.py のため 2023年も予測
-python idea_cols.py && python idea_compare.py fit ideas1 今 1 --years 2023,2024,2025,2026
-python idea_cols.py && python idea_compare.py fit ideas1 今 2 --years 2023,2024,2025,2026
-python idea_cols.py && python idea_compare.py fit ideas1 今 3 --years 2023,2024,2025,2026
-python idea_cols.py && python idea_compare.py fit ideas1 crit 1 --add crit
-python idea_cols.py && python idea_compare.py fit ideas1 crit 2 --add crit
-python idea_cols.py && python idea_compare.py fit ideas1 crit 3 --add crit
-python idea_cols.py && python idea_compare.py fit ideas1 gear 1 --add gear
-python idea_cols.py && python idea_compare.py fit ideas1 gear 2 --add gear
-python idea_cols.py && python idea_compare.py fit ideas1 gear 3 --add gear
-python idea_cols.py && python idea_compare.py fit ideas1 debut 1 --add debut
-python idea_cols.py && python idea_compare.py fit ideas1 debut 2 --add debut
-python idea_cols.py && python idea_compare.py fit ideas1 debut 3 --add debut
-python idea_cols.py && python idea_compare.py fit ideas1 stable 1 --add stable
-python idea_cols.py && python idea_compare.py fit ideas1 stable 2 --add stable
-python idea_cols.py && python idea_compare.py fit ideas1 stable 3 --add stable
-python idea_cols.py && python idea_compare.py fit ideas1 season 1 --add season
-python idea_cols.py && python idea_compare.py fit ideas1 season 2 --add season
-python idea_cols.py && python idea_compare.py fit ideas1 season 3 --add season
-python idea_cols.py && python idea_compare.py fit ideas1 pop 1 --add pop
-python idea_cols.py && python idea_compare.py fit ideas1 pop 2 --add pop
-python idea_cols.py && python idea_compare.py fit ideas1 pop 3 --add pop
-python idea_cols.py && python idea_compare.py fit ideas1 soft 1 --soft 0.5,0.3
-python idea_cols.py && python idea_compare.py fit ideas1 soft 2 --soft 0.5,0.3
-python idea_cols.py && python idea_compare.py fit ideas1 soft 3 --soft 0.5,0.3
+# 2026-12-07 精度を上げる案の2回目（ideas2）：1回目で3年とも良くなった短評・過去走の人気の組み合わせ。基準 今 は ideas1 と同じ予測をコピーして使う
+python idea_cols.py && python idea_compare.py fit ideas2 crit_pop 1 --add crit,pop
+python idea_cols.py && python idea_compare.py fit ideas2 crit_pop 2 --add crit,pop
+python idea_cols.py && python idea_compare.py fit ideas2 crit_pop 3 --add crit,pop
+python idea_cols.py && python idea_compare.py fit ideas2 crit_pop_season 1 --add crit,pop,season
+python idea_cols.py && python idea_compare.py fit ideas2 crit_pop_season 2 --add crit,pop,season
+python idea_cols.py && python idea_compare.py fit ideas2 crit_pop_season 3 --add crit,pop,season
+python idea_cols.py && python idea_compare.py fit ideas2 all 1 --add crit,gear,debut,stable,season,pop
+python idea_cols.py && python idea_compare.py fit ideas2 all 2 --add crit,gear,debut,stable,season,pop
+python idea_cols.py && python idea_compare.py fit ideas2 all 3 --add crit,gear,debut,stable,season,pop
