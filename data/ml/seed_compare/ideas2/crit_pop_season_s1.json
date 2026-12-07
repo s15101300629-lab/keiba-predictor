@@ -1,0 +1,18 @@
+{
+ "name": "crit_pop_season",
+ "seed": 1,
+ "add": [
+  "crit",
+  "pop",
+  "season"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 255,
+ "params_override": {},
+ "rounds": {
+  "2024": 1268,
+  "2025": 1695,
+  "2026": 1623
+ }
+}
