@@ -1,0 +1,16 @@
+{
+ "name": "debut",
+ "seed": 3,
+ "add": [
+  "debut"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 245,
+ "params_override": {},
+ "rounds": {
+  "2024": 1149,
+  "2025": 1625,
+  "2026": 1526
+ }
+}
