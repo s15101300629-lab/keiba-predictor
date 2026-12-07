@@ -32,7 +32,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from features import FEATURES, build_dataset, clean_horse_name  # noqa: E402
+from dataset_cache import build_dataset_cached  # noqa: E402
+from features import FEATURES, clean_horse_name  # noqa: E402
 from train import DATA, OUT, PARAMS, TRAIN_FROM, matrix  # noqa: E402
 
 PRED_YEARS = ["2023", "2024", "2025", "2026"]  # 2023 は 2024年の閾値・合わせ方を決めるためだけに使う
@@ -184,7 +185,7 @@ def result(sel, ret, race_idx, rng, pool=None, mkt=None) -> dict:
 
 def prepare() -> dict:
     """年ごとの予測（AI の勝率・3着以内）とオッズ・払戻を、レースごとにそろえた配列で返す（backtest_marks.py も使う）."""
-    rows, _ = build_dataset(DATA)
+    rows = build_dataset_cached(DATA)
     rows = [r for r in rows if r["date"] >= TRAIN_FROM]
     info = race_info()
     year = np.array([r["date"][:4] for r in rows])

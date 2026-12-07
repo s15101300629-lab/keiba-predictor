@@ -96,9 +96,10 @@ def main() -> None:
         d = np.load(cache)
         X, dates, features = d["X"], d["date"].astype(str), [str(f) for f in d["features"]]
     else:
-        from features import FEATURES, build_dataset
+        from dataset_cache import build_dataset_cached
+        from features import FEATURES
         from train import DATA, TRAIN_FROM, matrix
-        rows, _ = build_dataset(DATA)
+        rows = build_dataset_cached(DATA)
         rows = [r for r in rows if r["date"] >= TRAIN_FROM]
         X, dates, features = matrix(rows), np.array([r["date"] for r in rows]), FEATURES
     stats = build(X, dates, features)

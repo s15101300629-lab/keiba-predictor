@@ -1547,3 +1547,11 @@ logloss の差＝今 − その項目なし（負＝その項目で良くなる�
 - 新しいモデル：木 1,414本、2026年の検証 AUC 0.8062・logloss 0.4136・上位3頭の3着内率 51.87%（人気順 53.03%）。勝率 AUC 0.8130、連対 AUC 0.8096
 - 項目の効き（gain）：252項目のうち mktp_last1 が3位、lodds_last1 が6位、crit_rel が11位、pop_last1 が21位、pop_mean5 が24位、crit_rank が28位。store に短評の集計（178語）と horseBirth（21,483頭）が入った
 - 次：処理時間の対策（ステップ別に短縮の手を探す）と、新しい観点探しの続き
+
+## 再学習の時間を縮める：学習用の表を使い回す（2026-12-08、作業ブランチ。main は未反映）
+
+- 252項目の再学習は 314分（上限 340分まで 26分）。時間を調べると、同じ入力から `build_dataset`（約32分）を `train.py`・`train_stack.py`・`train_longshot.py`（`backtest_value.prepare`）・`backtest_value.py`・`backtest_marks.py`・`drift.py` の6か所で毎回作り直していた（合計 約3時間）
+- `scripts/ml/dataset_cache.py`：`train.py` が作った rows を `data/ml/cache/rows.pkl` に保存し、ほかは `build_dataset_cached(DATA)` で読む。入力ファイル（成績表・調教・血統・馬場・海外・地方・上がりの係数・`features.py`）の中身のハッシュが同じときだけ使い、違えば作り直す。`data/ml/cache` は git に入れない
+- 手元で確かめた：表づくり 1,940秒 → 保存 15秒（1.98GB）→ 読み込み 11秒。行ごとの pickle のダイジェストが作り直した表と完全に一致（458,890行）
+- 最初の版（全部を1回で pickle）は保存の途中でメモリ不足になり、手元では2回落ちた。pickle の記録（memo）で数GB 余計に使うため。2万行ずつ分けて pickle する形に直して通った。Actions の runner も 16GB なので、直す前の形では再学習ごと落ちる恐れがあった
+- 見込み：次の再学習は約 314分 → 約 3時間（表づくり 5回分 約2.5時間を節約）。実際の時間は次の再学習で確かめる。モデル・結果は変わらない
