@@ -1,0 +1,16 @@
+{
+ "name": "season",
+ "seed": 2,
+ "add": [
+  "season"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 242,
+ "params_override": {},
+ "rounds": {
+  "2024": 1546,
+  "2025": 1777,
+  "2026": 1575
+ }
+}
