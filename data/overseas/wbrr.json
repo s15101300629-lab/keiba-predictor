@@ -1,7 +1,7 @@
 {
  "note": "ロンジンワールドベストレースホースランキング（scripts/ml/wbrr.py）。foreign＝外国馬の馬ID → 数字が一番近い日本馬の AI のレーティング",
  "date": "20261113",
- "store_last_date": "2026-11-30",
+ "store_last_date": "2026-12-06",
  "anchors": [
   {
    "kana": "ダノンデサイル",
