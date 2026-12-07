@@ -1,0 +1,21 @@
+{
+ "name": "all",
+ "seed": 3,
+ "add": [
+  "crit",
+  "gear",
+  "debut",
+  "stable",
+  "season",
+  "pop"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 280,
+ "params_override": {},
+ "rounds": {
+  "2024": 1310,
+  "2025": 2030,
+  "2026": 1607
+ }
+}
