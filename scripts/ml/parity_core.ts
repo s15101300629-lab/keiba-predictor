@@ -1,9 +1,9 @@
 // 一致テストの中身（parity.ts・parity_day.ts で共通）
-import { addFieldFeatures, addFormDeviation, addOpponentFeatures, addSimilarCondFeatures, fillForeignLevel, fillForeignPeople, LINE_FEATURES, normJockey, runnerFeatures, storeHorseKey, type RunnerInput, type Store } from "../../app/lib/ml/features.ts";
+import { addCritField, addFieldFeatures, addFormDeviation, addOpponentFeatures, addSimilarCondFeatures, fillForeignLevel, fillForeignPeople, LINE_FEATURES, normJockey, runnerFeatures, storeHorseKey, type RunnerInput, type Store } from "../../app/lib/ml/features.ts";
 import { predictProbability, type Model } from "../../app/lib/ml/model.ts";
 import { treeShap } from "../../app/lib/ml/shap.ts";
 
-export type Row = { race_id: string; date: string; horse: string; foreign?: boolean; extra?: Store["horses"][string]; shap?: number[]; owner?: string | null; breeder?: string | null; sire_id?: string | null; bms_id?: string | null; turn?: number | null; sband?: number | null; jockey: string | null; trainer: string | null; features: Record<string, number | null>; pred: number };
+export type Row = { race_id: string; date: string; horse: string; foreign?: boolean; extra?: Store["horses"][string]; shap?: number[]; owner?: string | null; breeder?: string | null; critic?: string | null; sire_id?: string | null; bms_id?: string | null; turn?: number | null; sband?: number | null; jockey: string | null; trainer: string | null; features: Record<string, number | null>; pred: number };
 export type Mismatch = { race_id: string; horse: string; name: string; python: number | null; ts: number };
 export type ParityResult = { rows: number; failures: number; worstFeature: number; worstPred: number; worstShap: number; mismatches: Mismatch[]; skippedOld: string[] };
 
@@ -44,7 +44,7 @@ for (const raceRows of byRace.values()) {
     waku: num(row.features.waku), umaban: num(row.features.umaban), weight: num(row.features.weight),
     age: num(row.features.age), sex: row.features.sex === null ? null : ["牡", "牝", "セ"][row.features.sex],
     bodyWeight: num(row.features.body_weight), bodyWeightDiff: num(row.features.body_weight_diff),
-    trainRank: num(row.features.train_rank), owner: row.owner ?? null, breeder: row.breeder ?? null,
+    trainRank: num(row.features.train_rank), critic: row.critic ?? null, owner: row.owner ?? null, breeder: row.breeder ?? null,
     sireId: row.sire_id ?? null, bmsId: row.bms_id ?? null,
     // 系統×コースは store に最終日の集計しかないので、最終日より前のレースは Python の値をそのまま使う（最終日・それより後のレースは TS で計算して比べる）
     lineOverride: store.line && row.date < store.line.lastDate
@@ -57,6 +57,7 @@ for (const raceRows of byRace.values()) {
   const computed = runners.map((r) => runnerFeatures(raceStore, race, r));
   fillForeignPeople(raceStore, race, computed, runners);
   addFormDeviation(computed);
+  addCritField(computed);
   addFieldFeatures(computed);
   addOpponentFeatures(raceStore, race, computed, keys);
   fillForeignLevel(computed, runners);
