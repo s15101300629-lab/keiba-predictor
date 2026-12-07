@@ -1,0 +1,16 @@
+{
+ "name": "stable",
+ "seed": 3,
+ "add": [
+  "stable"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 248,
+ "params_override": {},
+ "rounds": {
+  "2024": 1492,
+  "2025": 1201,
+  "2026": 1477
+ }
+}
