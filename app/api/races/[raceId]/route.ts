@@ -468,13 +468,26 @@ async function fetchHtml(
   fallbackEncoding: "utf-8" | "euc-jp" = "utf-8"
 ) {
   const tFetch = performance.now();
-  const response = await fetch(url, {
+  const once = () => fetch(url, {
     ...(forceRefresh
       ? { cache: "no-store" as const }
       : { cache: "force-cache" as const, next: { revalidate: revalidateSeconds } }),
     headers: { Accept: "text/html" },
     signal: AbortSignal.timeout(10000),
   });
+  // 一時的な失敗（接続の切断・5xx・429）は1回だけ取り直す。時間切れ（10秒）は待ち時間が倍になるので取り直さない（2026-12-07）
+  let response: Response;
+  try {
+    response = await once();
+    if (response.status >= 500 || response.status === 429) {
+      await new Promise((r) => setTimeout(r, 500));
+      response = await once();
+    }
+  } catch (error) {
+    if (error instanceof Error && error.name === "TimeoutError") throw error;
+    await new Promise((r) => setTimeout(r, 500));
+    response = await once();
+  }
   const buffer = new Uint8Array(await response.arrayBuffer());
   const st = fetchStats.getStore();
   if (st) {
@@ -854,8 +867,8 @@ async function fetchAllPerformances(
   forceRefresh: boolean
 ): Promise<{ performance: ReturnType<typeof extractPerformances>; pagesFetched: number; failedPages: number[] }> {
   const baseUrl = `https://db.netkeiba.com/horse/result/${horseId}/`;
-  const firstPage = await fetchHtml(baseUrl, 604800, forceRefresh, "euc-jp");
-  if (!firstPage.ok) return { performance: null, pagesFetched: 0, failedPages: [1] };
+  const firstPage = await fetchHtml(baseUrl, 604800, forceRefresh, "euc-jp").catch(() => null);
+  if (!firstPage?.ok) return { performance: null, pagesFetched: 0, failedPages: [1] };
 
   const firstPerformance = extractPerformances(extractTables(firstPage.html));
   if (!firstPerformance) return { performance: null, pagesFetched: 1, failedPages: [] };
@@ -878,8 +891,8 @@ async function fetchAllPerformances(
       : [];
 
   for (const pageNumber of pagesToFetch) {
-    const page = await fetchHtml(baseUrl + `?page=${pageNumber}`, 604800, forceRefresh, "euc-jp");
-    if (!page.ok) {
+    const page = await fetchHtml(baseUrl + `?page=${pageNumber}`, 604800, forceRefresh, "euc-jp").catch(() => null);
+    if (!page?.ok) {
       failedPages.push(pageNumber);
       if (!pageNumbers.size) break;
       continue;
@@ -1205,6 +1218,10 @@ async function getRace(
       const fresh = await fetchHtml(raceUrl, 60, true).catch(() => null);
       if (fresh?.ok) race = fresh;
     }
+    // 取れなかった外部のページ（画面に注意として出す。2026-12-07）
+    const sourceFailures: { training: boolean; jraGoing: boolean; jraBaba: string[] } = {
+      training: !trainingPage?.ok, jraGoing: false, jraBaba: [],
+    };
     const training = trainingPage?.ok ? parseTrainingPage(trainingPage.html) : new Map<number, { rank: string | null; critic: string | null }>();
 
     if (!race.ok) {
@@ -1223,7 +1240,7 @@ async function getRace(
     const raceConditions = extractRaceConditions(race.html, raceId);
     // 天候・馬場は JRA の馬場情報（同じ競馬場・同じ開催日のもの）から取る（app/lib/jraBaba.ts。10分ためる）
     const tJra = performance.now();
-    const jraPages = await fetchJraBaba(false).catch(() => []);
+    const jraPages = await fetchJraBaba(false).catch(() => { sourceFailures.jraGoing = true; return []; });
     phase.jra = performance.now() - tJra;
     const jra = jraPages.find((b) => b && raceConditions.venue && b.venue === raceConditions.venue && b.date === raceConditions.date) ?? null;
     const jraGoing = jra ? (raceConditions.surface === "ダート" ? jra.dirt : jra.turf) : null;
@@ -1265,6 +1282,7 @@ async function getRace(
     // 学習データと揃えるため、レース前年までの成績を使う
     const throughYear = raceConditions.date ? Number(raceConditions.date.slice(0, 4)) - 1 : null;
     const stallionRaws = new Map<string, Promise<StallionRaw | null>>();
+    const failedStallions = new Set<string>(); // 産駒成績のページ（馬場別・距離別）を取れなかった種牡馬
     const loadStallion = async (stallionId: string, role: "sire" | "damsire", name: string | null, yearsBack = 0) => {
       let raw = stallionRaws.get(stallionId);
       if (!raw) {
@@ -1282,6 +1300,7 @@ async function getRace(
           const parsed = parseStallionPages(stallionId, name, {
             going: going?.ok ? going.html : null, distance: distance?.ok ? distance.html : null,
           }, new Date().toISOString().slice(0, 10));
+          if (!going?.ok || !distance?.ok) failedStallions.add(name ?? stallionId);
           if (going?.ok || distance?.ok) {
             liveStallions.set(stallionId, { raw: parsed, at: Date.now() });
             if (liveStallions.size > 2000) liveStallions.delete(liveStallions.keys().next().value!);
@@ -1311,7 +1330,8 @@ async function getRace(
           const profileUrl = `https://db.sp.netkeiba.com/horse/${horse.horseId}/`;
           const pedigreeUrl = `https://db.netkeiba.com/horse/ped/${horse.horseId}/`;
           const [profilePage, historyResult, pedigreePage] = await Promise.all([
-            fetchHtml(profileUrl, 604800, false),
+            // 1つのページの失敗で、ほかのページ（戦績・血統表）を捨てない
+            fetchHtml(profileUrl, 604800, false).catch(() => ({ ok: false, status: 0, html: "", bytes: 0 })),
             fetchAllPerformances(horse.horseId, false),
             fetchHtml(pedigreeUrl, 2592000, false).catch(() => null),
           ]);
@@ -1328,8 +1348,13 @@ async function getRace(
             const ancestor = pedigree?.ancestors.find((item) => item.position === source.position);
             return ancestor?.horseId ? loadStallion(ancestor.horseId, source.role, ancestor.name, 3) : Promise.resolve(null);
           }));
+          // 取れなかったページ（取れて中身がないのは失敗に数えない）
+          const sourceFailed = {
+            profile: !profilePage.ok, history: historyResult.failedPages.includes(1),
+            historyPages: historyResult.failedPages.filter((n) => n > 1), pedigree: !pedigreePage?.ok,
+          };
           if (!profilePage.ok && !historyResult.performance) {
-            results[index] = {
+            results[index] = { sourceFailed,
               horseId: horse.horseId, name: horse.name, raceEntry,
               status: "fetch_failed",
               pedigree,
@@ -1342,7 +1367,7 @@ async function getRace(
           const performance = historyResult.performance;
           const performanceRows = performance?.rows ?? [];
           const performanceStats = summarizePerformances(performanceRows, raceConditions);
-          results[index] = {
+          results[index] = { sourceFailed,
             horseId: horse.horseId, name: horse.name, raceEntry,
             status: profile && performance && pedigree && historyResult.failedPages.length === 0 ? "complete" : "partial",
             pedigree,
@@ -1359,6 +1384,7 @@ async function getRace(
         } catch (error) {
           const raceEntry = entryByHorseId.get(horse.horseId) ?? null;
           results[index] = {
+            sourceFailed: { profile: true, history: true, historyPages: [], pedigree: true },
             horseId: horse.horseId, name: horse.name, raceEntry,
             status: "fetch_failed",
             error: error instanceof Error ? error.message : "Unknown error",
@@ -1405,6 +1431,10 @@ async function getRace(
       const tBaba = performance.now();
       const babaDetail = raceConditions.venue && raceConditions.date
         ? await fetchJraBabaDetail(raceConditions.venue, raceConditions.date, false).catch(() => null) : null;
+      if (raceConditions.venue && raceConditions.date) {
+        const partName = (n: string) => n.includes("cushion") ? "クッション値" : n.includes("moist") ? "含水率" : "使用コース";
+        sourceFailures.jraBaba = babaDetail ? [...new Set(babaDetail.failed.map(partName))] : ["クッション値", "含水率", "使用コース"];
+      }
       timing.fetch += performance.now() - tBaba;
       const raceInput = {
         baba: babaDetail ? { cushion: babaDetail.cushion, moist: surfaceCode === 0 ? babaDetail.moistTurf : babaDetail.moistDirt, course: babaDetail.course } : null,
@@ -1610,6 +1640,29 @@ async function getRace(
       entryByHorseId.has(horse.horseId)
     ).length;
 
+    // 取得の失敗の注意（画面に出す）。取れなかった分は欠けたまま計算しているので、予想が変わりうることを知らせる
+    const warnings: string[] = [];
+    const horseLabel = (i: number) => {
+      const n = entryByHorseId.get(horses[i].horseId)?.horseNumber;
+      return (n != null ? n + "番" : "") + horses[i].name;
+    };
+    type SourceFailed = { profile: boolean; history: boolean; historyPages: number[]; pedigree: boolean };
+    const failedOf = (i: number) => (results[i] as { sourceFailed?: SourceFailed } | undefined)?.sourceFailed;
+    const pick = (test: (f: SourceFailed) => boolean) =>
+      activeIdx.filter((i) => { const f = failedOf(i); return !!f && test(f); }).map(horseLabel);
+    const noHistory = pick((f) => f.history);
+    const someHistory = pick((f) => !f.history && f.historyPages.length > 0);
+    const noPedigree = pick((f) => f.pedigree);
+    const noProfile = pick((f) => f.profile);
+    if (noHistory.length) warnings.push(`戦績を取れなかった馬（過去の走がない馬として計算）：${noHistory.join("・")}`);
+    if (someHistory.length) warnings.push(`戦績の一部（古いページ）を取れなかった馬：${someHistory.join("・")}`);
+    if (noPedigree.length) warnings.push(`血統表を取れなかった馬（血統の項目なしで計算）：${noPedigree.join("・")}`);
+    if (noProfile.length) warnings.push(`プロフィールを取れなかった馬（馬主・生産者なしで計算）：${noProfile.join("・")}`);
+    if (failedStallions.size) warnings.push(`種牡馬の成績を取れなかった（血統の項目が一部欠ける）：${[...failedStallions].join("・")}`);
+    if (sourceFailures.training) warnings.push("調教のページを取れなかった（調教評価・短評なしで計算）");
+    if (sourceFailures.jraGoing) warnings.push("JRA の馬場情報を取れなかった（天候・馬場は未発表として表示・計算）");
+    if (sourceFailures.jraBaba.length) warnings.push(`JRA の${sourceFailures.jraBaba.join("・")}を取れなかった（その項目なしで計算）`);
+
     const totalMs = performance.now() - t0All;
     const otherMs = Math.max(0, totalMs - Object.values(timing).reduce((a, b) => a + b, 0));
     const serverTiming = [...Object.entries(timing).map(([k, v]) => `${k};dur=${v.toFixed(1)}`), `other;dur=${otherMs.toFixed(1)}`, `total;dur=${totalMs.toFixed(1)}`].join(", ");
@@ -1630,6 +1683,7 @@ async function getRace(
         completeCount,
         partialCount,
         failedCount,
+        warnings,
         ...(summaryOnly
           ? {
               sampleRaceEntries: results.slice(0, 3).map((item) => {

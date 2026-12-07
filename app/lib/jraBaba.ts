@@ -36,22 +36,31 @@ export function parseJraBabaJson(json: unknown, fetchedAt: Date): JraBaba[] {
 
 let cache: { at: number; value: JraBaba[] } | null = null;
 const CACHE_MS = 10 * 60 * 1000;
+// 取り直しに失敗したときに、前に取れた分を使ってよい長さ（asOf に取得時刻が出るので、画面で古さが分かる）
+const STALE_OK_MS = 3 * 3600 * 1000;
 
-/** 開催中の競馬場の馬場（10分ためる。forceRefresh で取り直す）。取れなければ空. */
+/** 開催中の競馬場の馬場（10分ためる。forceRefresh で取り直す）。
+ * 取れなかったときは、3時間以内に取れた分があればそれを返し（asOf はそのときの時刻のまま）、なければ例外を投げる
+ * （前は空を返していて、「未発表」と区別できなかった。2026-12-07）. */
 export async function fetchJraBaba(forceRefresh = false): Promise<JraBaba[]> {
   if (!forceRefresh && cache && Date.now() - cache.at < CACHE_MS) return cache.value;
-  const response = await fetch(JRA_BABA_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: "CNAME=" + encodeURIComponent("pw01iwtS3/CD"),
-    cache: "no-store",
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!response.ok) return [];
-  const text = new TextDecoder("shift_jis").decode(new Uint8Array(await response.arrayBuffer()));
-  const value = parseJraBabaJson(JSON.parse(text), new Date());
-  cache = { at: Date.now(), value };
-  return value;
+  try {
+    const response = await fetch(JRA_BABA_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "CNAME=" + encodeURIComponent("pw01iwtS3/CD"),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) throw new Error("JRA の馬場情報 HTTP " + response.status);
+    const text = new TextDecoder("shift_jis").decode(new Uint8Array(await response.arrayBuffer()));
+    const value = parseJraBabaJson(JSON.parse(text), new Date());
+    cache = { at: Date.now(), value };
+    return value;
+  } catch (error) {
+    if (cache && Date.now() - cache.at < STALE_OK_MS) return cache.value;
+    throw error;
+  }
 }
 
 // ===== クッション値・含水率・使用コース（モデルの入力。scripts/ml/features.py の BABA_FEATURES。2026-11-24） =====
@@ -59,15 +68,34 @@ export async function fetchJraBaba(forceRefresh = false): Promise<JraBaba[]> {
 // - _data_cushion.html・_data_moist.html：競馬場ごと（<div id="rcA" title="東京">）の測定の日時と値
 // - index.html・index2.html・index3.html：競馬場ごとのページの「使用コース」（<h3>使用コース</h3> の後の <strong>C</strong>）
 // その日の一番早い測定（学習と同じ朝の値）。その日の測定がまだなければ、その前の一番新しい測定
-export type JraBabaDetail = { cushion: number | null; moistTurf: number | null; moistDirt: number | null; course: number | null; measuredOn: string | null };
+export type JraBabaDetail = { cushion: number | null; moistTurf: number | null; moistDirt: number | null; course: number | null; measuredOn: string | null;
+  failed: string[] }; // failed：取れなかった部品のページ（前に取れた分もない）
 type Unit = { date: string; time: string; cushion?: number; turf?: number; dirt?: number };
-let detailCache: { at: number; units: Map<string, Unit[]>; course: Map<string, number> } | null = null;
+// 部品のページごとに、最後に取れた HTML を残す（1つ取れなかっただけで、ほかの値やためた値を空で上書きしない。2026-12-07）
+let detailCache: { at: number; units: Map<string, Unit[]>; course: Map<string, number>; failed: string[] } | null = null;
+const detailPages = new Map<string, { at: number; html: string }>();
 const BABA_BASE = "https://www.jra.go.jp/keiba/baba/";
+const DETAIL_PAGES = ["_data_cushion.html", "_data_moist.html", "index.html", "index2.html", "index3.html"];
 
 async function getSjis(name: string): Promise<string> {
   const r = await fetch(BABA_BASE + name, { cache: "no-store", signal: AbortSignal.timeout(10000) });
-  if (!r.ok) return "";
+  if (r.status === 404) return ""; // 開催の少ない週は競馬場のページ（index3.html など）がないことがある。失敗とは数えない
+  if (!r.ok) throw new Error("HTTP " + r.status);
   return new TextDecoder("shift_jis").decode(new Uint8Array(await r.arrayBuffer()));
+}
+
+/** 部品のページを取る。取れなければ、3時間以内に取れた分を使う。それもなければ空（failed に名前を入れる）. */
+async function getDetailPage(name: string, failed: string[]): Promise<string> {
+  try {
+    const html = await getSjis(name);
+    detailPages.set(name, { at: Date.now(), html });
+    return html;
+  } catch {
+    const prev = detailPages.get(name);
+    if (prev && Date.now() - prev.at < STALE_OK_MS) return prev.html;
+    failed.push(name);
+    return "";
+  }
 }
 
 function unitDate(text: string, ref: Date): { date: string; time: string } | null {
@@ -121,14 +149,15 @@ export function parseBabaDetail(cushionPage: string, moistPage: string, coursePa
 
 /** その競馬場・その日の馬場の細かい値（10分ためる）。取れなければ全部 null. */
 export async function fetchJraBabaDetail(venue: string, raceDate: string, forceRefresh = false): Promise<JraBabaDetail> {
-  if (forceRefresh || !detailCache || Date.now() - detailCache.at >= CACHE_MS) {
-    const [c, m, ...pages] = await Promise.all(["_data_cushion.html", "_data_moist.html", "index.html", "index2.html", "index3.html"]
-      .map((n) => getSjis(n).catch(() => "")));
-    detailCache = { at: Date.now(), ...parseBabaDetail(c, m, pages, new Date()) };
+  // 前に取れなかったページがあれば、10分待たずに取り直す
+  if (forceRefresh || !detailCache || detailCache.failed.length > 0 || Date.now() - detailCache.at >= CACHE_MS) {
+    const failed: string[] = [];
+    const [c, m, ...pages] = await Promise.all(DETAIL_PAGES.map((n) => getDetailPage(n, failed)));
+    detailCache = { at: Date.now(), ...parseBabaDetail(c, m, pages, new Date()), failed };
   }
   const list = (detailCache.units.get(venue) ?? []).filter((u) => u.date <= raceDate).sort((a, b) => (a.date < b.date ? 1 : -1));
   const pick = <K extends "cushion" | "turf" | "dirt">(k: K) => list.find((u) => u[k] != null) ?? null;
   const c = pick("cushion"), t = pick("turf"), d = pick("dirt");
   return { cushion: c?.cushion ?? null, moistTurf: t?.turf ?? null, moistDirt: d?.dirt ?? null,
-    course: detailCache.course.get(venue) ?? null, measuredOn: c?.date ?? t?.date ?? null };
+    course: detailCache.course.get(venue) ?? null, measuredOn: c?.date ?? t?.date ?? null, failed: [...detailCache.failed] };
 }
