@@ -1527,3 +1527,15 @@ logloss の差＝今 − その項目なし（負＝その項目で良くなる�
 - 依頼者の判断（2026-12-07 16:34 JST）：採用する。main への反映は一致テストが通ってから、依頼者の指示で
 - 一致テスト（2026-12-07、ml-matrix の `clean_parity.sh`。直した形で本番と同じ `train.py` → `parity.ts`）：446頭で特徴量のずれ 0件（最大差 4.5e-13）、予測の最大差 1.1e-16、SHAP の最大差 5.0e-11。通った。このときの学習：木 1,198本、2026年 AUC 0.8052・logloss 0.4141・上位3頭の3着内率 51.35%（`parity_result.txt`）
 - main に反映（2026-12-07 19:56 JST、依頼者の指示）。アプリの生まれ年の判定は、次の再学習で store.json に `horseBirth` が入ってから働く
+
+### 特徴量への実装と確かめ（2026-12-07 夜、依頼者の指示。作業ブランチ `claude/project-thread-b3nucs`）
+
+- `features.py`：`CRIT_FEATURES`（6）・`PASTPOP_FEATURES`（7）＝`CRIT_POP_FEATURES` の13項目を足した（239→252項目）。定義は `idea_cols.py` の crit・pop と同じ（crit_n だけ log(1+n) をやめて出走数そのまま。TS との1bit のずれを避けるため。木では同じ）。短評の集計は `History.crit`、各走に人気・市場の勝率・log オッズ・短評の率・調教評価を持つ
+- `train.py`：store の各走の最後に `popn・mktp・lodds・critAt・trank`、`critic`（短評ごとの最終日の70日前までの合計と、それ以降の日ごと）を足した
+- `features.ts`（`critPopFeatures`・`addCritField`）・レース詳細 API（調教ページの短評を `critic` で渡す。前から読んでいた）・`parity_core.ts`
+- 入力データの直し（main に反映済み）の上で、seed 3本の比べ直し（`seed_compare.py`、`data/ml/seed_compare/critpop_clean/report.json`。基準は同じ表から13項目を外した形）
+  - logloss の差 −0.00108・−0.00074・−0.00092（3年とも 95% が0をまたがない。1本ずつ9組すべて改善）→ 基準（3年とも 0.0003 以上）を満たす
+  - logloss 0.41414→0.41306・0.41216→0.41142・0.41156→0.41064。AUC 0.8076→0.8089・0.8058→0.8070・0.8087→0.8098。上位3頭の3着内率 51.65→51.65・51.22→51.33・51.52→51.86%
+- 本番と同じ学習（`critpop_parity.sh`）：2026年の検証 AUC 0.8060・logloss 0.41370・上位3頭の3着内率 51.87%（人気順 53.03%）。木 1,414本。勝率 AUC 0.813・連対 AUC 0.810
+- 一致テスト（parity.ts）：469行で特徴量のずれ 0件、予測の差 最大 1.1e-16、SHAP の差 最大 5e-11
+- ☆の2段目の一致テスト（parity_longshot.ts）は、☆のモデルを学び直さないと回せないので未確認（main に入れたあとの再学習の中で回る）

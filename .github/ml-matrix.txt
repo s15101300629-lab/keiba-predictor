@@ -1,1 +1,1 @@
-python seed_compare.py report critpop_clean 今 critpop
+# 2026-12-07 critpop_clean は終わった（結果は data/ml/seed_compare/critpop_clean）
