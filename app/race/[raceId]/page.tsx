@@ -127,6 +127,7 @@ type Horse = {
 type ResponseData = {
   ok: boolean; raceId: string; raceConditions: Conditions; horseCount: number;
   completeCount: number; partialCount: number; failedCount: number;
+  warnings?: string[]; // 取れなかった外部のページ（欠けたまま計算した分）。2026-12-07
   results: Horse[]; error?: string; ml?: MlSummary;
 };
 type CachedRace = { savedAt: number; data: ResponseData };
@@ -181,6 +182,10 @@ function readCachedOdds(id: string): OddsData | null {
 function saveCachedOdds(id: string, odds: OddsData) {
   try { window.localStorage.setItem(oddsCacheKey(id), JSON.stringify(odds)); }
   catch { /* 保存できない場合も画面表示は継続する */ }
+}
+function formatSavedAt(ms: number): string {
+  return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric",
+    hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
 }
 function readCachedRace(id: string): CachedRace | null {
   try {
@@ -936,6 +941,7 @@ export default function RaceDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [savedAt, setSavedAt] = useState<number | null>(null); // 表示中のデータを取った時刻（端末に保存した分を出しているとき、古さを出す）
   const [cacheChecked, setCacheChecked] = useState(false);
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<"detail" | "prediction" | "marks">("detail");
@@ -976,18 +982,20 @@ export default function RaceDetailPage() {
       if (!response.ok || !result.raceConditions || !Array.isArray(result.results)) {
         throw new Error(result.error || "レース情報の取得に失敗しました（HTTP " + response.status + "）");
       }
-      const savedAt = Date.now();
-      setData(result);
-      if (!going) saveCachedRace(raceId, result, savedAt); // 想定馬場での結果は保存しない
+      const now = Date.now();
+      setData(result); setSavedAt(now);
+      if (!going) saveCachedRace(raceId, result, now); // 想定馬場での結果は保存しない
       return result;
     } catch (err) {
       const message = err instanceof Error ? err.message : "レース情報の取得に失敗しました。";
-      if (background) setError("最新情報の確認に失敗しました。表示中の保存データを利用しています。 " + message);
+      if (background) setError("最新情報の取得に失敗した。表示は前に取った分" + (savedAtRef.current ? "（" + formatSavedAt(savedAtRef.current) + " 取得）" : "") + "。 " + message);
       else setError(message);
       return null;
     } finally { setLoading(false); setRefreshing(false); }
   }, [raceId]);
 
+  const savedAtRef = useRef<number | null>(null);
+  useEffect(() => { savedAtRef.current = savedAt; }, [savedAt]);
   // オッズ取得時に、枠順確定前後のどちらの番号で取得したかを判定する
   const dataRef = useRef<ResponseData | null>(null);
   useEffect(() => { dataRef.current = data; }, [data]);
@@ -1001,10 +1009,11 @@ export default function RaceDetailPage() {
     const cached = readCachedRace(raceId);
     setCacheChecked(true);
     if (cached) {
-      setData(cached.data); setLoading(false);
-      // 馬番が空の馬がいる（枠順の確定前に保存した）データは、5分以内でも取り直す
+      setData(cached.data); setSavedAt(cached.savedAt); savedAtRef.current = cached.savedAt; setLoading(false);
+      // 馬番が空の馬がいる（枠順の確定前に保存した）データと、取れなかったページがあるデータは、5分以内でも取り直す
       const noNumber = cached.data.results.some((h) => h.raceEntry && h.raceEntry.horseNumber == null);
-      if (noNumber || Date.now() - cached.savedAt >= CLIENT_CACHE_TTL_MS) void load(true);
+      const incomplete = (cached.data.warnings?.length ?? 0) > 0;
+      if (noNumber || incomplete || Date.now() - cached.savedAt >= CLIENT_CACHE_TTL_MS) void load(true);
     } else void load(false);
   }, [raceId, load]);
 
@@ -1127,8 +1136,9 @@ export default function RaceDetailPage() {
   }, [odds, horses, data?.ml?.valueModel]);
   // AI印の☆：人気薄専用の2段目（/api/longshot）。オッズを取ったら、各馬の入力と確率を送って倍率をもらう
   const [longshot, setLongshot] = useState<Map<number, number> | null>(null);
+  const [longshotError, setLongshotError] = useState(false); // ☆の計算（/api/longshot）に失敗した（☆なしで出している）
   useEffect(() => {
-    setLongshot(null);
+    setLongshot(null); setLongshotError(false);
     const rows = horses.filter((h) => h.prediction?.inputRow && h.prediction.baseWinProbability != null && oddsNum(h.raceEntry) != null)
       .map((h) => ({ n: oddsNum(h.raceEntry)!, x: h.prediction!.inputRow!, top3: h.prediction!.baseProbability, win: h.prediction!.baseWinProbability! }));
     if (!odds || rows.length < 3 || !data?.ml?.longshotReady) return;
@@ -1137,9 +1147,11 @@ export default function RaceDetailPage() {
     fetch("/api/longshot", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rows, odds: winOdds }) })
       .then((res) => (res.ok ? res.json() : null))
       .then((json: { ok: boolean; horses: Record<string, { ratio: number }> } | null) => {
-        if (!cancelled && json?.ok) setLongshot(new Map(Object.entries(json.horses).map(([n, v]) => [Number(n), v.ratio])));
+        if (cancelled) return;
+        if (json?.ok) setLongshot(new Map(Object.entries(json.horses).map(([n, v]) => [Number(n), v.ratio])));
+        else setLongshotError(true);
       })
-      .catch(() => { /* ☆なしで続ける */ });
+      .catch(() => { if (!cancelled) setLongshotError(true); }); // ☆なしで続ける（画面に注意を出す）
     return () => { cancelled = true; };
   }, [odds, horses, data?.ml?.longshotReady]);
   const predictedCount = horses.filter((h) => h.prediction).length;
@@ -1177,14 +1189,21 @@ export default function RaceDetailPage() {
             <div className="race-info-meta">
               {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
               <span>{formatOddsFetchedAt(odds?.fetchedAt ?? null, odds?.officialTime ?? null)}{refreshing && " ・ 最新情報を確認中"}</span>
-              {oddsState === "error" && <span className="bet-warn" role="alert">オッズの取り直しに失敗した（表示は前に取った分）：{oddsError}</span>}
+              {oddsState === "error" && <span className="bet-warn" role="alert">{odds ? "オッズの取り直しに失敗した（表示は前に取った分）" : "オッズを取れなかった（割高・☆・消・中穴は出せない）"}：{oddsError}</span>}
+              {longshotError && <span className="bet-warn" role="alert">☆の計算に失敗した（☆なしで表示）</span>}
             </div>
             <button type="button" className="refresh-button" onClick={() => void loadOdds()} disabled={oddsState === "loading"}>
               {oddsState === "loading" ? <span className="loading-spinner" aria-hidden="true" /> : "↻"} オッズ取得
             </button>
           </div>
         </div>
-        {error && <p className="detail-meta" role="status">{error}</p>}
+        {error && <p className="detail-meta bet-warn" role="status">{error}</p>}
+        {(data.warnings?.length ?? 0) > 0 && <div className="heavy-note" role="alert">
+          <b>⚠ 一部のデータを取れなかった。取れなかった分は欠けたまま計算しているので、AIの予想・印が変わることがある。</b>
+          <ul>{data.warnings!.map((w) => <li key={w}>{w}</li>)}</ul>
+          <button type="button" className="retry-button" disabled={refreshing || loading} onClick={() => void load(true, assumedGoing)}>
+            {refreshing ? "取り直し中…" : "取り直す"}</button>
+        </div>}
       </header>
       <div className="race-tabs" role="tablist" aria-label="レース情報">
         <button type="button" role="tab" aria-selected={activeTab === "detail"} className={"race-tab" + (activeTab === "detail" ? " active" : "")}
