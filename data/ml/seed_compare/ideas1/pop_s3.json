@@ -1,0 +1,16 @@
+{
+ "name": "pop",
+ "seed": 3,
+ "add": [
+  "pop"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 246,
+ "params_override": {},
+ "rounds": {
+  "2024": 1238,
+  "2025": 1191,
+  "2026": 1112
+ }
+}
