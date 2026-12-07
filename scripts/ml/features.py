@@ -143,6 +143,17 @@ JL_K = 30.0  # 少ない数を見込みに寄せる強さ（騎乗・走の数�
 RL_FEATURES = ["rl_elo_wall", "rl_elo3_wall", "rl_elo_wall_rank", "rl_elo_wall_z", "rl_ab_wall", "rl_ab3_wall", "rl_ab_wall_rank", "rl_ab_wall_z",
                "rl_after_n5", "rl_after_top3_5"]
 FEATURES = FEATURES + RL_FEATURES
+# 調教の短評・過去走の人気（2026-12-07、依頼者の指示。idea_cols.py の crit・pop。seed 3本の平均で3年とも logloss が 0.0003 以上改善）
+# - crit_*：netkeiba の調教ページの短評（「動き軽快」など）ごとの3着内率（前日までの全走。出走数＋CRIT_K で全体の率へ縮める）、
+#   出走馬の中の差・順位、前走のときの値からの変化。trank_prev_diff は調教評価（A〜D）の前走からの変化
+# - pop_*・mktp・lodds・beat・favfail：過去走の人気÷頭数・市場の勝率（単勝オッズの逆数を合計1に）・log 単勝オッズ、
+#   人気より上・下の着順（(人気−着順)÷頭数）、3番人気以内で3着以内に来なかった回数。今回の人気・オッズは使わない
+CRIT_FEATURES = ["crit_rate", "crit_n", "crit_rel", "crit_rank", "crit_prev_diff", "trank_prev_diff"]
+PASTPOP_FEATURES = ["pop_last1", "mktp_last1", "lodds_last1", "pop_mean5", "beat_last1", "beat_mean5", "favfail_n5"]
+CRIT_POP_FEATURES = CRIT_FEATURES + PASTPOP_FEATURES
+FEATURES = FEATURES + CRIT_POP_FEATURES
+CRIT_K = 50.0
+CRIT_PRIOR0 = 0.3  # 短評の集計がまだないときの全体の率
 RL_RUNS = 20
 RL_TAU = 365.0 / math.log(2)  # 重み exp(−日数 ÷ RL_TAU)＝1年で半分
 RL_KEYS = ("rl_elo", "rl_elo3", "rl_ab", "rl_ab3")
@@ -305,6 +316,22 @@ def load_training_ranks(data_root: Path) -> dict[tuple[str, int], int]:
                 v = TRAIN_RANK.get(h.get("rank") or "")
                 if h.get("umaban") and v:
                     out[(d["race_id"], int(h["umaban"]))] = v
+    return out
+
+
+def load_training_critics(data_root: Path) -> dict[tuple[str, int], str]:
+    """data/training/*.jsonl の調教の短評 → (race_id, 馬番): 短評（前後の空白を除く。空は入れない）."""
+    out = {}
+    for path in sorted((data_root.parent / "training").glob("*.jsonl")):
+        for line in path.open(encoding="utf-8"):
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            for h in d.get("horses", []):
+                c = (h.get("critic") or "").strip()
+                if h.get("umaban") and c:
+                    out[(d["race_id"], int(h["umaban"]))] = c
     return out
 
 
@@ -614,6 +641,7 @@ def baba_features(baba: dict | None, venue: int, surface: int, day: str, letter:
 def load_races(data_root: Path) -> list[dict]:
     """平地レースを日付・race_id 順に。各出走馬に time_diff（勝ち馬との差, 秒）と調教評価を付ける."""
     ranks = load_training_ranks(data_root)
+    critics = load_training_critics(data_root)
     peds = load_pedigree_features(data_root)
     baba = load_baba(data_root)
     races = []
@@ -642,6 +670,7 @@ def load_races(data_root: Path) -> list[dict]:
                 runners.append({**h, **{k: collapse4(h.get(k)) for k in ("jockey", "trainer", "owner", "breeder") if h.get(k)},
                                 "horse": clean_horse_name(h.get("horse")), "finish": finish, "time_diff": td, "victim": 1 if h.get("umaban") in victims else 0,
                                 "train_rank": ranks.get((r["race_id"], h.get("umaban"))),
+                                "critic": critics.get((r["race_id"], h.get("umaban"))),
                                 "pedigree": peds.get((r["race_id"], h.get("umaban")))})
             races.append({
                 "pace_index": pace_index(r.get("laps"), r.get("distance")),
@@ -712,10 +741,15 @@ class History:
         self.by_race: dict[str, list[tuple[str, dict]]] = defaultdict(list)
         self.cum: dict[str, tuple[list[str], list[int]]] = defaultdict(lambda: ([], [0]))
         self.people: dict[tuple, list[int]] = defaultdict(lambda: [0, 0])  # ("owner"|"breeder", 名前, 年) → [出走数, 3着以内]
+        self.crit: dict[str, list[int]] = defaultdict(lambda: [0, 0])  # 短評 → [出走数, 3着以内]（CRIT_FEATURES）
+        self.crit_all = [0, 0]
+        self.crit_days: dict[str, dict[str, list[int]]] = defaultdict(dict)  # 短評 → 日付 → [出走数, 3着以内]（アプリ用 store の元）
         self.people_days: dict[tuple, dict[str, list[int]]] = defaultdict(dict)  # ("owner"|"breeder", 名前) → 日付 → [出走数, 3着以内]（アプリ用 store の元）  # race_id → [(馬名, その走)]（前走レベル・直接対決用）
 
     def add_race(self, race: dict) -> None:
-        for h in race["runners"]:
+        inv = [1.0 / h["odds"] if h.get("odds") else 0.0 for h in race["runners"]]
+        s_inv = sum(inv)
+        for h, iv in zip(race["runners"], inv):
             run = {
                 "date": race["date"], "venue": race["venue"], "surface": race["surface"],
                 "distance": race["distance"], "going": race["going"], "field": race["field_size"],
@@ -728,6 +762,9 @@ class History:
                 "ab": h.get("ab"), **{k: h.get(k) for k in AGARI_KEYS}, "turn": race["turn"], "sband": race["sband"],
                 "race_id": race["race_id"], "c_straight": race["c_straight"], "c_elev": race["c_elev"],
                 "form_at": h.get("form_at"), "tm5_at": h.get("tm5_at"), **{k: h.get(k) for k in RL_KEYS},
+                # 過去走の人気・調教（PASTPOP_FEATURES・CRIT_FEATURES）
+                "popn": h.get("popularity") or None, "mktp": iv / s_inv if s_inv and iv else None,
+                "lodds": math.log(h["odds"]) if h.get("odds") else None, "crit_at": h.get("crit_at"), "trank": h.get("train_rank"),
             }
             top3 = 1 if h["finish"] is not None and h["finish"] <= 3 else 0
             tr = norm_jockey(h.get("trainer"))  # 表記ゆれ吸収は騎手と同じ
@@ -758,6 +795,15 @@ class History:
                     dd = self.people_days[(kind, name)].setdefault(race["date"], [0, 0])
                     dd[0] += 1
                     dd[1] += top3
+            if h.get("critic"):
+                c = self.crit[h["critic"]]
+                c[0] += 1
+                c[1] += top3
+                self.crit_all[0] += 1
+                self.crit_all[1] += top3
+                dd = self.crit_days[h["critic"]].setdefault(race["date"], [0, 0])
+                dd[0] += 1
+                dd[1] += top3
             jk = norm_jockey(h.get("jockey"))
             if jk:
                 self.jockeys[jk].append({
@@ -1163,6 +1209,45 @@ def runner_features(race: dict, runner: dict, horse_runs: list[dict], jockey_rid
     f.update(jockey_dir_features(f, last, jk, race, jockeys_all))
     f.update(race.get("baba") or {k: NAN for k in BABA_FEATURES})
     return f
+
+
+def crit_rate_of(critic: str | None, stats: list[int] | None, all_n: int, all_t: int) -> tuple[float, float]:
+    """短評の3着内率（全体の率へ縮める）と出走数. 短評がなければ NaN."""
+    if not critic:
+        return NAN, NAN
+    prior = all_t / all_n if all_n else CRIT_PRIOR0
+    n, t = (stats[0], stats[1]) if stats else (0, 0)
+    return (t + CRIT_K * prior) / (n + CRIT_K), float(n)
+
+
+def crit_pop_features(runs: list[dict], runner: dict, crit_rate: float, crit_n: float) -> dict:
+    """CRIT_POP_FEATURES のうち出走馬の中の比較以外. runs は今回より前の走（古い順）. app/lib/ml/features.ts の critPopFeatures と同じ"""
+    last = runs[-1] if runs else None
+    f = {"crit_rate": crit_rate, "crit_n": crit_n}
+    lc = last.get("crit_at") if last else None
+    f["crit_prev_diff"] = crit_rate - lc if lc is not None and not math.isnan(crit_rate) else NAN
+    tr, ltr = runner.get("train_rank"), last.get("trank") if last else None
+    f["trank_prev_diff"] = float(tr - ltr) if tr and ltr else NAN
+    f["pop_last1"] = last["popn"] / last["field"] if last and last.get("popn") and last.get("field") else NAN
+    f["mktp_last1"] = last["mktp"] if last and last.get("mktp") is not None else NAN
+    f["lodds_last1"] = last["lodds"] if last and last.get("lodds") is not None else NAN
+    p5 = [x["popn"] / x["field"] for x in runs[-5:] if x.get("popn") and x.get("field")]
+    f["pop_mean5"] = sum(p5) / len(p5) if p5 else NAN
+    b5 = [(x["popn"] - x["finish"]) / x["field"] for x in runs[-5:] if x.get("popn") and x.get("field") and x.get("finish") is not None]
+    f["beat_last1"] = (last["popn"] - last["finish"]) / last["field"] if last and last.get("popn") and last.get("field") and last.get("finish") is not None else NAN
+    f["beat_mean5"] = sum(b5) / len(b5) if b5 else NAN
+    f["favfail_n5"] = float(sum(1 for x in runs[-5:] if x.get("popn") and x["popn"] <= 3 and not (x.get("finish") is not None and x["finish"] <= 3))) if runs else NAN
+    return f
+
+
+def add_crit_field(rows: list[dict]) -> None:
+    """出走馬の中の短評の率の差（平均との差）・順位（自分より高い馬の数＋1）÷頭数."""
+    ok = [r["crit_rate"] for r in rows if not math.isnan(r["crit_rate"])]
+    m = sum(ok) / len(ok) if ok else NAN
+    for r in rows:
+        v = r["crit_rate"]
+        r["crit_rel"] = NAN if math.isnan(v) else v - m
+        r["crit_rank"] = NAN if math.isnan(v) else (sum(1 for x in ok if x > v) + 1) / len(rows)
 
 
 def rl_features(runs: list[dict], race: dict, horse: str, hist) -> dict:
@@ -1700,6 +1785,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                                     hist.people, hist.jockeys)
                 f.update(c4_features(hist.c4, race, runs))
                 f.update(rl_features(runs, race, h["horse"], hist))
+                f.update(crit_pop_features(runs, h, *crit_rate_of(h.get("critic"), hist.crit.get(h.get("critic") or ""), *hist.crit_all)))
                 f.update({"elom": hist.elom.get(h["horse"], 1500.0), "elom_n": hist.elom_n.get(h["horse"], 0),
                           "elos": hist.elos.get((h["horse"], race["surface"]), 1500.0), "elos_n": hist.elos_n.get((h["horse"], race["surface"]), 0)})
                 fo = (FOREIGN_FIX["rating"] or FOREIGN_FIX["people"]) and is_foreign_trainer(h.get("trainer"))
@@ -1729,7 +1815,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                 f.update({
                     "race_id": race["race_id"], "date": race["date"], "horse": h["horse"], "horse_id": h.get("horse_id"), "turn": race["turn"], "sband": race["sband"],
                     "finish": h["finish"], "popularity": h.get("popularity"), "jockey": h.get("jockey"), "trainer": h.get("trainer"),
-                    "owner": h.get("owner"), "breeder": h.get("breeder"), "label": 1 if h["finish"] is not None and h["finish"] <= 3 else 0,
+                    "owner": h.get("owner"), "breeder": h.get("breeder"), "critic": h.get("critic"), "label": 1 if h["finish"] is not None and h["finish"] <= 3 else 0,
                 })
                 race_rows.append(f)
             if FOREIGN_FIX["people"] and any(foreign):
@@ -1738,6 +1824,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                     if fo:  # 乗り替わりの向きを、埋めた騎手の成績で計算し直す
                         f.update(jockey_dir_features(f, last, jk, race, hist.jockeys))
             add_form_deviation(race_rows)
+            add_crit_field(race_rows)
             add_field_features(race_rows)
             add_rating_field(race_rows)
             add_rl_field(race_rows)
@@ -1750,6 +1837,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
             for f, h in zip(race_rows, race["runners"]):  # 後のレースの前走レベル・直接対決で使う「そのときの調子・タイム指数」
                 h["form_at"] = None if math.isnan(f["form_raw"]) else round(f["form_raw"], 6)
                 h["tm5_at"] = None if math.isnan(f["tidx_mean5"]) else round(f["tidx_mean5"], 6)
+                h["crit_at"] = None if math.isnan(f["crit_rate"]) else f["crit_rate"]
             rows.extend(race_rows)
         for race in same_day:  # 当日のレースは翌日以降の履歴としてだけ使う
             hist.add_race(race)

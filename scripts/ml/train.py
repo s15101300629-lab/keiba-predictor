@@ -141,8 +141,21 @@ def build_store(hist, last_date: str) -> dict:
                              r["ab"], r["ag_dev"], r["ag_rank"], r["early_gap"], r["fade"], r["turn"], r["sband"],
                              int(r["race_id"]), r["c_straight"], r["c_elev"],
                              r["form_at"], r["tm5_at"], None if math.isnan(r.get("opp_form", float("nan"))) else r["opp_form"],
-                             r.get("rl_elo"), r.get("rl_elo3"), r.get("rl_ab"), r.get("rl_ab3"), *after(name, r)] for r in runs]
+                             r.get("rl_elo"), r.get("rl_elo3"), r.get("rl_ab"), r.get("rl_ab3"), *after(name, r),
+                             r.get("popn"), r.get("mktp"), r.get("lodds"), r.get("crit_at"), r.get("trank")] for r in runs]
     year_start = last_date[:4] + "-01-01"
+    # 調教の短評（CRIT_FEATURES）：短評 → 最終日の70日前より前の合計 [出走数, 3着以内]（base）と、それ以降の日ごと（days）
+    crit_from = (date.fromisoformat(last_date) - timedelta(days=70)).isoformat()
+    crit_base: dict[str, list[int]] = {}
+    crit_days: dict[str, list[list]] = {}
+    for word, days in hist.crit_days.items():
+        for d, (n, t) in sorted(days.items()):
+            if d < crit_from:
+                b = crit_base.setdefault(word, [0, 0])
+                b[0] += n
+                b[1] += t
+            else:
+                crit_days.setdefault(word, []).append([d, n, t])
     prev_year_start = str(int(last_date[:4]) - 1) + "-01-01"
     jockeys = {}
     # 騎手の直近3年（JK3_FEATURES）のため、最終日の3年前より70日前から残す（一致テストで最終日の60日前までのレースも計算するため）。
@@ -196,11 +209,13 @@ def build_store(hist, last_date: str) -> dict:
             # father＝種牡馬の ID → その父の ID。キーは features.line_key
             "line": {"lastDate": last_date, "base": getattr(hist, "line_base", {}), "last": getattr(hist, "line_last", {}),
                      "father": getattr(hist, "line_father", {})},
+            "critic": {"from": crit_from, "base": crit_base, "days": crit_days},
             "trainers": trainers, "names": names,
             "runFields": ["date", "venue", "surface", "distance", "going", "field", "finish", "timeDiff", "pace", "posFirst", "posLast",
                           "prize", "weight", "jockey", "trainer", "tidx", "victim",
                           "ab", "agDev", "agRank", "earlyGap", "fade", "turn", "sband",
-                          "raceId", "cStraight", "cElev", "formAt", "tm5At", "oppForm", "rlElo", "rlElo3", "rlAb", "rlAb3", "afterN", "afterTop3"],
+                          "raceId", "cStraight", "cElev", "formAt", "tm5At", "oppForm", "rlElo", "rlElo3", "rlAb", "rlAb3", "afterN", "afterTop3",
+                          "popn", "mktp", "lodds", "critAt", "trank"],
             "rideFields": ["date", "venue", "surface", "distance", "top3"]}
 
 
@@ -295,7 +310,7 @@ def main() -> None:
     sample_pred = final.predict(matrix(sample))
     sample_contrib = final.predict(matrix(sample), pred_contrib=True)  # SHAP（LightGBM の TreeSHAP。最後の列は全体の平均）
     parity = [{"race_id": r["race_id"], "date": r["date"], "horse": r["horse"], "turn": r["turn"], "sband": r["sband"],
-               "owner": r["owner"], "breeder": r["breeder"], "jockey": r["jockey"], "trainer": r["trainer"],
+               "owner": r["owner"], "breeder": r["breeder"], "jockey": r["jockey"], "trainer": r["trainer"], "critic": r.get("critic"),
                "sire_id": r.get("sire_id"), "bms_id": r.get("bms_id"),
                "features": {f: (None if isinstance(r[f], float) and math.isnan(r[f]) else r[f]) for f in FEATURES},
                "pred": float(p), "shap": [round(float(x), 10) for x in c]} for r, p, c in zip(sample, sample_pred, sample_contrib)]

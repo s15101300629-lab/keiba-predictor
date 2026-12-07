@@ -15,7 +15,12 @@ export type Store = {
     (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?,
     // 30〜35：出走レースレベル（2026-12-02）。rlElo・rlElo3・rlAb・rlAb3（その走の他の馬のレース前のレーティング・能力指数の平均・上位3頭の平均）、
     // afterN・afterTop3（その走の他の馬が、その走のあと store の最終日までに走った数・3着以内の数）
-    (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?][]>;
+    (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?,
+    // 36〜40：過去走の人気・調教（2026-12-07。CRIT_POP）。popn（人気）、mktp（市場の勝率）、lodds（log 単勝オッズ）、
+    // critAt（そのレースの前の短評の3着内率 crit_rate）、trank（調教評価 A=4〜D=1）
+    (number | null)?, (number | null)?, (number | null)?, (number | null)?, (number | null)?][]>;
+  // 調教の短評（2026-12-07）：短評 → from より前の合計 [出走数, 3着以内]（base）と、from 以降の日ごと [[日付, 出走数, 3着以内]]（days）
+  critic?: { from: string; base: Record<string, [number, number]>; days: Record<string, [string, number, number][]> };
   names?: string[]; // 騎手・調教師名の一覧
   // [date, venue, surface, distance, top3]
   jockeys: Record<string, [string, number, number, number | null, number][]>;
@@ -100,6 +105,7 @@ export type RunnerInput = {
   // 成績表にない過去走（海外のレース）。store.horses と同じ形。アプリだけで使う（学習データにはない）
   extraRuns?: Store["horses"][string];
   trainRank?: number | null; // 調教評価 A=4〜D=1（netkeiba の調教ページ）。なければ null
+  critic?: string | null; // 調教の短評（netkeiba の調教ページ。「動き軽快」など）。なければ null
   // 血統（app/lib/pedigree.ts の pedigreeModelValues。父・母父・母母父の産駒成績の 50:25:12.5 平均）
   pedigree?: Partial<Record<(typeof PEDIGREE_KEYS)[number], number | null>> | null;
   // 海外の厩舎の馬（netkeiba の厩舎が「海外…」）。レーティングの初めの値・短期免許の騎手の通算成績（runnerFeatures）と、
@@ -788,6 +794,7 @@ export function runnerFeatures(store: Store, race: RaceInput, runner: RunnerInpu
   Object.assign(f, horseFeatures(store, race, runner.horse, runner.extraRuns));
   Object.assign(f, c4Features(store, race, horseRuns(store, runner.horse, runner.extraRuns).filter((r) => r[0] < race.date)));
   Object.assign(f, rlFeatures(race, horseRuns(store, runner.horse, runner.extraRuns).filter((r) => r[0] < race.date)));
+  Object.assign(f, critPopFeatures(store, race, runner, horseRuns(store, runner.horse, runner.extraRuns).filter((r) => r[0] < race.date)));
   if (runner.rlAfterOverride) Object.assign(f, runner.rlAfterOverride);
   const rt = store.ratings?.[runner.horse];
   f.elom = rt?.[0] ?? 1500; f.elom_n = rt?.[1] ?? 0;
@@ -1038,6 +1045,81 @@ export function fillForeignLevel(rows: Features[], runners: RunnerInput[]): stri
 }
 
 /** レーティングの、出走馬の中での順位÷頭数・偏差・最高との差（scripts/ml/features.py の add_rating_field と同じ。足す前に小さい順に並べる）. */
+// 調教の短評・過去走の人気（2026-12-07。scripts/ml/features.py の CRIT_POP_FEATURES・crit_rate_of・crit_pop_features・add_crit_field と同じ）
+const CRIT_K = 50;
+const CRIT_PRIOR0 = 0.3;
+
+/** 短評ごとの [出走数, 3着以内] と全体の合計（レースの日より前。store の critic の base＋days）. */
+function criticStats(store: Store, critic: string | null, date: string): { n: number; t: number; allN: number; allT: number } {
+  const c = store.critic;
+  let n = 0, t = 0, allN = 0, allT = 0;
+  if (!c) return { n, t, allN, allT };
+  const words = new Set([...Object.keys(c.base), ...Object.keys(c.days)]);
+  for (const w of words) {
+    const b = c.base[w];
+    let wn = b ? b[0] : 0;
+    let wt = b ? b[1] : 0;
+    for (const d of c.days[w] ?? []) if (d[0] < date) { wn += d[1]; wt += d[2]; }
+    allN += wn; allT += wt;
+    if (w === critic) { n = wn; t = wt; }
+  }
+  return { n, t, allN, allT };
+}
+
+function critPopFeatures(store: Store, race: RaceInput, runner: RunnerInput, runs: Store["horses"][string]): Features {
+  const f: Features = {};
+  const critic = runner.critic || null;
+  if (critic) {
+    const s = criticStats(store, critic, race.date);
+    const prior = s.allN ? s.allT / s.allN : CRIT_PRIOR0;
+    f.crit_rate = (s.t + CRIT_K * prior) / (s.n + CRIT_K);
+    f.crit_n = s.n;
+  } else { f.crit_rate = NaN; f.crit_n = NaN; }
+  const last = runs.length ? runs[runs.length - 1] : null;
+  const v = (r: (typeof runs)[number] | null, i: number): number | null => (r ? (r[i] as number | null | undefined) ?? null : null);
+  const lc = v(last, 39);
+  f.crit_prev_diff = lc !== null && !Number.isNaN(f.crit_rate) ? f.crit_rate - lc : NaN;
+  const tr = runner.trainRank ?? null;
+  const ltr = v(last, 40);
+  f.trank_prev_diff = tr && ltr ? tr - ltr : NaN;
+  const fin = (r: (typeof runs)[number]) => (r[6] >= 0 ? r[6] : null); // -1＝中止（Python の None）
+  const pl = v(last, 36);
+  f.pop_last1 = last && pl && last[5] ? pl / last[5] : NaN;
+  const mk = v(last, 37);
+  f.mktp_last1 = mk ?? NaN;
+  const lo = v(last, 38);
+  f.lodds_last1 = lo ?? NaN;
+  const r5 = runs.slice(-5);
+  let ps = 0, pn = 0, bs = 0, bn = 0, ff = 0;
+  for (const r of r5) {
+    const p = v(r, 36);
+    if (p && r[5]) {
+      ps += p / r[5]; pn++;
+      const fi = fin(r);
+      if (fi !== null) { bs += (p - fi) / r[5]; bn++; }
+    }
+    if (p && p <= 3 && !(fin(r) !== null && fin(r)! <= 3)) ff++;
+  }
+  f.pop_mean5 = pn ? ps / pn : NaN;
+  f.beat_last1 = last && pl && last[5] && fin(last) !== null ? (pl - fin(last)!) / last[5] : NaN;
+  f.beat_mean5 = bn ? bs / bn : NaN;
+  f.favfail_n5 = runs.length ? ff : NaN;
+  return f;
+}
+
+/** 出走馬の中の短評の率の差（平均との差）・順位（自分より高い馬の数＋1）÷頭数. features.py の add_crit_field と同じ. */
+export function addCritField(rows: Features[]): void {
+  const ok = rows.map((r) => r.crit_rate).filter((x) => !Number.isNaN(x));
+  let s = 0;
+  for (const x of ok) s += x;
+  const m = ok.length ? s / ok.length : NaN;
+  for (const r of rows) {
+    const x = r.crit_rate;
+    r.crit_rel = Number.isNaN(x) ? NaN : x - m;
+    r.crit_rank = Number.isNaN(x) ? NaN : (ok.filter((y) => y > x).length + 1) / rows.length;
+  }
+}
+
 // 出走レースレベル（2026-12-02。scripts/ml/features.py の RL_FEATURES・rl_features・add_rl_field と同じ）
 const RL_RUNS = 20;
 const RL_TAU = 365 / Math.LN2; // 重み exp(−日数 ÷ RL_TAU)＝1年で半分
