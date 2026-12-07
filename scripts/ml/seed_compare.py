@@ -45,13 +45,19 @@ YEARS = ["2024", "2025", "2026"]
 BOOT = 2000
 
 
-def load():
-    d = np.load(CACHE / "dataset.npz")
+def load(path: str | None = None):
+    d = np.load(path or CACHE / "dataset.npz")
     names = [str(x) for x in d["features"]] if "features" in d else list(features.FEATURES)
     date = d["date"].astype(str)
     keep = date < HOLDOUT
     return (d["X"][keep], d["label"][keep].astype(float), d["finish"][keep], np.array([s[:4] for s in date[keep]]),
             d["race_id"][keep].astype(str), names)
+
+
+def row_keys(X, race_id, names) -> np.ndarray:
+    """行の鍵「race_id-馬番」（表が違う比較で、同じ行どうしを合わせる。--dataset・report --align）."""
+    um = X[:, names.index("umaban")].astype(int)
+    return np.array([f"{r}-{u}" for r, u in zip(race_id, um)])
 
 
 def drop_list(spec: str | None) -> set[str]:
@@ -65,8 +71,9 @@ def drop_list(spec: str | None) -> set[str]:
     return out
 
 
-def fit(tag: str, name: str, seed: int, drop: str | None, params_json: str | None) -> None:
-    X, y, finish, year, race_id, names = load()
+def fit(tag: str, name: str, seed: int, drop: str | None, params_json: str | None, dataset: str | None = None) -> None:
+    X, y, finish, year, race_id, names = load(dataset)
+    keys = row_keys(X, race_id, names)
     dl = drop_list(drop)
     unknown = dl - set(names)
     if unknown:
@@ -88,9 +95,9 @@ def fit(tag: str, name: str, seed: int, drop: str | None, params_json: str | Non
         print(tag, name, seed, ty, rounds[ty], file=sys.stderr, flush=True)
     out = DIR / tag
     out.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(out / f"{name}_s{seed}.npz", pred=pred)
+    np.savez_compressed(out / f"{name}_s{seed}.npz", pred=pred, keys=keys)
     (out / f"{name}_s{seed}.json").write_text(json.dumps({
-        "name": name, "seed": seed, "drop": sorted(dl), "n_features": int(X.shape[1]), "params_override": json.loads(params_json) if params_json else {},
+        "name": name, "seed": seed, "dataset": dataset or "data/ml/cache/dataset.npz", "rows": int(len(y)), "drop": sorted(dl), "n_features": int(X.shape[1]), "params_override": json.loads(params_json) if params_json else {},
         "rounds": rounds}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
@@ -128,8 +135,9 @@ def ci(v) -> list[float]:
     return [round(float(np.percentile(v, 2.5)), 5), round(float(np.percentile(v, 97.5)), 5)]
 
 
-def report(tag: str, base: str, others: list[str]) -> None:
-    X, y, finish, year, race_id, _ = load()
+def report(tag: str, base: str, others: list[str], align: bool = False, dataset: str | None = None) -> None:
+    X, y, finish, year, race_id, fnames = load(dataset)
+    keys = row_keys(X, race_id, fnames)
     del X
     d = DIR / tag
 
@@ -137,13 +145,31 @@ def report(tag: str, base: str, others: list[str]) -> None:
         files = sorted(d.glob(f"{name}_s*.npz"), key=lambda f: int(f.stem.rsplit("_s", 1)[1]))
         if not files:
             raise SystemExit(f"{name} の結果がない（{d}）")
-        return [int(f.stem.rsplit("_s", 1)[1]) for f in files], [np.load(f)["pred"].astype(float) for f in files]
+        loaded_ = [np.load(f) for f in files]
+        return [int(f.stem.rsplit("_s", 1)[1]) for f in files], [z["pred"].astype(float) for z in loaded_], [z["keys"] if "keys" in z else keys for z in loaded_]
 
     names = [base, *others]
     loaded = {n: preds(n) for n in names}
+    n_common = None
+    if align:
+        # 表が違う比較（入力データの直し。2026-12-07）：どの結果にもある行（race_id-馬番）だけで比べる。正解・年は dataset の表から
+        common = set(keys)
+        for n in names:
+            for k in loaded[n][2]:
+                common &= set(k)
+        sel = np.array([k in common for k in keys])
+        y, finish, year, race_id, keys = y[sel], finish[sel], year[sel], race_id[sel], keys[sel]
+        for n in names:
+            seeds_, ps, ks = loaded[n]
+            aligned = []
+            for p, k in zip(ps, ks):
+                pos = {kk: i for i, kk in enumerate(k)}
+                aligned.append(p[[pos[kk] for kk in keys]])
+            loaded[n] = (seeds_, aligned, [keys] * len(aligned))
+        n_common = int(sel.sum())
     rng = np.random.default_rng(0)
     out = {"note": "seed の確率の平均どうしの比較。logloss は合計3にそろえた後。差は OTHER − BASE（logloss は負＝良い）。95% はレースを選び直すブートストラップ（2,000回）",
-           "tag": tag, "base": base, "seeds": {n: loaded[n][0] for n in names}, "years": {}, "summary": {}}
+           "tag": tag, "base": base, "seeds": {n: loaded[n][0] for n in names}, "aligned_rows": n_common, "years": {}, "summary": {}}
     for ty in YEARS:
         te = year == ty
         rid = race_id[te]
@@ -192,22 +218,24 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fit")
     f.add_argument("tag"); f.add_argument("name"); f.add_argument("seed", type=int)
-    f.add_argument("--drop"); f.add_argument("--params")
+    f.add_argument("--drop"); f.add_argument("--params"); f.add_argument("--dataset", help="学習用の表（既定 data/ml/cache/dataset.npz）")
     li = sub.add_parser("lines")
     li.add_argument("tag"); li.add_argument("n_seeds", type=int); li.add_argument("specs", nargs="+")
     r = sub.add_parser("report")
     r.add_argument("tag"); r.add_argument("base"); r.add_argument("others", nargs="+")
+    r.add_argument("--align", action="store_true", help="表が違う結果どうしを、どれにもある行（race_id-馬番）だけで比べる")
+    r.add_argument("--dataset", help="正解・年を取る表（既定 data/ml/cache/dataset.npz）")
     a = ap.parse_args()
     if a.cmd == "fit":
         if a.seed < 1:
             raise SystemExit("seed は1以上")
-        fit(a.tag, a.name, a.seed, a.drop, a.params)
+        fit(a.tag, a.name, a.seed, a.drop, a.params, a.dataset)
     elif a.cmd == "lines":
         if a.n_seeds < 3:
             raise SystemExit("seed は3本以上（CLAUDE.md「決まりごと」）")
         lines(a.tag, a.n_seeds, a.specs)
     else:
-        report(a.tag, a.base, a.others)
+        report(a.tag, a.base, a.others, a.align, a.dataset)
 
 
 if __name__ == "__main__":

@@ -1,1 +1,8 @@
-# 2026-12-06：印の比べは終わった（結果は data/ml/marks_compare.json）
+# 2026-12-07：入力データの直し（障害の混入・同じ名前の別の馬・地方所属と旧名の付記・4回くり返し）の前と後を seed 3本で比べる。
+# 「前」は直す前のコミットで表を作り直して学習する（約40分＋学習）。比べるのは両方にある行だけ（seed_compare.py report --align）
+git fetch -q --depth=1 origin c3cbcc805bef3858aadb9ed0fa8f10e3d0f55925 && git worktree add -q /tmp/old FETCH_HEAD && cp ../../data/pedigree/all/runner_features.csv /tmp/old/data/pedigree/all/ && (cd /tmp/old/scripts/ml && python cache_dataset.py /tmp/old.npz) && python seed_compare.py fit clean 前 1 --dataset /tmp/old.npz
+git fetch -q --depth=1 origin c3cbcc805bef3858aadb9ed0fa8f10e3d0f55925 && git worktree add -q /tmp/old FETCH_HEAD && cp ../../data/pedigree/all/runner_features.csv /tmp/old/data/pedigree/all/ && (cd /tmp/old/scripts/ml && python cache_dataset.py /tmp/old.npz) && python seed_compare.py fit clean 前 2 --dataset /tmp/old.npz
+git fetch -q --depth=1 origin c3cbcc805bef3858aadb9ed0fa8f10e3d0f55925 && git worktree add -q /tmp/old FETCH_HEAD && cp ../../data/pedigree/all/runner_features.csv /tmp/old/data/pedigree/all/ && (cd /tmp/old/scripts/ml && python cache_dataset.py /tmp/old.npz) && python seed_compare.py fit clean 前 3 --dataset /tmp/old.npz
+python seed_compare.py fit clean 直した 1
+python seed_compare.py fit clean 直した 2
+python seed_compare.py fit clean 直した 3

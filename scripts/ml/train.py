@@ -188,6 +188,8 @@ def build_store(hist, last_date: str) -> dict:
                       hist.elos.get((name, 1), 1500.0), hist.elos_n.get((name, 1), 0)] for name in horses}
     return {"lastDate": last_date, "yearStart": year_start, "horses": horses, "jockeys": jockeys, "people": people, "c4": c4, "ratings": ratings,
             "babaMean": features.BABA_MEAN,
+            # 馬のキー → 生まれ年（2026-12-07。同じ馬名の別の馬を分ける。features.split_reused_names・features.ts の storeHorseKey）
+            "horseBirth": {name: features.HORSE_BIRTH[name] for name in horses if name in features.HORSE_BIRTH},
             # 騎手の直近3年の全騎手の集計："all"・"c|競馬場|芝ダ|距離"・"v|競馬場|芝ダ" → [[日付, 騎乗数, 3着以内], ...]（features.py の add_jk3_features）
             "jk3Global": jk3_global_out,
             # 系統（父の父）×コース（features.py の add_line_features）：base＝最終日の前の日までの [走の数, 3着以内]、last＝最終日の分、
