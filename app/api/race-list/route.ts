@@ -133,12 +133,16 @@ function getJstDate(offsetDays: number): string {
     String(date.getUTCDate()).padStart(2, "0");
 }
 
-async function fetchRaceList(date: string): Promise<string> {
+// 近い日（8日以内）は出馬表・特別登録が後から増えるので、キャッシュを10分にする。先の日は1時間
+const NEAR_DAYS = 8;
+const NEAR_REVALIDATE_SEC = 600;
+const FAR_REVALIDATE_SEC = 3600;
+
+async function fetchRaceList(date: string, near: boolean): Promise<string> {
   const response = await fetch(
     "https://race.netkeiba.com/top/race_list_sub.html?kaisai_date=" + date,
     {
-      cache: "force-cache",
-      next: { revalidate: 3600 },
+      next: { revalidate: near ? NEAR_REVALIDATE_SEC : FAR_REVALIDATE_SEC },
       headers: { Accept: "text/html" },
       signal: AbortSignal.timeout(10000),
     }
@@ -172,12 +176,17 @@ export async function GET() {
         String(date.getUTCDate()).padStart(2, "0");
     });
 
-    const htmlByDate = await Promise.all(dates.map(async (date) => ({
-      date,
-      html: await fetchRaceList(date),
-    })));
-
-    const races = htmlByDate.flatMap(({ date, html }) => parseRaces(html, date));
+    // 1日分の失敗で全体を止めない（取れた日は出す）。全部失敗したときだけエラー
+    const settled = await Promise.allSettled(dates.map((date, offset) => fetchRaceList(date, offset < NEAR_DAYS)));
+    const failedDates = dates.filter((_, i) => settled[i].status === "rejected");
+    if (failedDates.length === dates.length) {
+      const first = settled[0];
+      throw first.status === "rejected" && first.reason instanceof Error
+        ? first.reason
+        : new Error("開催一覧の取得に失敗しました");
+    }
+    const races = settled.flatMap((result, i) =>
+      result.status === "fulfilled" ? parseRaces(result.value, dates[i]) : []);
     const raceDates = Array.from(new Set(races.map((race) => race.raceDate))).sort();
 
     return NextResponse.json(
@@ -190,6 +199,7 @@ export async function GET() {
         raceDates,
         raceCount: races.length,
         races,
+        failedDates,
         filter: "日本時間の今日から当月末までに開催される日の全レース（isMain・grade でメイン・重賞が分かる）。",
       },
       {

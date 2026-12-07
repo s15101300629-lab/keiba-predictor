@@ -24,6 +24,7 @@ type RaceListResponse = {
   endDate?: string;
   raceDates?: string[];
   races?: RaceItem[];
+  failedDates?: string[]; // 取得に失敗した日（取れた日だけ races に入る）
   error?: string;
 };
 
@@ -80,6 +81,7 @@ export default function Home() {
   const [venue, setVenue] = useState("注目"); // 「注目」＝全場の重賞・メイン、競馬場名＝その場の全レース
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState(""); // 前回保存の一覧を出しているとき・一部の日が取れなかったときの注意
   const [restored, setRestored] = useState(false);
   const [viewReady, setViewReady] = useState(false); // 前の競馬場のタブを読み終えたか（読む前に「重賞・メイン」で上書きしないため）
 
@@ -107,14 +109,16 @@ export default function Home() {
     const cacheHasToday = cached?.data.startDate === today.today;
     const hasCache = Boolean(cached && cacheMatchesMonth);
     if (hasCache && cached) {
-      const dates = cached.data.raceDates ?? [];
-      setRaces(cached.data.races ?? []);
+      // 保存した一覧のうち、今日より前の日は出さない
+      const dates = (cached.data.raceDates ?? []).filter((d) => d >= today.today);
+      setRaces((cached.data.races ?? []).filter((r) => r.raceDate >= today.today));
       setRaceDates(dates);
       setMonth(cached.data.month ?? "");
       setSelectedDate((current) => pickDate(dates, current));
       setLoading(false);
     }
     const cacheIsFresh = Boolean(cached && cacheMatchesMonth && cacheHasToday &&
+      !(cached.data.failedDates?.length) &&
       Date.now() - cached.savedAt < CLIENT_CACHE_TTL_MS);
     if (cacheIsFresh) return () => { active = false; };
     async function load() {
@@ -131,9 +135,17 @@ export default function Home() {
           setMonth(data.month ?? "");
           setSelectedDate((current) => pickDate(dates, current));
           saveRaceListCache(data);
+          const failed = data.failedDates ?? [];
+          setNotice(failed.length ? `一部の日（${failed.map(formatTabDate).join("・")}）の開催情報を取得できなかった。時間をおいて再読み込みしてほしい。` : "");
         }
       } catch (err) {
-        if (active && !hasCache) setError(err instanceof Error ? err.message : "開催情報の取得に失敗しました。");
+        const message = err instanceof Error ? err.message : "開催情報の取得に失敗しました。";
+        if (active && !hasCache) setError(message);
+        if (active && hasCache && cached) {
+          const saved = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric",
+            hour: "2-digit", minute: "2-digit" }).format(new Date(cached.savedAt));
+          setNotice(`最新の開催情報を取得できなかったので、${saved}（日本時間）に保存した一覧を表示している。（${message}）`);
+        }
       } finally { if (active) setLoading(false); }
     }
     void load();
@@ -182,6 +194,12 @@ export default function Home() {
         <div className="state-panel error-panel">
           <b>開催情報を取得できませんでした</b>
           <p>{error}</p>
+          <button className="retry-button" onClick={() => window.location.reload()}>再読み込み</button>
+        </div>
+      )}
+      {!loading && !error && notice && (
+        <div className="state-panel error-panel">
+          <p>{notice}</p>
           <button className="retry-button" onClick={() => window.location.reload()}>再読み込み</button>
         </div>
       )}
