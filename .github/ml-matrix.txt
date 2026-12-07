@@ -1,8 +1,1 @@
-# 2026-12-07 調教の短評・過去走の人気を features.py に入れた形の確かめ（入力データの直しの上）：seed 3本で 入れない形と比べる＋本番と同じ学習で一致テスト
-bash critpop_parity.sh
-python seed_compare.py fit critpop_clean 今 1 --drop CRIT_POP_FEATURES
-python seed_compare.py fit critpop_clean 今 2 --drop CRIT_POP_FEATURES
-python seed_compare.py fit critpop_clean 今 3 --drop CRIT_POP_FEATURES
-python seed_compare.py fit critpop_clean critpop 1
-python seed_compare.py fit critpop_clean critpop 2
-python seed_compare.py fit critpop_clean critpop 3
+python seed_compare.py report critpop_clean 今 critpop
