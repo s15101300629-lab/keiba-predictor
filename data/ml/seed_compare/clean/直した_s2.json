@@ -1,0 +1,14 @@
+{
+ "name": "直した",
+ "seed": 2,
+ "dataset": "data/ml/cache/dataset.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 239,
+ "params_override": {},
+ "rounds": {
+  "2024": 1610,
+  "2025": 1624,
+  "2026": 1575
+ }
+}

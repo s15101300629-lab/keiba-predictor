@@ -1437,7 +1437,7 @@ async function getRace(
           : null;
         // 外国馬（海外の厩舎）。成績表の馬名「カランダガン（Calandagan（IRE））（仏）」とつなぐ（storeHorseKey）
         const foreign = /^海外/.test(entry?.trainer ?? "");
-        const horseKey = storeHorseKey(ml.store, horse.name);
+        const horseKey = storeHorseKey(ml.store, horse.name, sexAge ? Number(raceInput.date.slice(0, 4)) - Number(sexAge[2]) : null);
         const jockeyKey = (foreign ? resolveCareerJockey(entry?.jockey, ml.store, raceInput.date) : null) ?? resolveJockey(entry?.jockey, ml.store, raceInput.date);
         const trainerKey = resolveTrainer(entry?.trainer, ml.store, raceInput.date, horseKey);
         const runner: RunnerInput = {
