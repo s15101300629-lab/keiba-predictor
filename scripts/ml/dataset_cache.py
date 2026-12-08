@@ -84,6 +84,7 @@ def build_dataset_cached(data_root: Path) -> list[dict]:
             rows = []
         except Exception as e:
             print(f"dataset_cache: load failed: {e!r}", file=sys.stderr, flush=True)
-    rows, _ = features.build_dataset(data_root)
+    rows, hist = features.build_dataset(data_root)
+    del hist  # 保存で pickle が使うメモリの余裕をつくる（手元の 16GB で落ちたため）
     save_rows(rows, data_root)
     return rows
