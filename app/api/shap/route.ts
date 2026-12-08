@@ -10,11 +10,12 @@ import { NextResponse } from "next/server";
 import type { Model } from "@/app/lib/ml/model";
 import { treeShap } from "@/app/lib/ml/shap";
 import { groupPoints, scorePoints } from "@/app/lib/ml/shapGroups";
+import { RATIO_STARTS } from "@/app/lib/ml/featureText";
 
 export const runtime = "nodejs";
 
 type Row = { key: string; inputRow: (number | null)[]; probability: number };
-export type ShapGroupOut = { group: string; phi: number; points: number; top: { name: string; phi: number; points: number; value: number | null }[] };
+export type ShapGroupOut = { group: string; phi: number; points: number; top: { name: string; phi: number; points: number; value: number | null; starts?: number | null }[] };
 
 let modelPromise: Promise<Model> | null = null;
 const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
@@ -47,7 +48,13 @@ export async function POST(request: Request) {
     const pts = scorePoints(phis, rows.map((r) => r.probability));
     groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i]).map((g) => ({
       group: g.group, phi: g.phi, points: g.points,
-      top: g.top.map((t) => { const v = feats[i][t.name]; return { name: t.name, phi: t.phi, points: t.points, value: Number.isNaN(v) ? null : v }; }),
+      top: g.top.map((t) => {
+        const v = feats[i][t.name];
+        // 倍率の項目は、元の走数も返す（画面の「得意」「苦手」「データが少ない」の判定。featureText.ts の RATIO_STARTS）
+        const sn = RATIO_STARTS[t.name] ? feats[i][RATIO_STARTS[t.name]] : undefined;
+        return { name: t.name, phi: t.phi, points: t.points, value: Number.isNaN(v) ? null : v,
+          ...(sn !== undefined ? { starts: Number.isNaN(sn) ? null : sn } : {}) };
+      }),
     }))]));
     cache.set(key, groups);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);

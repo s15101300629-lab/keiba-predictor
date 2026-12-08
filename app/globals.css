@@ -574,7 +574,7 @@ footer span { letter-spacing:0; }
 .ai-ranks details.top > summary .rank-fill { background: var(--accent); }
 .rank-grid { position: absolute; top: -5px; bottom: -5px; width: 0; border-left: 1px dashed rgba(255, 255, 255, 0.55); }
 .rank-avg { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: #f5efe1b3; }
-.ai-ranks details p { margin: 0 4px 10px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+.ai-ranks details p { margin: 0 4px 10px; color: var(--muted); font-size: 11px; line-height: 1.6; white-space: pre-line; }
 .ai-ranks-note { margin: 10px 2px 0; color: var(--muted); font-size: 10px; }
 
 /* ===== 出馬表（2026-11-21：1頭1行、開くと近5走と血統の要点） ===== */
