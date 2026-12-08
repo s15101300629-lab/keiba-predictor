@@ -1,0 +1,16 @@
+{
+ "name": "skill",
+ "seed": 2,
+ "add": [
+  "skill"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 256,
+ "params_override": {},
+ "rounds": {
+  "2024": 1429,
+  "2025": 1664,
+  "2026": 1604
+ }
+}
