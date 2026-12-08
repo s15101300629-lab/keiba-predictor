@@ -1,0 +1,16 @@
+{
+ "name": "nl20",
+ "seed": 1,
+ "add": [],
+ "drop": [],
+ "soft": null,
+ "n_features": 252,
+ "params_override": {
+  "num_leaves": 20
+ },
+ "rounds": {
+  "2024": 1377,
+  "2025": 1948,
+  "2026": 1545
+ }
+}
