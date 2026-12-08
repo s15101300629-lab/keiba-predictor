@@ -1,0 +1,16 @@
+{
+ "name": "cond",
+ "seed": 1,
+ "add": [
+  "cond"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 259,
+ "params_override": {},
+ "rounds": {
+  "2024": 1385,
+  "2025": 1488,
+  "2026": 1827
+ }
+}
