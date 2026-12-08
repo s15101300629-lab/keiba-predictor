@@ -1,0 +1,16 @@
+{
+ "name": "md90",
+ "seed": 2,
+ "add": [],
+ "drop": [],
+ "soft": null,
+ "n_features": 252,
+ "params_override": {
+  "min_data_in_leaf": 90
+ },
+ "rounds": {
+  "2024": 1341,
+  "2025": 1468,
+  "2026": 1570
+ }
+}
