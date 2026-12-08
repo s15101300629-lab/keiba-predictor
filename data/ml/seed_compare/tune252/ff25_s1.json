@@ -1,0 +1,16 @@
+{
+ "name": "ff25",
+ "seed": 1,
+ "add": [],
+ "drop": [],
+ "soft": null,
+ "n_features": 252,
+ "params_override": {
+  "feature_fraction": 0.25
+ },
+ "rounds": {
+  "2024": 984,
+  "2025": 1769,
+  "2026": 1286
+ }
+}
