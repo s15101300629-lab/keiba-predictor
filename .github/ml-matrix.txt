@@ -1,16 +1,23 @@
-# 2026-12-08 観点探し・2回目（tag ideas2）。252項目の土台に skill・burden・cond・combo を1つずつ足す。基準：3年とも logloss −0.0003 以上（seed 3本の平均どうし）
-python idea_cols2.py && python idea_compare.py fit ideas2 今 1
-python idea_cols2.py && python idea_compare.py fit ideas2 今 2
-python idea_cols2.py && python idea_compare.py fit ideas2 今 3
-python idea_cols2.py && python idea_compare.py fit ideas2 skill 1 --add skill
-python idea_cols2.py && python idea_compare.py fit ideas2 skill 2 --add skill
-python idea_cols2.py && python idea_compare.py fit ideas2 skill 3 --add skill
-python idea_cols2.py && python idea_compare.py fit ideas2 burden 1 --add burden
-python idea_cols2.py && python idea_compare.py fit ideas2 burden 2 --add burden
-python idea_cols2.py && python idea_compare.py fit ideas2 burden 3 --add burden
-python idea_cols2.py && python idea_compare.py fit ideas2 cond 1 --add cond
-python idea_cols2.py && python idea_compare.py fit ideas2 cond 2 --add cond
-python idea_cols2.py && python idea_compare.py fit ideas2 cond 3 --add cond
-python idea_cols2.py && python idea_compare.py fit ideas2 combo 1 --add combo
-python idea_cols2.py && python idea_compare.py fit ideas2 combo 2 --add combo
-python idea_cols2.py && python idea_compare.py fit ideas2 combo 3 --add combo
+# 2026-12-08 モデル調整（tag tune252）。土台『今』は ideas2 の 今_s1〜3 をコピー済み。基準：3年とも logloss −0.0003 以上（seed 3本の平均どうし）
+TUNE_TIMEOUT=16000 python tune_params.py tune 60; python tune_params.py best
+python idea_compare.py fit tune252 nl34 1 --params num_leaves=34
+python idea_compare.py fit tune252 nl34 2 --params num_leaves=34
+python idea_compare.py fit tune252 nl34 3 --params num_leaves=34
+python idea_compare.py fit tune252 nl20 1 --params num_leaves=20
+python idea_compare.py fit tune252 nl20 2 --params num_leaves=20
+python idea_compare.py fit tune252 nl20 3 --params num_leaves=20
+python idea_compare.py fit tune252 md200 1 --params min_data_in_leaf=200
+python idea_compare.py fit tune252 md200 2 --params min_data_in_leaf=200
+python idea_compare.py fit tune252 md200 3 --params min_data_in_leaf=200
+python idea_compare.py fit tune252 md90 1 --params min_data_in_leaf=90
+python idea_compare.py fit tune252 md90 2 --params min_data_in_leaf=90
+python idea_compare.py fit tune252 md90 3 --params min_data_in_leaf=90
+python idea_compare.py fit tune252 ff40 1 --params feature_fraction=0.4
+python idea_compare.py fit tune252 ff40 2 --params feature_fraction=0.4
+python idea_compare.py fit tune252 ff40 3 --params feature_fraction=0.4
+python idea_compare.py fit tune252 ff25 1 --params feature_fraction=0.25
+python idea_compare.py fit tune252 ff25 2 --params feature_fraction=0.25
+python idea_compare.py fit tune252 ff25 3 --params feature_fraction=0.25
+python idea_compare.py fit tune252 l2_5 1 --params lambda_l2=5.0
+python idea_compare.py fit tune252 l2_5 2 --params lambda_l2=5.0
+python idea_compare.py fit tune252 l2_5 3 --params lambda_l2=5.0

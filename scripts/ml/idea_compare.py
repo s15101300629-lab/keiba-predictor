@@ -66,6 +66,19 @@ def load(add: list[str]):
     return (X[keep], d["label"][keep].astype(float), np.array([s[:4] for s in date[keep]]), gap3[keep], names)
 
 
+def parse_params(s: str | None) -> dict:
+    """JSON か 「k=v,k=v」（ml-matrix.txt の引用の都合で後者も使える）."""
+    if not s:
+        return {}
+    if s.lstrip().startswith("{"):
+        return json.loads(s)
+    out = {}
+    for kv in s.split(","):
+        k, v = kv.split("=")
+        out[k.strip()] = float(v) if ("." in v or "e" in v.lower()) else int(v)
+    return out
+
+
 def fit(tag: str, name: str, seed: int, add: list[str], drop: str | None, params_json: str | None, soft: str | None, years: list[str]) -> None:
     X, y, year, gap3, names = load(add)
     dl = drop_list(drop)
@@ -74,7 +87,7 @@ def fit(tag: str, name: str, seed: int, add: list[str], drop: str | None, params
         raise SystemExit(f"表にない列：{sorted(unknown)[:10]}")
     cols = np.array([i for i, f in enumerate(names) if f not in dl])
     X = X[:, cols]
-    params = dict(PARAMS, **(json.loads(params_json) if params_json else {}), seed=seed)
+    params = dict(PARAMS, **parse_params(params_json), seed=seed)
     target = y
     if soft:
         a, tau = (float(v) for v in soft.split(","))
@@ -98,7 +111,7 @@ def fit(tag: str, name: str, seed: int, add: list[str], drop: str | None, params
     np.savez_compressed(out / f"{name}_s{seed}.npz", pred=pred)
     (out / f"{name}_s{seed}.json").write_text(json.dumps({
         "name": name, "seed": seed, "add": add, "drop": sorted(dl), "soft": soft, "n_features": int(X.shape[1]),
-        "params_override": json.loads(params_json) if params_json else {}, "rounds": rounds}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        "params_override": parse_params(params_json), "rounds": rounds}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def main() -> None:

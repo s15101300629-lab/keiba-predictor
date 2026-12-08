@@ -170,6 +170,17 @@ def main() -> None:
         return
     import optuna
 
+    if sys.argv[1] == "best":  # 調整の結果だけを書き出す（比べるのは seed_compare / idea_compare の seed 3本）
+        X, y, year, race_id, finish = load()
+        study = optuna.load_study(study_name=study_name(X.shape[1]), storage=f"sqlite:///{CACHE / 'tune.db'}")
+        done = [t for t in study.trials if t.state.name == "COMPLETE"]
+        (OUT / f"param_tuning_{X.shape[1]}.json").write_text(json.dumps({
+            "n_features": int(X.shape[1]), "trials": len(done), "val_years": VAL_YEARS, "learning_rate": TUNE_LR,
+            "baseline_val_logloss": study.trials[0].value, "best_val_logloss": study.best_value, "best_val_losses": study.best_trial.user_attrs["losses"],
+            "best_params": study.best_params,
+            "top5": [{"value": t.value, "params": t.params} for t in sorted(done, key=lambda t: t.value)[:5]]},
+            ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return
     X, y, year, race_id, finish = load()
     study = optuna.load_study(study_name=study_name(X.shape[1]), storage=f"sqlite:///{CACHE / 'tune.db'}")
     best = study.best_params
