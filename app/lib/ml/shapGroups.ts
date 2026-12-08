@@ -192,7 +192,7 @@ export function scorePoints(phis: number[][], probs: number[]): number[][] {
 export type GroupPoints = { group: ShapGroup; phi: number; points: number; top: { name: string; phi: number; points: number }[] };
 
 /** 1頭の SHAP と点を観点ごとに足す。top は観点の中で点の絶対値が大きい項目3つ. */
-export function groupPoints(features: string[], phi: number[], points: number[]): GroupPoints[] {
+export function groupPoints(features: string[], phi: number[], points: number[], limit = 3): GroupPoints[] {
   const out = new Map<ShapGroup, GroupPoints>();
   features.forEach((name, k) => {
     const g = shapGroupOf(name);
@@ -203,6 +203,6 @@ export function groupPoints(features: string[], phi: number[], points: number[])
     c.top.push({ name, phi: phi[k], points: points[k] });
     out.set(g, c);
   });
-  for (const c of out.values()) c.top = c.top.sort((a, b) => Math.abs(b.points) - Math.abs(a.points)).slice(0, 3);
+  for (const c of out.values()) c.top = c.top.sort((a, b) => Math.abs(b.points) - Math.abs(a.points)).slice(0, limit);
   return SHAP_GROUPS.filter((g) => out.has(g)).map((g) => out.get(g)!);
 }

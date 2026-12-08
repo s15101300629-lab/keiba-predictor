@@ -6,7 +6,6 @@ type StallionAptitude = Pick<FullAptitude, "heavyStarts" | "bandStartsBy" | "goi
 type PedigreeAptitude = { heavyRatio: number | null; bandRates: Record<string, number>;
   sources: { label: string; name: string | null; weight: number; aptitude: StallionAptitude }[];
 };
-const pct = (rate: number) => Math.round(rate * 100) + "%";
 const BAND_NAMES: Record<string, string> = { "-1400": "〜1400m", "-1800": "〜1800m", "-2200": "〜2200m", "-2600": "〜2600m", "2600-": "2600m〜" };
 
 /**
@@ -40,12 +39,12 @@ export function bloodlineTexts(apt: PedigreeAptitude): string[] {
   if (turf && dirt && dirt.rate > 0) {
     const r = turf.rate / dirt.rate;
     const j = judge(r, Math.min(turf.n, dirt.n), "芝が得意", "ダートが得意", "差なし");
-    out.push(`芝ダ：${j}（芝${pct(turf.rate)}・ダ${pct(dirt.rate)}）`);
+    out.push(`芝ダ：${j}`);
   }
   // 道悪（重・不良の3着内率 ÷ 良。少ない走数は良の率に寄せた値）
   if (apt.heavyRatio != null) {
     const n = src.reduce((a, s) => a + (s.aptitude.heavyStarts ?? 0), 0);
-    out.push(`道悪：${judge(apt.heavyRatio, n)}（良の${apt.heavyRatio.toFixed(2)}倍）`);
+    out.push(`道悪：${judge(apt.heavyRatio, n)}`);
   }
   // 距離（5区分）：区分の3着内率 ÷ 全区分の平均
   const bands = Object.entries(apt.bandRates);

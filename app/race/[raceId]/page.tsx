@@ -8,8 +8,7 @@ import type { MarkBetType } from "@/app/lib/markBets";
 import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
-import { BIG_GROUPS, featureLabel, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
-import { featureValueText } from "@/app/lib/ml/featureText";
+import { BIG_GROUPS, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
 import { bloodlineTexts } from "@/app/lib/pedigreeText";
 
 type Conditions = {
@@ -87,7 +86,7 @@ type Prediction = {
   winProbability?: number | null; top2Probability?: number | null; baseWinProbability?: number | null;
   inputRow?: (number | null)[]; // 人気薄専用の2段目（☆）の入力
   // 各観点（SHAP）。points：AIスコアの点（全観点を足すと AIスコア − 50。app/lib/ml/shapGroups.ts の scorePoints）
-  shapGroups?: { group: string; phi: number; points?: number; top: { name: string; phi: number; points?: number; value: number | null; starts?: number | null }[] }[];
+  shapGroups?: { group: string; phi: number; points?: number; top: { label: string; rank: number; total: number }[] }[];
   rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; narRuns?: number; training?: { rank: string | null; critic: string | null } | null;
   // 外国馬（海外の厩舎）：埋めた項目（estimated）・その値（values）・学習データの外国馬の走の数（2026-11-26）
   foreign?: { estimated: string[]; trainingRuns: number | null; values: Record<string, number | null> } | null;
@@ -1081,7 +1080,6 @@ export default function RaceDetailPage() {
     // 各観点：SHAP の寄与を観点ごとに足し、出走馬の中で AIスコアを押し上げた量の順位（app/lib/ml/shapGroups.ts）
     const base = buildCategoryRanks(horses, factorScores, conditions?.distanceMeters ?? null, conditions?.venue ?? null);
     const oldDetail = (horseId: string, label: string) => base.get(horseId)?.find((c) => c.label === label && c.detail !== NO_DATA)?.detail ?? null;
-    const OLD: Record<string, string> = { 騎手: "騎手", 調子: "調子", 血統: "血統" };
     const rows = horses.filter((h) => h.prediction?.shapGroups);
     const fine = new Map<string, CategoryRank[]>();
     for (const g of SHAP_GROUPS) {
@@ -1089,12 +1087,10 @@ export default function RaceDetailPage() {
         .filter((x): x is { h: Horse; c: NonNullable<typeof x.c> } => !!x.c && x.c.points != null);
       for (const { h, c } of vals) {
         // 順位は観点の点（その観点が AIスコアを何点動かしたか）の順。点そのものは画面に出さない（2026-12-03、依頼者の指示）
-        // 値は意味の分かる言葉に直し（featureText.ts）、AI の評価を上げた項目に↑、下げた項目に↓を付ける（2026-12-08、依頼者の指示）
-        const ctx = { n: vals.length, distance: conditions?.distanceMeters ?? null };
-        const items = c.top.map((t) => `${(t.points ?? 0) > 0 ? "↑" : (t.points ?? 0) < 0 ? "↓" : ""}${featureLabel(t.name)}：${featureValueText(t.name, t.value, ctx, t.starts ?? null)}`);
-        // 1行に1つ（globals.css の .ai-ranks details p は white-space: pre-line）
-        const detail = [items.length ? "↑評価を上げた ↓下げた（秒は今回の距離）\n" + items.join("\n") : null,
-          OLD[g] ? oldDetail(h.horseId, OLD[g])?.split(" / ").join("\n") ?? null : null].filter(Boolean).join("\n");
+        // 主な項目：短い名前＋出走馬の中の順位を1行ずつ（2026-12-08、依頼者の指示。/api/shap が featureRank.ts で出す）。
+        // 血統だけ、得意・苦手の言葉（芝ダ・道悪・距離）を足す
+        const items = c.top.map((t) => `${t.label} ${t.rank}位/${t.total}頭`);
+        const detail = [...items, g === "血統" ? oldDetail(h.horseId, "血統")?.split(" / ").join("\n") ?? null : null].filter(Boolean).join("\n");
         const list = fine.get(h.horseId) ?? [];
         list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: typeOf(g, h.prediction!) });
         fine.set(h.horseId, list);
