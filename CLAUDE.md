@@ -34,7 +34,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 | `data/` のほか | `training`（調教評価 2020〜2026）、`pedigree`（重賞の4代血統・`all/` 全馬の父・母父・母母父・`stallions.json`）、`baba`（クッション値など）、`nar`・`overseas`（地方・海外の走）、`jra-odds`（全組み合わせの確定オッズ）、`jra-results`、`jra-lap` |
 
 ワークフロー（`.github/workflows/`）
-- `jra-seiseki.yml`（土日 20:17・月火 12:17 JST）→ 終わると `ml-train.yml`（調教評価・馬場・血統の取得 → `train.py` → `parity.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `drift.py build`。上限 340分。2026-12-05 の実行（☆10本の形で最初）で 4時間48分＝288分。余りは 52分。history.md「☆10本での最初の再学習の時間（2026-12-05）」）
+- `jra-seiseki.yml`（土日 20:17・月火 12:17 JST）→ 終わると `ml-train.yml`（調教評価・馬場・血統の取得 → `train.py` → `parity.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `drift.py build`。上限 340分。学習用の表は `train.py` が1回作って `data/ml/cache/rows.pkl` に保存し、ほかの手順は読むだけ（`dataset_cache.py`、2026-12-08。見込み 約3時間。実際の時間は次の再学習で確かめる。history.md「再学習の時間を縮める…」）。2026-12-05 の実行（☆10本の形で最初）で 4時間48分＝288分。余りは 52分。history.md「☆10本での最初の再学習の時間（2026-12-05）」）
 - `day-check.yml`（毎日 17:31）：当日の結果と AI 予想の突き合わせ・全レースの一致テスト（`parity_day.ts`）・入力の見張り
 - `odds-snapshot.yml`（9:05・14:20・19:50）：発走15分前・5分前、当日 9:30、前日 20:00 のオッズを Supabase の `odds_snapshots` に保存
 - `pedigree-upcoming.yml`（19:43）：4日分の出走馬の種牡馬の成績。`jra-lap.yml`（日月火 18:07）：JRA の各馬ラップ（G1）
@@ -80,6 +80,7 @@ netkeiba（`db.netkeiba.com` など）は UTF-8。`fetchHtml` はページが示
 - 観点（`shapGroups.ts`）：SHAP の寄与を観点に足し、出走馬の中の順位（○位/○頭）だけ出す（点・偏差値は出さない）。6つのまとまり：能力指数（調子・タイム指数・出走レースレベル・上がり・レーティング・レース条件。レース条件は一覧に出さない）／レース相性（条件適性・展開・枠順）／血統／騎手／状態（間隔・前走距離・前走からの変化・馬体斤量年齢）／調教（調教・調教師・馬主生産者）
 - 出馬表：近5走（タイム・上がり3F・200m あたりのタイム）、G1 の各馬ラップ、馬体重（発表済み優先）。人気の急な変化を枠の色で（`ODDS_MOVE_RULES`：1.3倍かつ +1pt で赤、0.7倍かつ −1pt で青。仮の基準）
 - 天候・馬場は JRA（`/JRADB/accessJ.html`）。netkeiba の天候・馬場は使わない
+- 外部データの取得の失敗（2026-12-07。2026-12-08 main に反映）：レース詳細 API は取れなかったものを `warnings` で返し、画面の上に一覧と「取り直す」を出す（欠けたまま計算した分）。JRA の馬場は取れないとき3時間以内に取れた分を使う（history.md「外部データの取得の失敗に強くする」）
 - 検証用レース（エリ女）は学習データに入っているので、画面に注意を出す（レース日 ≤ store の最終日）
 
 ## 今の成績（どれも確定オッズ・確定の払戻での計算。買う時点のオッズではない）
