@@ -1,0 +1,16 @@
+{
+ "name": "l2_5",
+ "seed": 3,
+ "add": [],
+ "drop": [],
+ "soft": null,
+ "n_features": 252,
+ "params_override": {
+  "lambda_l2": 5.0
+ },
+ "rounds": {
+  "2024": 1269,
+  "2025": 1359,
+  "2026": 1207
+ }
+}
