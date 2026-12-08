@@ -1,0 +1,16 @@
+{
+ "name": "nl34",
+ "seed": 3,
+ "add": [],
+ "drop": [],
+ "soft": null,
+ "n_features": 252,
+ "params_override": {
+  "num_leaves": 34
+ },
+ "rounds": {
+  "2024": 1012,
+  "2025": 1111,
+  "2026": 1253
+ }
+}
