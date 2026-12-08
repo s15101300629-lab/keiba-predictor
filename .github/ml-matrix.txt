@@ -1,4 +1,2 @@
-# 2026-12-08 Optuna（60回）の最良の設定を seed 3本で確かめる（tag tune252、土台は 今）
-python idea_compare.py fit tune252 opt 1 --params num_leaves=18,min_data_in_leaf=683,feature_fraction=0.7962332684502271,bagging_fraction=0.7351272520335039,lambda_l1=8.676354040249308,lambda_l2=0.14814896487551996,min_gain_to_split=0.4954057710244422,min_sum_hessian_in_leaf=0.07098760485153256
-python idea_compare.py fit tune252 opt 2 --params num_leaves=18,min_data_in_leaf=683,feature_fraction=0.7962332684502271,bagging_fraction=0.7351272520335039,lambda_l1=8.676354040249308,lambda_l2=0.14814896487551996,min_gain_to_split=0.4954057710244422,min_sum_hessian_in_leaf=0.07098760485153256
-python idea_compare.py fit tune252 opt 3 --params num_leaves=18,min_data_in_leaf=683,feature_fraction=0.7962332684502271,bagging_fraction=0.7351272520335039,lambda_l1=8.676354040249308,lambda_l2=0.14814896487551996,min_gain_to_split=0.4954057710244422,min_sum_hessian_in_leaf=0.07098760485153256
+# 2026-12-08 特徴量の影響度合い（血統の項目が入った表で。手元はメモリ不足で表を作り直せなかった）
+python importance.py ../../data/ml/shap_groups_dump.json
