@@ -1,0 +1,16 @@
+{
+ "name": "burden",
+ "seed": 2,
+ "add": [
+  "burden"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 256,
+ "params_override": {},
+ "rounds": {
+  "2024": 1281,
+  "2025": 1113,
+  "2026": 1567
+ }
+}
