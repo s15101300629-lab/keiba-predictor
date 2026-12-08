@@ -1,0 +1,16 @@
+{
+ "name": "combo",
+ "seed": 3,
+ "add": [
+  "combo"
+ ],
+ "drop": [],
+ "soft": null,
+ "n_features": 255,
+ "params_override": {},
+ "rounds": {
+  "2024": 1315,
+  "2025": 1104,
+  "2026": 1875
+ }
+}
