@@ -11,7 +11,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from features import FEATURES, build_dataset  # noqa: E402
+from dataset_cache import build_dataset_cached  # noqa: E402
+from features import FEATURES  # noqa: E402
 from train import DATA, OUT, TRAIN_FROM, matrix  # noqa: E402
 
 DEFAULT = OUT / "cache" / "dataset.npz"
@@ -19,7 +20,7 @@ DEFAULT = OUT / "cache" / "dataset.npz"
 
 def main() -> None:
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT
-    rows, _ = build_dataset(DATA)
+    rows = build_dataset_cached(DATA)
     rows = [r for r in rows if r["date"] >= TRAIN_FROM]
     out.parent.mkdir(parents=True, exist_ok=True)
     fin = np.array([r["finish"] if r["finish"] is not None else 99 for r in rows])

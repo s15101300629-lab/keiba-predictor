@@ -25,6 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import idea_cols  # noqa: E402
+import idea_cols2  # noqa: E402
 from seed_compare import DIR, YEARS, drop_list  # noqa: E402
 from train import PARAMS  # noqa: E402
 from tune_params import CACHE, HOLDOUT  # noqa: E402
@@ -33,19 +34,36 @@ from tune_params import CACHE, HOLDOUT  # noqa: E402
 def load(add: list[str]):
     d = np.load(CACHE / "dataset.npz")
     names = [str(x) for x in d["features"]]
-    ic = np.load(idea_cols.OUT_FILE)
-    if len(ic["race_id"]) != len(d["race_id"]) or not (ic["race_id"].astype(str) == d["race_id"].astype(str)).all() \
-            or not (ic["finish"] == d["finish"]).all():
-        raise SystemExit("idea_cols.npz と dataset.npz の行が一致しない")
     X = d["X"]
-    if add:
+    n = len(X)
+    gap3 = np.full(n, np.nan)
+    a1 = [g for g in add if g in idea_cols.GROUPS]
+    a2 = [g for g in add if g in idea_cols2.GROUPS]
+    if a1:  # 2026-12-07 の列：行の並びが同じときだけ（入力データの直しの前の表用）
+        ic = np.load(idea_cols.OUT_FILE)
+        if len(ic["race_id"]) != n or not (ic["race_id"].astype(str) == d["race_id"].astype(str)).all() \
+                or not (ic["finish"] == d["finish"]).all():
+            raise SystemExit("idea_cols.npz と dataset.npz の行が一致しない")
         cols = [str(c) for c in ic["cols"]]
-        want = [c for g in add for c in idea_cols.GROUPS[g]]
+        want = [c for g in a1 for c in idea_cols.GROUPS[g]]
         X = np.hstack([X, ic["X"][:, [cols.index(c) for c in want]]])
+        names = names + want
+        gap3 = ic["aux_gap3"].astype(float)
+    if a2:  # 2026-12-08 の列：(race_id, 馬番) で合わせる。なければ欠損
+        ic = np.load(idea_cols2.OUT_FILE)
+        idx = {(r, int(u)): i for i, (r, u) in enumerate(zip(ic["race_id"].astype(str), ic["umaban"]))}
+        ub = names.index("umaban")
+        pos = np.array([idx.get((r, int(u)), -1) for r, u in zip(d["race_id"].astype(str), X[:, ub])])
+        print("idea_cols2: 合った行", int((pos >= 0).sum()), "/", n, file=sys.stderr)
+        cols = [str(c) for c in ic["cols"]]
+        want = [c for g in a2 for c in idea_cols2.GROUPS[g]]
+        sub = ic["X"][:, [cols.index(c) for c in want]]
+        add_x = np.where((pos >= 0)[:, None], sub[np.maximum(pos, 0)], np.nan).astype(np.float32)
+        X = np.hstack([X, add_x])
         names = names + want
     date = d["date"].astype(str)
     keep = date < HOLDOUT
-    return (X[keep], d["label"][keep].astype(float), np.array([s[:4] for s in date[keep]]), ic["aux_gap3"][keep].astype(float), names)
+    return (X[keep], d["label"][keep].astype(float), np.array([s[:4] for s in date[keep]]), gap3[keep], names)
 
 
 def fit(tag: str, name: str, seed: int, add: list[str], drop: str | None, params_json: str | None, soft: str | None, years: list[str]) -> None:
@@ -93,7 +111,7 @@ def main() -> None:
     if a.seed < 1:
         raise SystemExit("seed は1以上")
     add = [g for g in a.add.split(",") if g]
-    bad = [g for g in add if g not in idea_cols.GROUPS]
+    bad = [g for g in add if g not in idea_cols.GROUPS and g not in idea_cols2.GROUPS]
     if bad:
         raise SystemExit(f"知らないまとまり：{bad}")
     fit(a.tag, a.name, a.seed, add, a.drop, a.params, a.soft, [y for y in a.years.split(",") if y])

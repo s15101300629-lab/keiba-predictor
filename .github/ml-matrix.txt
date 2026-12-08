@@ -1,1 +1,16 @@
-# 2026-12-07 critpop_clean は終わった（結果は data/ml/seed_compare/critpop_clean）
+# 2026-12-08 観点探し・2回目（tag ideas2）。252項目の土台に skill・burden・cond・combo を1つずつ足す。基準：3年とも logloss −0.0003 以上（seed 3本の平均どうし）
+python idea_cols2.py && python idea_compare.py fit ideas2 今 1
+python idea_cols2.py && python idea_compare.py fit ideas2 今 2
+python idea_cols2.py && python idea_compare.py fit ideas2 今 3
+python idea_cols2.py && python idea_compare.py fit ideas2 skill 1 --add skill
+python idea_cols2.py && python idea_compare.py fit ideas2 skill 2 --add skill
+python idea_cols2.py && python idea_compare.py fit ideas2 skill 3 --add skill
+python idea_cols2.py && python idea_compare.py fit ideas2 burden 1 --add burden
+python idea_cols2.py && python idea_compare.py fit ideas2 burden 2 --add burden
+python idea_cols2.py && python idea_compare.py fit ideas2 burden 3 --add burden
+python idea_cols2.py && python idea_compare.py fit ideas2 cond 1 --add cond
+python idea_cols2.py && python idea_compare.py fit ideas2 cond 2 --add cond
+python idea_cols2.py && python idea_compare.py fit ideas2 cond 3 --add cond
+python idea_cols2.py && python idea_compare.py fit ideas2 combo 1 --add combo
+python idea_cols2.py && python idea_compare.py fit ideas2 combo 2 --add combo
+python idea_cols2.py && python idea_compare.py fit ideas2 combo 3 --add combo
