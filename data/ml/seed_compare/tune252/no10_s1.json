@@ -1,0 +1,25 @@
+{
+ "name": "no10",
+ "seed": 1,
+ "add": [],
+ "drop": [
+  "form_dev",
+  "form_finish_mean",
+  "form_raw",
+  "form_time_mean",
+  "g_last2",
+  "g_last_best",
+  "g_m3_m10",
+  "g_up_streak",
+  "last1_finish_c",
+  "last1_time_c"
+ ],
+ "soft": null,
+ "n_features": 242,
+ "params_override": {},
+ "rounds": {
+  "2024": 1076,
+  "2025": 1224,
+  "2026": 1341
+ }
+}
