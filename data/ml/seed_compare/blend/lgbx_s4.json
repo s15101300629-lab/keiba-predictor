@@ -1,0 +1,15 @@
+{
+ "name": "lgbx",
+ "seed": 4,
+ "add": [],
+ "drop": [],
+ "soft": null,
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 1329,
+  "2025": 1168,
+  "2026": 1235
+ },
+ "algo": "lgb"
+}
