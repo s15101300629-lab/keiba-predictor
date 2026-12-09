@@ -1,0 +1,15 @@
+{
+ "name": "cat",
+ "seed": 1,
+ "add": [],
+ "drop": [],
+ "soft": null,
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 969,
+  "2025": 1183,
+  "2026": 1306
+ },
+ "algo": "cat"
+}
