@@ -1,0 +1,32 @@
+{
+ "name": "no17",
+ "seed": 1,
+ "add": [],
+ "drop": [
+  "beat_last1",
+  "beat_mean5",
+  "favfail_n5",
+  "form_dev",
+  "form_finish_mean",
+  "form_raw",
+  "form_time_mean",
+  "g_last2",
+  "g_last_best",
+  "g_m3_m10",
+  "g_up_streak",
+  "last1_finish_c",
+  "last1_time_c",
+  "lodds_last1",
+  "mktp_last1",
+  "pop_last1",
+  "pop_mean5"
+ ],
+ "soft": null,
+ "n_features": 235,
+ "params_override": {},
+ "rounds": {
+  "2024": 1146,
+  "2025": 1476,
+  "2026": 1825
+ }
+}
