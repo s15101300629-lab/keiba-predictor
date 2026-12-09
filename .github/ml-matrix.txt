@@ -1,2 +1,7 @@
-# 2026-12-08 特徴量の影響度合い（血統の項目が入った表で。手元はメモリ不足で表を作り直せなかった）
-python importance.py ../../data/ml/shap_groups_dump.json
+# 2026-12-09 調子の17項目（過去走の人気系7＋もとの調子10）を外す／もとの調子10だけ外す。土台 今（tag tune252）。基準：外して3年とも悪化が 0.0003 未満なら「なくても同じ」
+python idea_compare.py fit tune252 no17 1 --drop form_dev,last1_finish_c,mktp_last1,lodds_last1,last1_time_c,pop_mean5,pop_last1,form_raw,beat_mean5,beat_last1,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,favfail_n5,g_up_streak
+python idea_compare.py fit tune252 no17 2 --drop form_dev,last1_finish_c,mktp_last1,lodds_last1,last1_time_c,pop_mean5,pop_last1,form_raw,beat_mean5,beat_last1,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,favfail_n5,g_up_streak
+python idea_compare.py fit tune252 no17 3 --drop form_dev,last1_finish_c,mktp_last1,lodds_last1,last1_time_c,pop_mean5,pop_last1,form_raw,beat_mean5,beat_last1,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,favfail_n5,g_up_streak
+python idea_compare.py fit tune252 no10 1 --drop form_dev,last1_finish_c,last1_time_c,form_raw,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,g_up_streak
+python idea_compare.py fit tune252 no10 2 --drop form_dev,last1_finish_c,last1_time_c,form_raw,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,g_up_streak
+python idea_compare.py fit tune252 no10 3 --drop form_dev,last1_finish_c,last1_time_c,form_raw,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,g_up_streak
