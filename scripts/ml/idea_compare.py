@@ -79,7 +79,39 @@ def parse_params(s: str | None) -> dict:
     return out
 
 
-def fit(tag: str, name: str, seed: int, add: list[str], drop: str | None, params_json: str | None, soft: str | None, years: list[str]) -> None:
+XGB_PARAMS = {"objective": "binary:logistic", "eval_metric": "logloss", "tree_method": "hist", "eta": 0.05, "max_depth": 6, "min_child_weight": 20,
+              "subsample": 0.85, "colsample_bytree": 0.4, "reg_alpha": 1.8, "reg_lambda": 1.0, "nthread": 4}
+CAT_PARAMS = {"loss_function": "Logloss", "learning_rate": 0.06, "depth": 6, "l2_leaf_reg": 3.0, "rsm": 0.4, "border_count": 128, "thread_count": 4,
+              "verbose": 0, "allow_writing_files": False}
+
+
+def train_predict(algo: str, params: dict, seed: int, Xa, ya, Xv, yv, Xb, yb, Xte) -> tuple[int, np.ndarray]:
+    """Xa/ya で学習して Xv/yv の logloss で木の本数を決め（早期終了 100）、Xb/yb で同じ本数を学習し直して Xte を予測する."""
+    if algo == "lgb":
+        dfit = lgb.Dataset(Xa, ya)
+        bst = lgb.train(params, dfit, 6000, valid_sets=[lgb.Dataset(Xv, yv, reference=dfit)], callbacks=[lgb.early_stopping(100, verbose=False)])
+        r = max(bst.best_iteration, 50)
+        return r, lgb.train(params, lgb.Dataset(Xb, yb), r).predict(Xte)
+    if algo == "xgb":
+        import xgboost as xgb
+        p = dict(XGB_PARAMS, seed=seed)
+        bst = xgb.train(p, xgb.DMatrix(Xa, ya), 6000, evals=[(xgb.DMatrix(Xv, yv), "v")], early_stopping_rounds=100, verbose_eval=False)
+        r = max(bst.best_iteration + 1, 50)
+        m = xgb.train(p, xgb.DMatrix(Xb, yb), r)
+        return r, m.predict(xgb.DMatrix(Xte))
+    if algo == "cat":
+        from catboost import CatBoostClassifier
+        p = dict(CAT_PARAMS, random_seed=seed)
+        c = CatBoostClassifier(**p, iterations=4000, early_stopping_rounds=100)
+        c.fit(Xa, ya, eval_set=(Xv, yv), use_best_model=True)
+        r = max(c.get_best_iteration() + 1, 50)
+        c2 = CatBoostClassifier(**p, iterations=r)
+        c2.fit(Xb, yb)
+        return r, c2.predict_proba(Xte)[:, 1]
+    raise SystemExit(f"知らない algo：{algo}")
+
+
+def fit(tag: str, name: str, seed: int, add: list[str], drop: str | None, params_json: str | None, soft: str | None, years: list[str], algo: str = "lgb", sample: int = 0) -> None:
     X, y, year, gap3, names = load(add)
     dl = drop_list(drop)
     unknown = dl - set(names)
@@ -99,19 +131,17 @@ def fit(tag: str, name: str, seed: int, add: list[str], drop: str | None, params
     for ty in years:
         vy = str(int(ty) - 1)
         fit_m, val_m = year < vy, year == vy
-        dfit = lgb.Dataset(X[fit_m], target[fit_m])
-        b = lgb.train(params, dfit, 6000, valid_sets=[lgb.Dataset(X[val_m], y[val_m], reference=dfit)],
-                      callbacks=[lgb.early_stopping(100, verbose=False)])
-        rounds[ty] = max(b.best_iteration, 50)
-        m = lgb.train(params, lgb.Dataset(X[year < ty], target[year < ty]), rounds[ty])
-        pred[year == ty] = m.predict(X[year == ty])
+        tr_m, te_m = year < ty, year == ty
+        if sample:  # 動作確認用：行を間引く
+            fit_m, val_m, tr_m, te_m = (m & (np.arange(len(m)) % sample == 0) for m in (fit_m, val_m, tr_m, te_m))
+        rounds[ty], pred[te_m] = train_predict(algo, params, seed, X[fit_m], target[fit_m], X[val_m], y[val_m], X[tr_m], target[tr_m], X[te_m])
         print(tag, name, seed, ty, rounds[ty], file=sys.stderr, flush=True)
     out = DIR / tag
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / f"{name}_s{seed}.npz", pred=pred)
     (out / f"{name}_s{seed}.json").write_text(json.dumps({
         "name": name, "seed": seed, "add": add, "drop": sorted(dl), "soft": soft, "n_features": int(X.shape[1]),
-        "params_override": parse_params(params_json), "rounds": rounds}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        "params_override": parse_params(params_json), "rounds": rounds, "algo": algo}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -119,7 +149,7 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fit")
     f.add_argument("tag"); f.add_argument("name"); f.add_argument("seed", type=int)
-    f.add_argument("--add", default=""); f.add_argument("--drop"); f.add_argument("--params"); f.add_argument("--soft"); f.add_argument("--years", default=",".join(YEARS))
+    f.add_argument("--add", default=""); f.add_argument("--drop"); f.add_argument("--params"); f.add_argument("--soft"); f.add_argument("--years", default=",".join(YEARS)); f.add_argument("--algo", default="lgb"); f.add_argument("--sample", type=int, default=0)
     a = ap.parse_args()
     if a.seed < 1:
         raise SystemExit("seed は1以上")
@@ -127,7 +157,7 @@ def main() -> None:
     bad = [g for g in add if g not in idea_cols.GROUPS and g not in idea_cols2.GROUPS]
     if bad:
         raise SystemExit(f"知らないまとまり：{bad}")
-    fit(a.tag, a.name, a.seed, add, a.drop, a.params, a.soft, [y for y in a.years.split(",") if y])
+    fit(a.tag, a.name, a.seed, add, a.drop, a.params, a.soft, [y for y in a.years.split(",") if y], a.algo, a.sample)
 
 
 if __name__ == "__main__":

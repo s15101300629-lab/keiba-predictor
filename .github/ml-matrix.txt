@@ -1,7 +1,8 @@
-# 2026-12-09 調子の17項目（過去走の人気系7＋もとの調子10）を外す／もとの調子10だけ外す。土台 今（tag tune252）。基準：外して3年とも悪化が 0.0003 未満なら「なくても同じ」
-python idea_compare.py fit tune252 no17 1 --drop form_dev,last1_finish_c,mktp_last1,lodds_last1,last1_time_c,pop_mean5,pop_last1,form_raw,beat_mean5,beat_last1,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,favfail_n5,g_up_streak
-python idea_compare.py fit tune252 no17 2 --drop form_dev,last1_finish_c,mktp_last1,lodds_last1,last1_time_c,pop_mean5,pop_last1,form_raw,beat_mean5,beat_last1,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,favfail_n5,g_up_streak
-python idea_compare.py fit tune252 no17 3 --drop form_dev,last1_finish_c,mktp_last1,lodds_last1,last1_time_c,pop_mean5,pop_last1,form_raw,beat_mean5,beat_last1,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,favfail_n5,g_up_streak
-python idea_compare.py fit tune252 no10 1 --drop form_dev,last1_finish_c,last1_time_c,form_raw,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,g_up_streak
-python idea_compare.py fit tune252 no10 2 --drop form_dev,last1_finish_c,last1_time_c,form_raw,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,g_up_streak
-python idea_compare.py fit tune252 no10 3 --drop form_dev,last1_finish_c,last1_time_c,form_raw,g_last2,form_finish_mean,form_time_mean,g_last_best,g_m3_m10,g_up_streak
+# 2026-12-09 特徴量以外の案：項目の影響度の並べ（血統の入った表で）／XGBoost・CatBoost（tag blend、土台は tune252 の 今）
+python rank_features.py
+pip install -q xgboost catboost && python idea_compare.py fit blend xgb 1 --algo xgb
+pip install -q xgboost catboost && python idea_compare.py fit blend xgb 2 --algo xgb
+pip install -q xgboost catboost && python idea_compare.py fit blend xgb 3 --algo xgb
+pip install -q xgboost catboost && python idea_compare.py fit blend cat 1 --algo cat
+pip install -q xgboost catboost && python idea_compare.py fit blend cat 2 --algo cat
+pip install -q xgboost catboost && python idea_compare.py fit blend cat 3 --algo cat
