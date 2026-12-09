@@ -35,6 +35,9 @@ const PREFIX: [string, ShapGroup][] = [
   ["jockey_", "騎手"], ["trainer_", "調教師"], ["owner_", "馬主・生産者"], ["breeder_", "馬主・生産者"], ["ped_", "血統"], ["pb_", "血統"], ["train_rank", "調教"], ["abd_", "タイム指数"], ["abn_", "タイム指数"],
   // 2026-11-29：騎手のコース実績（3年）・系統×コース。乗り替わりの向き（jc_）・馬場（baba_・course_letter）はどの観点にも入っていなかったので足した
   ["jk3_", "騎手"], ["jc_", "騎手"], ["bff_", "血統"], ["baba_", "レース条件"], ["course_letter", "レース条件"],
+  // 2026-12-09（依頼者）：調教の短評・調教評価の前走からの変化は「調教」、過去走の人気・オッズは「調子」（12-07 に足した13項目。それまでどの観点にも入っていなかった）
+  ["crit_", "調教"], ["trank_prev_diff", "調教"],
+  ["pop_", "調子"], ["mktp_", "調子"], ["lodds_", "調子"], ["beat_", "調子"], ["favfail_", "調子"],
 ];
 
 /**
@@ -126,6 +129,11 @@ const LABELS: Record<string, string> = {
   elos_z: "芝ダ別レーティングの偏差", elos_dmax: "芝ダ別レーティングの、最高との差",
   jc_prev_top3_py: "前走の騎手の前年の3着内率", jc_delta_py: "乗り替わりの向き（今回の騎手−前走の騎手、前年の3着内率）", jc_delta_ty: "乗り替わりの向き（今年の3着内率）",
   baba_cushion: "クッション値", baba_moist: "含水率", baba_moist_rel: "含水率（その競馬場のふだんとの差）", course_letter: "使用コース（A〜D）",
+  // 2026-12-09：上の13項目の名前（英字のまま出ないように）
+  crit_rate: "調教の短評の3着内率", crit_n: "調教の短評の元の走数", crit_rel: "調教の短評の3着内率（出走馬の平均との差）",
+  crit_rank: "調教の短評の3着内率の順位", crit_prev_diff: "調教の短評の3着内率（前走からの変化）", trank_prev_diff: "調教評価の前走からの変化",
+  pop_last1: "前走の人気", mktp_last1: "前走の市場の勝率", lodds_last1: "前走の単勝オッズ", pop_mean5: "近5走の人気の平均",
+  beat_last1: "前走の、人気と着順の差", beat_mean5: "近5走の、人気と着順の差", favfail_n5: "近5走で3番人気以内なのに4着以下",
   c4_rate: "このコースで、ふだんの4角の位置からの3着内率", c4_adv: "このコースで、ふだんの4角の位置の有利さ", c4_bias: "このコースの前残りの強さ", c4_n: "このコース・その位置の走の数",
 };
 export const featureLabel = (name: string) => LABELS[name] ?? name;
