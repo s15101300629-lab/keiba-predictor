@@ -22,7 +22,13 @@ def avg(prefix):
 models, ns = {}, {}
 for nm, pre in (("lgb", "今"), ("xgb", "xgb"), ("cat", "cat")):
     models[nm], ns[nm] = avg(pre)
+# LightGBM の seed を 3本→6本にしたとき（モデルの本数を 9本の平均と近づけた公平な比べ）。lgbx_s4〜6 があるときだけ
+_x = sorted(D.glob("lgbx_s*.npz"))
+if len(_x) == 3:
+    models["lgb6"] = np.mean([np.load(f)["pred"] for f in sorted(D.glob("今_s*.npz")) + _x], axis=0); ns["lgb6"] = 6
 combos = {"lgb": ["lgb"], "xgb": ["xgb"], "cat": ["cat"], "lgb+xgb": ["lgb", "xgb"], "lgb+cat": ["lgb", "cat"], "lgb+xgb+cat": ["lgb", "xgb", "cat"]}
+if "lgb6" in models:
+    combos["lgb6"] = ["lgb6"]
 combos = {k: v for k, v in combos.items() if all(models[m] is not None for m in v)}
 rng = np.random.default_rng(0)
 out = {"seeds": ns, "years": {}}
