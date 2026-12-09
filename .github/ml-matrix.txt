@@ -1,19 +1,2 @@
-# 2026-12-09：戦績の少ない馬で戦績に頼りすぎない案（few_runs_compare.py）。seed 3本ずつ
-python seed_compare.py fit fewruns 今 1
-python few_runs_compare.py fit fewruns sep2 1 --mode sep --cut 2
-python few_runs_compare.py fit fewruns sep3 1 --mode sep --cut 3
-python few_runs_compare.py fit fewruns sep4 1 --mode sep --cut 4
-python few_runs_compare.py fit fewruns mask2 1 --mode mask --cut 2
-python few_runs_compare.py fit fewruns mask3 1 --mode mask --cut 3
-python seed_compare.py fit fewruns 今 2
-python few_runs_compare.py fit fewruns sep2 2 --mode sep --cut 2
-python few_runs_compare.py fit fewruns sep3 2 --mode sep --cut 3
-python few_runs_compare.py fit fewruns sep4 2 --mode sep --cut 4
-python few_runs_compare.py fit fewruns mask2 2 --mode mask --cut 2
-python few_runs_compare.py fit fewruns mask3 2 --mode mask --cut 3
-python seed_compare.py fit fewruns 今 3
-python few_runs_compare.py fit fewruns sep2 3 --mode sep --cut 2
-python few_runs_compare.py fit fewruns sep3 3 --mode sep --cut 3
-python few_runs_compare.py fit fewruns sep4 3 --mode sep --cut 4
-python few_runs_compare.py fit fewruns mask2 3 --mode mask --cut 2
-python few_runs_compare.py fit fewruns mask3 3 --mode mask --cut 3
+# 2026-12-09：fewruns のまとめ
+python seed_compare.py report fewruns 今 sep2 sep3 sep4 mask2 mask3 && python few_runs_compare.py sub fewruns 今 sep2 sep3 sep4 mask2 mask3
