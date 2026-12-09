@@ -1,1 +1,2 @@
-# 2026-12-07：入力データの直しの比較と一致テストは終わった（data/ml/seed_compare/clean）
+# 2026-12-09：戦績の少ない馬・2歳馬での観点ごとの SHAP（読むだけの調べ）
+python shap_by_runs.py
