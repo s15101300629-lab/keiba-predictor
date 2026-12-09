@@ -1,0 +1,1013 @@
+{
+ "rounds": 1185,
+ "ranked": [
+  {
+   "feature": "form_dev",
+   "shap_share": 0.04798988568388098
+  },
+  {
+   "feature": "field_size",
+   "shap_share": 0.04273286040385163
+  },
+  {
+   "feature": "last1_finish_c",
+   "shap_share": 0.03678830092506102
+  },
+  {
+   "feature": "field_form_mean",
+   "shap_share": 0.0260465097837755
+  },
+  {
+   "feature": "mktp_last1",
+   "shap_share": 0.024209142080188508
+  },
+  {
+   "feature": "crit_rel",
+   "shap_share": 0.02218087344958213
+  },
+  {
+   "feature": "abd_w_d3",
+   "shap_share": 0.02101659603172272
+  },
+  {
+   "feature": "body_weight",
+   "shap_share": 0.018879418761387733
+  },
+  {
+   "feature": "lodds_last1",
+   "shap_share": 0.018395404790944057
+  },
+  {
+   "feature": "rel_pos_rank",
+   "shap_share": 0.01672098659702521
+  },
+  {
+   "feature": "elom_z",
+   "shap_share": 0.015282289143992935
+  },
+  {
+   "feature": "train_rank_rel",
+   "shap_share": 0.014657185221260067
+  },
+  {
+   "feature": "dist_change",
+   "shap_share": 0.014402010841930359
+  },
+  {
+   "feature": "rl_after_top3_5",
+   "shap_share": 0.014115267494888542
+  },
+  {
+   "feature": "abn_w_d3",
+   "shap_share": 0.013553624892373413
+  },
+  {
+   "feature": "body_weight_diff",
+   "shap_share": 0.013426518886089842
+  },
+  {
+   "feature": "age",
+   "shap_share": 0.012335621941085366
+  },
+  {
+   "feature": "jk3_course_top3",
+   "shap_share": 0.01202787224285698
+  },
+  {
+   "feature": "jk3_venue_top3",
+   "shap_share": 0.01195605076940077
+  },
+  {
+   "feature": "elos_z",
+   "shap_share": 0.01073428758579277
+  },
+  {
+   "feature": "lv_beaten_form",
+   "shap_share": 0.010382660379468651
+  },
+  {
+   "feature": "days_since_last",
+   "shap_share": 0.009923618372313567
+  },
+  {
+   "feature": "last1_time_c",
+   "shap_share": 0.009900533312157423
+  },
+  {
+   "feature": "pop_mean5",
+   "shap_share": 0.00949231602095744
+  },
+  {
+   "feature": "trainer_top3_py",
+   "shap_share": 0.00941558275085906
+  },
+  {
+   "feature": "distance",
+   "shap_share": 0.008790334654438106
+  },
+  {
+   "feature": "jockey_top3_py",
+   "shap_share": 0.008753572351562955
+  },
+  {
+   "feature": "prize_ratio_mean5",
+   "shap_share": 0.007122827040589578
+  },
+  {
+   "feature": "ab_wmean_d3",
+   "shap_share": 0.006887434265566187
+  },
+  {
+   "feature": "ab_best_dmean",
+   "shap_share": 0.006721299903676901
+  },
+  {
+   "feature": "ag_dev_wmean_z",
+   "shap_share": 0.006702238984063551
+  },
+  {
+   "feature": "pop_last1",
+   "shap_share": 0.006528136323640089
+  },
+  {
+   "feature": "crit_rank",
+   "shap_share": 0.00642214040309894
+  },
+  {
+   "feature": "n_prior",
+   "shap_share": 0.006054437055721478
+  },
+  {
+   "feature": "ag_dev_wmean_dmax",
+   "shap_share": 0.00604195648621228
+  },
+  {
+   "feature": "lv_field_form",
+   "shap_share": 0.0060278720181632444
+  },
+  {
+   "feature": "ab_best_z",
+   "shap_share": 0.006022352043679399
+  },
+  {
+   "feature": "jockey_top3",
+   "shap_share": 0.006014701133176787
+  },
+  {
+   "feature": "ab_std",
+   "shap_share": 0.005990590284394766
+  },
+  {
+   "feature": "rel_tidx_best5",
+   "shap_share": 0.005990563047616085
+  },
+  {
+   "feature": "ab_best_dmax",
+   "shap_share": 0.005968141063814641
+  },
+  {
+   "feature": "rl_elo_wall_z",
+   "shap_share": 0.0057683322765729956
+  },
+  {
+   "feature": "lv_lost_form",
+   "shap_share": 0.005759583547184394
+  },
+  {
+   "feature": "c_lap",
+   "shap_share": 0.0054658182115321675
+  },
+  {
+   "feature": "venue",
+   "shap_share": 0.005456518750382924
+  },
+  {
+   "feature": "pace_hi",
+   "shap_share": 0.00524357186008916
+  },
+  {
+   "feature": "elom_rank",
+   "shap_share": 0.00523923556721667
+  },
+  {
+   "feature": "ag_rank_best",
+   "shap_share": 0.0052013910177727656
+  },
+  {
+   "feature": "form_raw",
+   "shap_share": 0.005162219688548385
+  },
+  {
+   "feature": "ag_dev_wmean_rank",
+   "shap_share": 0.005150413340029686
+  },
+  {
+   "feature": "lv_after_top3",
+   "shap_share": 0.005136111172639574
+  },
+  {
+   "feature": "early_gap_wmean",
+   "shap_share": 0.004963211245278616
+  },
+  {
+   "feature": "crit_prev_diff",
+   "shap_share": 0.0048318585674782715
+  },
+  {
+   "feature": "ag_dev_wmean_dmean",
+   "shap_share": 0.00482766806838674
+  },
+  {
+   "feature": "elos_rank",
+   "shap_share": 0.00476971256675737
+  },
+  {
+   "feature": "jc_delta_ty",
+   "shap_share": 0.004692626458109495
+  },
+  {
+   "feature": "pb_band_top3",
+   "shap_share": 0.004626905290995587
+  },
+  {
+   "feature": "pace_sl",
+   "shap_share": 0.004550074163839003
+  },
+  {
+   "feature": "rl_elo_wall",
+   "shap_share": 0.00453839881442087
+  },
+  {
+   "feature": "train_rank_pos",
+   "shap_share": 0.0045088055051809095
+  },
+  {
+   "feature": "rel_prize_ratio_mean5",
+   "shap_share": 0.0044754847131092505
+  },
+  {
+   "feature": "crit_n",
+   "shap_share": 0.004466351143163742
+  },
+  {
+   "feature": "ab_wmean_dmean",
+   "shap_share": 0.004455528231424329
+  },
+  {
+   "feature": "rl_ab3_wall",
+   "shap_share": 0.004317644661147609
+  },
+  {
+   "feature": "pos_first_mean",
+   "shap_share": 0.004299963543478088
+  },
+  {
+   "feature": "pb_recent_top3",
+   "shap_share": 0.00426999103505021
+  },
+  {
+   "feature": "rl_elo_wall_rank",
+   "shap_share": 0.004133986357794725
+  },
+  {
+   "feature": "pb_f_band_top3",
+   "shap_share": 0.004120829394762017
+  },
+  {
+   "feature": "h2h_margin",
+   "shap_share": 0.004091828853451185
+  },
+  {
+   "feature": "trank_prev_diff",
+   "shap_share": 0.004025058313406703
+  },
+  {
+   "feature": "trainer_top3",
+   "shap_share": 0.00393051952342476
+  },
+  {
+   "feature": "hp_n",
+   "shap_share": 0.003855758420009397
+  },
+  {
+   "feature": "elom_n",
+   "shap_share": 0.0038504111824860204
+  },
+  {
+   "feature": "weight_change",
+   "shap_share": 0.0038373893105620796
+  },
+  {
+   "feature": "beat_mean5",
+   "shap_share": 0.0037861673377858453
+  },
+  {
+   "feature": "rank_prize_ratio_mean5",
+   "shap_share": 0.0037722521067173917
+  },
+  {
+   "feature": "ab_wmean_dtop3",
+   "shap_share": 0.00375851959432562
+  },
+  {
+   "feature": "ab_wmean_z",
+   "shap_share": 0.003746276164876796
+  },
+  {
+   "feature": "trainer_n",
+   "shap_share": 0.003714593251908446
+  },
+  {
+   "feature": "jockey_venue_top3",
+   "shap_share": 0.0036835801495043096
+  },
+  {
+   "feature": "elos_dmax",
+   "shap_share": 0.0036298651243455373
+  },
+  {
+   "feature": "breeder_top3_y",
+   "shap_share": 0.0036298085265079006
+  },
+  {
+   "feature": "rank_tidx_best5",
+   "shap_share": 0.0036200374352385735
+  },
+  {
+   "feature": "field_front",
+   "shap_share": 0.003604741815887769
+  },
+  {
+   "feature": "cond_ab_d3",
+   "shap_share": 0.0035777052273387724
+  },
+  {
+   "feature": "elom_dmax",
+   "shap_share": 0.0035574583175680217
+  },
+  {
+   "feature": "beat_last1",
+   "shap_share": 0.003552247131794135
+  },
+  {
+   "feature": "breeder_top3_py",
+   "shap_share": 0.0035501335356346642
+  },
+  {
+   "feature": "bff_f_course_n",
+   "shap_share": 0.0035408003302524215
+  },
+  {
+   "feature": "weight",
+   "shap_share": 0.0034177193959810228
+  },
+  {
+   "feature": "pos_last_mean",
+   "shap_share": 0.003411591369070893
+  },
+  {
+   "feature": "c4_rate",
+   "shap_share": 0.0033107900575052177
+  },
+  {
+   "feature": "prize_ratio_last",
+   "shap_share": 0.003306798572411696
+  },
+  {
+   "feature": "bff_f_course_aff",
+   "shap_share": 0.0031002833277143783
+  },
+  {
+   "feature": "form_finish_mean",
+   "shap_share": 0.003086210717660753
+  },
+  {
+   "feature": "ag_rank_wmean",
+   "shap_share": 0.003058917419106006
+  },
+  {
+   "feature": "cond_ab_dtop3",
+   "shap_share": 0.0030451684382523715
+  },
+  {
+   "feature": "ped_top3",
+   "shap_share": 0.0030150427433852972
+  },
+  {
+   "feature": "c_straight",
+   "shap_share": 0.0029459512174885532
+  },
+  {
+   "feature": "g_last2",
+   "shap_share": 0.0029054999198207514
+  },
+  {
+   "feature": "bff_f_str",
+   "shap_share": 0.002892490671621741
+  },
+  {
+   "feature": "ab_trend",
+   "shap_share": 0.0028826928519084766
+  },
+  {
+   "feature": "h2h_ahead",
+   "shap_share": 0.002827538012103342
+  },
+  {
+   "feature": "rl_after_n5",
+   "shap_share": 0.002798164936005
+  },
+  {
+   "feature": "umaban_ratio",
+   "shap_share": 0.002759080489639196
+  },
+  {
+   "feature": "breeder_n_y",
+   "shap_share": 0.002559128050684371
+  },
+  {
+   "feature": "breeder_n_py",
+   "shap_share": 0.002520926284849987
+  },
+  {
+   "feature": "pb_win",
+   "shap_share": 0.0024127914813998055
+  },
+  {
+   "feature": "pace_hi_n",
+   "shap_share": 0.002403191254440964
+  },
+  {
+   "feature": "fit_change",
+   "shap_share": 0.00239440266129707
+  },
+  {
+   "feature": "rel_tidx_mean5",
+   "shap_share": 0.0023921790054631485
+  },
+  {
+   "feature": "g_layoff",
+   "shap_share": 0.0023650008399863447
+  },
+  {
+   "feature": "sc_strong",
+   "shap_share": 0.002364305767421676
+  },
+  {
+   "feature": "sc_ab_best",
+   "shap_share": 0.002360619894879966
+  },
+  {
+   "feature": "trainer_venue_top3",
+   "shap_share": 0.002339472499677841
+  },
+  {
+   "feature": "pb_going_top3",
+   "shap_share": 0.002331888828635902
+  },
+  {
+   "feature": "fade_best",
+   "shap_share": 0.0023258457259033344
+  },
+  {
+   "feature": "early_gap_best",
+   "shap_share": 0.0023108587423242718
+  },
+  {
+   "feature": "owner_top3_py",
+   "shap_share": 0.0023092964873697498
+  },
+  {
+   "feature": "venue_top3",
+   "shap_share": 0.0023083443539318113
+  },
+  {
+   "feature": "sc_fin_best",
+   "shap_share": 0.0022207814493944737
+  },
+  {
+   "feature": "cond_ab_rank",
+   "shap_share": 0.0020410328532390943
+  },
+  {
+   "feature": "rl_ab_wall_z",
+   "shap_share": 0.0020250072611165313
+  },
+  {
+   "feature": "lv_after_n",
+   "shap_share": 0.002024862679177944
+  },
+  {
+   "feature": "fit_venue",
+   "shap_share": 0.0020058541714385943
+  },
+  {
+   "feature": "h2h_adj",
+   "shap_share": 0.001989062975969096
+  },
+  {
+   "feature": "jockey_n",
+   "shap_share": 0.001984371645510814
+  },
+  {
+   "feature": "c4_adv",
+   "shap_share": 0.0019265783229746101
+  },
+  {
+   "feature": "crit_rate",
+   "shap_share": 0.0019183802775922852
+  },
+  {
+   "feature": "elom",
+   "shap_share": 0.0019142343436311768
+  },
+  {
+   "feature": "rl_ab_wall_rank",
+   "shap_share": 0.0019125241208122425
+  },
+  {
+   "feature": "dist_top3",
+   "shap_share": 0.0019122256442320232
+  },
+  {
+   "feature": "owner_top3_y",
+   "shap_share": 0.001895518970656008
+  },
+  {
+   "feature": "fade_wmean",
+   "shap_share": 0.0018926090312035993
+  },
+  {
+   "feature": "jockey_n_py",
+   "shap_share": 0.0018785996209206093
+  },
+  {
+   "feature": "lv_field_tidx",
+   "shap_share": 0.0018586966456167443
+  },
+  {
+   "feature": "ag_dev_wmean",
+   "shap_share": 0.001828175357326537
+  },
+  {
+   "feature": "fit_turn",
+   "shap_share": 0.0018140932222015067
+  },
+  {
+   "feature": "c4_bias",
+   "shap_share": 0.0017938981243694862
+  },
+  {
+   "feature": "abd_w_dmax",
+   "shap_share": 0.001792169954168695
+  },
+  {
+   "feature": "hp_top3",
+   "shap_share": 0.0017892590882545626
+  },
+  {
+   "feature": "fit_going",
+   "shap_share": 0.0017628690546967374
+  },
+  {
+   "feature": "sc_strong_ab",
+   "shap_share": 0.001761220095980758
+  },
+  {
+   "feature": "elos",
+   "shap_share": 0.001747843865530085
+  },
+  {
+   "feature": "cond_ab_dmax",
+   "shap_share": 0.0017452518178859074
+  },
+  {
+   "feature": "ab_last",
+   "shap_share": 0.0017004315709329885
+  },
+  {
+   "feature": "cond_ab_top3_gap",
+   "shap_share": 0.0016889853227246786
+  },
+  {
+   "feature": "band_both_top3",
+   "shap_share": 0.0016508805350854716
+  },
+  {
+   "feature": "ped_heavy",
+   "shap_share": 0.00164811000875092
+  },
+  {
+   "feature": "form_time_mean",
+   "shap_share": 0.0016472954563064109
+  },
+  {
+   "feature": "surface_n",
+   "shap_share": 0.0016280943162417774
+  },
+  {
+   "feature": "trainer_n_py",
+   "shap_share": 0.0016230997763536927
+  },
+  {
+   "feature": "sp_top3",
+   "shap_share": 0.001608834872975438
+  },
+  {
+   "feature": "owner_n_py",
+   "shap_share": 0.001583501605880731
+  },
+  {
+   "feature": "rl_ab_wall",
+   "shap_share": 0.001582100299470658
+  },
+  {
+   "feature": "c4_n",
+   "shap_share": 0.0015759542987572803
+  },
+  {
+   "feature": "ab_wmean_top3_gap",
+   "shap_share": 0.0015524794553027554
+  },
+  {
+   "feature": "umaban",
+   "shap_share": 0.0015459160184038013
+  },
+  {
+   "feature": "pos_std",
+   "shap_share": 0.0015255814959307733
+  },
+  {
+   "feature": "abd_w",
+   "shap_share": 0.0015205146720136211
+  },
+  {
+   "feature": "bff_mf_venue_aff",
+   "shap_share": 0.0014476588833026536
+  },
+  {
+   "feature": "cond_ab",
+   "shap_share": 0.0014301299326608856
+  },
+  {
+   "feature": "g_last_best",
+   "shap_share": 0.0014193902121337136
+  },
+  {
+   "feature": "rl_elo3_wall",
+   "shap_share": 0.0013928776090329955
+  },
+  {
+   "feature": "trainer_venue_n",
+   "shap_share": 0.0013661435604765074
+  },
+  {
+   "feature": "fit_surface",
+   "shap_share": 0.0013236127866687443
+  },
+  {
+   "feature": "surface_top3",
+   "shap_share": 0.0013109450595357851
+  },
+  {
+   "feature": "g_m3_m10",
+   "shap_share": 0.001308807740775452
+  },
+  {
+   "feature": "ped_dist",
+   "shap_share": 0.0012935829426813966
+  },
+  {
+   "feature": "abd_w_rank",
+   "shap_share": 0.0012860627137145123
+  },
+  {
+   "feature": "jk3_venue_n",
+   "shap_share": 0.0012731802085030647
+  },
+  {
+   "feature": "owner_n_y",
+   "shap_share": 0.0012639013800059167
+  },
+  {
+   "feature": "abn_w_dmax",
+   "shap_share": 0.001262673371906098
+  },
+  {
+   "feature": "senko_rate",
+   "shap_share": 0.0012401328742209059
+  },
+  {
+   "feature": "elos_n",
+   "shap_share": 0.0012385724933332255
+  },
+  {
+   "feature": "jockey_course_top3",
+   "shap_share": 0.0012348960377952041
+  },
+  {
+   "feature": "jc_delta_py",
+   "shap_share": 0.0012282665403782556
+  },
+  {
+   "feature": "tidx_mean5",
+   "shap_share": 0.0012112590390069276
+  },
+  {
+   "feature": "jc_prev_top3_py",
+   "shap_share": 0.001206305574384616
+  },
+  {
+   "feature": "ab_wmean_dmax",
+   "shap_share": 0.0011774493291541448
+  },
+  {
+   "feature": "ag_dev_best",
+   "shap_share": 0.0011621352600855804
+  },
+  {
+   "feature": "bff_f_venue_aff",
+   "shap_share": 0.0011613792900931168
+  },
+  {
+   "feature": "sim_straight_top3",
+   "shap_share": 0.0011463829335927145
+  },
+  {
+   "feature": "tidx_best5",
+   "shap_share": 0.0011371207228973858
+  },
+  {
+   "feature": "wet_n",
+   "shap_share": 0.0011325339686117319
+  },
+  {
+   "feature": "ag_dev_wmean_fstd",
+   "shap_share": 0.0011315516780226087
+  },
+  {
+   "feature": "nige_rate",
+   "shap_share": 0.0011230125416114253
+  },
+  {
+   "feature": "bff_mf_str",
+   "shap_share": 0.0010940881665602858
+  },
+  {
+   "feature": "ped_wet",
+   "shap_share": 0.0010841628016996304
+  },
+  {
+   "feature": "jk3_venue_aff",
+   "shap_share": 0.0010192169263414904
+  },
+  {
+   "feature": "tidx_last1",
+   "shap_share": 0.0009950721850655085
+  },
+  {
+   "feature": "ab_wmean",
+   "shap_share": 0.0009813018047271289
+  },
+  {
+   "feature": "surface",
+   "shap_share": 0.0009744923710700785
+  },
+  {
+   "feature": "jk3_course_n",
+   "shap_share": 0.0009671694390087761
+  },
+  {
+   "feature": "bff_mf_course_aff",
+   "shap_share": 0.0009501306410562015
+  },
+  {
+   "feature": "ab_wmean_rank",
+   "shap_share": 0.0009499513410732854
+  },
+  {
+   "feature": "sp_n",
+   "shap_share": 0.0009438072180135496
+  },
+  {
+   "feature": "fit_going_n",
+   "shap_share": 0.0009433363474595604
+  },
+  {
+   "feature": "rank_tidx_mean5",
+   "shap_share": 0.0009386360389446076
+  },
+  {
+   "feature": "abn_w",
+   "shap_share": 0.000937247457187502
+  },
+  {
+   "feature": "baba_moist",
+   "shap_share": 0.0009054776100369648
+  },
+  {
+   "feature": "ab_best",
+   "shap_share": 0.0009031456496129951
+  },
+  {
+   "feature": "fit_dist",
+   "shap_share": 0.0009007912633383829
+  },
+  {
+   "feature": "jk3_course_aff",
+   "shap_share": 0.0008655647837239918
+  },
+  {
+   "feature": "band_straight_top3",
+   "shap_share": 0.0008592258718950941
+  },
+  {
+   "feature": "waku",
+   "shap_share": 0.0008352235761576784
+  },
+  {
+   "feature": "venue_n",
+   "shap_share": 0.0008301935382024955
+  },
+  {
+   "feature": "ab_best_rank",
+   "shap_share": 0.0008270044134327057
+  },
+  {
+   "feature": "field_front_ratio",
+   "shap_share": 0.0008116547437841213
+  },
+  {
+   "feature": "prize_1st",
+   "shap_share": 0.0007670045020107407
+  },
+  {
+   "feature": "scp_ab_best",
+   "shap_share": 0.0007595860224044074
+  },
+  {
+   "feature": "sc_ab_mean",
+   "shap_share": 0.000754830020958413
+  },
+  {
+   "feature": "jockey_venue_n",
+   "shap_share": 0.0007479600282326501
+  },
+  {
+   "feature": "ab_wmean_fstd",
+   "shap_share": 0.0007337730888180031
+  },
+  {
+   "feature": "fit_shape",
+   "shap_share": 0.0007281981167393296
+  },
+  {
+   "feature": "abn_w_rank",
+   "shap_share": 0.0007194043440084311
+  },
+  {
+   "feature": "field_nige_cands",
+   "shap_share": 0.000686467125068459
+  },
+  {
+   "feature": "c_elev",
+   "shap_share": 0.0006828490165119578
+  },
+  {
+   "feature": "course_letter",
+   "shap_share": 0.0006801452770476529
+  },
+  {
+   "feature": "baba_moist_rel",
+   "shap_share": 0.000672016867339106
+  },
+  {
+   "feature": "fit_venue_n",
+   "shap_share": 0.0006144901600928819
+  },
+  {
+   "feature": "band_elev_top3",
+   "shap_share": 0.0006054043373286184
+  },
+  {
+   "feature": "band_straight_n",
+   "shap_share": 0.000587777010712882
+  },
+  {
+   "feature": "sc_n",
+   "shap_share": 0.0005858037613256045
+  },
+  {
+   "feature": "h2h_n",
+   "shap_share": 0.0005637628589278509
+  },
+  {
+   "feature": "baba_cushion",
+   "shap_share": 0.0005188858205305461
+  },
+  {
+   "feature": "sc_top3",
+   "shap_share": 0.0004944119305083497
+  },
+  {
+   "feature": "fit_turn_n",
+   "shap_share": 0.000491159899473367
+  },
+  {
+   "feature": "train_rank",
+   "shap_share": 0.00046659709618302017
+  },
+  {
+   "feature": "wet_top3",
+   "shap_share": 0.00042641148911352656
+  },
+  {
+   "feature": "sex",
+   "shap_share": 0.0004248147147286277
+  },
+  {
+   "feature": "ab_wmean_close",
+   "shap_share": 0.00041498342377762286
+  },
+  {
+   "feature": "fit_shape_n",
+   "shap_share": 0.0003905339291484692
+  },
+  {
+   "feature": "cond_ab_close",
+   "shap_share": 0.0003675290143318813
+  },
+  {
+   "feature": "jockey_course_n",
+   "shap_share": 0.00036557484750053727
+  },
+  {
+   "feature": "band_both_n",
+   "shap_share": 0.00032267752794549293
+  },
+  {
+   "feature": "fit_change_n",
+   "shap_share": 0.0003146276077645704
+  },
+  {
+   "feature": "fit_dist_n",
+   "shap_share": 0.0002878969302606427
+  },
+  {
+   "feature": "pace_sl_n",
+   "shap_share": 0.00028451780860081735
+  },
+  {
+   "feature": "sim_straight_n",
+   "shap_share": 0.0002602222829816259
+  },
+  {
+   "feature": "dist_n",
+   "shap_share": 0.00021225324630504843
+  },
+  {
+   "feature": "band_elev_n",
+   "shap_share": 0.00018730727830433018
+  },
+  {
+   "feature": "scp_n",
+   "shap_share": 0.00018177063251746624
+  },
+  {
+   "feature": "favfail_n5",
+   "shap_share": 0.0001752896472277524
+  },
+  {
+   "feature": "scp_top3",
+   "shap_share": 0.00014948805571453306
+  },
+  {
+   "feature": "ab_n",
+   "shap_share": 0.00012885066504001577
+  },
+  {
+   "feature": "going",
+   "shap_share": 0.00011778968707795106
+  },
+  {
+   "feature": "surface_change",
+   "shap_share": 0.00010517785918331111
+  },
+  {
+   "feature": "last1_victim",
+   "shap_share": 9.1182400662514e-05
+  },
+  {
+   "feature": "g_up_streak",
+   "shap_share": 9.064115844617376e-05
+  },
+  {
+   "feature": "victim_n5",
+   "shap_share": 6.937714293932232e-05
+  },
+  {
+   "feature": "jockey_change",
+   "shap_share": 1.3201908622405746e-05
+  }
+ ]
+}
