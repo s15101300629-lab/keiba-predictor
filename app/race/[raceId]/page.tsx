@@ -1090,7 +1090,10 @@ export default function RaceDetailPage() {
         // 主な項目：短い名前＋出走馬の中の順位を1行ずつ（2026-12-08、依頼者の指示。/api/shap が featureRank.ts で出す）。
         // 血統だけ、得意・苦手の言葉（芝ダ・道悪・距離）を足す
         // 項目が出せないときは理由（データなし・全馬同じ）を出す。空だと押しても開かない（2026-12-10、依頼者の指摘）
-        const items = c.top.length ? c.top.map((t) => t.text != null ? `${t.label} ${t.text}` : `${t.label} ${t.rank}位/${t.total}頭`) : c.note ? [c.note] : [];
+        // 2026-12-10（依頼者「表示なしで」）：中の項目の順位は出さない（観点の順位と食い違って見えるため）。
+        // 出すのは状態の値（間隔・馬体重など）と、データがないことの知らせだけ
+        const items = c.top.filter((t) => t.text != null).map((t) => `${t.label} ${t.text}`);
+        if (!items.length && c.note) items.push(...c.note.split("\n").filter((l) => l.includes("データなし")));
         const detail = [...items, g === "血統" ? oldDetail(h.horseId, "血統")?.split(" / ").join("\n") ?? null : null].filter(Boolean).join("\n");
         const list = fine.get(h.horseId) ?? [];
         list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: typeOf(g, h.prediction!) });
