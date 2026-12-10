@@ -52,7 +52,8 @@ export async function POST(request: Request) {
     const valuesOf = (name: string) => feats.map((f) => f[name]);
     groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i], Infinity).map((g) => ({
       group: g.group, phi: g.phi, points: g.points,
-      top: rankItems(g.top.map((t) => t.name), valuesOf, i),
+      // 観点と同じ向きに効いた項目だけ（観点が評価を押し上げたなら押し上げた項目、押し下げたなら押し下げた項目。2026-12-10、依頼者の決定）
+      top: rankItems(g.top.filter((t) => Math.sign(t.points) === Math.sign(g.points)).map((t) => t.name), valuesOf, i),
     })).map((g) => g.top.length ? g : { ...g, note: emptyReason(groupFeatures(model.features, g.group), valuesOf, i) || "順位で表せる項目なし" })]));
     cache.set(key, groups);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
