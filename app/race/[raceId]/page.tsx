@@ -4,6 +4,7 @@ import type { JraLapRun } from "@/app/lib/jraLap";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { OddsMove } from "@/app/lib/oddsMove";
+import type { CourseTendency, TendencyItem } from "@/app/lib/courseTendency";
 import type { MarkBetType } from "@/app/lib/markBets";
 import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
@@ -131,6 +132,7 @@ type ResponseData = {
   ok: boolean; raceId: string; raceConditions: Conditions; horseCount: number;
   completeCount: number; partialCount: number; failedCount: number;
   warnings?: string[]; // 取れなかった外部のページ（欠けたまま計算した分）。2026-12-07
+  courseTendency?: CourseTendency | null; // コース傾向（脚質・枠番。表示だけ）。2026-12-10
   results: Horse[]; error?: string; ml?: MlSummary;
 };
 type CachedRace = { savedAt: number; data: ResponseData };
@@ -1201,6 +1203,7 @@ export default function RaceDetailPage() {
               {oddsState === "loading" ? <span className="loading-spinner" aria-hidden="true" /> : "↻"} オッズ取得
             </button>
           </div>
+          {data.courseTendency && <CourseTendencyBlock t={data.courseTendency} />}
         </div>
         {error && <p className="detail-meta bet-warn" role="status">{error}</p>}
         {(data.warnings?.length ?? 0) > 0 && <div className="heavy-note" role="alert">
@@ -1281,6 +1284,39 @@ export default function RaceDetailPage() {
       </section>}
     </>}
   </main>;
+}
+
+/** コース傾向（脚質・枠番）。2026-12-10 依頼者の指示。表示だけで予測には使わない（app/lib/courseTendency.ts） */
+function CourseTendencyBlock({ t }: { t: CourseTendency }) {
+  const top = (items: TendencyItem[]) => items.filter((x) => x.index != null && x.starts > 0)
+    .sort((a, b) => b.index! - a.index!).slice(0, 2);
+  const flagged = [...t.styles, ...t.frames].filter((x) => x.diff);
+  const line = (items: TendencyItem[]) => top(items).map((x) => `${x.label} ${Math.round(x.index!)}`).join("・") || "-";
+  const table = (title: string, items: TendencyItem[]) => <table className="history-table tendency-table">
+    <thead><tr><th>{title}</th><th>走</th><th>3着内率</th><th>指数</th><th>全国</th></tr></thead>
+    <tbody>{items.map((x) => <tr key={x.label} className={x.diff ? "tendency-" + x.diff : ""}>
+      <td>{x.label}</td><td>{x.starts}</td><td>{x.starts ? (x.top3 / x.starts * 100).toFixed(1) + "%" : "-"}</td>
+      <td><b>{x.index == null ? "-" : Math.round(x.index)}</b>{x.diff === "plus" ? " ↑" : x.diff === "minus" ? " ↓" : ""}</td>
+      <td>{x.baseIndex == null ? "-" : Math.round(x.baseIndex)}</td></tr>)}</tbody>
+  </table>;
+  return <details className="course-tendency">
+    <summary>
+      <span className="tendency-head">コース傾向 <small>{t.course}・{t.races}R</small></span>
+      <span className="tendency-line">脚質 <b>{line(t.styles)}</b></span>
+      <span className="tendency-line">枠 <b>{line(t.frames)}</b></span>
+      <span className="tendency-note">{flagged.length
+        ? "このコースで目立つ：" + flagged.map((x) => x.label + (x.diff === "plus" ? "↑" : "↓")).join("・")
+        : t.fewData ? "レースが少ないので参考程度" : "全国の同じ距離帯と比べて目立つ差なし"}</span>
+    </summary>
+    <div className="tendency-body">
+      {table("脚質", t.styles)}
+      {table("枠", t.frames)}
+      <p>{t.course}の {t.from}〜{t.until}（{t.races}レース）。指数＝頭数の差をならした3着内率の比で、100が平均。走が少ない区分は{t.base}の値に寄せている。
+        「全国」は{t.base}の指数。↑↓は全国と比べて偶然では説明しにくい差（12区分を同時に見るので厳しめの線）。
+        脚質は各馬のそのレースより前の直近5走（最初のコーナーの位置）で一番多いもの。過去走のない馬は数えない。
+        {t.fewData ? "このコースはレースが少ないので、全国の値も見ること。" : ""}AIの予想には使っていない。</p>
+    </div>
+  </details>;
 }
 
 /** JRA の各馬ラップタイム（G1 だけ。トラッキングシステムの計測）。前に走った G1 の 200m ごとのラップ・最高速度 */

@@ -117,6 +117,11 @@ jobs:
         working-directory: scripts/ml
         run: python drift.py build
 
+      # コース傾向（脚質・枠番。画面の表示用。数秒。2026-12-10）
+      - name: Rebuild course tendency
+        working-directory: scripts/ml
+        run: python course_tendency.py
+
       - name: Commit market models
         run: |
           git add data/ml

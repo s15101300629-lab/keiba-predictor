@@ -355,6 +355,21 @@ footer span { letter-spacing:0; }
 .race-info-panel .condition-chip { padding: 3px 7px; font-size: 10px; }
 .race-info-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); }
 .race-info-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.course-tendency { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); }
+.course-tendency > summary { display: grid; gap: 2px; cursor: pointer; list-style: none; font-size: 11px; color: var(--text-sub); line-height: 1.45; }
+.course-tendency > summary::-webkit-details-marker { display: none; }
+.course-tendency .tendency-head { color: var(--accent); font-weight: 700; }
+.course-tendency .tendency-head::after { content: " ▾"; color: var(--muted); }
+.course-tendency[open] .tendency-head::after { content: " ▴"; }
+.course-tendency .tendency-head small { color: var(--muted); font-weight: 400; font-size: 10px; }
+.course-tendency .tendency-line b { color: var(--text); }
+.course-tendency .tendency-note { color: var(--muted); font-size: 10px; }
+.tendency-body { display: grid; gap: 8px; margin-top: 8px; }
+.tendency-body p { margin: 0; color: var(--muted); font-size: 10px; line-height: 1.6; }
+.tendency-table td:nth-child(n+2), .tendency-table th:nth-child(n+2) { text-align: right; }
+.tendency-table th, .tendency-table td { padding: 5px 7px; }
+.tendency-plus td { color: var(--accent-strong); }
+.tendency-minus td { color: #8fb3ff; }
 .race-info-footer .refresh-button { flex: 0 0 auto; margin: 0; padding: 6px 10px; gap: 4px; font-size: 11px; }
 .race-info-footer .refresh-button .loading-spinner { margin: 0; width: 12px; height: 12px; flex-basis: 12px; }
 .race-tabs { position: sticky; top: 0; z-index: 5; display: grid; gap: 0; margin: 14px -16px 0; padding: 8px 16px; border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }

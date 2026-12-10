@@ -27,6 +27,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 | `app/lib/ml/features.ts`・`model.ts`・`shap.ts`・`shapGroups.ts` | 学習と同じ特徴量、LightGBM の推論、TreeSHAP、観点のまとめ方 |
 | `app/lib/marks.ts`・`raceBets.ts`・`markBets.ts`・`longshot.ts`・`market.ts` | 印、買い目、☆の2段目、市場の確率 |
 | `app/lib/pedigree.ts` | 種牡馬の成績の解析と血統の特徴量（`pedigreeModelValues`。学習データとアプリの両方がここで計算） |
+| `app/lib/courseTendency.ts` | コース傾向（脚質・枠番。表示だけ。`data/ml/course_tendency.json` は `scripts/ml/course_tendency.py`） |
 | `app/lib/jraBaba.ts`・`jraLap.ts`・`oddsMove.ts`・`netkeiba.ts` | JRA の馬場（クッション値・含水率・使用コース）、JRA の各馬ラップ（G1）、人気の急な変化、netkeiba の解析 |
 | `scripts/jra_seiseki/` | JRA 成績表 PDF → JSON/CSV（`data/jra-seiseki`。2017〜2026年） |
 | `scripts/ml/` | 学習 `train.py`・特徴量 `features.py`・一致テスト `parity*.ts`・☆の2段目 `train_longshot.py`・合わせる係数 `backtest_value.py`・印の過去成績 `backtest_marks.py`・答え合わせ `check_jra_day.py`・比較 `compare_*.py`・印の一致テスト `parity_marks.ts`・印の前→今 `marks_compare.ts`（前の印 `marks_old.ts`） |
@@ -79,6 +80,8 @@ netkeiba（`db.netkeiba.com` など）は UTF-8。`fetchHtml` はページが示
   - ☆の買い目：ワイド◎-☆・ワイド○-☆・3連複◎○-☆（1点）
 - 観点（`shapGroups.ts`）：SHAP の寄与を観点に足し、出走馬の中の順位（○位/○頭）だけ出す（点・偏差値は出さない）。開いたときは中の項目の順位は出さない（2026-12-10 依頼者「表示なしで」。同日 main に反映）。出すのは状態の値（間隔・馬体重など。`featureRank.ts`）とデータなしの知らせ。順位は `/api/shap` が出す。2026-12-08。2026-12-10 依頼者の指示で main に反映。history.md「観点別の説明を分かりやすくする」）。血統は芝ダ・道悪・距離（5区分）の得意・苦手を言葉で（`pedigreeText.ts`。平均の1.1倍以上で得意・0.9倍以下で苦手、30走未満は「データが少ない」。依頼者の決定。`featureText.ts` の `judge`）。調教の短評は「調教」、過去走の人気・オッズは「調子」の観点。6つのまとまり：能力指数（調子・タイム指数・出走レースレベル・上がり・レーティング・レース条件。レース条件は一覧に出さない）／レース相性（条件適性・展開・枠順）／血統／騎手／状態（間隔・前走距離・前走からの変化・馬体斤量年齢）／調教（調教・調教師・馬主生産者）
 - 出馬表：近5走（タイム・上がり3F・200m あたりのタイム）、G1 の各馬ラップ、馬体重（発表済み優先）。人気の急な変化を枠の色で（`ODDS_MOVE_RULES`：1.3倍かつ +1pt で赤、0.7倍かつ −1pt で青。仮の基準）
+- 予想結果タブ（馬ごと）でも自分の印を付けられる（出馬表と同じ印。2026-12-10、作業ブランチ）
+- コース傾向（脚質・枠番）：レース情報の枠に1行、押すと内訳。表示だけ。脚質は前走まで、指数＝3着以内÷(3/頭数の合計)、少ない区分は全国の同じ距離帯に寄せる、↑↓は |z|≥2.81（`courseTendency.ts`・`course_tendency.py`。2026-12-10、作業ブランチ。history.md「予想結果タブの印とコース傾向」）
 - 天候・馬場は JRA（`/JRADB/accessJ.html`）。netkeiba の天候・馬場は使わない
 - 外部データの取得の失敗（2026-12-07。2026-12-08 main に反映）：レース詳細 API は取れなかったものを `warnings` で返し、画面の上に一覧と「取り直す」を出す（欠けたまま計算した分）。JRA の馬場は取れないとき3時間以内に取れた分を使う（history.md「外部データの取得の失敗に強くする」）
 - 検証用レース（エリ女）は学習データに入っているので、画面に注意を出す（レース日 ≤ store の最終日）
