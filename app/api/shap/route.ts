@@ -9,13 +9,15 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import type { Model } from "@/app/lib/ml/model";
 import { treeShap } from "@/app/lib/ml/shap";
-import { groupPoints, scorePoints } from "@/app/lib/ml/shapGroups";
-import { rankItems, type RankItem } from "@/app/lib/ml/featureRank";
+import { groupPoints, scorePoints, shapGroupOf } from "@/app/lib/ml/shapGroups";
+
+const groupFeatures = (features: string[], group: string) => features.filter((f) => shapGroupOf(f) === group);
+import { emptyReason, rankItems, type RankItem } from "@/app/lib/ml/featureRank";
 
 export const runtime = "nodejs";
 
 type Row = { key: string; inputRow: (number | null)[]; probability: number };
-export type ShapGroupOut = { group: string; phi: number; points: number; top: RankItem[] };
+export type ShapGroupOut = { group: string; phi: number; points: number; top: RankItem[]; note?: string };
 
 let modelPromise: Promise<Model> | null = null;
 const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
@@ -51,7 +53,7 @@ export async function POST(request: Request) {
     groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i], Infinity).map((g) => ({
       group: g.group, phi: g.phi, points: g.points,
       top: rankItems(g.top.map((t) => t.name), valuesOf, i),
-    }))]));
+    })).map((g) => g.top.length ? g : { ...g, note: emptyReason(groupFeatures(model.features, g.group), valuesOf, i) || "順位で表せる項目なし" })]));
     cache.set(key, groups);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
   }

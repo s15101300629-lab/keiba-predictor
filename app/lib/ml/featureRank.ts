@@ -135,3 +135,26 @@ export function rankItems(names: string[], valuesOf: (name: string) => number[],
   }
   return out;
 }
+
+/**
+ * 主な項目が1つも出せないときの理由（2026-12-08 の形で、中身が空だと押しても開かなかった。2026-12-10、依頼者の指摘）.
+ * この馬の値がない項目の名前・全馬同じ値の項目の名前を返す。順位で表せる項目がそもそもない観点は「順位で表せる項目なし」.
+ */
+export function emptyReason(names: string[], valuesOf: (name: string) => number[], self: number): string {
+  const missing = new Set<string>();
+  const same = new Set<string>();
+  let any = false;
+  for (const name of names) {
+    const def = RANK_FEATURES[name];
+    if (!def) continue;
+    any = true;
+    const vals = valuesOf(name);
+    if (Number.isNaN(vals[self] ?? Number.NaN)) { missing.add(def[0]); continue; }
+    const known = vals.filter((x) => !Number.isNaN(x));
+    if (known.length < 2 || known.every((x) => x === known[0])) same.add(def[0]);
+  }
+  if (!any) return "順位で表せる項目なし";
+  for (const l of missing) same.delete(l);
+  return [missing.size ? `${[...missing].join("・")}：この馬はデータなし` : null,
+    same.size ? `${[...same].join("・")}：全馬同じ` : null].filter(Boolean).join("\n");
+}
