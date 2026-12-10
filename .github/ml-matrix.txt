@@ -1,2 +1,1 @@
-# 2026-12-09：fewruns のまとめ
-python seed_compare.py report fewruns 今 sep2 sep3 sep4 mask2 mask3 && python few_runs_compare.py sub fewruns 今 sep2 sep3 sep4 mask2 mask3
+# 2026-12-10：今は回すものなし
