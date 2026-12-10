@@ -633,8 +633,8 @@ function probabilityTier(rank: number | undefined) {
   return rank <= 3 ? " tier-top" : rank <= 6 ? " tier-mid" : "";
 }
 
-function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onOpen, shapState, move }: {
-  horse: Horse; total: number; categories: CategoryRank[]; mark: string;
+function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, scoreRank, onOpen, shapState, move }: {
+  horse: Horse; total: number; categories: CategoryRank[]; mark: string; onMarkChange: (horseId: string, mark: string) => void;
   odds: HorseOdds | null; score: number | null; scoreRank: number | undefined;
   onOpen: () => void; shapState: ShapState; move?: OddsMove;
 }) {
@@ -650,7 +650,7 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
     <summary className="prediction-horse-summary ai-row">
       <HorseNumberBadge entry={entry} />
       <span className="horse-main">
-        <b>{mark && <span className="horse-mark">{mark}</span>}{horse.name}</b>
+        <b>{horse.name}</b>
         <small>{entry?.jockey ?? ""}</small>
         {prediction?.foreign && <small><span className="foreign-tag">外国馬</span></small>}
       </span>
@@ -664,6 +664,13 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
           <span className="ai-score-fill" style={{ width: (score === null ? 0 : scoreBar(score)) + "%" }} />
           <span className="ai-score-avg" style={{ left: scoreBar(50) + "%" }} />
         </span>
+      </span>
+      {/* 自分の印（出馬表と同じもの。2026-12-10 依頼者「予想結果タブでも印を打てるように」）。操作で行が開かないように止める */}
+      <span className="horse-mark-slot" onClick={(event) => event.preventDefault()}>
+        <select className={"horse-mark-select" + (mark ? " marked" : "")} aria-label={horse.name + "の印"} value={mark}
+          onChange={(event) => onMarkChange(horse.horseId, event.target.value)}>
+          {MARK_OPTIONS.map((option) => <option key={option || "none"} value={option}>{option || "印"}</option>)}
+        </select>
       </span>
     </summary>
 
@@ -1254,7 +1261,7 @@ export default function RaceDetailPage() {
             {predView === "factor" && <FactorView horses={horses} categoryRanks={categoryRanks} factor={factor} onFactor={setFactor} shapState={shapState} onRetry={() => void loadShap()} />}
             {predView === "horse" && <><OddsMoveLegend moves={oddsMoves} />{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse} move={moveOf(horse)}
               total={predictedCount}
-              mark={marks[horse.horseId] ?? ""}
+              mark={marks[horse.horseId] ?? ""} onMarkChange={handleMarkChange}
               odds={horseOdds.get(horse.horseId) ?? null}
               score={scores.get(horse.horseId) ?? null}
               scoreRank={ranksByScore.get(horse.horseId)}
