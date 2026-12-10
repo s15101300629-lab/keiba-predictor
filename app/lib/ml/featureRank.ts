@@ -111,7 +111,26 @@ set("母父系", 1, ["bff_mf_str"]);
 set("母父系のコース相性", 1, ["bff_mf_course_aff"]);
 set("母父系の競馬場相性", 1, ["bff_mf_venue_aff"]);
 
-export type RankItem = { label: string; rank: number; total: number };
+/**
+ * 状態（間隔・前走距離・前走からの変化・馬体斤量年齢）の項目は、大小で良し悪しが決まらないので順位にせず、値をそのまま出す（2026-12-10、依頼者の指示）.
+ */
+const sgn = (v: number, unit: string) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v * 10) / 10) + unit;
+export const VALUE_FEATURES: Record<string, [label: string, fmt: (v: number) => string]> = {
+  days_since_last: ["間隔", (v) => `${Math.round(v)}日`],
+  n_prior: ["出走数", (v) => `${Math.round(v)}戦`],
+  dist_change: ["距離", (v) => (v === 0 ? "前走と同じ" : `前走から${sgn(v, "m")}`)],
+  weight_change: ["斤量の変化", (v) => (v === 0 ? "前走と同じ" : `前走から${sgn(v, "kg")}`)],
+  jockey_change: ["騎手", (v) => (v ? "乗り替わり" : "前走と同じ")],
+  last1_victim: ["前走の不利", (v) => (v ? "あり" : "なし")],
+  victim_n5: ["近5走の不利", (v) => `${Math.round(v)}回`],
+  weight: ["斤量", (v) => `${Math.round(v * 10) / 10}kg`],
+  age: ["年齢", (v) => `${Math.round(v)}歳`],
+  sex: ["性別", (v) => ["牡", "牝", "セン"][Math.round(v)] ?? String(v)],
+  body_weight: ["馬体重", (v) => `${Math.round(v)}kg`],
+  body_weight_diff: ["馬体重の増減", (v) => (v === 0 ? "増減なし" : sgn(v, "kg"))],
+};
+
+export type RankItem = { label: string; rank?: number; total?: number; text?: string };
 
 /**
  * 1頭の観点の中の項目（点の絶対値が大きい順）から、順位で表せるものを上から3つ（同じ名前は1つ）.
@@ -121,6 +140,15 @@ export function rankItems(names: string[], valuesOf: (name: string) => number[],
   const out: RankItem[] = [];
   const used = new Set<string>();
   for (const name of names) {
+    const vf = VALUE_FEATURES[name];
+    if (vf) {
+      const x = valuesOf(name)[self];
+      if (x === undefined || Number.isNaN(x) || used.has(vf[0])) continue;
+      out.push({ label: vf[0], text: vf[1](x) });
+      used.add(vf[0]);
+      if (out.length >= limit) break;
+      continue;
+    }
     const def = RANK_FEATURES[name];
     if (!def || used.has(def[0])) continue;
     const vals = valuesOf(name);
@@ -145,6 +173,7 @@ export function emptyReason(names: string[], valuesOf: (name: string) => number[
   const same = new Set<string>();
   let any = false;
   for (const name of names) {
+    if (VALUE_FEATURES[name] && Number.isNaN(valuesOf(name)[self] ?? Number.NaN)) { any = true; missing.add(VALUE_FEATURES[name][0]); continue; }
     const def = RANK_FEATURES[name];
     if (!def) continue;
     any = true;

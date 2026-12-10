@@ -86,7 +86,7 @@ type Prediction = {
   winProbability?: number | null; top2Probability?: number | null; baseWinProbability?: number | null;
   inputRow?: (number | null)[]; // 人気薄専用の2段目（☆）の入力
   // 各観点（SHAP）。points：AIスコアの点（全観点を足すと AIスコア − 50。app/lib/ml/shapGroups.ts の scorePoints）
-  shapGroups?: { group: string; phi: number; points?: number; top: { label: string; rank: number; total: number }[]; note?: string }[];
+  shapGroups?: { group: string; phi: number; points?: number; top: { label: string; rank?: number; total?: number; text?: string }[]; note?: string }[];
   rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; narRuns?: number; training?: { rank: string | null; critic: string | null } | null;
   // 外国馬（海外の厩舎）：埋めた項目（estimated）・その値（values）・学習データの外国馬の走の数（2026-11-26）
   foreign?: { estimated: string[]; trainingRuns: number | null; values: Record<string, number | null> } | null;
@@ -1090,7 +1090,7 @@ export default function RaceDetailPage() {
         // 主な項目：短い名前＋出走馬の中の順位を1行ずつ（2026-12-08、依頼者の指示。/api/shap が featureRank.ts で出す）。
         // 血統だけ、得意・苦手の言葉（芝ダ・道悪・距離）を足す
         // 項目が出せないときは理由（データなし・全馬同じ）を出す。空だと押しても開かない（2026-12-10、依頼者の指摘）
-        const items = c.top.length ? c.top.map((t) => `${t.label} ${t.rank}位/${t.total}頭`) : c.note ? [c.note] : [];
+        const items = c.top.length ? c.top.map((t) => t.text != null ? `${t.label} ${t.text}` : `${t.label} ${t.rank}位/${t.total}頭`) : c.note ? [c.note] : [];
         const detail = [...items, g === "血統" ? oldDetail(h.horseId, "血統")?.split(" / ").join("\n") ?? null : null].filter(Boolean).join("\n");
         const list = fine.get(h.horseId) ?? [];
         list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: typeOf(g, h.prediction!) });
