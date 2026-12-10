@@ -357,6 +357,7 @@ footer span { letter-spacing:0; }
 .race-info-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .course-tendency { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding-top: 7px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
 .course-tendency b { margin-left: 4px; color: var(--accent); font-size: 13px; }
+.course-tendency small { margin-left: 2px; color: var(--text-sub); font-size: 11px; }
 .race-info-footer .refresh-button { flex: 0 0 auto; margin: 0; padding: 6px 10px; gap: 4px; font-size: 11px; }
 .race-info-footer .refresh-button .loading-spinner { margin: 0; width: 12px; height: 12px; flex-basis: 12px; }
 .race-tabs { position: sticky; top: 0; z-index: 5; display: grid; gap: 0; margin: 14px -16px 0; padding: 8px 16px; border: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }

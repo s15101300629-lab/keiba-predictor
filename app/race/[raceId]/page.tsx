@@ -1286,15 +1286,17 @@ export default function RaceDetailPage() {
   </main>;
 }
 
-/** このコースに向く脚質・枠（2026-12-10 依頼者の指示「何が適した脚質かだけシンプルに」「枠も同じ考えで」）。
+/** このコースに向く脚質・枠（2026-12-10 依頼者の指示「何が適した脚質かだけシンプルに」「枠も同じ考えで」「外枠か内枠かも」）。
  *  指数が一番高いものだけ出す。表示だけで予測には使わない（app/lib/courseTendency.ts） */
 function CourseTendencyBlock({ t }: { t: CourseTendency }) {
   const best = (items: CourseTendency["styles"]) => items.filter((x) => x.index != null && x.starts > 0).sort((a, b) => b.index! - a.index!)[0];
   const style = best(t.styles), frame = best(t.frames);
+  // 内枠＝1〜4枠・外枠＝5〜8枠のどちらの指数が高いか（2026-12-10 依頼者「外枠か内枠かも出したい」）。古い保存分には sides がない
+  const side = t.sides ? best(t.sides) : undefined;
   if (!style && !frame) return null;
   return <p className="course-tendency">
     {style && <span>このコースに向く脚質 <b>{style.label}</b></span>}
-    {frame && <span>向く枠 <b>{frame.label}</b></span>}
+    {frame && <span>向く枠 <b>{frame.label}</b>{side && <small>（{side.label}が有利）</small>}</span>}
   </p>;
 }
 

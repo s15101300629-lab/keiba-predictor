@@ -23,6 +23,7 @@ export type CourseTendency = {
   from: string; until: string; // 集計した期間（YYYY-MM）
   fewData: boolean; // このコースの走が少ない（MIN_STARTS 未満）→ 画面は比べる区分を主に出す
   styles: TendencyItem[]; frames: TendencyItem[];
+  sides: TendencyItem[]; // 内枠（1〜4枠）・外枠（5〜8枠）。2026-12-10 依頼者「外枠か内枠かも出したい」
 };
 
 const SHRINK = 10;
@@ -69,9 +70,14 @@ export function courseTendency(file: TendencyFile, cond: {
   const base = sumCells(file, baseKeys, beforeYm);
   if (!base.t.size) return null;
 
-  const item = (kind: number, idx: number, label: string): TendencyItem => {
-    const [n, o, e, v] = own.t.get(kind + "-" + idx) ?? [0, 0, 0, 0];
-    const [, bo, be] = base.t.get(kind + "-" + idx) ?? [0, 0, 0, 0];
+  const cellOf = (t: Map<string, Cell>, kind: number, idxs: number[]): Cell => idxs.reduce<Cell>((sum, idx) => {
+    const c = t.get(kind + "-" + idx) ?? [0, 0, 0, 0];
+    return [sum[0] + c[0], sum[1] + c[1], sum[2] + c[2], sum[3] + c[3]];
+  }, [0, 0, 0, 0]);
+  const item = (kind: number, idx: number | number[], label: string): TendencyItem => {
+    const idxs = Array.isArray(idx) ? idx : [idx];
+    const [n, o, e, v] = cellOf(own.t, kind, idxs);
+    const [, bo, be] = cellOf(base.t, kind, idxs);
     const rb = be > 0 ? bo / be : null;
     const index = rb != null ? (o + SHRINK * rb) / (e + SHRINK) * 100 : null;
     const z = rb != null && v > 0 ? (o - rb * e) / Math.sqrt(rb * v) : 0;
@@ -79,6 +85,7 @@ export function courseTendency(file: TendencyFile, cond: {
   };
   const styles = file.styles.map((s, i) => item(0, i, s));
   const frames = Array.from({ length: 8 }, (_, i) => item(1, i + 1, i + 1 + "枠"));
+  const sides = [item(1, [1, 2, 3, 4], "内枠"), item(1, [5, 6, 7, 8], "外枠")];
   const frameStarts = frames.reduce((s, f) => s + f.starts, 0);
   const layoutText = layout === "外" ? " 外回り" : layout === "直線" ? " 直線" : cond.courseLayout === "内回り" ? " 内回り" : "";
   return {
@@ -87,6 +94,6 @@ export function courseTendency(file: TendencyFile, cond: {
     races: own.t.get("2-0")?.[0] ?? 0,
     from: own.t.size ? ymText(own.minYm) : ymText(base.minYm), until: own.t.size ? ymText(own.maxYm) : ymText(base.maxYm),
     fewData: frameStarts < MIN_STARTS,
-    styles, frames,
+    styles, frames, sides,
   };
 }
