@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import bisect
 import json
 import re
 import math
@@ -195,6 +196,13 @@ AB_DECAY = 0.8  # 直近加重平均の重み 0.8^k
 AGARI_KEYS = ("ag_dev", "ag_rank", "early_gap", "fade")
 AGARI_LOWER_BETTER = ("ag_rank", "early_gap", "fade")
 FIELD_COMPARE_KEYS = ("tidx_mean5", "tidx_best5", "prize_ratio_mean5")
+# 2026-12-11 比較用の切り替え（既定は今のまま。採用が決まるまで features.ts は変えない）
+#  KEIBA_PACE_MODE=tl：ペースの判定を「ラップ（pace_index）と隊列の長さの、芝ダ×距離帯の中の順位の平均」の3等分に
+#  KEIBA_STYLE_MODE=gap：逃げ＝最初のコーナーで先頭から0秒（横並びの先頭を含む）、先行＝先頭からの秒が STYLE_GAP 以下
+import os as _os
+PACE_MODE = _os.environ.get("KEIBA_PACE_MODE", "lap")
+STYLE_MODE = _os.environ.get("KEIBA_STYLE_MODE", "pos")
+STYLE_GAP: list[float] = [0.0]  # 全部の走の「最初のコーナーの先頭からの秒」の下3分の1の値（load_races で決める。着順は使わない）
 NIGE_CAND_RATE = 0.4  # 近5走で最初のコーナー1番手が4割以上 → 逃げ候補
 FRONT_RATIO = 1 / 3  # 最初のコーナーで前3分の1 → 先行
 
@@ -680,6 +688,7 @@ def load_races(data_root: Path) -> list[dict]:
                 "field_size": len(starters), "runners": runners,
                 "agari_order": (r["corners"][-2 if len(r["corners"]) >= 2 else -1]["order"] if r.get("corners") else None),
                 "agari_ncorners": len(r.get("corners") or []),
+                "first_order": (r["corners"][0]["order"] if r.get("corners") else None),
                 "last_3f": r.get("last_3f"),
                 **course_info(int(day["venue_code"]), SURFACE[r["surface"]], r.get("course")),
                 "baba": baba_features(baba.get((r["date"], int(day["venue_code"]))), int(day["venue_code"]), SURFACE[r["surface"]], r["date"],
@@ -718,7 +727,59 @@ def load_races(data_root: Path) -> list[dict]:
     for r in races:
         c = cuts.get(pace_group(r["surface"], r["distance"]))
         r["pace"] = None if r["pace_index"] is None or c is None else (0 if r["pace_index"] < c[0] else 2 if r["pace_index"] > c[1] else 1)
+    if PACE_MODE != "lap" or STYLE_MODE != "pos":
+        add_formation(races, data_root)
     return races
+
+
+def _gap_secs(order: str, coef: dict) -> dict[int, float]:
+    w = [coef[","], coef["-"], coef["＝"], coef["join"]]
+    return {u: sum(a * b for a, b in zip(w, g)) for u, g in gap_counts(order).items()}
+
+
+def add_formation(races: list[dict], data_root: Path) -> None:
+    """比較用（2026-12-11）：隊列の記号から、ペースの判定（KEIBA_PACE_MODE=tl）と最初のコーナーの先頭からの秒（KEIBA_STYLE_MODE=gap）."""
+    est = json.loads((data_root.parent / "ml" / "agari_estimate.json").read_text(encoding="utf-8"))
+    c_mid, c_last = est["corner_last-1"]["sec_per_symbol"], est["corner_last"]["sec_per_symbol"]
+    all_gaps = []
+    for r in races:
+        r["tl"] = None
+        if r["agari_order"]:
+            g = _gap_secs(r["agari_order"], c_mid if r["agari_ncorners"] >= 2 else c_last)
+            if len(g) >= 5:
+                r["tl"] = max(g.values())
+        first = _gap_secs(r["first_order"], c_mid if r["agari_ncorners"] >= 2 else c_last) if r["first_order"] else {}
+        for h in r["runners"]:
+            h["gap_first"] = first.get(h.get("umaban"))
+            if h["gap_first"] is not None:
+                all_gaps.append(h["gap_first"])
+    all_gaps.sort()
+    STYLE_GAP[0] = all_gaps[len(all_gaps) // 3] if all_gaps else 0.0
+    if PACE_MODE == "tl":
+        groups: dict[str, list[dict]] = defaultdict(list)
+        for r in races:
+            groups[pace_group(r["surface"], r["distance"])].append(r)
+        for rs in groups.values():
+            def pct(key):
+                vals = sorted(x[key] for x in rs if x[key] is not None)
+                out = {}
+                for x in rs:
+                    if x[key] is not None:
+                        out[id(x)] = bisect.bisect_left(vals, x[key]) / max(1, len(vals) - 1)
+                return out
+            pl, pt = pct("pace_index"), pct("tl")
+            score = {}
+            for x in rs:
+                v = [d[id(x)] for d in (pl, pt) if id(x) in d]
+                if v:
+                    score[id(x)] = sum(v) / len(v)
+            vals = sorted(score.values())
+            if not vals:
+                continue
+            c0, c1 = vals[len(vals) // 3], vals[2 * len(vals) // 3]
+            for x in rs:
+                v = score.get(id(x))
+                x["pace"] = None if v is None else (0 if v < c0 else 2 if v > c1 else 1)
 
 
 class History:
@@ -756,6 +817,7 @@ class History:
                 "finish": h["finish"], "time_diff": h["time_diff"], "pace": race["pace"],
                 "pos_first": next((x for x in (h.get("corner_positions") or []) if x), None),
                 "pos_last": next((x for x in reversed(h.get("corner_positions") or []) if x), None),
+                "gap_first": h.get("gap_first"),
                 "prize": None if race["prize_1st"] is None else race["prize_1st"] / 10000,
                 "weight": h.get("weight"), "jockey": norm_jockey(h.get("jockey")), "tidx": h.get("tidx"),
                 "trainer": norm_jockey(h.get("trainer")), "victim": h.get("victim", 0),
@@ -904,6 +966,11 @@ def horse_features(runs: list[dict], race: dict) -> dict:
         f["pos_last_mean"] = sum(r["pos_last"] / r["field"] for r in pos) / len(pos)
         f["nige_rate"] = sum(1 for r in pos if r["pos_first"] == 1) / len(pos)
         f["senko_rate"] = sum(1 for r in pos if r["pos_first"] / r["field"] <= FRONT_RATIO) / len(pos)
+        if STYLE_MODE == "gap":
+            gp = [r for r in pos if r.get("gap_first") is not None]
+            f["nige_rate"] = sum(1 for r in gp if r["gap_first"] == 0) / len(gp) if gp else NAN
+            f["senko_rate"] = sum(1 for r in gp if r["gap_first"] <= STYLE_GAP[0]) / len(gp) if gp else NAN
+            f["_front"] = 1 if gp and f["senko_rate"] >= 0.5 else 0
     else:
         for k in ("pos_first_mean", "pos_last_mean", "nige_rate", "senko_rate"):
             f[k] = NAN
@@ -1320,6 +1387,8 @@ def add_field_features(rows: list[dict]) -> None:
     """出走馬全体の先行力（逃げ候補・先行馬の頭数）と、その中での位置取りの順位."""
     nige = sum(1 for r in rows if not math.isnan(r["nige_rate"]) and r["nige_rate"] >= NIGE_CAND_RATE)
     front = sum(1 for r in rows if not math.isnan(r["pos_first_mean"]) and r["pos_first_mean"] <= FRONT_RATIO)
+    if STYLE_MODE == "gap":
+        front = sum(1 for r in rows if r.get("_front"))
     known = sorted(r["pos_first_mean"] for r in rows if not math.isnan(r["pos_first_mean"]))
     for r in rows:
         r["field_nige_cands"] = nige
