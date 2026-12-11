@@ -1,1 +1,10 @@
-# 2026-12-07：入力データの直しの比較と一致テストは終わった（data/ml/seed_compare/clean）
+# 2026-12-11：条件別の血統（pedcond_cols.py）。今・全部（17列）・まとめだけ（3列）
+python seed_compare.py fit pedc 今 1
+python pedcond_cols.py && python seed_compare.py fit pedc pedc 1 --dataset ../../data/ml/cache/dataset_pedc.npz
+python pedcond_cols.py && python seed_compare.py fit pedc pedcSum 1 --dataset ../../data/ml/cache/dataset_pedc.npz --drop pc_f_trk,pc_f_dst,pc_f_crn,pc_f_slp,pc_f_str,pc_f_age,pc_f_cls,pc_mf_trk,pc_mf_dst,pc_mf_crn,pc_mf_slp,pc_mf_str,pc_mf_age,pc_mf_cls
+python seed_compare.py fit pedc 今 2
+python pedcond_cols.py && python seed_compare.py fit pedc pedc 2 --dataset ../../data/ml/cache/dataset_pedc.npz
+python pedcond_cols.py && python seed_compare.py fit pedc pedcSum 2 --dataset ../../data/ml/cache/dataset_pedc.npz --drop pc_f_trk,pc_f_dst,pc_f_crn,pc_f_slp,pc_f_str,pc_f_age,pc_f_cls,pc_mf_trk,pc_mf_dst,pc_mf_crn,pc_mf_slp,pc_mf_str,pc_mf_age,pc_mf_cls
+python seed_compare.py fit pedc 今 3
+python pedcond_cols.py && python seed_compare.py fit pedc pedc 3 --dataset ../../data/ml/cache/dataset_pedc.npz
+python pedcond_cols.py && python seed_compare.py fit pedc pedcSum 3 --dataset ../../data/ml/cache/dataset_pedc.npz --drop pc_f_trk,pc_f_dst,pc_f_crn,pc_f_slp,pc_f_str,pc_f_age,pc_f_cls,pc_mf_trk,pc_mf_dst,pc_mf_crn,pc_mf_slp,pc_mf_str,pc_mf_age,pc_mf_cls
