@@ -1,0 +1,14 @@
+{
+ "name": "move",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_move.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 260,
+ "params_override": {},
+ "rounds": {
+  "2024": 1631,
+  "2025": 1552,
+  "2026": 1661
+ }
+}
