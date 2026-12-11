@@ -11,6 +11,7 @@ import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
 import { BIG_GROUPS, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
 import { bloodlineTexts } from "@/app/lib/pedigreeText";
+import { distanceCategory } from "@/app/lib/distanceCategory";
 
 type Conditions = {
   raceName: string | null; date: string | null; venue: string | null;
@@ -87,7 +88,7 @@ type Prediction = {
   winProbability?: number | null; top2Probability?: number | null; baseWinProbability?: number | null;
   inputRow?: (number | null)[]; // 人気薄専用の2段目（☆）の入力
   // 各観点（SHAP）。points：AIスコアの点（全観点を足すと AIスコア − 50。app/lib/ml/shapGroups.ts の scorePoints）
-  shapGroups?: { group: string; phi: number; points?: number; top: { label: string; rank?: number; total?: number; text?: string }[]; note?: string }[];
+  shapGroups?: { group: string; phi: number; points?: number; top: { label: string; rank?: number; total?: number; text?: string }[]; note?: string; grade?: string }[];
   rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; narRuns?: number; training?: { rank: string | null; critic: string | null } | null;
   // 外国馬（海外の厩舎）：埋めた項目（estimated）・その値（values）・学習データの外国馬の走の数（2026-11-26）
   foreign?: { estimated: string[]; trainingRuns: number | null; values: Record<string, number | null> } | null;
@@ -1113,7 +1114,7 @@ export default function RaceDetailPage() {
         if (!items.length && c.note) items.push(...c.note.split("\n").filter((l) => l.includes("データなし")));
         const detail = [...items, g === "血統" ? oldDetail(h.horseId, "血統")?.split(" / ").join("\n") ?? null : null].filter(Boolean).join("\n");
         const list = fine.get(h.horseId) ?? [];
-        list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: typeOf(g, h.prediction!) });
+        list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: c.grade ? `評価 ${c.grade}` : typeOf(g, h.prediction!) });
         fine.set(h.horseId, list);
       }
     }
@@ -1191,15 +1192,11 @@ export default function RaceDetailPage() {
         <p className="detail-kicker">{formatRaceDate(conditions.date)} {display(conditions.venue)}{display(conditions.raceNumber)}R{conditions.startTime ? ` ・ ${conditions.startTime}発走` : ""}</p>
         <h1>{conditions.raceName || "レース詳細"}</h1>
         <div className="race-info-panel">
-          <div className="condition-chips">
-            {[
-              [conditions.surface, conditions.distanceMeters ? conditions.distanceMeters + "m" : null].filter(Boolean).join(""),
-              [conditions.direction, conditions.courseLayout, conditions.courseLetter ? conditions.courseLetter + "コース" : null].filter(Boolean).join(" "),
-              data.horseCount ? data.horseCount + "頭" : "",
-              "天候 " + (conditions.weather ? conditions.weather + (conditions.weatherForecast ? "（予報）" : "") : "未発表"),
-              "馬場 " + (data.ml?.goingSource === "user" ? "未発表" : conditions.going ?? "未発表"),
-            ].filter((value) => value !== "").map((value) => <span className="condition-chip" key={value}>{value}</span>)}
-          </div>
+          <RaceSpec surface={conditions.surface} meters={conditions.distanceMeters}
+            course={[conditions.direction, conditions.courseLayout, conditions.courseLetter ? conditions.courseLetter + "コース" : null].filter(Boolean).join(" ")}
+            heads={data.horseCount ? data.horseCount + "頭" : ""}
+            weather={conditions.weather ? conditions.weather + (conditions.weatherForecast ? "（予報）" : "") : "未発表"}
+            going={data.ml?.goingSource === "user" ? "未発表" : conditions.going ?? "未発表"} />
           <div className="race-info-footer">
             <div className="race-info-meta">
               {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
@@ -1292,6 +1289,24 @@ export default function RaceDetailPage() {
       </section>}
     </>}
   </main>;
+}
+
+/** レース名の下のレース条件（2026-12-11 依頼者「ラベルを並べるだけでわかりにくい」「脚質の表示のように見やすく」）。
+ *  1行目に芝ダ・距離と距離区分（app/lib/distanceCategory.ts）、2行目に項目名つきでコース・頭数・天候・馬場 */
+function RaceSpec({ surface, meters, course, heads, weather, going }: {
+  surface: string | null; meters: number | null; course: string; heads: string; weather: string; going: string;
+}) {
+  const cat = distanceCategory(meters);
+  const items: [string, string][] = ([["コース", course], ["頭数", heads], ["天候", weather], ["馬場", going]] as [string, string][]).filter(([, v]) => v !== "");
+  return <div className="race-spec">
+    <p className="race-spec-main">
+      <b>{surface ?? ""}{meters ? meters + "m" : ""}</b>
+      {cat && <><span className="race-spec-cat">{cat.label}</span><small>{cat.range}</small></>}
+    </p>
+    <dl className="race-spec-grid">
+      {items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+  </div>;
 }
 
 /** このコースに向く脚質・枠（2026-12-10 依頼者の指示「何が適した脚質かだけシンプルに」「枠も同じ考えで」「外枠か内枠かも」）。
