@@ -348,11 +348,7 @@ footer span { letter-spacing:0; }
 .detail-hero { padding: 10px 0 4px; }
 .detail-kicker { margin: 0 0 4px; color: var(--accent); font-size: 12px; font-weight: 700; }
 .detail-hero h1 { font-size: clamp(24px, 6.5vw, 34px); line-height: 1.25; }
-.condition-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
-.condition-chip { padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--text-sub); font-size: 11px; font-weight: 600; }
 .race-info-panel { margin-top: 10px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.race-info-panel .condition-chips { margin: 0; gap: 4px; }
-.race-info-panel .condition-chip { padding: 3px 7px; font-size: 10px; }
 .race-info-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); }
 .race-info-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; color: var(--muted); font-size: 10px; line-height: 1.4; }
 .course-tendency { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; padding-top: 7px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
@@ -953,7 +949,6 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .prediction-horse-details.tier-top { border-color: var(--line); background: #1f1a10; }
 .horse-detail[open], .prediction-horse-details[open] { background: #1c1810; }
 /* レースの条件：枠線の札をやめ、文字だけ並べる */
-.race-info-panel .condition-chip { padding: 3px 8px; border: 0; background: #ffffff0d; }
 /* 印の選択：未選択は目立たせず、選んだ馬だけ金で */
 .horse-mark-select { border-color: var(--line); background: transparent; }
 .horse-mark-select.marked { border-color: #8a7444; background: #2b2416; }
@@ -969,3 +964,12 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .mark-bet-card:not(:has(+ .mark-bet-card)) { border-bottom-width: 1px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
 /* 成績：箱の中の箱をやめ、見出しと線で区切る */
 .bet-summary .bet-result-section { margin-top: 14px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+/* レース名の下のレース条件（2026-12-11）：距離と距離区分を大きく、ほかは項目名つきの4マス */
+.race-spec-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
+.race-spec-main b { color: var(--text); font-size: 17px; letter-spacing: .02em; }
+.race-spec-cat { padding: 2px 8px; border: 1px solid #8a7444; border-radius: 999px; background: #2b2416; color: var(--accent); font-size: 12px; font-weight: 700; }
+.race-spec-main small { color: var(--muted); font-size: 10px; }
+.race-spec-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 8px 0 0; padding-top: 7px; border-top: 1px solid var(--line); }
+.race-spec-grid div { min-width: 0; }
+.race-spec-grid dt { color: var(--muted); font-size: 10px; }
+.race-spec-grid dd { margin: 1px 0 0; white-space: nowrap; color: var(--text-sub); font-size: 12px; font-weight: 600; }
