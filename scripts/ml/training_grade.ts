@@ -12,32 +12,41 @@ const meta = JSON.parse(fs.readFileSync(root + "data/ml/cache/tg_sample.json", "
 const buf = fs.readFileSync(root + "data/ml/cache/tg_sample.bin");
 const X = new Float64Array(buf.buffer, buf.byteOffset, buf.byteLength / 8);
 const F = meta.features.length;
-const tIdx = model.features.map((f: string, k: number) => (shapGroupOf(f) === "調教" ? k : -1)).filter((k: number) => k >= 0);
-const vals: number[] = [], has: boolean[] = [];
-const rankCol = meta.features.indexOf("train_rank");
+const GROUPS = ["調教", "調教師", "馬主・生産者"];
+const idxOf = (g: string) => model.features.map((f: string, k: number) => (shapGroupOf(f) === g ? k : -1)).filter((k: number) => k >= 0);
+const gIdx = Object.fromEntries(GROUPS.map((g) => [g, idxOf(g)]));
+const colOf = Object.fromEntries(meta.features.map((n: string, k: number) => [n, k]));
+const vals: Record<string, number[]> = Object.fromEntries(GROUPS.map((g) => [g, []]));
+const has: Record<string, boolean[]> = Object.fromEntries(GROUPS.map((g) => [g, []]));
 const N = Number(process.env.LIMIT ?? meta.rows);
 for (let r = 0; r < N; r++) {
   const row = X.subarray(r * F, (r + 1) * F);
   const feats = Object.fromEntries(meta.features.map((n: string, k: number) => [n, row[k]]));
   const phi = treeShap(model, feats);
-  vals.push(tIdx.reduce((a: number, k: number) => a + phi[k] * T, 0));
-  has.push(!Number.isNaN(row[rankCol]));
+  for (const g of GROUPS) {
+    vals[g].push(gIdx[g].reduce((a: number, k: number) => a + phi[k] * T, 0));
+    has[g].push(g === "調教" ? !Number.isNaN(row[colOf.train_rank]) : gIdx[g].some((k: number) => !Number.isNaN(row[colOf[model.features[k]]])));
+  }
   if (r % 5000 === 0) console.error(r);
 }
 const shares: [string, number][] = [["S", 0.1], ["A", 0.2], ["B", 0.4], ["C", 0.2], ["D", 0.1]];
-const sorted = vals.filter((_, i) => has[i]).sort((a, b) => a - b);
-const q = (p: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))))];
-let acc = 0;
-const cutoffs: Record<string, number> = {};
-for (const [g, s] of shares.slice(0, -1)) { acc += s; cutoffs[g] = q(1 - acc); }
-const gradeOf = (v: number) => (v >= cutoffs.S ? "S" : v >= cutoffs.A ? "A" : v >= cutoffs.B ? "B" : v >= cutoffs.C ? "C" : "D");
-const stats: Record<string, { n: number; top3: number; win: number }> = {};
-vals.forEach((v, i) => {
-  const g = has[i] ? gradeOf(v) : "－";
-  const s = (stats[g] ??= { n: 0, top3: 0, win: 0 });
-  s.n++; s.top3 += meta.finish[i] <= 3 ? 1 : 0; s.win += meta.finish[i] === 1 ? 1 : 0;
-});
-for (const s of Object.values(stats)) { s.top3 = Math.round((s.top3 / s.n) * 10000) / 10000; s.win = Math.round((s.win / s.n) * 10000) / 10000; }
-const out = { note: "調教の5段階の切り方（本番の勝率のモデルの『調教』の観点の SHAP×T の合計。画面の /api/shap の phi と同じ）。2026-12-11", modelTrees: model.trees.length, T, rows: meta.rows, features: tIdx.map((k: number) => model.features[k]), cutoffs, shares: Object.fromEntries(shares), inSampleStats: stats };
+const groups: Record<string, unknown> = {};
+for (const g of GROUPS) {
+  const sorted = vals[g].filter((_, i) => has[g][i]).sort((a, b) => a - b);
+  const q = (p: number) => sorted[Math.min(sorted.length - 1, Math.max(0, Math.floor(p * (sorted.length - 1))))];
+  let acc = 0;
+  const cutoffs: Record<string, number> = {};
+  for (const [k, s] of shares.slice(0, -1)) { acc += s; cutoffs[k] = q(1 - acc); }
+  const gradeOf = (v: number) => (v >= cutoffs.S ? "S" : v >= cutoffs.A ? "A" : v >= cutoffs.B ? "B" : v >= cutoffs.C ? "C" : "D");
+  const stats: Record<string, { n: number; top3: number; win: number }> = {};
+  vals[g].forEach((v, i) => {
+    const k = has[g][i] ? gradeOf(v) : "－";
+    const s = (stats[k] ??= { n: 0, top3: 0, win: 0 });
+    s.n++; s.top3 += meta.finish[i] <= 3 ? 1 : 0; s.win += meta.finish[i] === 1 ? 1 : 0;
+  });
+  for (const s of Object.values(stats)) { s.top3 = Math.round((s.top3 / s.n) * 10000) / 10000; s.win = Math.round((s.win / s.n) * 10000) / 10000; }
+  groups[g] = { features: gIdx[g].map((k: number) => model.features[k]), cutoffs, inSampleStats: stats };
+}
+const out = { note: "調教のまとまり（調教・調教師・馬主生産者）の5段階の切り方（本番の勝率のモデルの観点ごとの SHAP×T の合計。画面の /api/shap の phi と同じ）。2026-12-11", modelTrees: model.trees.length, T, rows: N, shares: Object.fromEntries(shares), groups };
 fs.writeFileSync(root + "data/ml/training_grade.json", JSON.stringify(out, null, 1) + "\n");
 console.log(JSON.stringify(out));

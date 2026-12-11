@@ -1096,7 +1096,7 @@ export default function RaceDetailPage() {
         if (!items.length && c.note) items.push(...c.note.split("\n").filter((l) => l.includes("データなし")));
         const detail = [...items, g === "血統" ? oldDetail(h.horseId, "血統")?.split(" / ").join("\n") ?? null : null].filter(Boolean).join("\n");
         const list = fine.get(h.horseId) ?? [];
-        list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: g === "調教" && c.grade ? `評価 ${c.grade}` : typeOf(g, h.prediction!) });
+        list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: c.grade ? `評価 ${c.grade}` : typeOf(g, h.prediction!) });
         fine.set(h.horseId, list);
       }
     }

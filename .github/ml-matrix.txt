@@ -1,2 +1,2 @@
-# 2026-12-11：調教の5段階の切り方と過去の成績
+# 2026-12-11：調教のまとまり（調教・調教師・馬主生産者）の5段階の切り方と過去の成績
 python training_grade.py && node --experimental-strip-types training_grade.ts

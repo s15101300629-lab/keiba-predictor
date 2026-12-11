@@ -25,8 +25,11 @@ from tune_params import CACHE, HOLDOUT  # noqa: E402
 SHARES = [("S", 0.10), ("A", 0.20), ("B", 0.40), ("C", 0.20), ("D", 0.10)]
 
 
-def is_training(f: str) -> bool:
-    return f.startswith(("train_rank", "crit_")) or f == "trank_prev_diff"
+GROUPS = {  # shapGroups.ts の「調教」のまとまりの中の3つ
+    "調教": lambda f: f.startswith(("train_rank", "crit_")) or f == "trank_prev_diff",
+    "調教師": lambda f: f.startswith("trainer_"),
+    "馬主・生産者": lambda f: f.startswith(("owner_", "breeder_")),
+}
 
 
 def cutoffs(v: np.ndarray) -> list[float]:
@@ -65,22 +68,22 @@ def main() -> None:
     keep = date < HOLDOUT
     X = d["X"][keep]; finish = d["finish"][keep]; year = np.array([s[:4] for s in date[keep]])
     y = (finish == 1).astype(float)
-    tcols = [i for i, f in enumerate(names) if is_training(f)]
-    has = ~np.isnan(X[:, names.index("train_rank")])
     params = dict(PARAMS, seed=1)
     fit, val = year < "2023", year == "2023"
     b = lgb.train(params, lgb.Dataset(X[fit], y[fit]), 6000, valid_sets=[lgb.Dataset(X[val], y[val])], callbacks=[lgb.early_stopping(100, verbose=False)])
     m = lgb.train(params, lgb.Dataset(X[year < "2024"], y[year < "2024"]), max(b.best_iteration, 50))
     te = year >= "2024"
     contrib = m.predict(X[te], pred_contrib=True)
-    v = contrib[:, tcols].sum(axis=1)
-    h = has[te]
-    cut = cutoffs(v[h])
-    g = grade(v, cut); g[~h] = "－"
-    res = {"note": __doc__, "rounds": int(max(b.best_iteration, 50)), "shares": dict(SHARES), "cutoffs_oos": cut,
-           "features": [names[i] for i in tcols], "by_grade": table(g, h, finish[te], year[te])}
+    res = {"note": __doc__, "rounds": int(max(b.best_iteration, 50)), "shares": dict(SHARES), "groups": {}}
+    for gname, test in GROUPS.items():
+        cols = [i for i, f in enumerate(names) if test(f)]
+        v = contrib[:, cols].sum(axis=1)
+        h = ~np.all(np.isnan(X[te][:, cols]), axis=1) if gname != "調教" else ~np.isnan(X[te][:, names.index("train_rank")])
+        cut = cutoffs(v[h])
+        g = grade(v, cut); g[~h] = "－"
+        res["groups"][gname] = {"features": [names[i] for i in cols], "cutoffs_oos": cut, "by_grade": table(g, h, finish[te], year[te])}
+        print(gname, json.dumps(res["groups"][gname]["by_grade"]["全体"], ensure_ascii=False))
     (OUT / "training_grade_oos.json").write_text(json.dumps(res, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(json.dumps(res["by_grade"]["全体"], ensure_ascii=False))
     # 本番のモデル用の行（4万行）
     rng = np.random.default_rng(0)
     idx = np.sort(rng.choice(np.flatnonzero(te), 40000, replace=False))
