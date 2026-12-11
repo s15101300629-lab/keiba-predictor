@@ -1303,7 +1303,7 @@ function RaceSpec({ surface, meters, course, heads, weather, going, confidence }
   return <div className="race-spec">
     <p className="race-spec-main">
       <b>{surface ?? ""}{meters ? meters + "m" : ""}</b>
-      {cat && <><span className="race-spec-cat">{cat.label}</span><small>{cat.range.replace(/m$/, "")}</small></>}
+      {cat && <span className="race-spec-cat">{cat.label}</span>}
       {confidence && <ConfidenceBadge c={confidence} />}
     </p>
     <dl className="race-spec-grid">
