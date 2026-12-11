@@ -1,7 +1,7 @@
-# 2026-12-11：通過順の動き（move_cols.py）の比較。各ジョブで dataset_move.npz を作ってから学習
-python move_cols.py && python seed_compare.py fit move 今 1 --dataset ../../data/ml/cache/dataset_move.npz --drop mv_change_mean5,mv_late_mean5,mv_late_last1,mv_hold_n,mv_hold_rate,mv_front_late,mv_makuri_n5,mv_late_rank
-python move_cols.py && python seed_compare.py fit move move 1 --dataset ../../data/ml/cache/dataset_move.npz
-python move_cols.py && python seed_compare.py fit move 今 2 --dataset ../../data/ml/cache/dataset_move.npz --drop mv_change_mean5,mv_late_mean5,mv_late_last1,mv_hold_n,mv_hold_rate,mv_front_late,mv_makuri_n5,mv_late_rank
-python move_cols.py && python seed_compare.py fit move move 2 --dataset ../../data/ml/cache/dataset_move.npz
-python move_cols.py && python seed_compare.py fit move 今 3 --dataset ../../data/ml/cache/dataset_move.npz --drop mv_change_mean5,mv_late_mean5,mv_late_last1,mv_hold_n,mv_hold_rate,mv_front_late,mv_makuri_n5,mv_late_rank
-python move_cols.py && python seed_compare.py fit move move 3 --dataset ../../data/ml/cache/dataset_move.npz
+# 2026-12-11：隊列の形（formation_cols.py）の比較
+python formation_cols.py && python seed_compare.py fit form 今 1 --dataset ../../data/ml/cache/dataset_form.npz --drop tl_hi,tl_hi_n,tl_sl,tl_sl_n,box_n5,box_late,last1_box,nige_margin,nige_big_n10,last1_margin
+python formation_cols.py && python seed_compare.py fit form form 1 --dataset ../../data/ml/cache/dataset_form.npz
+python formation_cols.py && python seed_compare.py fit form 今 2 --dataset ../../data/ml/cache/dataset_form.npz --drop tl_hi,tl_hi_n,tl_sl,tl_sl_n,box_n5,box_late,last1_box,nige_margin,nige_big_n10,last1_margin
+python formation_cols.py && python seed_compare.py fit form form 2 --dataset ../../data/ml/cache/dataset_form.npz
+python formation_cols.py && python seed_compare.py fit form 今 3 --dataset ../../data/ml/cache/dataset_form.npz --drop tl_hi,tl_hi_n,tl_sl,tl_sl_n,box_n5,box_late,last1_box,nige_margin,nige_big_n10,last1_margin
+python formation_cols.py && python seed_compare.py fit form form 3 --dataset ../../data/ml/cache/dataset_form.npz
