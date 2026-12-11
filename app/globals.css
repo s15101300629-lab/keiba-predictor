@@ -969,3 +969,13 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .mark-bet-card:not(:has(+ .mark-bet-card)) { border-bottom-width: 1px; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
 /* 成績：箱の中の箱をやめ、見出しと線で区切る */
 .bet-summary .bet-result-section { margin-top: 14px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+
+/* 的中期待度（2026-12-11） */
+.race-confidence { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid #4a4128; background: #17140c; }
+.race-confidence .conf-title { font-size: 12px; color: #b8a77a; }
+.race-confidence .conf-label { font-size: 18px; }
+.race-confidence .conf-prob { font-size: 18px; font-variant-numeric: tabular-nums; }
+.race-confidence small { flex-basis: 100%; font-size: 11px; color: #9a927e; line-height: 1.5; }
+.race-confidence.conf-hi .conf-label, .race-confidence.conf-hi .conf-prob { color: var(--gold); }
+.race-confidence.conf-mid .conf-label, .race-confidence.conf-mid .conf-prob { color: #d9d2bf; }
+.race-confidence.conf-lo .conf-label, .race-confidence.conf-lo .conf-prob { color: #9c9686; }

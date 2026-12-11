@@ -16,7 +16,7 @@ import { valueLabels, type ValueModel } from "@/app/lib/market";
 import { longshotRatios, type LongshotModel } from "@/app/lib/longshot";
 import { MARK_BET_TYPES } from "@/app/lib/markBets";
 import { normalizeSum } from "@/app/lib/ml/model";
-import { betLists, horseOddsOf, planBets, planMarks, type PlanHorse, type PlanOdds } from "@/app/lib/raceBets";
+import { betLists, harvilleTop3Within as harvilleIn, horseOddsOf, planBets, planMarks, type PlanHorse, type PlanOdds } from "@/app/lib/raceBets";
 
 const ML = path.resolve(__dirname, "../../data/ml");
 const HOLDOUT = "2026-11-21";
@@ -31,22 +31,6 @@ type Row = {
   inMarks: boolean; inTop5: boolean; honmeiTop3: boolean; fav1Top3: boolean; trifecta: number; trio: number;
   prob: Record<string, Bet>; high: Record<string, Bet>;
 };
-
-// ハービル：強さ s（合計1）で、1〜3着がすべて集合 m に入る確率
-function harvilleIn(s: number[], m: boolean[]): number {
-  let p = 0;
-  for (let i = 0; i < s.length; i++) {
-    if (!m[i]) continue;
-    for (let j = 0; j < s.length; j++) {
-      if (j === i || !m[j]) continue;
-      for (let k = 0; k < s.length; k++) {
-        if (k === i || k === j || !m[k]) continue;
-        p += s[i] * (s[j] / (1 - s[i])) * (s[k] / (1 - s[i] - s[j]));
-      }
-    }
-  }
-  return p;
-}
 
 const rows: Row[] = [];
 for (const y of ["2023", "2024", "2025", "2026"]) {

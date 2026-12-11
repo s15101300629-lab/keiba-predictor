@@ -6,7 +6,7 @@ import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { OddsMove } from "@/app/lib/oddsMove";
 import type { CourseTendency } from "@/app/lib/courseTendency";
 import type { MarkBetType } from "@/app/lib/markBets";
-import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
+import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, raceConfidence, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
 import { BIG_GROUPS, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
@@ -834,6 +834,8 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
   const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m)
     .sort((a, b) => Number(!!marks.get(b.horseId)?.recommend) - Number(!!marks.get(a.horseId)?.recommend)));
   const betPlans = useMemo(() => planBets(planHorses, marks, horseOdds, odds, values, valueCoef), [planHorses, marks, horseOdds, odds, values, valueCoef]);
+  // 的中期待度：1〜3着がすべて印の馬（消を除く）になる確率（2026-12-11、依頼者の提案。race_confidence.ts の案 A）
+  const confidence = useMemo(() => raceConfidence(planHorses, marks, betPlans), [planHorses, marks, betPlans]);
   const [betMode, setBetMode] = useState<"prob" | "ev" | "high">("high");
   const betOdds = (t: MarkBetType, key: string): string | null => {
     const o = comboOdds(odds, t, key);
@@ -860,6 +862,12 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
     {inTraining && <p className="heavy-note" role="note">⚠ このレースの結果はAIの学習データに入っている。印は参考として見ること。</p>}
     {!marks.size ? <p className="state-panel">AIの勝率が出ていないため、印を付けられない。</p> : <>
       {!odds && <p className="bet-note">オッズを取得すると、☆（穴）・消と「割高」の判定が加わる。</p>}
+      {confidence && <div className={"race-confidence conf-" + (confidence.label === "堅い" ? "hi" : confidence.label === "普通" ? "mid" : "lo")}>
+        <span className="conf-title">的中期待度</span>
+        <b className="conf-label">{confidence.label}</b>
+        <b className="conf-prob">{Math.round(confidence.prob * 100)}%</b>
+        <small>1〜3着がすべて印の馬（消を除く）で決まる確率{!betPlans.usedCombined && "（オッズなし：AI だけで計算）"}。過去（2024〜2026年）に実際に印で決まった割合は 堅い 75%・普通 49%・荒れそう 31%。堅いほど配当は安い</small>
+      </div>}
       <ul className="ai-mark-list">
         {marked.map((h) => {
           const r = marks.get(h.horseId)!;
