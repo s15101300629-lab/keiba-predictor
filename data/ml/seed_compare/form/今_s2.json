@@ -1,0 +1,25 @@
+{
+ "name": "今",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_form.npz",
+ "rows": 408790,
+ "drop": [
+  "box_late",
+  "box_n5",
+  "last1_box",
+  "last1_margin",
+  "nige_big_n10",
+  "nige_margin",
+  "tl_hi",
+  "tl_hi_n",
+  "tl_sl",
+  "tl_sl_n"
+ ],
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 1340,
+  "2025": 1333,
+  "2026": 1644
+ }
+}
