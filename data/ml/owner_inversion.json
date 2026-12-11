@@ -1,0 +1,510 @@
+{
+ "note": "馬主・生産者の観点を10段階に切ると、上位の3着内率の順序が逆転する理由を調べる（2026-12-11、依頼者の質問。読むだけ）.\n\n    cd scripts/ml && python owner_inversion.py   → data/ml/owner_inversion.json\n\ntraining_grade.py と同じ：2023年までで学習した勝率のモデルで 2024-01-01〜2026-11-20 を説明し、観点「馬主・生産者」の SHAP の合計（phi）を10段階に。\n段階ごとに次を出す：頭数・3着内率・勝率・モデルの予測の平均（勝率）・ほかの観点の寄与の平均・馬主と生産者の寄与・元の項目の平均、\n馬主の寄与×生産者の寄与の表（3×3）、同じ項目だけで作った段階の誤差の幅（ブートストラップ）、年ごとの順序。\n",
+ "n": 132676,
+ "cutoffs": {
+  "S+": 0.07996923538402934,
+  "S−": 0.056043182170522995,
+  "A+": 0.036509459022198605,
+  "A−": 0.02352751681347992,
+  "B+": 0.0010843919433859393,
+  "B−": -0.024630392713077622,
+  "C+": -0.042885385157123534,
+  "C−": -0.07350835813308147,
+  "D+": -0.10337037077348869
+ },
+ "bins": {
+  "S+": {
+   "n": 6634,
+   "top3": 0.3104,
+   "top3_se": 0.0056,
+   "win": 0.1188,
+   "pred_win": 0.1219,
+   "phi_owner": 0.0422,
+   "phi_breeder": 0.1167,
+   "phi_other": 0.544,
+   "by_year_top3": {
+    "2024": 0.3287,
+    "2025": 0.3068,
+    "2026": 0.2929
+   },
+   "feature_mean": {
+    "owner_n_y": 204.8386,
+    "owner_top3_y": 0.3051,
+    "owner_n_py": 368.386,
+    "owner_top3_py": 0.2873,
+    "breeder_n_y": 988.9673,
+    "breeder_top3_y": 0.3663,
+    "breeder_n_py": 1591.4738,
+    "breeder_top3_py": 0.3388
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.03,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0155,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.2033,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.2832
+   },
+   "popularity_of_horses_note": null
+  },
+  "S−": {
+   "n": 6634,
+   "top3": 0.2428,
+   "top3_se": 0.0054,
+   "win": 0.0883,
+   "pred_win": 0.0854,
+   "phi_owner": 0.0369,
+   "phi_breeder": 0.0291,
+   "phi_other": 0.199,
+   "by_year_top3": {
+    "2024": 0.2481,
+    "2025": 0.2334,
+    "2026": 0.2466
+   },
+   "feature_mean": {
+    "owner_n_y": 152.8141,
+    "owner_top3_y": 0.311,
+    "owner_n_py": 320.1521,
+    "owner_top3_py": 0.2887,
+    "breeder_n_y": 600.0876,
+    "breeder_top3_y": 0.2562,
+    "breeder_n_py": 1149.5496,
+    "breeder_top3_py": 0.2564
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0181,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0024,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0222,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0166
+   },
+   "popularity_of_horses_note": null
+  },
+  "A+": {
+   "n": 13268,
+   "top3": 0.2522,
+   "top3_se": 0.0039,
+   "win": 0.0867,
+   "pred_win": 0.0864,
+   "phi_owner": 0.0258,
+   "phi_breeder": 0.0195,
+   "phi_other": 0.2601,
+   "by_year_top3": {
+    "2024": 0.2497,
+    "2025": 0.2514,
+    "2026": 0.256
+   },
+   "feature_mean": {
+    "owner_n_y": 142.3471,
+    "owner_top3_y": 0.2865,
+    "owner_n_py": 307.2093,
+    "owner_top3_py": 0.2703,
+    "breeder_n_y": 456.6843,
+    "breeder_top3_y": 0.2352,
+    "breeder_n_py": 949.1868,
+    "breeder_top3_py": 0.2459
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0215,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0013,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0231,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0062
+   },
+   "popularity_of_horses_note": null
+  },
+  "A−": {
+   "n": 13267,
+   "top3": 0.2616,
+   "top3_se": 0.0037,
+   "win": 0.0927,
+   "pred_win": 0.0883,
+   "phi_owner": 0.0185,
+   "phi_breeder": 0.0113,
+   "phi_other": 0.296,
+   "by_year_top3": {
+    "2024": 0.258,
+    "2025": 0.2604,
+    "2026": 0.2674
+   },
+   "feature_mean": {
+    "owner_n_y": 136.7764,
+    "owner_top3_y": 0.2655,
+    "owner_n_py": 290.8887,
+    "owner_top3_py": 0.2555,
+    "breeder_n_y": 450.668,
+    "breeder_top3_y": 0.2272,
+    "breeder_n_py": 961.4922,
+    "breeder_top3_py": 0.2393
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.026,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0017,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0235,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0025
+   },
+   "popularity_of_horses_note": null
+  },
+  "B+": {
+   "n": 26535,
+   "top3": 0.2451,
+   "top3_se": 0.0026,
+   "win": 0.0815,
+   "pred_win": 0.0855,
+   "phi_owner": 0.0113,
+   "phi_breeder": 0.0009,
+   "phi_other": 0.2604,
+   "by_year_top3": {
+    "2024": 0.2432,
+    "2025": 0.243,
+    "2026": 0.2496
+   },
+   "feature_mean": {
+    "owner_n_y": 130.0296,
+    "owner_top3_y": 0.248,
+    "owner_n_py": 264.6377,
+    "owner_top3_py": 0.2411,
+    "breeder_n_y": 536.8876,
+    "breeder_top3_y": 0.2219,
+    "breeder_n_py": 1130.4083,
+    "breeder_top3_py": 0.2289
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0315,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0041,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0215,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0021
+   },
+   "popularity_of_horses_note": null
+  },
+  "B−": {
+   "n": 26535,
+   "top3": 0.2277,
+   "top3_se": 0.0025,
+   "win": 0.0763,
+   "pred_win": 0.074,
+   "phi_owner": 0.0007,
+   "phi_breeder": -0.0118,
+   "phi_other": 0.0763,
+   "by_year_top3": {
+    "2024": 0.2247,
+    "2025": 0.2281,
+    "2026": 0.2307
+   },
+   "feature_mean": {
+    "owner_n_y": 107.5422,
+    "owner_top3_y": 0.2147,
+    "owner_n_py": 216.0519,
+    "owner_top3_py": 0.2216,
+    "breeder_n_y": 661.4627,
+    "breeder_top3_y": 0.2133,
+    "breeder_n_py": 1384.0214,
+    "breeder_top3_py": 0.2178
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0368,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0099,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0196,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0017
+   },
+   "popularity_of_horses_note": null
+  },
+  "C+": {
+   "n": 13268,
+   "top3": 0.1817,
+   "top3_se": 0.0032,
+   "win": 0.0552,
+   "pred_win": 0.0588,
+   "phi_owner": -0.0115,
+   "phi_breeder": -0.0217,
+   "phi_other": -0.1942,
+   "by_year_top3": {
+    "2024": 0.1868,
+    "2025": 0.1802,
+    "2026": 0.1779
+   },
+   "feature_mean": {
+    "owner_n_y": 78.5787,
+    "owner_top3_y": 0.1755,
+    "owner_n_py": 163.7393,
+    "owner_top3_py": 0.197,
+    "breeder_n_y": 682.0194,
+    "breeder_top3_y": 0.2018,
+    "breeder_n_py": 1462.5809,
+    "breeder_top3_py": 0.2103
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0476,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.022,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0231,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0014
+   },
+   "popularity_of_horses_note": null
+  },
+  "C−": {
+   "n": 13267,
+   "top3": 0.1554,
+   "top3_se": 0.003,
+   "win": 0.0455,
+   "pred_win": 0.0441,
+   "phi_owner": -0.0276,
+   "phi_breeder": -0.0289,
+   "phi_other": -0.5258,
+   "by_year_top3": {
+    "2024": 0.1592,
+    "2025": 0.1526,
+    "2026": 0.1546
+   },
+   "feature_mean": {
+    "owner_n_y": 51.558,
+    "owner_top3_y": 0.127,
+    "owner_n_py": 112.4633,
+    "owner_top3_py": 0.1681,
+    "breeder_n_y": 604.1755,
+    "breeder_top3_y": 0.1828,
+    "breeder_n_py": 1318.1342,
+    "breeder_top3_py": 0.1958
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0577,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0397,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0269,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.002
+   },
+   "popularity_of_horses_note": null
+  },
+  "D+": {
+   "n": 6634,
+   "top3": 0.1182,
+   "top3_se": 0.004,
+   "win": 0.0329,
+   "pred_win": 0.0312,
+   "phi_owner": -0.0479,
+   "phi_breeder": -0.0391,
+   "phi_other": -0.874,
+   "by_year_top3": {
+    "2024": 0.1215,
+    "2025": 0.1185,
+    "2026": 0.1142
+   },
+   "feature_mean": {
+    "owner_n_y": 28.618,
+    "owner_top3_y": 0.0807,
+    "owner_n_py": 70.6114,
+    "owner_top3_py": 0.1306,
+    "breeder_n_y": 426.3589,
+    "breeder_top3_y": 0.1571,
+    "breeder_n_py": 957.4049,
+    "breeder_top3_py": 0.1683
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0609,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.0724,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0354,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0008
+   },
+   "popularity_of_horses_note": null
+  },
+  "D−": {
+   "n": 6634,
+   "top3": 0.0894,
+   "top3_se": 0.0037,
+   "win": 0.0207,
+   "pred_win": 0.0237,
+   "phi_owner": -0.0688,
+   "phi_breeder": -0.0725,
+   "phi_other": -1.0968,
+   "by_year_top3": {
+    "2024": 0.0803,
+    "2025": 0.0965,
+    "2026": 0.091
+   },
+   "feature_mean": {
+    "owner_n_y": 20.0295,
+    "owner_top3_y": 0.0521,
+    "owner_n_py": 52.781,
+    "owner_top3_py": 0.1041,
+    "breeder_n_y": 183.5888,
+    "breeder_top3_y": 0.1031,
+    "breeder_n_py": 424.2896,
+    "breeder_top3_py": 0.1137
+   },
+   "feature_nan_share": {
+    "owner_n_y": 0.0,
+    "owner_top3_y": 0.0873,
+    "owner_n_py": 0.0,
+    "owner_top3_py": 0.1595,
+    "breeder_n_y": 0.0,
+    "breeder_top3_y": 0.0472,
+    "breeder_n_py": 0.0,
+    "breeder_top3_py": 0.0003
+   },
+   "popularity_of_horses_note": null
+  }
+ },
+ "owner_x_breeder": {
+  "owner0_breeder0": {
+   "n": 14911,
+   "top3": 0.1276,
+   "phi_other": -0.8072
+  },
+  "owner0_breeder1": {
+   "n": 14525,
+   "top3": 0.1654,
+   "phi_other": -0.5138
+  },
+  "owner0_breeder2": {
+   "n": 14789,
+   "top3": 0.1629,
+   "phi_other": -0.4075
+  },
+  "owner1_breeder0": {
+   "n": 13113,
+   "top3": 0.2198,
+   "phi_other": 0.0517
+  },
+  "owner1_breeder1": {
+   "n": 15438,
+   "top3": 0.2483,
+   "phi_other": 0.2751
+  },
+  "owner1_breeder2": {
+   "n": 15674,
+   "top3": 0.2606,
+   "phi_other": 0.2966
+  },
+  "owner2_breeder0": {
+   "n": 16201,
+   "top3": 0.2329,
+   "phi_other": 0.2795
+  },
+  "owner2_breeder1": {
+   "n": 14262,
+   "top3": 0.2667,
+   "phi_other": 0.3404
+  },
+  "owner2_breeder2": {
+   "n": 13763,
+   "top3": 0.2756,
+   "phi_other": 0.3767
+  }
+ },
+ "owner_only_deciles_top3": [
+  0.0901,
+  0.146,
+  0.1908,
+  0.2396,
+  0.2443,
+  0.2456,
+  0.2485,
+  0.2549,
+  0.2552,
+  0.2621
+ ],
+ "breeder_only_deciles_top3": [
+  0.1593,
+  0.1964,
+  0.2128,
+  0.2218,
+  0.2264,
+  0.2303,
+  0.2305,
+  0.2231,
+  0.2188,
+  0.2576
+ ],
+ "abs_contrib_mean": {
+  "owner_n_y": 0.0058,
+  "owner_top3_y": 0.0167,
+  "owner_n_py": 0.0069,
+  "owner_top3_py": 0.0097,
+  "breeder_n_y": 0.0113,
+  "breeder_top3_y": 0.0089,
+  "breeder_n_py": 0.0091,
+  "breeder_top3_py": 0.0198
+ },
+ "S+_minus_S−_contrib": {
+  "owner_n_y": 0.0016,
+  "owner_top3_y": -0.0005,
+  "owner_n_py": 0.0018,
+  "owner_top3_py": 0.0024,
+  "breeder_n_y": -0.0004,
+  "breeder_top3_y": 0.0191,
+  "breeder_n_py": -0.0072,
+  "breeder_top3_py": 0.0761
+ },
+ "equal_width_top3": [
+  {
+   "n": 3457,
+   "top3": 0.0882
+  },
+  {
+   "n": 5360,
+   "top3": 0.0994
+  },
+  {
+   "n": 11966,
+   "top3": 0.1368
+  },
+  {
+   "n": 26872,
+   "top3": 0.1903
+  },
+  {
+   "n": 42878,
+   "top3": 0.2381
+  },
+  {
+   "n": 30145,
+   "top3": 0.256
+  },
+  {
+   "n": 7274,
+   "top3": 0.2516
+  },
+  {
+   "n": 1856,
+   "top3": 0.299
+  },
+  {
+   "n": 1027,
+   "top3": 0.3359
+  },
+  {
+   "n": 1841,
+   "top3": 0.3471
+  }
+ ]
+}
