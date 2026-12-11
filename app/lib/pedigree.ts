@@ -157,6 +157,9 @@ export type StallionAptitude = {
   wetRatio: number | null; // 稍重・重・不良の3着内率 ÷ 良の3着内率（比較用）
   bandRates: Record<string, number>; // 距離区分ごとの3着内率（その馬全体の率に寄せた補正値）
   band: string | null; bandStarts: number; bandTop3: number; // 今回の距離帯
+  // 画面の説明用（2026-12-08。モデルの入力には使わない）：距離区分ごとの出走数、芝ダ×馬場ごとの [出走数, 3着以内]
+  bandStartsBy?: Record<string, number>;
+  goingCounts?: Record<string, Partial<Record<"良" | "稍重" | "重" | "不良", [number, number]>>>;
 };
 
 export function stallionAptitude(record: StallionRecord, surface: string, distance: number | null): StallionAptitude {
@@ -191,6 +194,9 @@ export function stallionAptitude(record: StallionRecord, surface: string, distan
     band: current?.label ?? null,
     bandStarts: current ? starts(current.counts) : 0,
     bandTop3: current ? top3(current.counts) : 0,
+    bandStartsBy: Object.fromEntries(bands.filter((b) => BAND_TYPE[b.label]).map((b) => [b.label, starts(b.counts)])),
+    goingCounts: Object.fromEntries(Object.entries(record.going).map(([sf, gs]) => [sf,
+      Object.fromEntries(Object.entries(gs).filter(([, c]) => c).map(([k, c]) => [k, [starts(c!), top3(c!)] as [number, number]]))])),
   };
 }
 

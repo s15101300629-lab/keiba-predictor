@@ -9,12 +9,15 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import type { Model } from "@/app/lib/ml/model";
 import { treeShap } from "@/app/lib/ml/shap";
-import { groupPoints, scorePoints } from "@/app/lib/ml/shapGroups";
+import { groupPoints, scorePoints, shapGroupOf } from "@/app/lib/ml/shapGroups";
+
+const groupFeatures = (features: string[], group: string) => features.filter((f) => shapGroupOf(f) === group);
+import { emptyReason, rankItems, type RankItem } from "@/app/lib/ml/featureRank";
 
 export const runtime = "nodejs";
 
 type Row = { key: string; inputRow: (number | null)[]; probability: number };
-export type ShapGroupOut = { group: string; phi: number; points: number; top: { name: string; phi: number; points: number; value: number | null }[] };
+export type ShapGroupOut = { group: string; phi: number; points: number; top: RankItem[]; note?: string };
 
 let modelPromise: Promise<Model> | null = null;
 const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
@@ -45,10 +48,12 @@ export async function POST(request: Request) {
     const feats = rows.map((r) => Object.fromEntries(model.features.map((name, k) => [name, r.inputRow[k] ?? Number.NaN])));
     const phis = feats.map((f) => treeShap(model, f).map((x) => x * T));
     const pts = scorePoints(phis, rows.map((r) => r.probability));
-    groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i]).map((g) => ({
+    // 主な項目：点の大きい順に、順位で表せる項目を3つ（短い名前＋出走馬の中の順位。2026-12-08、依頼者の指示。featureRank.ts）
+    const valuesOf = (name: string) => feats.map((f) => f[name]);
+    groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i], Infinity).map((g) => ({
       group: g.group, phi: g.phi, points: g.points,
-      top: g.top.map((t) => { const v = feats[i][t.name]; return { name: t.name, phi: t.phi, points: t.points, value: Number.isNaN(v) ? null : v }; }),
-    }))]));
+      top: rankItems(g.top.map((t) => t.name), valuesOf, i),
+    })).map((g) => g.top.length ? g : { ...g, note: emptyReason(groupFeatures(model.features, g.group), valuesOf, i) || "順位で表せる項目なし" })]));
     cache.set(key, groups);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
   }

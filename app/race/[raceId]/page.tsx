@@ -8,7 +8,8 @@ import type { MarkBetType } from "@/app/lib/markBets";
 import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
-import { BIG_GROUPS, featureLabel, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
+import { BIG_GROUPS, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
+import { bloodlineTexts } from "@/app/lib/pedigreeText";
 
 type Conditions = {
   raceName: string | null; date: string | null; venue: string | null;
@@ -51,6 +52,8 @@ type Pedigree = {
 type StallionAptitude = {
   heavyRatio: number | null; heavyStarts: number; bandRates: Record<string, number>;
   band: string | null; bandStarts: number; bandTop3: number;
+  bandStartsBy?: Record<string, number>;
+  goingCounts?: Record<string, Partial<Record<"良" | "稍重" | "重" | "不良", [number, number]>>>;
 };
 type PedigreeAptitude = {
   sources: { label: string; name: string | null; weight: number; aptitude: StallionAptitude }[];
@@ -83,7 +86,7 @@ type Prediction = {
   winProbability?: number | null; top2Probability?: number | null; baseWinProbability?: number | null;
   inputRow?: (number | null)[]; // 人気薄専用の2段目（☆）の入力
   // 各観点（SHAP）。points：AIスコアの点（全観点を足すと AIスコア − 50。app/lib/ml/shapGroups.ts の scorePoints）
-  shapGroups?: { group: string; phi: number; points?: number; top: { name: string; phi: number; points?: number; value: number | null }[] }[];
+  shapGroups?: { group: string; phi: number; points?: number; top: { label: string; rank?: number; total?: number; text?: string }[]; note?: string }[];
   rank: number; modelFormDeviation: number | null; priorRuns: number; overseasRuns?: number; narRuns?: number; training?: { rank: string | null; critic: string | null } | null;
   // 外国馬（海外の厩舎）：埋めた項目（estimated）・その値（values）・学習データの外国馬の走の数（2026-11-26）
   foreign?: { estimated: string[]; trainingRuns: number | null; values: Record<string, number | null> } | null;
@@ -301,7 +304,7 @@ function buildCategoryRanks(
   horses: Horse[],
   factorScores: Map<string, FactorScore[]>,
   distanceMeters: number | null,
-  venue: string | null
+  venue: string | null,
 ): Map<string, CategoryRank[]> {
   const result = new Map<string, CategoryRank[]>();
   const categories = ["全体成績", "重賞実績", "調子", "騎手", "調教", "血統", "距離適性", "コース適性", "馬場適性", "枠順", "種牡馬", "ポジション"];
@@ -408,12 +411,8 @@ function buildCategoryRanks(
     const bloodlineRow = row("血統");
     if (bloodlineRow && apt) {
       const names = apt.sources.map((s) => `${s.label}${s.name ?? ""}`).join("・");
-      bloodlineRow.detail = [
-        apt.deviation != null ? `今回条件の血統適性 偏差値${apt.deviation.toFixed(1)}` : null,
-        apt.distanceType ? `距離タイプ：${apt.distanceType}（${bandText(apt.bandRates)}）` : null,
-        apt.heavyLabel ? `道悪：${apt.heavyLabel}（重・不良の3着内率が良の${apt.heavyRatio!.toFixed(2)}倍）` : null,
-        `元データ：${names}の産駒成績（父50%・母父25%・母母父12.5%で加重）`,
-      ].filter(Boolean).join(" / ");
+      // 2026-12-08（依頼者「もっとシンプルに」）：結論だけ。元は父・母父・母母父の産駒成績（50:25:12.5）
+      bloodlineRow.detail = [...bloodlineTexts(apt), `（${names}の産駒成績から）`].join(" / ");
     }
     const sireRow = row("種牡馬");
     const sire = apt?.sources.find((s) => s.label === "父");
@@ -1081,12 +1080,6 @@ export default function RaceDetailPage() {
     // 各観点：SHAP の寄与を観点ごとに足し、出走馬の中で AIスコアを押し上げた量の順位（app/lib/ml/shapGroups.ts）
     const base = buildCategoryRanks(horses, factorScores, conditions?.distanceMeters ?? null, conditions?.venue ?? null);
     const oldDetail = (horseId: string, label: string) => base.get(horseId)?.find((c) => c.label === label && c.detail !== NO_DATA)?.detail ?? null;
-    const abilityText: Record<string, (p: Prediction) => string | null> = {
-      タイム指数: (p) => p.ability?.ab != null ? "近走（同じ芝ダ）のタイム指数の直近加重平均 " + (p.ability.ab >= 0 ? "+" : "") + p.ability.ab.toFixed(2) + "（その日の馬場差・斤量を補正したタイム指数。1000mあたりの秒）" : null,
-      上がり: (p) => p.ability?.agari != null ? "近走の推定上がり3F が、そのレースの平均より " + Math.abs(p.ability.agari).toFixed(2) + "秒" + (p.ability.agari >= 0 ? "速い" : "遅い") + "（直近加重平均。成績表の隊列から推定）" : null,
-      条件適性: (p) => p.ability?.cond != null ? "能力指数に、今回の距離・競馬場・馬場での得意不得意を足した値 " + (p.ability.cond >= 0 ? "+" : "") + p.ability.cond.toFixed(2) : null,
-    };
-    const OLD: Record<string, string> = { 騎手: "騎手", 調子: "調子", 血統: "血統" };
     const rows = horses.filter((h) => h.prediction?.shapGroups);
     const fine = new Map<string, CategoryRank[]>();
     for (const g of SHAP_GROUPS) {
@@ -1094,9 +1087,14 @@ export default function RaceDetailPage() {
         .filter((x): x is { h: Horse; c: NonNullable<typeof x.c> } => !!x.c && x.c.points != null);
       for (const { h, c } of vals) {
         // 順位は観点の点（その観点が AIスコアを何点動かしたか）の順。点そのものは画面に出さない（2026-12-03、依頼者の指示）
-        const items = c.top.map((t) => `${featureLabel(t.name)}${t.value != null ? " " + (Math.abs(t.value) >= 100 ? Math.round(t.value) : Math.round(t.value * 100) / 100) : "（なし）"}`);
-        const detail = [items.length ? "主な項目：" + items.join("、") : null,
-          abilityText[g]?.(h.prediction!) ?? null, OLD[g] ? oldDetail(h.horseId, OLD[g]) : null].filter(Boolean).join(" / ");
+        // 主な項目：短い名前＋出走馬の中の順位を1行ずつ（2026-12-08、依頼者の指示。/api/shap が featureRank.ts で出す）。
+        // 血統だけ、得意・苦手の言葉（芝ダ・道悪・距離）を足す
+        // 項目が出せないときは理由（データなし・全馬同じ）を出す。空だと押しても開かない（2026-12-10、依頼者の指摘）
+        // 2026-12-10（依頼者「表示なしで」）：中の項目の順位は出さない（観点の順位と食い違って見えるため）。
+        // 出すのは状態の値（間隔・馬体重など）と、データがないことの知らせだけ
+        const items = c.top.filter((t) => t.text != null).map((t) => `${t.label} ${t.text}`);
+        if (!items.length && c.note) items.push(...c.note.split("\n").filter((l) => l.includes("データなし")));
+        const detail = [...items, g === "血統" ? oldDetail(h.horseId, "血統")?.split(" / ").join("\n") ?? null : null].filter(Boolean).join("\n");
         const list = fine.get(h.horseId) ?? [];
         list.push({ label: g, rank: 1 + vals.filter((x) => x.c.points! > c.points!).length, total: vals.length, detail, points: c.points, type: typeOf(g, h.prediction!) });
         fine.set(h.horseId, list);
