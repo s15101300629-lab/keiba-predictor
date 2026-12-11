@@ -1,0 +1,29 @@
+{
+ "name": "pedcSum",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_pedc.npz",
+ "rows": 408790,
+ "drop": [
+  "pc_f_age",
+  "pc_f_cls",
+  "pc_f_crn",
+  "pc_f_dst",
+  "pc_f_slp",
+  "pc_f_str",
+  "pc_f_trk",
+  "pc_mf_age",
+  "pc_mf_cls",
+  "pc_mf_crn",
+  "pc_mf_dst",
+  "pc_mf_slp",
+  "pc_mf_str",
+  "pc_mf_trk"
+ ],
+ "n_features": 255,
+ "params_override": {},
+ "rounds": {
+  "2024": 1267,
+  "2025": 1554,
+  "2026": 1283
+ }
+}
