@@ -1,10 +1,10 @@
 import { confidenceClass, confidenceLabel, type RaceConfidence } from "@/app/lib/raceBets";
 
-/** 的中期待度（2026-12-11）：堅い／普通／荒れ小／荒れ中／荒れ大 と確率（2026-12-11 依頼者の指示で「的中期待度」の文言は出さない）。レース詳細のレース条件の右と、レース一覧で使う */
+/** 的中期待度（2026-12-11）：堅い／普通／荒れ小／荒れ中／荒れ大（2026-12-11 依頼者の指示で「的中期待度」の文言とパーセントは出さない）。レース詳細のレース条件の右と、レース一覧で使う */
 export function ConfidenceBadge({ c }: { c: RaceConfidence }) {
   return <span className={"race-confidence conf-" + confidenceClass(c.label)}
     title="1〜3着がすべて印の馬（消を除く）で決まる確率。過去（2024〜2026年）に実際に印で決まった割合は 堅い 75%・普通 49%・荒れ小 39%・荒れ中 31%・荒れ大 23%。堅いほど配当は安い">
-    <span className="conf-main"><b>{c.label}</b><b className="conf-prob">{Math.round(c.prob * 100)}%</b></span>
+    <b>{c.label}</b>
   </span>;
 }
 
