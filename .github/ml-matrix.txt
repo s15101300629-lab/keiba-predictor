@@ -1,13 +1,2 @@
-# 2026-12-11：ペース・脚質の判定に隊列を使う（TAG pstyle）
-python seed_compare.py fit pstyle 今 1
-KEIBA_PACE_MODE=tl python cache_dataset.py ../../data/ml/cache/dataset_pace.npz && python seed_compare.py fit pstyle pace 1 --dataset ../../data/ml/cache/dataset_pace.npz
-KEIBA_STYLE_MODE=gap python cache_dataset.py ../../data/ml/cache/dataset_style.npz && python seed_compare.py fit pstyle style 1 --dataset ../../data/ml/cache/dataset_style.npz
-KEIBA_PACE_MODE=tl KEIBA_STYLE_MODE=gap python cache_dataset.py ../../data/ml/cache/dataset_both.npz && python seed_compare.py fit pstyle both 1 --dataset ../../data/ml/cache/dataset_both.npz
-python seed_compare.py fit pstyle 今 2
-KEIBA_PACE_MODE=tl python cache_dataset.py ../../data/ml/cache/dataset_pace.npz && python seed_compare.py fit pstyle pace 2 --dataset ../../data/ml/cache/dataset_pace.npz
-KEIBA_STYLE_MODE=gap python cache_dataset.py ../../data/ml/cache/dataset_style.npz && python seed_compare.py fit pstyle style 2 --dataset ../../data/ml/cache/dataset_style.npz
-KEIBA_PACE_MODE=tl KEIBA_STYLE_MODE=gap python cache_dataset.py ../../data/ml/cache/dataset_both.npz && python seed_compare.py fit pstyle both 2 --dataset ../../data/ml/cache/dataset_both.npz
-python seed_compare.py fit pstyle 今 3
-KEIBA_PACE_MODE=tl python cache_dataset.py ../../data/ml/cache/dataset_pace.npz && python seed_compare.py fit pstyle pace 3 --dataset ../../data/ml/cache/dataset_pace.npz
-KEIBA_STYLE_MODE=gap python cache_dataset.py ../../data/ml/cache/dataset_style.npz && python seed_compare.py fit pstyle style 3 --dataset ../../data/ml/cache/dataset_style.npz
-KEIBA_PACE_MODE=tl KEIBA_STYLE_MODE=gap python cache_dataset.py ../../data/ml/cache/dataset_both.npz && python seed_compare.py fit pstyle both 3 --dataset ../../data/ml/cache/dataset_both.npz
+# 2026-12-11：ペース・脚質の判定（TAG pstyle）のまとめ
+python seed_compare.py report pstyle 今 pace style both
