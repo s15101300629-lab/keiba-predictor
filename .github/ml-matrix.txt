@@ -1,2 +1,2 @@
-# 2026-12-11：通過順の動き（TAG move）のまとめ
-python seed_compare.py report move 今 move
+# 2026-12-11：隊列の形（TAG form）のまとめ
+python seed_compare.py report form 今 form
