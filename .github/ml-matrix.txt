@@ -1,1 +1,3 @@
 # 2026-12-07：入力データの直しの比較と一致テストは終わった（data/ml/seed_compare/clean）
+# 2026-12-11：レースごとの的中期待度（★）の検証（data/ml/race_confidence.json）
+python high_prob_inputs.py && npx tsx race_confidence.ts

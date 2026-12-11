@@ -5,7 +5,7 @@ name: 比較を同時に回す（作業ブランチ用）
 # 結果（data/ml の変わったファイル）を作業ブランチに commit する。.github/ml-matrix.txt を変えて push すると起動する
 on:
   push:
-    branches: [claude/funny-meitner-l3q6jm, claude/ecstatic-thompson-vv5uh0, claude/overseas-horse-rating-fix-c1iuvv, claude/dazzling-sagan-cqb556, claude/add-nar-graded-races-4gibi9, claude/gallant-dirac-tpbfpx, claude/marks-win-rate-order-d5fwzl, claude/project-thread-1h6n5h]
+    branches: [claude/funny-meitner-l3q6jm, claude/ecstatic-thompson-vv5uh0, claude/overseas-horse-rating-fix-c1iuvv, claude/dazzling-sagan-cqb556, claude/add-nar-graded-races-4gibi9, claude/gallant-dirac-tpbfpx, claude/marks-win-rate-order-d5fwzl, claude/project-thread-1h6n5h, claude/project-thread-9dnt6r]
     paths: [.github/ml-matrix.txt]
   workflow_dispatch:
 
