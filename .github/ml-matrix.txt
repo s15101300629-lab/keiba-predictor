@@ -1,2 +1,2 @@
-# 2026-12-11：阪神JF の出走馬の入力の欠け（元の API の結果は消して、まとめだけ残す）
-bash screen_fetch.sh 202609050411; node race_inputs_summary.mjs 202609050411; rm -rf ../../data/ml/screen_check
+# 2026-12-11：調教の5段階の切り方と過去の成績
+python training_grade.py && node --experimental-strip-types training_grade.ts
