@@ -29,7 +29,8 @@ for (let r = 0; r < N; r++) {
   }
   if (r % 5000 === 0) console.error(r);
 }
-const shares: [string, number][] = [["S", 0.1], ["A", 0.2], ["B", 0.4], ["C", 0.2], ["D", 0.1]];
+const LABELS = ["S+", "S−", "A+", "A−", "B+", "B−", "C+", "C−", "D+", "D−"];
+const shares: [string, number][] = LABELS.map((l, k) => [l, [0.05, 0.05, 0.1, 0.1, 0.2, 0.2, 0.1, 0.1, 0.05, 0.05][k]]);
 const groups: Record<string, unknown> = {};
 for (const g of GROUPS) {
   const sorted = vals[g].filter((_, i) => has[g][i]).sort((a, b) => a - b);
@@ -37,7 +38,7 @@ for (const g of GROUPS) {
   let acc = 0;
   const cutoffs: Record<string, number> = {};
   for (const [k, s] of shares.slice(0, -1)) { acc += s; cutoffs[k] = q(1 - acc); }
-  const gradeOf = (v: number) => (v >= cutoffs.S ? "S" : v >= cutoffs.A ? "A" : v >= cutoffs.B ? "B" : v >= cutoffs.C ? "C" : "D");
+  const gradeOf = (v: number) => LABELS.find((l) => l !== "D−" && v >= cutoffs[l]) ?? "D−";
   const stats: Record<string, { n: number; top3: number; win: number }> = {};
   vals[g].forEach((v, i) => {
     const k = has[g][i] ? gradeOf(v) : "－";

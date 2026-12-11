@@ -18,14 +18,15 @@ export const runtime = "nodejs";
 
 type Row = { key: string; inputRow: (number | null)[]; probability: number };
 export type ShapGroupOut = { group: string; phi: number; points: number; top: RankItem[]; note?: string; grade?: string };
-// 調教の5段階（S〜D。2026-12-11、依頼者の指示）：観点の SHAP×T（phi）を、過去の分布で決めた下限（training_grade.json）で段階に。
+// 調教の10段階（S+〜D−。2026-12-11、依頼者の指示。5段階を上下半分に）：観点の SHAP×T（phi）を、過去の分布で決めた下限（training_grade.json）で段階に。
 // 調教・調教師・馬主生産者（調教のまとまりの3つ）。データがない馬は付けない
-type Cuts = Record<"S" | "A" | "B" | "C", number>;
+type Cuts = Record<string, number>; // S+〜D+ の下限（D− はそれ未満）
 type GradeCuts = { groups: Record<string, { cutoffs: Cuts }> };
 let gradePromise: Promise<GradeCuts | null> | null = null;
 const loadGrade = () => (gradePromise ??= readFile(path.join(process.cwd(), "data", "ml", "training_grade.json"), "utf8")
   .then((t) => JSON.parse(t) as GradeCuts).catch(() => null));
-const gradeOf = (phi: number, c: Cuts) => (phi >= c.S ? "S" : phi >= c.A ? "A" : phi >= c.B ? "B" : phi >= c.C ? "C" : "D");
+const GRADES = ["S+", "S−", "A+", "A−", "B+", "B−", "C+", "C−", "D+"];
+const gradeOf = (phi: number, c: Cuts) => GRADES.find((g) => phi >= c[g]) ?? "D−";
 
 let modelPromise: Promise<Model> | null = null;
 const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
