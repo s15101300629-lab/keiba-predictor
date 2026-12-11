@@ -1,7 +1,2 @@
-# 2026-12-11：隊列の形（formation_cols.py）の比較
-python formation_cols.py && python seed_compare.py fit form 今 1 --dataset ../../data/ml/cache/dataset_form.npz --drop tl_hi,tl_hi_n,tl_sl,tl_sl_n,box_n5,box_late,last1_box,nige_margin,nige_big_n10,last1_margin
-python formation_cols.py && python seed_compare.py fit form form 1 --dataset ../../data/ml/cache/dataset_form.npz
-python formation_cols.py && python seed_compare.py fit form 今 2 --dataset ../../data/ml/cache/dataset_form.npz --drop tl_hi,tl_hi_n,tl_sl,tl_sl_n,box_n5,box_late,last1_box,nige_margin,nige_big_n10,last1_margin
-python formation_cols.py && python seed_compare.py fit form form 2 --dataset ../../data/ml/cache/dataset_form.npz
-python formation_cols.py && python seed_compare.py fit form 今 3 --dataset ../../data/ml/cache/dataset_form.npz --drop tl_hi,tl_hi_n,tl_sl,tl_sl_n,box_n5,box_late,last1_box,nige_margin,nige_big_n10,last1_margin
-python formation_cols.py && python seed_compare.py fit form form 3 --dataset ../../data/ml/cache/dataset_form.npz
+# 2026-12-11：通過順の動き（TAG move）のまとめ
+python seed_compare.py report move 今 move
