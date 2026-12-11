@@ -965,22 +965,25 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 /* 成績：箱の中の箱をやめ、見出しと線で区切る */
 .bet-summary .bet-result-section { margin-top: 14px; padding: 12px 0 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
 
-/* 的中期待度（2026-12-11） */
-.race-confidence { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 6px 0 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid #4a4128; background: #17140c; }
-.race-confidence .conf-title { font-size: 12px; color: #b8a77a; }
-.race-confidence .conf-label { font-size: 18px; }
-.race-confidence .conf-prob { font-size: 18px; font-variant-numeric: tabular-nums; }
-.race-confidence small { flex-basis: 100%; font-size: 11px; color: #9a927e; line-height: 1.5; }
-.race-confidence.conf-hi .conf-label, .race-confidence.conf-hi .conf-prob { color: var(--gold); }
-.race-confidence.conf-mid .conf-label, .race-confidence.conf-mid .conf-prob { color: #d9d2bf; }
-.race-confidence.conf-lo .conf-label, .race-confidence.conf-lo .conf-prob { color: #9c9686; }
+/* 的中期待度（2026-12-11）：レース条件の1行目の右・レース一覧の右 */
+.race-confidence { margin-left: auto; display: inline-flex; flex-direction: column; align-items: center; gap: 0; padding: 2px 8px; border-radius: 8px; border: 1px solid #4a4128; background: #17140c; white-space: nowrap; }
+.race-confidence small { color: var(--muted); font-size: 10px; }
+.race-confidence b { font-size: 13px; line-height: 1.25; }
+.race-confidence .conf-main { display: flex; gap: 4px; align-items: baseline; }
+.race-confidence .conf-prob { font-variant-numeric: tabular-nums; }
+.race-confidence.conf-hi { border-color: #8a7444; }
+.race-confidence.conf-hi b { color: var(--gold); }
+.race-confidence.conf-mid b { color: #d9d2bf; }
+.race-confidence.conf-lo b { color: #9c9686; }
 
 /* レース名の下のレース条件（2026-12-11）：距離と距離区分を大きく、ほかは項目名つきの4マス */
-.race-spec-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
+.race-spec-main { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
 .race-spec-main b { color: var(--text); font-size: 17px; letter-spacing: .02em; }
 .race-spec-cat { padding: 2px 8px; border: 1px solid #8a7444; border-radius: 999px; background: #2b2416; color: var(--accent); font-size: 12px; font-weight: 700; }
 .race-spec-main small { color: var(--muted); font-size: 10px; }
-.race-spec-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; margin: 8px 0 0; padding-top: 7px; border-top: 1px solid var(--line); }
+.race-spec-grid { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px 18px; margin: 8px 0 0; padding-top: 7px; border-top: 1px solid var(--line); }
 .race-spec-grid div { min-width: 0; }
 .race-spec-grid dt { color: var(--muted); font-size: 10px; }
 .race-spec-grid dd { margin: 1px 0 0; white-space: nowrap; color: var(--text-sub); font-size: 12px; font-weight: 600; }
+.race-card .race-confidence { margin-left: 0; }
+.race-card .race-confidence .conf-main { flex-direction: column; align-items: center; gap: 0; }

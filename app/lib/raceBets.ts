@@ -183,3 +183,4 @@ export function raceConfidence(hs: PlanHorse[], marks: Map<string, MarkResult>, 
   const prob = harvilleTop3Within(plans.p, within);
   return { prob, label: prob >= CONFIDENCE_CUTS.high ? "堅い" : prob >= CONFIDENCE_CUTS.low ? "普通" : "荒れそう" };
 }
+export const confidenceClass = (label: RaceConfidence["label"]) => (label === "堅い" ? "hi" : label === "普通" ? "mid" : "lo");
