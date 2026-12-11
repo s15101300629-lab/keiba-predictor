@@ -1,0 +1,14 @@
+{
+ "name": "pace",
+ "seed": 3,
+ "dataset": "../../data/ml/cache/dataset_pace.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 1212,
+  "2025": 924,
+  "2026": 1243
+ }
+}
