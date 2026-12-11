@@ -6,12 +6,13 @@ import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { OddsMove } from "@/app/lib/oddsMove";
 import type { CourseTendency } from "@/app/lib/courseTendency";
 import type { MarkBetType } from "@/app/lib/markBets";
-import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
+import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, raceConfidence, starTickets, type RaceConfidence } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
 import { BIG_GROUPS, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
 import { bloodlineTexts } from "@/app/lib/pedigreeText";
 import { distanceCategory } from "@/app/lib/distanceCategory";
+import { ConfidenceBadge, saveConfidence } from "@/app/components/ConfidenceBadge";
 
 type Conditions = {
   raceName: string | null; date: string | null; venue: string | null;
@@ -1162,6 +1163,14 @@ export default function RaceDetailPage() {
       .catch(() => { if (!cancelled) setLongshotError(true); }); // ☆なしで続ける（画面に注意を出す）
     return () => { cancelled = true; };
   }, [odds, horses, data?.ml?.longshotReady]);
+  // 的中期待度（2026-12-11、依頼者の提案）：1〜3着がすべて印の馬（消を除く）になる確率。買い目タブと同じ印・強さで計算し、レース条件の右に出す
+  const confidence = useMemo(() => {
+    const ph = horses.filter((h) => h.prediction?.probability != null && h.raceEntry?.horseNumber != null)
+      .map((h) => ({ id: h.horseId, num: h.raceEntry!.horseNumber!, top3: h.prediction!.probability, baseWin: h.prediction!.baseWinProbability ?? null }));
+    const mk = planMarks(ph, odds, values, longshot, horseOdds, data?.ml?.valueModel?.win ?? null);
+    return raceConfidence(ph, mk, planBets(ph, mk, horseOdds, odds, values, data?.ml?.valueModel?.combined ?? null));
+  }, [horses, odds, values, longshot, horseOdds, data?.ml?.valueModel]);
+  useEffect(() => { saveConfidence(raceId, confidence); }, [raceId, confidence]);
   const predictedCount = horses.filter((h) => h.prediction).length;
   const scores = useMemo(() => scoreDeviations(horses), [horses]);
   const evidence = data?.ml?.valueModel?.evidence;
@@ -1188,7 +1197,7 @@ export default function RaceDetailPage() {
             course={[conditions.direction, conditions.courseLayout, conditions.courseLetter ? conditions.courseLetter + "コース" : null].filter(Boolean).join(" ")}
             heads={data.horseCount ? data.horseCount + "頭" : ""}
             weather={conditions.weather ? conditions.weather + (conditions.weatherForecast ? "（予報）" : "") : "未発表"}
-            going={data.ml?.goingSource === "user" ? "未発表" : conditions.going ?? "未発表"} />
+            going={data.ml?.goingSource === "user" ? "未発表" : conditions.going ?? "未発表"} confidence={confidence} />
           <div className="race-info-footer">
             <div className="race-info-meta">
               {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
@@ -1285,15 +1294,17 @@ export default function RaceDetailPage() {
 
 /** レース名の下のレース条件（2026-12-11 依頼者「ラベルを並べるだけでわかりにくい」「脚質の表示のように見やすく」）。
  *  1行目に芝ダ・距離と距離区分（app/lib/distanceCategory.ts）、2行目に項目名つきでコース・頭数・天候・馬場 */
-function RaceSpec({ surface, meters, course, heads, weather, going }: {
+function RaceSpec({ surface, meters, course, heads, weather, going, confidence }: {
   surface: string | null; meters: number | null; course: string; heads: string; weather: string; going: string;
+  confidence: RaceConfidence | null;
 }) {
   const cat = distanceCategory(meters);
   const items: [string, string][] = ([["コース", course], ["頭数", heads], ["天候", weather], ["馬場", going]] as [string, string][]).filter(([, v]) => v !== "");
   return <div className="race-spec">
     <p className="race-spec-main">
       <b>{surface ?? ""}{meters ? meters + "m" : ""}</b>
-      {cat && <><span className="race-spec-cat">{cat.label}</span><small>{cat.range}</small></>}
+      {cat && <span className="race-spec-cat">{cat.label}</span>}
+      {confidence && <ConfidenceBadge c={confidence} />}
     </p>
     <dl className="race-spec-grid">
       {items.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

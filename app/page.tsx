@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ConfidenceBadge, readConfidence } from "@/app/components/ConfidenceBadge";
+import type { RaceConfidence } from "@/app/lib/raceBets";
 
 type RaceItem = {
   raceId: string;
@@ -256,6 +258,9 @@ export default function Home() {
 function RaceCard({ race, dateLabel }: { race: RaceItem; dateLabel?: string }) {
   const title = race.raceTitle.replace(/[（(]\s*G[123IⅠⅡⅢ]+\s*[)）]/gi, "").trim();
   const surface = race.course?.startsWith("芝") ? "turf" : race.course?.startsWith("ダ") ? "dirt" : "";
+  // 的中期待度：詳細を一度開いたレースだけ（端末に保存した値）
+  const [confidence, setConfidence] = useState<RaceConfidence | null>(null);
+  useEffect(() => { setConfidence(readConfidence(race.raceId)); }, [race.raceId]);
   return (
     <Link href={`/race/${race.raceId}`} className="race-card race-card-link">
       <span className={"grade-badge " + (race.grade ? race.grade.toLowerCase() : race.isMain ? "main" : "plain")}>
@@ -269,6 +274,7 @@ function RaceCard({ race, dateLabel }: { race: RaceItem; dateLabel?: string }) {
           {race.runners !== null && <span>{race.runners}頭</span>}
         </p>
       </div>
+      {confidence && <ConfidenceBadge c={confidence} />}
       <span className="race-arrow" aria-hidden="true">›</span>
     </Link>
   );
