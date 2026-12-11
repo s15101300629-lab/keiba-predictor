@@ -1,3 +1,4 @@
+import { courseTendency as courseTendencyOf, type TendencyFile } from "@/app/lib/courseTendency";
 import { NextResponse } from "next/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
@@ -1048,6 +1049,15 @@ function loadCourseWaku() {
   return courseWakuAsset;
 }
 
+// コース傾向（脚質・枠番。scripts/ml/course_tendency.py が書き出す。表示用。2026-12-10）
+let courseTendencyAsset: Promise<TendencyFile | null> | null = null;
+function loadCourseTendency() {
+  courseTendencyAsset ??= readFile(path.join(process.cwd(), "data", "ml", "course_tendency.json"), "utf8")
+    .then((text) => JSON.parse(text) as TendencyFile)
+    .catch(() => { courseTendencyAsset = null; return null; });
+  return courseTendencyAsset;
+}
+
 function extractFirstPrize(html: string): number | null {
   const m = cleanText(html).match(/本賞金\s*[:：]\s*(\d+(?:\.\d+)?)/); // 「15000,6000,…万円」の先頭 = 1着
   return m ? Number(m[1]) : null; // 万円
@@ -1668,11 +1678,14 @@ async function getRace(
     const serverTiming = [...Object.entries(timing).map(([k, v]) => `${k};dur=${v.toFixed(1)}`), `other;dur=${otherMs.toFixed(1)}`, `total;dur=${totalMs.toFixed(1)}`].join(", ");
     const kinds = Object.fromEntries(Object.entries(fetchStats.getStore() ?? {}).map(([k, v]) => [k, { n: v.n, ms: Math.round(v.ms), kb: Math.round(v.bytes / 1024) }]));
     console.log(`[timing] race ${raceId} ${JSON.stringify({ ...Object.fromEntries(Object.entries(timing).map(([k, v]) => [k, Math.round(v)])), other: Math.round(otherMs), total: Math.round(totalMs), horses: horses.length, phase: Object.fromEntries(Object.entries(phase).map(([k, v]) => [k, Math.round(v)])), fetches: kinds })}`);
+    const tendencyFile = await loadCourseTendency();
+    const courseTendency = tendencyFile ? courseTendencyOf(tendencyFile, raceConditions) : null;
     return NextResponse.json(
       {
         ok: failedCount === 0 && partialCount === 0 && matchedEntryCount === horses.length,
         raceId,
         raceConditions,
+        courseTendency,
         racePageStatus: race.status,
         racePageBytes: race.bytes,
         ml: mlSummary,

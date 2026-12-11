@@ -4,6 +4,7 @@ import type { JraLapRun } from "@/app/lib/jraLap";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { OddsMove } from "@/app/lib/oddsMove";
+import type { CourseTendency } from "@/app/lib/courseTendency";
 import type { MarkBetType } from "@/app/lib/markBets";
 import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, planMarks, starTickets } from "@/app/lib/raceBets";
 import { useParams } from "next/navigation";
@@ -131,6 +132,7 @@ type ResponseData = {
   ok: boolean; raceId: string; raceConditions: Conditions; horseCount: number;
   completeCount: number; partialCount: number; failedCount: number;
   warnings?: string[]; // 取れなかった外部のページ（欠けたまま計算した分）。2026-12-07
+  courseTendency?: CourseTendency | null; // コース傾向（向く脚質だけ出す。表示だけ）。2026-12-10
   results: Horse[]; error?: string; ml?: MlSummary;
 };
 type CachedRace = { savedAt: number; data: ResponseData };
@@ -633,8 +635,8 @@ function probabilityTier(rank: number | undefined) {
   return rank <= 3 ? " tier-top" : rank <= 6 ? " tier-mid" : "";
 }
 
-function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onOpen, shapState, move }: {
-  horse: Horse; total: number; categories: CategoryRank[]; mark: string;
+function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, scoreRank, onOpen, shapState, move }: {
+  horse: Horse; total: number; categories: CategoryRank[]; mark: string; onMarkChange: (horseId: string, mark: string) => void;
   odds: HorseOdds | null; score: number | null; scoreRank: number | undefined;
   onOpen: () => void; shapState: ShapState; move?: OddsMove;
 }) {
@@ -650,7 +652,7 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
     <summary className="prediction-horse-summary ai-row">
       <HorseNumberBadge entry={entry} />
       <span className="horse-main">
-        <b>{mark && <span className="horse-mark">{mark}</span>}{horse.name}</b>
+        <b>{horse.name}</b>
         <small>{entry?.jockey ?? ""}</small>
         {prediction?.foreign && <small><span className="foreign-tag">外国馬</span></small>}
       </span>
@@ -664,6 +666,13 @@ function OverallHorseCard({ horse, categories, mark, odds, score, scoreRank, onO
           <span className="ai-score-fill" style={{ width: (score === null ? 0 : scoreBar(score)) + "%" }} />
           <span className="ai-score-avg" style={{ left: scoreBar(50) + "%" }} />
         </span>
+      </span>
+      {/* 自分の印（出馬表と同じもの。2026-12-10 依頼者「予想結果タブでも印を打てるように」）。操作で行が開かないように止める */}
+      <span className="horse-mark-slot" onClick={(event) => event.preventDefault()}>
+        <select className={"horse-mark-select" + (mark ? " marked" : "")} aria-label={horse.name + "の印"} value={mark}
+          onChange={(event) => onMarkChange(horse.horseId, event.target.value)}>
+          {MARK_OPTIONS.map((option) => <option key={option || "none"} value={option}>{option || "印"}</option>)}
+        </select>
       </span>
     </summary>
 
@@ -1194,6 +1203,7 @@ export default function RaceDetailPage() {
               {oddsState === "loading" ? <span className="loading-spinner" aria-hidden="true" /> : "↻"} オッズ取得
             </button>
           </div>
+          {data.courseTendency && <CourseTendencyBlock t={data.courseTendency} />}
         </div>
         {error && <p className="detail-meta bet-warn" role="status">{error}</p>}
         {(data.warnings?.length ?? 0) > 0 && <div className="heavy-note" role="alert">
@@ -1254,7 +1264,7 @@ export default function RaceDetailPage() {
             {predView === "factor" && <FactorView horses={horses} categoryRanks={categoryRanks} factor={factor} onFactor={setFactor} shapState={shapState} onRetry={() => void loadShap()} />}
             {predView === "horse" && <><OddsMoveLegend moves={oddsMoves} />{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse} move={moveOf(horse)}
               total={predictedCount}
-              mark={marks[horse.horseId] ?? ""}
+              mark={marks[horse.horseId] ?? ""} onMarkChange={handleMarkChange}
               odds={horseOdds.get(horse.horseId) ?? null}
               score={scores.get(horse.horseId) ?? null}
               scoreRank={ranksByScore.get(horse.horseId)}
@@ -1274,6 +1284,20 @@ export default function RaceDetailPage() {
       </section>}
     </>}
   </main>;
+}
+
+/** このコースに向く脚質・枠（2026-12-10 依頼者の指示「何が適した脚質かだけシンプルに」「枠も同じ考えで」「外枠か内枠かも」）。
+ *  指数が一番高いものだけ出す。表示だけで予測には使わない（app/lib/courseTendency.ts） */
+function CourseTendencyBlock({ t }: { t: CourseTendency }) {
+  const best = (items: CourseTendency["styles"]) => items.filter((x) => x.index != null && x.starts > 0).sort((a, b) => b.index! - a.index!)[0];
+  const style = best(t.styles), frame = best(t.frames);
+  // 内枠＝1〜4枠・外枠＝5〜8枠のどちらの指数が高いか（2026-12-10 依頼者「外枠か内枠かも出したい」）。古い保存分には sides がない
+  const side = t.sides ? best(t.sides) : undefined;
+  if (!style && !frame) return null;
+  return <p className="course-tendency">
+    {style && <span>このコースに向く脚質 <b>{style.label}</b></span>}
+    {frame && <span>向く枠 <b>{frame.label}</b>{side && <small>（{side.label}が有利）</small>}</span>}
+  </p>;
 }
 
 /** JRA の各馬ラップタイム（G1 だけ。トラッキングシステムの計測）。前に走った G1 の 200m ごとのラップ・最高速度 */

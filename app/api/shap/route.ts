@@ -18,7 +18,7 @@ export const runtime = "nodejs";
 
 type Row = { key: string; inputRow: (number | null)[]; probability: number };
 export type ShapGroupOut = { group: string; phi: number; points: number; top: RankItem[]; note?: string; grade?: string };
-// 調教の5段階（S〜D。2026-12-11、依頼者の指示）：「調教」の観点の SHAP×T（phi）を、過去の分布で決めた下限（training_grade.json）で段階に。
+// 調教の5段階（S〜D。2026-12-11、依頼者の指示）：観点の SHAP×T（phi）を、過去の分布で決めた下限（training_grade.json）で段階に。
 // 調教・調教師・馬主生産者（調教のまとまりの3つ）。データがない馬は付けない
 type Cuts = Record<"S" | "A" | "B" | "C", number>;
 type GradeCuts = { groups: Record<string, { cutoffs: Cuts }> };
