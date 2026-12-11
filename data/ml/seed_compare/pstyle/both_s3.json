@@ -1,0 +1,14 @@
+{
+ "name": "both",
+ "seed": 3,
+ "dataset": "../../data/ml/cache/dataset_both.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 1009,
+  "2025": 1481,
+  "2026": 1253
+ }
+}
