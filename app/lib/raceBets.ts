@@ -157,7 +157,7 @@ export function starTickets(hs: PlanHorse[], marks: Map<string, MarkResult>, hor
  *  合わせた3着以内確率から逆算した強さ（planBets の p）で、1〜3着がすべて印の馬（◎○▲☆△。消は除く）になる確率（ハービル）。
  *  言葉の区切りは 2026年（11-20まで）のレースの点の3等分の境目（race_confidence.json の「全部」A 2026後 の cut）。 */
 export const CONFIDENCE_CUTS = { low: 0.4218, high: 0.5856 } as const;
-export type RaceConfidence = { prob: number; label: "堅い" | "普通" | "荒れそう" };
+export type RaceConfidence = { prob: number; label: "荒れ小" | "荒れ中" | "荒れ大" };
 
 export function harvilleTop3Within(s: number[], within: boolean[]): number {
   const sum = s.reduce((a, b) => a + b, 0);
@@ -181,6 +181,6 @@ export function raceConfidence(hs: PlanHorse[], marks: Map<string, MarkResult>, 
   if (!plans.all || plans.p.length !== hs.length || hs.length < 5) return null;
   const within = hs.map((h) => { const m = marks.get(h.id)?.mark; return m != null && m !== "消"; });
   const prob = harvilleTop3Within(plans.p, within);
-  return { prob, label: prob >= CONFIDENCE_CUTS.high ? "堅い" : prob >= CONFIDENCE_CUTS.low ? "普通" : "荒れそう" };
+  return { prob, label: prob >= CONFIDENCE_CUTS.high ? "荒れ小" : prob >= CONFIDENCE_CUTS.low ? "荒れ中" : "荒れ大" };
 }
-export const confidenceClass = (label: RaceConfidence["label"]) => (label === "堅い" ? "hi" : label === "普通" ? "mid" : "lo");
+export const confidenceClass = (label: string) => (label === "荒れ小" || label === "堅い" ? "hi" : label === "荒れ中" || label === "普通" ? "mid" : "lo");
