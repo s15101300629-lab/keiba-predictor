@@ -1,0 +1,14 @@
+{
+ "name": "lap",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_lap.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 262,
+ "params_override": {},
+ "rounds": {
+  "2024": 1314,
+  "2025": 1455,
+  "2026": 1300
+ }
+}
