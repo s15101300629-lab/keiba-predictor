@@ -1,0 +1,23 @@
+{
+ "name": "今",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_move.npz",
+ "rows": 408790,
+ "drop": [
+  "mv_change_mean5",
+  "mv_front_late",
+  "mv_hold_n",
+  "mv_hold_rate",
+  "mv_late_last1",
+  "mv_late_mean5",
+  "mv_late_rank",
+  "mv_makuri_n5"
+ ],
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 1340,
+  "2025": 1333,
+  "2026": 1644
+ }
+}
