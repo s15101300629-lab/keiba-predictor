@@ -22,7 +22,10 @@ sys.path.insert(0, str(HERE))
 from train import OUT, PARAMS  # noqa: E402
 from tune_params import CACHE, HOLDOUT  # noqa: E402
 
-SHARES = [("S", 0.10), ("A", 0.20), ("B", 0.40), ("C", 0.20), ("D", 0.10)]
+# 10段階（2026-12-11、依頼者の指示）：S・A・B・C・D（10・20・40・20・10%）をそれぞれ上下半分に分ける
+LABELS = ["S+", "S−", "A+", "A−", "B+", "B−", "C+", "C−", "D+", "D−"]
+STEP = [0.05, 0.05, 0.10, 0.10, 0.20, 0.20, 0.10, 0.10, 0.05, 0.05]
+SHARES = list(zip(LABELS, STEP))
 
 
 GROUPS = {  # shapGroups.ts の「調教」のまとまりの中の3つ
@@ -32,19 +35,19 @@ GROUPS = {  # shapGroups.ts の「調教」のまとまりの中の3つ
 }
 
 
-def cutoffs(v: np.ndarray) -> list[float]:
-    """上から S・A・B・C の下限（D はそれ未満）."""
-    acc, out = 0.0, []
-    for _, s in SHARES[:-1]:
-        acc += s
-        out.append(float(np.quantile(v, 1 - acc)))
+def cutoffs(v: np.ndarray) -> dict[str, float]:
+    """上から S+ … D+ の下限（D− はそれ未満）."""
+    acc, out = 0.0, {}
+    for name, sh in SHARES[:-1]:
+        acc += sh
+        out[name] = float(np.quantile(v, 1 - acc))
     return out
 
 
-def grade(v: np.ndarray, cut: list[float]) -> np.ndarray:
-    g = np.full(len(v), "D", dtype=object)
-    for name, c in zip(["C", "B", "A", "S"], reversed(cut)):
-        g[v >= c] = name
+def grade(v: np.ndarray, cut: dict[str, float]) -> np.ndarray:
+    g = np.full(len(v), LABELS[-1], dtype=object)
+    for name in reversed(LABELS[:-1]):
+        g[v >= cut[name]] = name
     return g
 
 
@@ -53,7 +56,7 @@ def table(g, has, finish, year):
     for yy in ["全体", "2024", "2025", "2026"]:
         m = np.ones(len(g), bool) if yy == "全体" else year == yy
         rows = {}
-        for name in [n for n, _ in SHARES] + ["－"]:
+        for name in LABELS + ["－"]:
             k = m & (g == name)
             n = int(k.sum())
             rows[name] = {"n": n, "top3": round(float((finish[k] <= 3).mean()), 4) if n else None, "win": round(float((finish[k] == 1).mean()), 4) if n else None}
