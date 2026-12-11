@@ -1,0 +1,14 @@
+{
+ "name": "form",
+ "seed": 1,
+ "dataset": "../../data/ml/cache/dataset_form.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 262,
+ "params_override": {},
+ "rounds": {
+  "2024": 1027,
+  "2025": 1664,
+  "2026": 1239
+ }
+}
