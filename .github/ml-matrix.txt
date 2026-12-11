@@ -1,7 +1,2 @@
-# 2026-12-11：ラップの形（lap_cols.py）の比較。各ジョブで dataset_lap.npz を作ってから学習
-python lap_cols.py && python seed_compare.py fit lap 今 1 --dataset ../../data/ml/cache/dataset_lap.npz --drop lq_ab,lq_n,lf_ab,lf_n,lq_top3,lf_top3,last1_q,last1_f,course_q,course_f
-python lap_cols.py && python seed_compare.py fit lap lap 1 --dataset ../../data/ml/cache/dataset_lap.npz
-python lap_cols.py && python seed_compare.py fit lap 今 2 --dataset ../../data/ml/cache/dataset_lap.npz --drop lq_ab,lq_n,lf_ab,lf_n,lq_top3,lf_top3,last1_q,last1_f,course_q,course_f
-python lap_cols.py && python seed_compare.py fit lap lap 2 --dataset ../../data/ml/cache/dataset_lap.npz
-python lap_cols.py && python seed_compare.py fit lap 今 3 --dataset ../../data/ml/cache/dataset_lap.npz --drop lq_ab,lq_n,lf_ab,lf_n,lq_top3,lf_top3,last1_q,last1_f,course_q,course_f
-python lap_cols.py && python seed_compare.py fit lap lap 3 --dataset ../../data/ml/cache/dataset_lap.npz
+# 2026-12-11：ラップの形（TAG lap）のまとめ
+python seed_compare.py report lap 今 lap
