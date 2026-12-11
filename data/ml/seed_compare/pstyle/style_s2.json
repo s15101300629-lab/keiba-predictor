@@ -1,0 +1,14 @@
+{
+ "name": "style",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_style.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 252,
+ "params_override": {},
+ "rounds": {
+  "2024": 1232,
+  "2025": 1550,
+  "2026": 1587
+ }
+}
