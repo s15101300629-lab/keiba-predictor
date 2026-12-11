@@ -1,2 +1,2 @@
-# 2026-12-11：調教のまとまりの10段階（S+〜D−）の切り方と過去の成績
-python training_grade.py && node --experimental-strip-types training_grade.ts
+# 2026-12-11：馬主・生産者の10段階の逆転の調査
+python owner_inversion.py

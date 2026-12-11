@@ -26,7 +26,12 @@ let gradePromise: Promise<GradeCuts | null> | null = null;
 const loadGrade = () => (gradePromise ??= readFile(path.join(process.cwd(), "data", "ml", "training_grade.json"), "utf8")
   .then((t) => JSON.parse(t) as GradeCuts).catch(() => null));
 const GRADES = ["S+", "S−", "A+", "A−", "B+", "B−", "C+", "C−", "D+"];
-const gradeOf = (phi: number, c: Cuts) => GRADES.find((g) => phi >= c[g]) ?? "D−";
+// 馬主・生産者だけ5段階（S・A・B・C・D）。10段階に細かく切ると上位の順序が逆転するため（2026-12-11、依頼者の指示。history.md）。
+// 5段階の下限は10段階の下限から取れる：S＝S−の下限、A＝A−、B＝B−、C＝C−（上から10・30・70・90%）
+const FIVE = ["S", "A", "B", "C"] as const;
+const gradeOf = (phi: number, c: Cuts, group: string) => group === "馬主・生産者"
+  ? FIVE.find((g) => phi >= c[g + "−"]) ?? "D"
+  : GRADES.find((g) => phi >= c[g]) ?? "D−";
 
 let modelPromise: Promise<Model> | null = null;
 const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
@@ -67,7 +72,7 @@ export async function POST(request: Request) {
         const c = gradeCuts?.groups?.[g.group]?.cutoffs;
         if (!c) return g;
         const has = g.group === "調教" ? Number.isFinite(feats[i].train_rank) : groupFeatures(model.features, g.group).some((f) => Number.isFinite(feats[i][f]));
-        return has ? { ...g, grade: gradeOf(g.phi, c) } : g;
+        return has ? { ...g, grade: gradeOf(g.phi, c, g.group) } : g;
       })]));
     cache.set(key, groups);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
