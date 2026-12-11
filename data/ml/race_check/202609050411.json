@@ -1,0 +1,626 @@
+{
+ "raceId": "202609050411",
+ "fetchedAt": "2026-12-11T05:40:37.651Z",
+ "topKeys": [
+  "ok",
+  "raceId",
+  "raceConditions",
+  "racePageStatus",
+  "racePageBytes",
+  "ml",
+  "horseCount",
+  "raceEntryCount",
+  "matchedEntryCount",
+  "concurrency",
+  "completeCount",
+  "partialCount",
+  "failedCount",
+  "warnings",
+  "results",
+  "elapsedMs",
+  "notes"
+ ],
+ "ok": false,
+ "warnings": [
+  "戦績を取れなかった馬（過去の走がない馬として計算）：1番ジーティーマイカ・2番ラプチュラス・3番ローズサルーテ・4番タンタフェリチア・5番シルバーウィル・6番レイクイーン・7番ルークウォーム・8番イモージェン・9番プルヴィナル・10番タプティ・11番サルーミアモール・12番リサナウト・13番フェリチタ・14番コスモハナミズキ・15番ラムラベイ・16番ビップヴィーナス・17番シティオブドリーム・18番ワンダフルワールド",
+  "血統表を取れなかった馬（血統の項目なしで計算）：1番ジーティーマイカ・2番ラプチュラス・3番ローズサルーテ・4番タンタフェリチア・5番シルバーウィル・6番レイクイーン・7番ルークウォーム・8番イモージェン・9番プルヴィナル・10番タプティ・11番サルーミアモール・12番リサナウト・13番フェリチタ・14番コスモハナミズキ・15番ラムラベイ・16番ビップヴィーナス・17番シティオブドリーム・18番ワンダフルワールド",
+  "プロフィールを取れなかった馬（馬主・生産者なしで計算）：1番ジーティーマイカ・2番ラプチュラス・3番ローズサルーテ・4番タンタフェリチア・5番シルバーウィル・6番レイクイーン・7番ルークウォーム・8番イモージェン・9番プルヴィナル・10番タプティ・11番サルーミアモール・12番リサナウト・13番フェリチタ・14番コスモハナミズキ・15番ラムラベイ・16番ビップヴィーナス・17番シティオブドリーム・18番ワンダフルワールド"
+ ],
+ "horseCount": 18,
+ "raceEntryCount": 18,
+ "ml": {
+  "status": "available",
+  "dataUntil": "2026-12-06",
+  "goingAssumed": true,
+  "bodyWeightAssumed": true
+ },
+ "groupTotal": {
+  "レース条件": 14,
+  "枠順": 3,
+  "馬体・斤量・年齢": 5,
+  "レース間隔": 3,
+  "調子": 17,
+  "条件適性": 36,
+  "騎手": 17,
+  "展開": 21,
+  "出走レースレベル": 24,
+  "調教師": 6,
+  "前走距離": 1,
+  "前走からの変化": 4,
+  "タイム指数": 45,
+  "調教": 9,
+  "血統": 16,
+  "上がり": 13,
+  "馬主・生産者": 8,
+  "レーティング": 10
+ },
+ "horses": [
+  {
+   "num": 1,
+   "name": "ジーティーマイカ",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "好気配"
+   },
+   "top3": 0.5861659575066673,
+   "win": 0.23849385388075817,
+   "missing": {
+    "条件適性": 7,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 3,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4
+   },
+   "nMissing": 39,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 2,
+   "name": "ラプチュラス",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "元気一杯"
+   },
+   "top3": 0.07620050495850893,
+   "win": 0.012542461596791557,
+   "missing": {
+    "条件適性": 4,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 3,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4
+   },
+   "nMissing": 36,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 3,
+   "name": "ローズサルーテ",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "キビキビ"
+   },
+   "top3": 0.13300832661083548,
+   "win": 0.02953838118742865,
+   "missing": {
+    "条件適性": 8,
+    "騎手": 2,
+    "血統": 16,
+    "タイム指数": 6,
+    "調子": 1,
+    "レース間隔": 1,
+    "展開": 1,
+    "馬主・生産者": 4
+   },
+   "nMissing": 39,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 4,
+   "name": "タンタフェリチア",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "動き上々"
+   },
+   "top3": 0.11696263278560472,
+   "win": 0.024288682000644247,
+   "missing": {
+    "条件適性": 7,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 3,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4,
+    "調教師": 1
+   },
+   "nMissing": 40,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 5,
+   "name": "シルバーウィル",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "好気配"
+   },
+   "top3": 0.14492416152039117,
+   "win": 0.04799424706629745,
+   "missing": {
+    "条件適性": 13,
+    "血統": 16,
+    "タイム指数": 6,
+    "調子": 1,
+    "レース間隔": 1,
+    "展開": 1,
+    "出走レースレベル": 1,
+    "馬主・生産者": 4
+   },
+   "nMissing": 43,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 6,
+   "name": "レイクイーン",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 3,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "動き上々"
+   },
+   "top3": 0.10686678585626125,
+   "win": 0.026764850663781793,
+   "missing": {
+    "条件適性": 2,
+    "展開": 2,
+    "血統": 16,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4,
+    "タイム指数": 1
+   },
+   "nMissing": 31,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 7,
+   "name": "ルークウォーム",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "態勢整う"
+   },
+   "top3": 0.3374638475717807,
+   "win": 0.11234354921377027,
+   "missing": {
+    "条件適性": 6,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 3,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4
+   },
+   "nMissing": 38,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 8,
+   "name": "イモージェン",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 3,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "C",
+    "critic": "多少良化"
+   },
+   "top3": 0.08969288060801973,
+   "win": 0.026207106294131317,
+   "missing": {
+    "条件適性": 7,
+    "血統": 16,
+    "調子": 1,
+    "出走レースレベル": 1,
+    "馬主・生産者": 4,
+    "タイム指数": 1
+   },
+   "nMissing": 30,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 9,
+   "name": "プルヴィナル",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "好気配"
+   },
+   "top3": 0.41174361879432125,
+   "win": 0.1819875328704226,
+   "missing": {
+    "条件適性": 6,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 4,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 1,
+    "馬主・生産者": 4
+   },
+   "nMissing": 36,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 10,
+   "name": "タプティ",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 4,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": null,
+    "critic": null
+   },
+   "top3": 0.0369579292015198,
+   "win": 0.00845631167756324,
+   "missing": {
+    "条件適性": 4,
+    "調教": 9,
+    "血統": 16,
+    "レース間隔": 1,
+    "出走レースレベル": 1,
+    "馬主・生産者": 4
+   },
+   "nMissing": 35,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 11,
+   "name": "サルーミアモール",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "キビキビ"
+   },
+   "top3": 0.024853119447324462,
+   "win": 0.00630104444376117,
+   "missing": {
+    "条件適性": 7,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 3,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4
+   },
+   "nMissing": 39,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 12,
+   "name": "リサナウト",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "素軽い"
+   },
+   "top3": 0.24067327944335146,
+   "win": 0.08110011691093508,
+   "missing": {
+    "条件適性": 13,
+    "血統": 16,
+    "タイム指数": 6,
+    "調子": 1,
+    "レース間隔": 1,
+    "展開": 1,
+    "馬主・生産者": 4
+   },
+   "nMissing": 42,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 13,
+   "name": "フェリチタ",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 3,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "キビキビ"
+   },
+   "top3": 0.19245741494040372,
+   "win": 0.078133071188443,
+   "missing": {
+    "条件適性": 6,
+    "騎手": 2,
+    "血統": 16,
+    "調子": 1,
+    "出走レースレベル": 1,
+    "馬主・生産者": 4,
+    "タイム指数": 1
+   },
+   "nMissing": 31,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 14,
+   "name": "コスモハナミズキ",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 4,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "C",
+    "critic": "仕上十分"
+   },
+   "top3": 0.06879245630917681,
+   "win": 0.020761956821530172,
+   "missing": {
+    "条件適性": 5,
+    "展開": 2,
+    "血統": 16,
+    "レース間隔": 1,
+    "出走レースレベル": 3,
+    "馬主・生産者": 4,
+    "タイム指数": 1
+   },
+   "nMissing": 32,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 15,
+   "name": "ラムラベイ",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 2,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "仕上良好"
+   },
+   "top3": 0.14458556985080656,
+   "win": 0.03557430433728848,
+   "missing": {
+    "条件適性": 8,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 3,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4
+   },
+   "nMissing": 40,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 16,
+   "name": "ビップヴィーナス",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 3,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "気配上々"
+   },
+   "top3": 0.08780315694135835,
+   "win": 0.024654493596747845,
+   "missing": {
+    "条件適性": 8,
+    "血統": 16,
+    "調子": 1,
+    "レース間隔": 1,
+    "出走レースレベル": 4,
+    "馬主・生産者": 4
+   },
+   "nMissing": 34,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 17,
+   "name": "シティオブドリーム",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 3,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "末脚良し"
+   },
+   "top3": 0.10029500358611569,
+   "win": 0.022868212109617498,
+   "missing": {
+    "展開": 2,
+    "血統": 16,
+    "調子": 1,
+    "レース間隔": 1,
+    "馬主・生産者": 4,
+    "条件適性": 1,
+    "タイム指数": 1
+   },
+   "nMissing": 26,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  },
+  {
+   "num": 18,
+   "name": "ワンダフルワールド",
+   "status": "fetch_failed",
+   "scratched": false,
+   "priorRuns": 1,
+   "overseasRuns": 0,
+   "narRuns": 0,
+   "training": {
+    "rank": "B",
+    "critic": "迫力十分"
+   },
+   "top3": 0.10055335406754416,
+   "win": 0.02198982414008021,
+   "missing": {
+    "条件適性": 8,
+    "展開": 3,
+    "血統": 16,
+    "タイム指数": 4,
+    "調子": 2,
+    "レース間隔": 1,
+    "出走レースレベル": 11,
+    "馬主・生産者": 4
+   },
+   "nMissing": 49,
+   "sourceFailed": {
+    "profile": true,
+    "history": true,
+    "historyPages": [],
+    "pedigree": true
+   }
+  }
+ ]
+}
