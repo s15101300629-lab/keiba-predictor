@@ -1308,12 +1308,10 @@ function CourseTendencyBlock({ t }: { t: CourseTendency }) {
   const style = best(t.styles), frame = best(t.frames);
   // 内枠＝1〜4枠・外枠＝5〜8枠のどちらの指数が高いか（2026-12-10 依頼者「外枠か内枠かも出したい」）。古い保存分には sides がない
   const side = t.sides ? best(t.sides) : undefined;
-  // 2026-12-11 から：勝率と3着以内の両方で同じ側が上のときだけ「○枠が有利」、食い違えば「内外の差なし」。古い保存分は前の出し方
-  const sideText = t.sideVerdict === "差なし" ? "内外の差なし" : t.sideVerdict ? t.sideVerdict + "が有利" : side ? side.label + "が有利" : null;
   if (!style && !frame) return null;
   return <p className="course-tendency">
     {style && <span>このコースに向く脚質 <b>{style.label}</b></span>}
-    {frame && <span>向く枠 <b>{frame.label}</b>{sideText && <small>（{sideText}）</small>}</span>}
+    {frame && <span>向く枠 <b>{frame.label}</b>{side && <small>（{side.label}が有利）</small>}</span>}
   </p>;
 }
 
