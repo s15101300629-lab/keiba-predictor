@@ -17,7 +17,15 @@ import { emptyReason, rankItems, type RankItem } from "@/app/lib/ml/featureRank"
 export const runtime = "nodejs";
 
 type Row = { key: string; inputRow: (number | null)[]; probability: number };
-export type ShapGroupOut = { group: string; phi: number; points: number; top: RankItem[]; note?: string };
+export type ShapGroupOut = { group: string; phi: number; points: number; top: RankItem[]; note?: string; grade?: string };
+// 調教の5段階（S〜D。2026-12-11、依頼者の指示）：観点の SHAP×T（phi）を、過去の分布で決めた下限（training_grade.json）で段階に。
+// 調教・調教師・馬主生産者（調教のまとまりの3つ）。データがない馬は付けない
+type Cuts = Record<"S" | "A" | "B" | "C", number>;
+type GradeCuts = { groups: Record<string, { cutoffs: Cuts }> };
+let gradePromise: Promise<GradeCuts | null> | null = null;
+const loadGrade = () => (gradePromise ??= readFile(path.join(process.cwd(), "data", "ml", "training_grade.json"), "utf8")
+  .then((t) => JSON.parse(t) as GradeCuts).catch(() => null));
+const gradeOf = (phi: number, c: Cuts) => (phi >= c.S ? "S" : phi >= c.A ? "A" : phi >= c.B ? "B" : phi >= c.C ? "C" : "D");
 
 let modelPromise: Promise<Model> | null = null;
 const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
@@ -36,12 +44,12 @@ export async function POST(request: Request) {
   try { body = await request.json(); } catch { return NextResponse.json({ ok: false, error: "JSON が読めない" }, { status: 400 }); }
   const rows = body.rows ?? [];
   if (!rows.length) return NextResponse.json({ ok: false, error: "rows がない" }, { status: 400 });
-  const [model, T] = await Promise.all([loadModel(), loadT()]);
+  const [model, T, gradeCuts] = await Promise.all([loadModel(), loadT(), loadGrade()]);
   if (rows.some((r) => !Array.isArray(r.inputRow) || r.inputRow.length !== model.features.length || !(r.probability > 0))) {
     // モデルが変わった後に、前の入力が送られてきたとき（画面のためた結果）。取り直してもらう
     return NextResponse.json({ ok: false, error: "入力の項目の数がモデルと合わない（レースを更新してから開き直す）" }, { status: 409 });
   }
-  const key = createHash("sha1").update(JSON.stringify([model.trees.length, T, rows])).digest("hex");
+  const key = createHash("sha1").update(JSON.stringify([model.trees.length, T, gradeCuts, rows])).digest("hex");
   let groups = cache.get(key);
   const hit = !!groups;
   if (!groups) {
@@ -53,7 +61,13 @@ export async function POST(request: Request) {
     groups = Object.fromEntries(rows.map((r, i) => [r.key, groupPoints(model.features, phis[i], pts[i], Infinity).map((g) => ({
       group: g.group, phi: g.phi, points: g.points,
       top: rankItems(g.top.map((t) => t.name), valuesOf, i),
-    })).map((g) => g.top.length ? g : { ...g, note: emptyReason(groupFeatures(model.features, g.group), valuesOf, i) || "順位で表せる項目なし" })]));
+    })).map((g) => g.top.length ? g : { ...g, note: emptyReason(groupFeatures(model.features, g.group), valuesOf, i) || "順位で表せる項目なし" })
+      .map((g) => {
+        const c = gradeCuts?.groups?.[g.group]?.cutoffs;
+        if (!c) return g;
+        const has = g.group === "調教" ? Number.isFinite(feats[i].train_rank) : groupFeatures(model.features, g.group).some((f) => Number.isFinite(feats[i][f]));
+        return has ? { ...g, grade: gradeOf(g.phi, c) } : g;
+      })]));
     cache.set(key, groups);
     if (cache.size > 50) cache.delete(cache.keys().next().value!);
   }
