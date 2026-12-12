@@ -1,0 +1,18 @@
+{
+ "name": "pedc14",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_pedc.npz",
+ "rows": 408790,
+ "drop": [
+  "pc_f_mean",
+  "pc_mean",
+  "pc_mf_mean"
+ ],
+ "n_features": 266,
+ "params_override": {},
+ "rounds": {
+  "2024": 1138,
+  "2025": 1282,
+  "2026": 1308
+ }
+}
