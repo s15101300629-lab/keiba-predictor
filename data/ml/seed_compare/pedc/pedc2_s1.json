@@ -1,0 +1,14 @@
+{
+ "name": "pedc2",
+ "seed": 1,
+ "dataset": "../../data/ml/cache/dataset_pedc.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 269,
+ "params_override": {},
+ "rounds": {
+  "2024": 1225,
+  "2025": 1254,
+  "2026": 1336
+ }
+}
