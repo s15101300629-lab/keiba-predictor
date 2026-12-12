@@ -1,7 +1,2 @@
-# 2026-12-13：条件別の血統の比べ直し（順位の同じ値を平均の順位に。前は着順が漏れていた）。今は前の分を使う
-python pedcond_cols.py && python seed_compare.py fit pedc pedc2 1 --dataset ../../data/ml/cache/dataset_pedc.npz
-python pedcond_cols.py && python seed_compare.py fit pedc pedc14 1 --dataset ../../data/ml/cache/dataset_pedc.npz --drop pc_f_mean,pc_mf_mean,pc_mean
-python pedcond_cols.py && python seed_compare.py fit pedc pedc2 2 --dataset ../../data/ml/cache/dataset_pedc.npz
-python pedcond_cols.py && python seed_compare.py fit pedc pedc14 2 --dataset ../../data/ml/cache/dataset_pedc.npz --drop pc_f_mean,pc_mf_mean,pc_mean
-python pedcond_cols.py && python seed_compare.py fit pedc pedc2 3 --dataset ../../data/ml/cache/dataset_pedc.npz
-python pedcond_cols.py && python seed_compare.py fit pedc pedc14 3 --dataset ../../data/ml/cache/dataset_pedc.npz --drop pc_f_mean,pc_mf_mean,pc_mean
+# 2026-12-13：条件別の血統の比べ直しのまとめ
+python seed_compare.py report pedc 今 pedc2 pedc14
