@@ -11,7 +11,7 @@ from urllib.parse import urljoin
 
 BASE = "https://www.jra.go.jp/datafile/seiseki/"
 YEAR_INDEX = BASE + "report/{year}.html"
-USER_AGENT = "Mozilla/5.0 (compatible; keiba-predictor-seiseki/1.0)"
+USER_AGENT = "data-collector/1.0"  # 2026-12-12：前の "Mozilla/5.0 (compatible; keiba-predictor-seiseki/1.0)" は JRA が 403 を返すようになった
 
 # 2026-5tokyo4.pdf = 2026年 第5回 東京 4日目.  発売票数 (…-hyo-…) PDFs are skipped.
 RESULT_PDF_RE = re.compile(r"(\d{4})-(\d{1,2})([a-z]+)(\d{1,2})\.pdf$")
