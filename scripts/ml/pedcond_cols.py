@@ -161,10 +161,15 @@ def compute(races: list[dict]) -> dict[str, list[float]]:
                 ranks = [[] for _ in vals]
                 for c in CONDS:
                     col = f"pc_{side}_{c}"
-                    xs = [(v[col], idx) for idx, v in enumerate(vals) if v[col] == v[col]]
-                    xs.sort(key=lambda t: -t[0])
-                    for pos, (_, idx) in enumerate(xs):
-                        ranks[idx].append((pos + 1) / nf)
+                    xs = [v[col] for v in vals if v[col] == v[col]]
+                    for idx, v in enumerate(vals):
+                        x = v[col]
+                        if x != x:
+                            continue
+                        # 同じ値（同じ父など）は平均の順位。並び（成績表は着順）で順位を決めると答えが漏れる（2026-12-13 に直した）
+                        gt = sum(1 for y in xs if y > x)
+                        eq = sum(1 for y in xs if y == x)
+                        ranks[idx].append((1 + gt + (eq - 1) / 2) / nf)
                 for idx, v in enumerate(vals):
                     v[f"pc_{side}_mean"] = sum(ranks[idx]) / len(ranks[idx]) if ranks[idx] else NAN
             for v in vals:
