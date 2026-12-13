@@ -169,7 +169,7 @@ def parse_payouts(block: str) -> dict:
     out: dict = {}
     for cls, body in re.findall(r'<li class="(win|place|wakuren|wide|umaren|umatan|trio|tierce)">(.*?)</li>', block, re.S):
         t = PAYOUT_TYPES[cls]
-        for num, yen in re.findall(r'<div class="num">(.*?)</div>\s*<div class="yen">([\d,]+)<', body, re.S):
+        for num, yen in re.findall(r'<div class="num"[^>]*>(.*?)</div>\s*<div class="yen"[^>]*>([\d,]+)<', body, re.S):
             ns = [int(x) for x in re.findall(r"\d+", text(num))]
             if not ns:
                 continue
@@ -188,8 +188,10 @@ def split_race_blocks(full: str) -> list[str]:
     parts = full.split('<table class="basic narrow-xy striped">')
     blocks = []
     for i in range(1, len(parts)):
-        tail = parts[i - 1].rsplit("</table>", 1)[-1] if i > 1 else parts[0]
-        head = tail if 'class="cell date"' in tail else ""
+        # 前の部分の最後の「見出し」から後ろだけ（その前は前のレースの払戻金で、付けると払戻が前のレースの分まで混ざる）
+        prev = parts[i - 1]
+        k = prev.rfind('<div class="race_header"')
+        head = prev[k:] if k >= 0 and 'class="cell date"' in prev[k:] else ""
         blocks.append(head + parts[i])
     return blocks
 
