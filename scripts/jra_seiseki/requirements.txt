@@ -1,2 +1,5 @@
 pymupdf==2.1
 fonttools==4.68.0
+# 字の形で読む（glyph_match.py。2026-12-12 からの PDF）
+numpy==2.5.3
+freetype-py==2.5.1

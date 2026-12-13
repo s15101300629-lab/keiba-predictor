@@ -58,22 +58,26 @@ def is_symbol_font(name: str) -> bool:
 
 
 class GlyphResolver:
-    def __init__(self, doc: pymupdf.Document, glyph_map: dict[str, str] | None = None):
+    def __init__(self, doc: pymupdf.Document, glyph_map: dict[str, str] | None = None, match_shapes: bool = True):
         self.glyph_map = glyph_map if glyph_map is not None else load_glyph_map()
         self.fonts: dict[str, list[_SymbolFont]] = {}
         self.unknown: dict[str, int] = {}
+        self.outlines: dict[str, list] = {}  # hash -> recorded outline
+        self.matched: dict[str, str | None] = {}  # hash -> text read from the shape (glyph_match)
+        self._matcher = None
+        self._match_shapes = match_shapes
         seen: set[int] = set()
         for page in doc:
             for xref, _ext, ftype, basefont, *_ in page.get_fonts(full=True):
                 if ftype != "Type1" or not is_symbol_font(basefont) or xref in seen:
                     continue
                 seen.add(xref)
-                font = self._load(doc, xref)
+                font = self._load(doc, xref, self.outlines)
                 if font:
                     self.fonts.setdefault(basefont.split("+")[-1], []).append(font)
 
     @staticmethod
-    def _load(doc: pymupdf.Document, xref: int) -> _SymbolFont | None:
+    def _load(doc: pymupdf.Document, xref: int, outlines: dict[str, list]) -> _SymbolFont | None:
         try:
             _name, _ext, _type, buf = doc.extract_font(xref)
             cff = CFFFontSet()
@@ -98,6 +102,7 @@ class GlyphResolver:
             pen = RecordingPen()
             top.CharStrings[name].draw(pen)
             hashes[name] = hashlib.sha1(repr(pen.value).encode()).hexdigest()[:12]
+            outlines.setdefault(hashes[name], pen.value)
         return _SymbolFont(encoding, charset, hashes)
 
     def glyph_hash(self, font: str, code: int | None, gid: int) -> str | None:
@@ -111,13 +116,39 @@ class GlyphResolver:
             found = {f.hashes[f.charset[gid]] for f in candidates if gid < len(f.charset)}
         return found.pop() if len(found) == 1 else None
 
-    def text(self, font: str, code: int | None, gid: int, height: float) -> str:
-        """Text for one symbol glyph ('' for decorations, UNKNOWN when unmapped)."""
+    def text(self, font: str, code: int | None, gid: int, height: float, keep_tall: bool = False) -> str:
+        """Text for one symbol glyph ('' for decorations, UNKNOWN when unmapped).
+
+        keep_tall: the PDFs from 2026-12-12 on print the race number with a tall EdiF glyph,
+        so a labelled glyph counts there even when it is tall.
+        """
+        h = self.glyph_hash(font, code, gid)
+        if keep_tall and h is not None and self.glyph_map.get(h):
+            return self.glyph_map[h]
         if height >= DIAGRAM_MIN_HEIGHT:
             return ""
-        h = self.glyph_hash(font, code, gid)
         if h is not None and h in self.glyph_map:
             return self.glyph_map[h]
+        if h is not None:
+            t = self._match(h)
+            if t is not None:
+                return t
         key = h or f"ambiguous:{font}:{gid}"
         self.unknown[key] = self.unknown.get(key, 0) + 1
         return UNKNOWN
+
+    def _match(self, h: str) -> str | None:
+        """Read an unlabelled glyph by its shape (see glyph_match)."""
+        if not self._match_shapes:
+            return None
+        from .glyph_match import REF_PATH
+
+        if not REF_PATH.exists():
+            return None
+        if h not in self.matched:
+            if self._matcher is None:
+                from .glyph_match import GlyphMatcher
+
+                self._matcher = GlyphMatcher()
+            self.matched[h] = self._matcher.match(self.outlines.get(h))
+        return self.matched[h]

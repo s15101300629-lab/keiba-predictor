@@ -335,9 +335,12 @@ def parse_table(race: list[Segment]) -> tuple[list[dict], dict]:
             (ln.y for ln in seg.lines if re.search(r"売得金|単勝[:：]\s*[\d，,]", ln.text())),
             float("inf"),
         )
+        heads: set[int] = set()  # the "(N頭)" line; it can sit within half a row of the last finisher
         for ln in seg.lines:
             if m := re.search(r"[（(](\d+)頭[）)]", ln.text()):
                 starters = int(m.group(1))
+                if re.fullmatch(r"\s*[（(]\d+頭[）)]\s*", ln.text()):
+                    heads.update(id(c) for c in ln.chars)
         start = float("-inf")
         if i == 0:
             hdr = next(ln for ln in seg.lines if _is_race_header(ln))
@@ -354,7 +357,7 @@ def parse_table(race: list[Segment]) -> tuple[list[dict], dict]:
         for j, a in enumerate(anchors):
             lo = (anchors[j - 1].oy + a.oy) / 2 if j else a.oy - 7
             hi = (a.oy + anchors[j + 1].oy) / 2 if j + 1 < len(anchors) else min(a.oy + 7, end - 3)
-            rows.append(parse_row([c for c in seg.chars if lo <= c.cy < hi]))
+            rows.append(parse_row([c for c in seg.chars if lo <= c.cy < hi and id(c) not in heads]))
         if end != float("inf"):
             break
     info = head_info or {}

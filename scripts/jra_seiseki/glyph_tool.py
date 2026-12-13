@@ -43,7 +43,7 @@ def unknown_glyphs(paths: list[str]) -> dict[str, tuple[str, int, tuple]]:
                         continue
                     code = codes.get((sp["font"], round(org[0], 1), round(org[1], 1)))
                     h = res.glyph_hash(sp["font"], code, gid)
-                    if h and h not in known and h not in found:
+                    if h and h not in known and h not in found and res._match(h) is None:  # not readable by shape either
                         found[h] = (path, pno, tuple(bbox))
     return found
 

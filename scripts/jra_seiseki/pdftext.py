@@ -85,33 +85,82 @@ def group_lines(chars: list[Char], tol: float = 1.0) -> list[Line]:
 
 def page_chars(page: pymupdf.Page, resolver: GlyphResolver) -> tuple[list[Char], list[Char]]:
     """Return (left_half, right_half) characters; right half x is shifted to align."""
+    trace = page.get_texttrace()
+    # PDFs from 2026-12-12 on (creator "DIGI/EW") draw nearly all text with the EdiF fonts.
+    # Only their pages get the extra handling below, so older PDFs convert exactly as before.
+    n_all = sum(len(s["chars"]) for s in trace)
+    n_sym = sum(len(s["chars"]) for s in trace if is_symbol_font(s["font"]))
+    new_format = n_all > 0 and n_sym > 0.5 * n_all
+
     codes: dict[tuple[str, float, float], int] = {}
-    for block in page.get_text("rawdict")["blocks"]:
+    visible: set[tuple[str, float, float]] = set()
+    # New format: text hidden by a clipping path is left out (some pages are drawn twice, once
+    # outside the clip).  get_texttrace() ignores clipping, so keep the characters that the
+    # clipped extraction also returns.  (Older PDFs hang punctuation outside clips: not there.)
+    flags = pymupdf.TEXTFLAGS_RAWDICT | pymupdf.TEXT_CLIP if new_format else pymupdf.TEXTFLAGS_RAWDICT
+    for block in page.get_text("rawdict", flags=flags)["blocks"]:
         for line in block.get("lines", []):
             for span in line["spans"]:
-                if is_symbol_font(span["font"]):
-                    for ch in span["chars"]:
-                        ox, oy = ch["origin"]
-                        codes[(span["font"], round(ox, 1), round(oy, 1))] = ord(ch["c"])
+                for ch in span["chars"]:
+                    ox, oy = ch["origin"]
+                    key = (span["font"], round(ox, 1), round(oy, 1))
+                    visible.add(key)
+                    if is_symbol_font(span["font"]):
+                        codes[key] = ord(ch["c"])
 
     mid = page.rect.width / 2
     left: list[Char] = []
     right: list[Char] = []
     idx = 0
-    for sidx, span in enumerate(page.get_texttrace()):
+    for sidx, span in enumerate(trace):
         font = span["font"]
         symbol = is_symbol_font(font)
         size = span["size"]
+        span_chars: list[tuple[Char, list[Char]]] = []
         for unicode, gid, origin, bbox in span["chars"]:
+            idx += 1
+            key = (font, round(origin[0], 1), round(origin[1], 1))
+            if new_format and key not in visible:
+                continue
             x0, y0, x1, y1 = bbox
             if symbol:
-                code = codes.get((font, round(origin[0], 1), round(origin[1], 1)))
-                t = resolver.text(font, code, gid, y1 - y0)
+                t = resolver.text(font, codes.get(key), gid, y1 - y0, keep_tall=new_format)
             else:
                 t = chr(unicode) if unicode > 0 else ""
-            idx += 1
             if not t or t.isspace():
                 continue
             target, dx = (left, 0.0) if (x0 + x1) / 2 < mid else (right, RIGHT_HALF_OFFSET)
-            target.append(Char(x0 - dx, y0, x1 - dx, y1, origin[1], t, size, sidx, idx))
+            c = Char(x0 - dx, y0, x1 - dx, y1, origin[1], t, size, sidx, idx)
+            target.append(c)
+            span_chars.append((c, target))
+        if new_format:
+            _left_to_right([c for c, _t in span_chars])
+    if new_format:
+        left, right = _drop_overdrawn(left), _drop_overdrawn(right)
     return left, right
+
+
+def _left_to_right(chars: list[Char]) -> None:
+    """New format: some spans are drawn right to left in places (the sign of 馬体重の増減 comes
+    after its digit, printed to its left).  Renumber such a span in x order, since lines keep
+    the drawing order inside a span."""
+    for a, b in zip(chars, chars[1:]):
+        if b.x0 < a.x0 - 0.5 * (a.x1 - a.x0):
+            idxs = sorted(c.idx for c in chars)
+            for c, i in zip(sorted(chars, key=lambda c: (c.x0, c.idx)), idxs):
+                c.idx = i
+            return
+
+
+def _drop_overdrawn(chars: list[Char]) -> list[Char]:
+    """New format: keep only the last-drawn character where two are printed in the same place
+    (a corrected value is printed over the old one, e.g. 斤量 "55" then "54" on top)."""
+    last: dict[tuple[int, int, int], Char] = {}
+    for c in chars:
+        key = (round(c.x0 * 2), round(c.oy * 2), round(c.size * 2))
+        if key not in last or c.idx > last[key].idx:
+            last[key] = c
+    if len(last) == len(chars):
+        return chars
+    keep = {id(c) for c in last.values()}
+    return [c for c in chars if id(c) in keep]

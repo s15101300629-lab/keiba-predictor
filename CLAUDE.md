@@ -29,7 +29,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 | `app/lib/pedigree.ts` | 種牡馬の成績の解析と血統の特徴量（`pedigreeModelValues`。学習データとアプリの両方がここで計算） |
 | `app/lib/courseTendency.ts` | コース傾向（脚質・枠番。表示だけ。`data/ml/course_tendency.json` は `scripts/ml/course_tendency.py`） |
 | `app/lib/jraBaba.ts`・`jraLap.ts`・`oddsMove.ts`・`netkeiba.ts` | JRA の馬場（クッション値・含水率・使用コース）、JRA の各馬ラップ（G1）、人気の急な変化、netkeiba の解析 |
-| `scripts/jra_seiseki/` | JRA 成績表 PDF → JSON/CSV（`data/jra-seiseki`。2017〜2026年） |
+| `scripts/jra_seiseki/` | JRA 成績表 PDF → JSON/CSV（`data/jra-seiseki`。2017〜2026年）。2026-12-12 分から PDF の本文が Unicode なしのフォントになったので、字の形で読む（`glyph_match.py`・参照 `glyph_ref.npz`・登録 `glyph_map.json`。読めない字は manifest の `unknown_glyphs` に出る → `glyph_tool.py` で登録。history.md「成績表 PDF の形が変わった（2026-12-12 分から）への対応」） |
 | `scripts/ml/` | 学習 `train.py`・特徴量 `features.py`・一致テスト `parity*.ts`・☆の2段目 `train_longshot.py`・合わせる係数 `backtest_value.py`・印の過去成績 `backtest_marks.py`・答え合わせ `check_jra_day.py`・比較 `compare_*.py`・印の一致テスト `parity_marks.ts`・印の前→今 `marks_compare.ts`（前の印 `marks_old.ts`） |
 | `data/ml/` | `model.json`（3着以内）・`model_win.json`・`model_top2.json`・`model_longshot.json`・`store.json`（アプリ用の履歴）・`calibration.json`・`value_combine.json`・`metrics.json`・検証結果 |
 | `data/` のほか | `training`（調教評価 2020〜2026）、`pedigree`（重賞の4代血統・`all/` 全馬の父・母父・母母父・`stallions.json`）、`baba`（クッション値など）、`nar`・`overseas`（地方・海外の走）、`jra-odds`（全組み合わせの確定オッズ）、`jra-results`、`jra-lap` |
@@ -191,4 +191,5 @@ netkeiba（`db.netkeiba.com` など）は UTF-8。`fetchHtml` はページが示
 - 2027年1月の最初の再学習：種牡馬の成績の取り直し（約1,124頭・約30分の見込み）
 - 入力データの健康診断と直し（2026-12-07。history.md「入力データの健康診断」「入力データを直す」）：①障害の特別・重賞を平地から外す ②同じ馬名の別の馬を生まれ年で分ける（store に `horseBirth`）③地方所属・旧名の付記を外す ④4回くり返しを直す、を直した（2026-12-07 main に反映）。seed 3本で logloss −0.000298・−0.00082・−0.00078（2024年だけ基準 0.0003 に 0.000002 足りない）。依頼者が採用を決定（2026-12-07）。一致テストは通った（446頭でずれ 0件）。次の再学習で store に `horseBirth` が入るまで、アプリの生まれ年の判定は働かない
 - レースごとの的中期待度（2026-12-11、依頼者の提案。作業ブランチ `claude/project-thread-9dnt6r`。main は未反映）：1〜3着がすべて印の馬（消を除く）になる確率（ハービル。`raceBets.ts` の `raceConfidence`）をレース詳細のレース条件の右と、レース一覧のカードの右（詳細を開いたレースだけ。端末に保存）に「堅い／普通／荒れ小／荒れ中／荒れ大」の5段階の言葉だけで出す（パーセントは 2026-12-11 依頼者の指示で出さない）（「的中期待度」の文言は出さない。依頼者の決定。区切り 0.5927・0.4165・0.3586・0.2927＝2026年の点の 2/3・1/3・2/9・1/9 の位置）。5段階で1〜3着が全部印 75・49・39・31・23%。3年で1〜3着が全部印 31%→75%、確率順の買い目の回収率 75.0→81.7%（+6.7pt [+0.0, +13.2]）。どの区分も 100% 未満、堅いほど配当が安い（3連単の中央値 約1万円）（history.md「レースごとの的中期待度（★）の検証」）
+- 成績表 PDF の形の変更（2026-12-12 分から）への対応（2026-12-13、作業ブランチ `claude/project-thread-mwsyee`）：字を形で読むように直した。12-12 の3本は JRA の結果ページと441頭で一致、前の PDF 191本は変換結果が変わらない。main への反映と 12-12 分の取り直し・再学習は依頼者の許可待ち
 - 未確認：netkeiba で新馬が「新馬」と出るか（`raceClassOf`）、取消の表示、前日発売のあるレース
