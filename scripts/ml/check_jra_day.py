@@ -179,6 +179,21 @@ def parse_payouts(block: str) -> dict:
     return out
 
 
+def split_race_blocks(full: str) -> list[str]:
+    """全レースのページを1レースずつに分ける.
+
+    2026-12-12 から、レースの見出し（日付・レース番号・コース・馬場）が表の前に出るようになった（前は表の中）。
+    そのまま分けると見出しが1つ後ろのレースに付き（レース番号が1つずれ）、最後のレースは見出しがなくて落ちる。
+    前の部分の最後の「</table>」の後ろに見出しがあれば、それを頭に付ける."""
+    parts = full.split('<table class="basic narrow-xy striped">')
+    blocks = []
+    for i in range(1, len(parts)):
+        tail = parts[i - 1].rsplit("</table>", 1)[-1] if i > 1 else parts[0]
+        head = tail if 'class="cell date"' in tail else ""
+        blocks.append(head + parts[i])
+    return blocks
+
+
 def fetch_day(date: str) -> list[dict]:
     ymd = date.replace("-", "")
     top = post("/JRADB/accessS.html", "pw01sli00/AF")
@@ -189,7 +204,7 @@ def fetch_day(date: str) -> list[dict]:
         if not allc:
             continue
         full = post("/JRADB/accessS.html", allc[1])
-        blocks = full.split('<table class="basic narrow-xy striped">')[1:]
+        blocks = split_race_blocks(full)
         races = [parse_race(b, date, cname[1]) for b in blocks]
         races = [r for r in races if r]
         for r in races:
