@@ -31,7 +31,7 @@ WAIT = 2.0
 def fetch(url: str) -> str | None:
     for i in range(3):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 raw = r.read()
                 ctype = r.headers.get("Content-Type", "")
