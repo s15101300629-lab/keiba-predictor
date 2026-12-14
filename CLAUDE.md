@@ -43,6 +43,23 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 
 netkeiba（`db.netkeiba.com` など）は UTF-8。`fetchHtml` はページが示す文字コードで読む。この環境から www.netkeiba.com・race.sp.netkeiba.com は接続できないことがある。ブラウザのふりはしない（User-Agent は `data-collector/1.0`）。
 
+## 外部取得と403（取得を書く前・失敗したときに最初に読む）
+
+まず、リポジトリの中で今通っている取得コード（UA・間隔・取得元）をそのまま使う。新しい UA を作らない。ブラウザのふり（`Mozilla/5.0` など）・UA を次々変えての回避はしない。失敗したら、同じ取得元の他のワークフローの直近のログ（`day_check/日付.json` の `netkeiba`、`pedigree-upcoming` のログの `HTTP 403`）で、いつから・どの取得元が拒否されているかを先に見る。
+
+| 取得元 | 通る形（今） | 取る場所 | だめだったもの |
+| --- | --- | --- | --- |
+| JRA 成績表 PDF（www.jra.go.jp） | UA `data-collector/1.0` | Actions | `Mozilla/5.0 (compatible; keiba-predictor-seiseki/1.0)` が 403（2026-12-12〜） |
+| JRA の過去の年のラップのページ | — | — | 2025.html などは 403（ページがない） |
+| netkeiba 戦績・レース（db.netkeiba.com/horse/result・/race） | UA `data-collector/1.0` | Actions | requests の既定 `python-requests/…` が 400（2026-12-05〜）、`node` がクラウドのセッションで 400（2026-11-21） |
+| netkeiba 馬ページ全般（db.netkeiba.com/horse/…：/horse/{id}/・/result/・/ped/） | **今は通る形がない** | — | 2026-12-09 ごろから Actions でも 403（`data-collector/1.0`・`node`＋Accept どちらも。`pedigree-upcoming` は 12-09 から、`day-check` の戦績は 12-12 から全部 403）。12-06 までは通っていた |
+| netkeiba 出馬表・レース一覧（race.netkeiba.com） | Node 既定＋Accept text/html | Actions | — （12-13 も通った） |
+| netkeiba 全般 | — | クラウドのセッション | 403（CloudFront）。セッションから取らず Actions で取る |
+| 海外（racedb・IFHA・HKJC・France Galop など） | UA `keiba-predictor (personal research)` | Actions | セッションからは接続できないものがある |
+
+- 間隔：netkeiba は1本ずつ・2〜5秒。day-check は5回続けて失敗したらその日は取りに行かない（`NETKEIBA_MAX_FAIL`）。400・403・404 はやり直さない
+- 経緯は history.md「外部取得と403のまとめ（2026-12-14）」
+
 ## 今のモデル
 
 - 予測するもの：3着以内（二値分類）。勝ち・連対も同じ入力で別モデル（`train.py` の `EXTRA_TARGETS`）。平地だけ（障害は対象外）
