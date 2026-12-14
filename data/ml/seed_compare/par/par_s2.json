@@ -1,0 +1,14 @@
+{
+ "name": "par",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_par.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 262,
+ "params_override": {},
+ "rounds": {
+  "2024": 1440,
+  "2025": 1640,
+  "2026": 1097
+ }
+}
