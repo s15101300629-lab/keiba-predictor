@@ -1,0 +1,14 @@
+{
+ "name": "ind",
+ "seed": 3,
+ "dataset": "../../data/ml/cache/dataset_ind.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 258,
+ "params_override": {},
+ "rounds": {
+  "2024": 1160,
+  "2025": 1504,
+  "2026": 1964
+ }
+}
