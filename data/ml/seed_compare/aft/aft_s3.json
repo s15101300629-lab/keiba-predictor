@@ -1,0 +1,14 @@
+{
+ "name": "aft",
+ "seed": 3,
+ "dataset": "../../data/ml/cache/dataset_aft.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 259,
+ "params_override": {},
+ "rounds": {
+  "2024": 1056,
+  "2025": 1171,
+  "2026": 1731
+ }
+}
