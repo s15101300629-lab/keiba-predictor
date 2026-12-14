@@ -1,7 +1,2 @@
-# 2026-12-14：相手のその後を秒差・能力指数で（TAG aft。aft_cols.py）。採用の基準（結果の前に決めた）：seed 3本の平均で 2024・2025・2026年とも logloss が 0.0003 以上改善
-python seed_compare.py fit aft 今 1
-python seed_compare.py fit aft 今 2
-python seed_compare.py fit aft 今 3
-python aft_cols.py && python seed_compare.py fit aft aft 1 --dataset ../../data/ml/cache/dataset_aft.npz
-python aft_cols.py && python seed_compare.py fit aft aft 2 --dataset ../../data/ml/cache/dataset_aft.npz
-python aft_cols.py && python seed_compare.py fit aft aft 3 --dataset ../../data/ml/cache/dataset_aft.npz
+# 2026-12-14：相手のその後を秒差・能力指数で（TAG aft）のまとめ
+python seed_compare.py report aft 今 aft
