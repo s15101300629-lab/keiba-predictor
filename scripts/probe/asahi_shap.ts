@@ -12,7 +12,7 @@ const pw = norm(d["_win"] ?? d.win, 1, T), p3 = norm(d.top3, 3, T3);
 const n = d.horses.length;
 const phis: number[][] = d.inputRows.map((row: (number | null)[]) => treeShap(model, Object.fromEntries(model.features.map((f: string, k: number) => [f, row[k] ?? NaN]))).map((x: number) => x * T));
 const big: Record<string, number>[] = [], small: Record<string, number>[] = [];
-phis.forEach((ph) => { const b: Record<string, number> = {}, s: Record<string, number> = {}; ph.forEach((v, k) => { const g = shapGroupOf(model.features[k]) as ShapGroup | null; if (!g) return; s[g] = (s[g] ?? 0) + v; const B = BIG_GROUP_OF[g]; b[B] = (b[B] ?? 0) + v; }); big.push(b); small.push(s); });
+phis.forEach((ph) => { const b: Record<string, number> = {}, s: Record<string, number> = {}; ph.forEach((v, k) => { if (k >= model.features.length) return; const g = shapGroupOf(model.features[k]) as ShapGroup | null; if (!g) return; s[g] = (s[g] ?? 0) + v; const B = BIG_GROUP_OF[g]; b[B] = (b[B] ?? 0) + v; }); big.push(b); small.push(s); });
 const rank = (arr: Record<string, number>[], g: string, i: number) => 1 + arr.filter((x) => (x[g] ?? 0) > (arr[i][g] ?? 0)).length;
 const order = [...Array(n).keys()].sort((a, b) => pw[b] - pw[a]);
 const mean = pw.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(pw.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
@@ -24,6 +24,6 @@ for (const g of Object.keys(big[i])) console.log(g, big[i][g].toFixed(3), `${ran
 console.log("\n細かい観点");
 for (const g of Object.keys(small[i]).sort((a, b) => small[i][a] - small[i][b])) console.log(g, small[i][g].toFixed(3), `${rank(small, g, i)}/${n}`);
 console.log("\n項目（寄与の小さい順15・大きい順10）");
-const idx = phis[i].map((v, k) => k).sort((a, b) => phis[i][a] - phis[i][b]);
+const idx = model.features.map((_f: string, k: number) => k).sort((a, b) => phis[i][a] - phis[i][b]);
 const show = (k: number) => { const vals = d.inputRows.map((r: (number | null)[]) => r[k]).filter((v: number | null) => v != null) as number[]; const med = [...vals].sort((a, b) => a - b)[Math.floor(vals.length / 2)]; console.log(model.features[k], phis[i][k].toFixed(3), "値", d.inputRows[i][k], "出走馬の中央値", med, "欠け", n - vals.length); };
 idx.slice(0, 15).forEach(show); console.log("--"); idx.slice(-10).reverse().forEach(show);
