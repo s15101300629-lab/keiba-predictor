@@ -52,7 +52,7 @@ netkeiba（`db.netkeiba.com` など）は UTF-8。`fetchHtml` はページが示
 | JRA 成績表 PDF（www.jra.go.jp） | UA `data-collector/1.0` | Actions | `Mozilla/5.0 (compatible; keiba-predictor-seiseki/1.0)` が 403（2026-12-12〜） |
 | JRA の過去の年のラップのページ | — | — | 2025.html などは 403（ページがない） |
 | netkeiba 戦績・レース（db.netkeiba.com/horse/result・/race） | UA `data-collector/1.0` | Actions | requests の既定 `python-requests/…` が 400（2026-12-05〜）、`node` がクラウドのセッションで 400（2026-11-21） |
-| netkeiba 馬ページ全般（db.netkeiba.com/horse/…：/horse/{id}/・/result/・/ped/） | **今は通る形がない** | — | 2026-12-09 ごろから Actions でも 403（`data-collector/1.0`・`node`＋Accept どちらも。`pedigree-upcoming` は 12-09 から、`day-check` の戦績は 12-12 から全部 403）。12-06 までは通っていた |
+| netkeiba 馬ページ全般（db.netkeiba.com/horse/…：/horse/{id}/・/result/・/ped/） | **今は通る形がない** | — | 2026-12-09 ごろから Actions でも 403（`data-collector/1.0`・`node`＋Accept どちらも。`pedigree-upcoming` は 12-09 から、`day-check` の戦績は 12-12 から全部 403）。12-06 までは通っていた。アプリ（Vercel）からは 12-14 も取れている（ターコイズS で戦績・血統表が出て、取れなかった表示なし）＝ Actions からだけ断られている |
 | netkeiba 出馬表・レース一覧（race.netkeiba.com） | Node 既定＋Accept text/html | Actions | — （12-13 も通った） |
 | netkeiba 全般 | — | クラウドのセッション | 403（CloudFront）。セッションから取らず Actions で取る |
 | 海外（racedb・IFHA・HKJC・France Galop など） | UA `keiba-predictor (personal research)` | Actions | セッションからは接続できないものがある |
