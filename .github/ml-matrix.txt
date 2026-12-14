@@ -1,7 +1,2 @@
-# 2026-12-14：間接対決（TAG ind。ind_cols.py）。採用の基準（結果の前に決めた）：seed 3本の平均で 2024・2025・2026年とも logloss が 0.0003 以上改善
-python seed_compare.py fit ind 今 1
-python seed_compare.py fit ind 今 2
-python seed_compare.py fit ind 今 3
-python ind_cols.py && python seed_compare.py fit ind ind 1 --dataset ../../data/ml/cache/dataset_ind.npz
-python ind_cols.py && python seed_compare.py fit ind ind 2 --dataset ../../data/ml/cache/dataset_ind.npz
-python ind_cols.py && python seed_compare.py fit ind ind 3 --dataset ../../data/ml/cache/dataset_ind.npz
+# 2026-12-14：間接対決（TAG ind）のまとめ
+python seed_compare.py report ind 今 ind
