@@ -1,1 +1,7 @@
-# 2026-12-07：入力データの直しの比較と一致テストは終わった（data/ml/seed_compare/clean）
+# 2026-12-14：父・母父の本人の競走成績（parent_cols.py、10列）。基準（結果を見る前に決めた）：seed 3本の平均で 2024・2025・2026年とも logloss が 0.0003 以上改善
+python seed_compare.py fit par 今 1
+python seed_compare.py fit par 今 2
+python seed_compare.py fit par 今 3
+python parent_cols.py && python seed_compare.py fit par par 1 --dataset ../../data/ml/cache/dataset_par.npz
+python parent_cols.py && python seed_compare.py fit par par 2 --dataset ../../data/ml/cache/dataset_par.npz
+python parent_cols.py && python seed_compare.py fit par par 3 --dataset ../../data/ml/cache/dataset_par.npz

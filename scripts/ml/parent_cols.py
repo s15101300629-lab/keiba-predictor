@@ -5,7 +5,7 @@
 features.py は触らない（採用が決まってから features.py/ts に移す）。列は行の鍵「race_id-馬番」で dataset.npz に合わせる。
 父・母父は data/pedigree/all（2019年〜のレースの出走馬。2018年の行は欠損）。本人の成績は data/pedigree/parent_record.json
 （collect_parent_record.py）。親の現役は子の出走より前に終わっているので、レースの日で区切らない。
-netkeiba に記録がない（出走 0・取れない）親は欠損。
+netkeiba に記録がない（出走 0・取れない）親と、中央・地方の賞金が0（海外だけで走った）親は欠損。
 
 列（PAR_COLS。f＝父、mf＝母父）
 - par_{f,mf}_prize：log1p(中央＋地方の獲得賞金・万円)
@@ -37,6 +37,8 @@ def values(rec: dict | None) -> list[float]:
     if not rec or rec.get("status") != "ok" or not rec.get("starts"):
         return [NAN] * len(KINDS)
     prize = (rec.get("prize_c") or 0) + (rec.get("prize_l") or 0)
+    if prize <= 0:  # 海外だけで走った馬は netkeiba の賞金が0で戦績も一部だけ（ハービンジャーなど）→ 欠損
+        return [NAN] * len(KINDS)
     g1 = rec.get("g1w", 0) + rec.get("jpn1w", 0)
     gw = g1 + rec.get("g2w", 0) + rec.get("g3w", 0) + rec.get("jpn23w", 0)
     return [math.log1p(prize), float(rec.get("wins") or 0), (rec.get("wins") or 0) / rec["starts"], float(g1), float(gw)]
