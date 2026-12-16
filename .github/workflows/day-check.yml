@@ -68,10 +68,17 @@ jobs:
 
       # 買い方の成績（画面と同じ計算の AI印・印から作る買い目を、確定の払戻で数える。scripts/ml/day_bets.ts）
       - name: Bet results
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           d=$(ls data/ml/day_check/inputs/*.json.gz 2>/dev/null | sort | tail -1 | xargs -r basename | cut -c1-10)
           if [ -n "${{ github.event.inputs.date }}" ]; then d="${{ github.event.inputs.date }}"; fi
-          if [ -n "$d" ] && [ -f "data/ml/day_check/inputs/$d.json.gz" ]; then npx tsx scripts/ml/day_bets.ts "$d"; fi
+          if [ -n "$d" ] && [ -f "data/ml/day_check/inputs/$d.json.gz" ]; then
+            # 発走前（5分前）のオッズ（Supabase）。印・買い目を発走前のオッズでも決め直す（2026-12-16）。取れなくても続ける
+            python scripts/odds/pre_odds.py "$d" || echo "::warning::発走前のオッズが取れない"
+            npx tsx scripts/ml/day_bets.ts "$d"
+          fi
 
       - name: Commit
         run: |

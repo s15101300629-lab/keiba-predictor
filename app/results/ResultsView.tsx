@@ -17,7 +17,13 @@ export type BetRace = {
   grade?: string | null;
   // high（確率が高い＝画面の初期表示）は 2026-12-12 の分から
   bets: Record<"prob" | "ev", Record<string, BetTicket[]>> & { high?: Record<string, BetTicket[]> }; stars: { kind: string; key: string; hit: boolean; pay: number }[];
+  // 発走前（5分前、なければ15分前）のオッズで決めた印・買い目（2026-12-16 から。scripts/odds/pre_odds.py）
+  pre?: { source: string; at: string; has_combo: boolean; odds_ok: boolean; marks: BetRace["marks"]; bets: BetRace["bets"]; stars: BetRace["stars"] };
 };
+type Basis = "pre" | "final";
+/** 見るオッズの時点に合わせたレース（pre のときは発走前の分に置き換え、ないレースは除く）. */
+const byBasis = (rs: BetRace[], basis: Basis) => basis === "final" ? rs
+  : rs.filter((r) => r.pre).map((r) => ({ ...r, odds_ok: r.pre!.odds_ok, marks: r.pre!.marks, bets: r.pre!.bets, stars: r.pre!.stars }));
 export type BetDay = { date: string; races: BetRace[] };
 
 const BET_TYPES = ["ワイド", "馬連", "馬単", "3連複", "3連単"];
@@ -59,7 +65,7 @@ function markStats(races: BetRace[]) {
   });
 }
 
-function BetSummary({ races, label }: { races: BetRace[]; label: string }) {
+function BetSummary({ races, label, basis }: { races: BetRace[]; label: string; basis: Basis }) {
   const hasHigh = races.some((r) => r.bets.high);
   const [mode, setMode] = useState<BetMode>(hasHigh ? "high" : "prob");
   const [skip, setSkip] = useState(false);
@@ -115,8 +121,9 @@ function BetSummary({ races, label }: { races: BetRace[]; label: string }) {
       </div>
       <p className="check-note">2026-12-06 から印の意味を変えた（◎○▲＝AIの勝率1・2・3位）。この表は新しい印を付けた日だけ。買い目の表は前の印の日も含む</p>
     </section>
-    <p className="check-note">1点100円・確定の払戻。印と買い目は画面と同じ計算だが、オッズは確定オッズで決めた（レース前に見た印・買い目と違うことがある）。
-      期待値順もオッズは確定オッズ。的中したレース＝その券種の買い目のどれかが当たったレースの割合。確率が高いは 12/12 の分から（重賞の「基準未満」の1点も含む）</p>
+    <p className="check-note">1点100円・確定の払戻。印と買い目は画面と同じ計算で、{basis === "pre" ? "発走5分前のオッズ（取れなかったレースは15分前）で決めた。12/16 より前は馬連・3連複のオッズを取っていないので、その部分だけ画面と少し違う。"
+      : "オッズは確定オッズで決めた（レース前に見た印・買い目と違うことがある）。"}
+      期待値順も同じオッズ。的中したレース＝その券種の買い目のどれかが当たったレースの割合。確率が高いは 12/12 の分から（重賞の「基準未満」の1点も含む）</p>
   </div>;
 }
 
@@ -172,7 +179,7 @@ function rowsOf(race: RaceDetail, betRace?: BetRace): Row[] {
 const MODE_LABEL: Record<BetMode, string> = { high: "確率が高い", prob: "確率順", ev: "期待値順" };
 
 /** そのレースの買い目1点ずつの的中・外れと払戻（data/ml/day_bets。1点100円・確定の払戻）. */
-function RaceBets({ bets }: { bets: BetRace }) {
+function RaceBets({ bets, basis }: { bets: BetRace; basis: Basis }) {
   const modes = (["high", "prob", "ev"] as BetMode[]).filter((m) => bets.bets[m]);
   const [mode, setMode] = useState<BetMode>(modes[0]);
   const lists = bets.bets[mode] ?? {};
@@ -206,11 +213,13 @@ function RaceBets({ bets }: { bets: BetRace }) {
         </tr>)}
       </tbody>
     </table>
-    <p className="check-note">1点100円・確定の払戻。買い目は確定オッズで決めたので、レース前に見た買い目と違うことがある（☆・消はオッズで変わる）。</p>
+    <p className="check-note">1点100円・確定の払戻。{basis === "pre" && bets.pre ? `買い目は発走前のオッズ（${bets.pre.source === "actions-5" ? "5分前" : "15分前"}、${bets.pre.at.slice(11, 16)}）で決めた${bets.pre.has_combo ? "" : "。馬連・3連複のオッズはなかったので、その部分は画面と少し違うことがある"}。`
+      : "買い目は確定オッズで決めたので、レース前に見た買い目と違うことがある（☆・消はオッズで変わる）。"}</p>
   </details>;
 }
 
-function RaceCard({ race, bets }: { race: RaceDetail; bets?: BetRace }) {
+function RaceCard({ race, bets, basis }: { race: RaceDetail; bets?: BetRace; basis: Basis }) {
+  const shown = bets && (byBasis([bets], basis)[0] ?? bets); // AI印も買い目と同じオッズの時点で
   return <article className="check-race">
     <header>
       <b>{race.race_no}R</b> {race.race_name}
@@ -219,7 +228,7 @@ function RaceCard({ race, bets }: { race: RaceDetail; bets?: BetRace }) {
     </header>
     <table className="check-table">
       <thead><tr><th>馬番・馬名</th><th>AI印</th><th>AI順位</th><th>実着順</th><th>判定</th></tr></thead>
-      <tbody>{rowsOf(race, bets).map((r) => <tr key={r.umaban} className={"row-" + r.label}>
+      <tbody>{rowsOf(race, shown).map((r) => <tr key={r.umaban} className={"row-" + r.label}>
         <td><b className="check-num">{r.umaban}</b>{r.horse}{r.pop ? <small>{r.pop}人気</small> : null}</td>
         <td className="strong">{r.mark ?? "–"}</td>
         <td className={r.aiRank !== null && r.aiRank <= 3 ? "strong" : ""}>{r.aiRank !== null ? `${r.aiRank}位` : "–"}</td>
@@ -227,7 +236,8 @@ function RaceCard({ race, bets }: { race: RaceDetail; bets?: BetRace }) {
         <td><span className={"check-label " + r.label}>{r.label}</span></td>
       </tr>)}</tbody>
     </table>
-    {bets && <RaceBets bets={bets} />}
+    {bets && (basis === "final" || bets.pre ? <RaceBets bets={shown!} basis={basis} />
+      : <p className="check-note">このレースは発走前のオッズがないので、買い目の当たり外れは「確定オッズ」で見られる。</p>)}
   </article>;
 }
 
@@ -240,9 +250,16 @@ export default function ResultsView({ days, betDays = [], view = "daily" }: { da
   const v = venues.includes(venue) ? venue : venues[0] ?? "";
   const races = (day?.detail ?? []).filter((r) => r.venue === v).sort((a, b) => a.race_no - b.race_no);
   const all = days.flatMap((d) => d.detail);
-  const betAll = betDays.flatMap((d) => d.races);
+  const betAll0 = betDays.flatMap((d) => d.races);
+  const hasPre = betAll0.some((r) => r.pre);
+  const [basis, setBasis] = useState<Basis>(hasPre ? "pre" : "final");
+  const betAll = byBasis(betAll0, basis);
   const betDay = betDays.find((d) => d.date === day?.date);
-  const betRaces = (betDay?.races ?? []).filter((r) => r.venue === v);
+  const betRaces = byBasis((betDay?.races ?? []).filter((r) => r.venue === v), basis);
+  const basisToggle = hasPre && <div className="sort-toggle basis-toggle" role="group" aria-label="買い目を決めたオッズ">
+    <button type="button" className={basis === "pre" ? "active" : ""} onClick={() => setBasis("pre")}>発走5分前のオッズ</button>
+    <button type="button" className={basis === "final" ? "active" : ""} onClick={() => setBasis("final")}>確定オッズ</button>
+  </div>;
   const betById = new Map((betDay?.races ?? []).map((r) => [r.race_id, r]));
 
   return <main className="shell check-page">
@@ -251,7 +268,8 @@ export default function ResultsView({ days, betDays = [], view = "daily" }: { da
     {days.length === 0 ? <p className="notice">まだデータがない。</p> : view === "cumulative" ? <>
       <p className="check-lead">全開催日の成績を集計。</p>
       <Summary races={all} label="累計" />
-      {betAll.length > 0 && <BetSummary races={betAll} label="累計" />}
+      {basisToggle}
+      {betAll.length > 0 && <BetSummary key={basis} races={betAll} label="累計" basis={basis} />}
     </> : <>
       <div className="date-tabs" role="tablist" aria-label="開催日">
         {days.map((d) => <button key={d.date} type="button" role="tab" aria-selected={d.date === day.date}
@@ -268,8 +286,9 @@ export default function ResultsView({ days, betDays = [], view = "daily" }: { da
           {x.mean_z != null ? `・平均のずれ ${x.mean_z}` : ""}</li>)}</ul>
       </details>}
       <Summary races={races} label={`${fmtDate(day.date)} ${v}`} />
-      {betRaces.length > 0 && <BetSummary races={betRaces} label={`${fmtDate(day.date)} ${v}`} />}
-      <div className="check-races">{races.map((r) => <RaceCard key={r.race_id} race={r} bets={betById.get(r.race_id)} />)}</div>
+      {(betDay?.races ?? []).length > 0 && basisToggle}
+      {betRaces.length > 0 && <BetSummary key={basis} races={betRaces} label={`${fmtDate(day.date)} ${v}`} basis={basis} />}
+      <div className="check-races">{races.map((r) => <RaceCard key={r.race_id + basis} race={r} bets={betById.get(r.race_id)} basis={basis} />)}</div>
     </>}
   </main>;
 }

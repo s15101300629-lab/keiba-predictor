@@ -67,10 +67,21 @@ function gradeOf(r: InRace, date: string): string | null {
   return seisekiGrades.get(y)!.get(r.race_id) ?? null;
 }
 
+// 発走前のオッズ（Supabase の odds_snapshots。scripts/odds/pre_odds.py が .cache/pre_odds/日付.json.gz に書く。
+// netkeiba のオッズなのでリポジトリには入れない。ここでは当たり外れと、買い目を決めたときのオッズだけを残す。2026-12-16、依頼者の指示）
+type Tbl = Record<string, { min: number; max: number | null }>;
+type PreRace = { source: string; at: string; win: Tbl; place?: Tbl | null; umaren?: Tbl | null; wide?: Tbl | null; trio?: Tbl | null };
+const PRE_DIR = path.join(ROOT, ".cache", "pre_odds");
+
 function runDay(date: string) {
   const inp = readGz<Inputs>(path.join(ML, "day_check", "inputs", `${date}.json.gz`));
   const oddsPath = path.join(ROOT, "data", "jra-odds", `${date}.json.gz`);
   const combos = existsSync(oddsPath) ? readGz<{ races: Record<string, ComboOdds> }>(oddsPath).races : {};
+  const prePath = path.join(PRE_DIR, `${date}.json.gz`);
+  const pre = existsSync(prePath) ? readGz<{ races: Record<string, PreRace> }>(prePath).races : null;
+  const outPath = path.join(ML, "day_bets", `${date}.json`);
+  // 発走前のオッズがないとき（Secrets のない環境で作り直したときなど）は、前に作った pre をそのまま残す
+  const oldPre = !pre && existsSync(outPath) ? new Map((readJson<{ races: { race_id: string; pre?: unknown }[] }>(outPath).races).map((r) => [r.race_id, r.pre])) : null;
   const { calibration, valueModel, longshotModel } = loadConfig(inp.model_dir ?? "");
   const longshotReady = !!longshotModel && inp.features.every((f, k) => longshotModel.features[k] === f);
   const races = inp.races.map((r) => {
@@ -79,51 +90,72 @@ function runDay(date: string) {
     const probs = normalizeSum(base3, 3);
     const baseWin = hs.map((h) => (h.win != null ? temper(h.win, calibration.win) : null));
     const plan: PlanHorse[] = hs.map((h, i) => ({ id: String(h.n), num: h.n, top3: probs[i], baseWin: baseWin[i] }));
-    const c = combos[r.race_id] ?? {};
-    const withOdds = hs.every((h) => h.odds != null && h.odds > 0);
-    const odds: PlanOdds | null = withOdds ? {
-      win: Object.fromEntries(hs.map((h) => [String(h.n), { min: h.odds!, max: null }])),
-      place: Object.fromEntries(hs.filter((h) => h.place).map((h) => [String(h.n), { min: h.place![0], max: h.place![1] }])),
-      umaren: table(c["馬連"]), wide: table(c["ワイド"]), trio: table(c["3連複"]), trifecta: table(c["3連単"]),
-    } : null;
-    const horseOdds = horseOddsOf(plan, odds);
-    const values = odds ? valueLabels(new Map(hs.map((h, i) => [h.n, base3[i]])), odds.win, valueModel) : null;
-    const longshot = odds && longshotReady
-      ? new Map([...longshotRatios(longshotModel!, hs.filter((h, i) => baseWin[i] != null).map((h) => ({ n: h.n, x: h.x, top3: base3[hs.indexOf(h)], win: baseWin[hs.indexOf(h)]! })),
-        new Map(hs.map((h) => [h.n, h.odds!])))].map(([n, v]) => [n, v.ratio])) : null;
-    const marks = planMarks(plan, odds, values, longshot, horseOdds, valueModel.win ?? null);
-    const plans = planBets(plan, marks, horseOdds, odds, values, valueModel.combined);
     const pay = (type: string, key: string) => r.payouts[type]?.[key] ?? 0;
     const raceGrade = gradeOf(r, date);
-    // high：画面の初期表示「確率が高い」（重賞は、しきい値以上の組がない券種だけ確率順の一番上の1点を below 付きで。2026-12-16 から）
-    const grade = (mode: "prob" | "ev" | "high") => Object.fromEntries(betLists(plans, odds, mode, { graded: !!raceGrade }).map((l) => [l.type, l.tickets.map((t): Ticket => ({
-      key: t.key, marks: t.marks.map((m) => m ?? ""), prob: Math.round(t.prob * 10000) / 10000,
-      odds: (l.type === "ワイド" ? c["ワイド"]?.[t.key] && (c["ワイド"][t.key] as [number, number])[0] : c[l.type]?.[t.key] as number | undefined) ?? null,
-      hit: pay(l.type, t.key) > 0, pay: pay(l.type, t.key), ...("belowThreshold" in t && t.belowThreshold ? { below: true as const } : {}),
-    }))]));
-    const stars = starTickets(plan, marks, horseOdds, odds).map((t) => ({ kind: t.kind, key: t.key, hit: pay(t.type, t.key) > 0, pay: pay(t.type, t.key) }));
+    // あるオッズ（確定、または発走前）で印・買い目を決め、確定の払戻で当たり外れを数える
+    const judge = (winOf: (n: number) => number | null, odds0: Omit<PlanOdds, "win"> | null, ticketOdds: (type: string, key: string) => number | null) => {
+      const withOdds = !!odds0 && hs.every((h) => (winOf(h.n) ?? 0) > 0);
+      const odds: PlanOdds | null = withOdds ? { ...odds0!, win: Object.fromEntries(hs.map((h) => [String(h.n), { min: winOf(h.n)!, max: null }])) } : null;
+      const horseOdds = horseOddsOf(plan, odds);
+      const values = odds ? valueLabels(new Map(hs.map((h, i) => [h.n, base3[i]])), odds.win, valueModel) : null;
+      const longshot = odds && longshotReady
+        ? new Map([...longshotRatios(longshotModel!, hs.filter((h, i) => baseWin[i] != null).map((h) => ({ n: h.n, x: h.x, top3: base3[hs.indexOf(h)], win: baseWin[hs.indexOf(h)]! })),
+          new Map(hs.map((h) => [h.n, winOf(h.n)!])))].map(([n, v]) => [n, v.ratio])) : null;
+      const marks = planMarks(plan, odds, values, longshot, horseOdds, valueModel.win ?? null);
+      const plans = planBets(plan, marks, horseOdds, odds, values, valueModel.combined);
+      // high：画面の初期表示「確率が高い」（重賞は、しきい値以上の組がない券種だけ確率順の一番上の1点を below 付きで。2026-12-16 から）
+      const grade = (mode: "prob" | "ev" | "high") => Object.fromEntries(betLists(plans, odds, mode, { graded: !!raceGrade }).map((l) => [l.type, l.tickets.map((t): Ticket => ({
+        key: t.key, marks: t.marks.map((m) => m ?? ""), prob: Math.round(t.prob * 10000) / 10000, odds: ticketOdds(l.type, t.key),
+        hit: pay(l.type, t.key) > 0, pay: pay(l.type, t.key), ...("belowThreshold" in t && t.belowThreshold ? { below: true as const } : {}),
+      }))]));
+      const stars = starTickets(plan, marks, horseOdds, odds).map((t) => ({ kind: t.kind, key: t.key, hit: pay(t.type, t.key) > 0, pay: pay(t.type, t.key) }));
+      return {
+        odds_ok: !!odds,
+        marks: hs.map((h) => ({ n: h.n, horse: h.horse, mark: marks.get(String(h.n))?.mark ?? null,
+          ...(marks.get(String(h.n))?.expensive ? { ex: true } : {}), ...(marks.get(String(h.n))?.recommend ? { rec: marks.get(String(h.n))!.recommend } : {}), finish: h.finish,
+          pop: horseOdds.get(String(h.n))?.popularity ?? null, win_pay: pay("単勝", String(h.n)), place_pay: pay("複勝", String(h.n)) }))
+          .filter((m) => m.mark).sort((a, b) => "◎○▲☆△消".indexOf(a.mark!) - "◎○▲☆△消".indexOf(b.mark!)),
+        bets: { high: grade("high"), prob: grade("prob"), ev: grade("ev") }, stars,
+      };
+    };
+    const c = combos[r.race_id] ?? {};
+    const fin = judge((n) => hs.find((h) => h.n === n)?.odds ?? null, {
+      place: Object.fromEntries(hs.filter((h) => h.place).map((h) => [String(h.n), { min: h.place![0], max: h.place![1] }])),
+      umaren: table(c["馬連"]), wide: table(c["ワイド"]), trio: table(c["3連複"]), trifecta: table(c["3連単"]),
+    }, (type, key) => (type === "ワイド" ? c["ワイド"]?.[key] && (c["ワイド"][key] as [number, number])[0] : c[type]?.[key] as number | undefined) ?? null);
+    const pr = pre?.[r.race_id];
+    const preOut = pr ? { source: pr.source, at: pr.at, ...judge((n) => pr.win[String(n)]?.min ?? null, {
+      place: pr.place ?? {}, umaren: pr.umaren ?? {}, wide: pr.wide ?? {}, trio: pr.trio ?? {}, trifecta: {},
+    }, (type, key) => ({ ワイド: pr.wide, 馬連: pr.umaren, "3連複": pr.trio } as Record<string, Tbl | null | undefined>)[type]?.[key]?.min ?? null),
+    has_combo: !!(pr.umaren && Object.keys(pr.umaren).length && pr.trio && Object.keys(pr.trio).length) } : oldPre?.get(r.race_id);
     // 新馬：JRA の結果ページでは「メイクデビュー○○」という名前（2026-11-25 に直した。前は「新馬」だけ見ていて、新馬を除くが効いていなかった）
     return {
       race_id: r.race_id, venue: r.venue, race_no: r.race_no, race_name: r.race_name, course: r.course, grade: raceGrade,
-      shinba: /新馬|メイクデビュー/.test(r.race_name), marks_rule: MARKS_RULE, payouts_ok: Object.keys(r.payouts).length > 0, odds_ok: !!odds,
-      marks: hs.map((h) => ({ n: h.n, horse: h.horse, mark: marks.get(String(h.n))?.mark ?? null,
-        ...(marks.get(String(h.n))?.expensive ? { ex: true } : {}), ...(marks.get(String(h.n))?.recommend ? { rec: marks.get(String(h.n))!.recommend } : {}), finish: h.finish,
-        pop: horseOdds.get(String(h.n))?.popularity ?? null, win_pay: pay("単勝", String(h.n)), place_pay: pay("複勝", String(h.n)) }))
-        .filter((m) => m.mark).sort((a, b) => "◎○▲☆△消".indexOf(a.mark!) - "◎○▲☆△消".indexOf(b.mark!)),
-      bets: { high: grade("high"), prob: grade("prob"), ev: grade("ev") }, stars,
+      shinba: /新馬|メイクデビュー/.test(r.race_name), marks_rule: MARKS_RULE, payouts_ok: Object.keys(r.payouts).length > 0, ...fin,
+      ...(preOut ? { pre: preOut } : {}),
     };
   });
-  const out = { date, model: inp.model, model_dir: inp.model_dir ?? "", marks_rule: MARKS_RULE, note: "1点100円・確定の払戻。印・買い目は確定オッズで決めた（画面は取ったときのオッズ）",
+  const out = { date, model: inp.model, model_dir: inp.model_dir ?? "", marks_rule: MARKS_RULE,
+    note: "1点100円・確定の払戻。印・買い目は確定オッズで決めた（画面は取ったときのオッズ）。pre は発走前（5分前、なければ15分前）のオッズで決めた分",
     points: MARK_BET_POINTS, types: MARK_BET_TYPES, races };
   mkdirSync(path.join(ML, "day_bets"), { recursive: true });
-  writeFileSync(path.join(ML, "day_bets", `${date}.json`), JSON.stringify(out) + "\n");
+  if (PRE_ONLY && existsSync(outPath)) {
+    // 過去の日に発走前の分だけ足す（確定オッズの分は、その日に作ったまま変えない。今のコードで作り直すと☆のモデルなどが違うため）
+    const old = readJson<{ note: string; races: { race_id: string; pre?: unknown }[] }>(outPath);
+    const byId = new Map(races.map((r) => [r.race_id, r]));
+    for (const r of old.races) { const n = byId.get(r.race_id); if (n && "pre" in n && n.pre) r.pre = n.pre; }
+    old.note = out.note;
+    writeFileSync(outPath, JSON.stringify(old) + "\n");
+  } else writeFileSync(outPath, JSON.stringify(out) + "\n");
   // 確かめ用の表示
   let stake = 0, ret = 0;
   for (const r of races) for (const ts of Object.values(r.bets.prob)) for (const t of ts) { stake += 100; ret += t.pay; }
-  console.log(date, races.length, "races", "確率順の全券種 回収率", stake ? (ret / stake * 100).toFixed(1) + "%" : "-", "点数", stake / 100);
+  console.log(date, races.length, "races", "確率順の全券種 回収率", stake ? (ret / stake * 100).toFixed(1) + "%" : "-", "点数", stake / 100,
+    "発走前のオッズ", races.filter((r) => "pre" in r && r.pre).length, "レース");
 }
 
 const args = process.argv.slice(2);
+const PRE_ONLY = args.includes("--pre-only");
 const dates = args.includes("--all")
   ? readdirSync(path.join(ML, "day_check", "inputs")).filter((f) => f.endsWith(".json.gz")).map((f) => f.slice(0, 10)).sort()
   : args.filter((a) => !a.startsWith("--"));

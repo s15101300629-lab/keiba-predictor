@@ -1,7 +1,2 @@
-# 1行1コマンド。上から順に実行し、data/ml・data/overseas・data/jra-odds などの変化をコマンドごとに commit する
-# 2026-12-02：出走レースレベル（RL_FEATURES、239項目）の再学習は済み（a07613e）。一致テスト → ☆の2段目・オッズと合わせる係数・AI印の過去の成績
-node --experimental-strip-types scripts/ml/parity.ts
-npx tsx scripts/ml/pedigree_all_features.ts && cd scripts/ml && python train_longshot.py
-npx tsx scripts/ml/parity_longshot.ts
-cd scripts/ml && python backtest_value.py
-cd scripts/ml && python backtest_marks.py
+# AI成績：発走前（5分前）のオッズで決めた買い目の当たり外れを、過去の日に足す（2026-12-16）
+for d in 2026-11-30 2026-12-05 2026-12-06 2026-12-12 2026-12-13; do python scripts/odds/pre_odds.py $d && npx tsx scripts/ml/day_bets.ts --pre-only $d; done

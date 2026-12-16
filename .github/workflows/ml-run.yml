@@ -5,7 +5,7 @@ name: 学習・検証の実行（作業ブランチ用）
 # クラウドのセッションが再起動しても止まらないように、長い計算はこちらで回す。
 on:
   push:
-    branches: [claude/horse-racing-pdf-conversion-ucigrq, claude/nice-feynman-qgk2q6, claude/add-nar-graded-races-4gibi9]
+    branches: [claude/project-thread-dfxl2d, claude/horse-racing-pdf-conversion-ucigrq, claude/nice-feynman-qgk2q6, claude/add-nar-graded-races-4gibi9]
     paths: [.github/ml-run.txt, .github/workflows/ml-run.yml]
   workflow_dispatch:
 
@@ -35,6 +35,9 @@ jobs:
       - run: pip install -r scripts/ml/requirements.txt
       - run: npm ci --no-audit --no-fund
       - name: Run commands in .github/ml-run.txt
+        env:  # AI成績の発走前のオッズ（scripts/odds/pre_odds.py）用。2026-12-16
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

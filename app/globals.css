@@ -997,3 +997,4 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .race-bet-table th { white-space: nowrap; font-size: 11px; }
 .race-bet-table td small { display: block; margin: 2px 0 0; color: var(--muted); font-size: 10px; }
 .race-bet-table td.muted { color: var(--muted); font-size: 11px; }
+.basis-toggle { margin: 4px 0 8px; }
