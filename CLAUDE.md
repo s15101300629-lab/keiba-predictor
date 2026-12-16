@@ -23,7 +23,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 | `app/api/races/[raceId]/route.ts` | レース詳細 API。netkeiba の出馬表・調教ページ・各馬のプロフィール・戦績・血統表、JRA の馬場を取り、特徴量・AI の確率（3着以内・連対・勝ち）・印の材料を返す |
 | `app/api/shap`・`longshot`・`odds`・`odds-move`・`race-list` | 観点の SHAP（行を開いたときに計算）、☆の2段目、オッズ、人気の急な変化、レース一覧 |
 | `app/race/[raceId]/page.tsx` | レース詳細。タブは「出馬表」「予想結果」（馬ごと／観点別）「買い目」 |
-| `app/results` | AI成績（答え合わせ。`data/ml/day_check`・`day_bets` を読む）。各レースの下に買い目1点ずつの的中・払戻（既定は発走5分前のオッズで決めた買い目、確定オッズに切り替え可。2026-12-16、作業ブランチ） |
+| `app/results` | AI成績（答え合わせ。`data/ml/day_check`・`day_bets` を読む）。各レースの下に買い目1点ずつの的中・払戻（既定は発走5分前のオッズで決めた買い目、確定オッズに切り替え可。2026-12-16。main に反映） |
 | `app/lib/ml/features.ts`・`model.ts`・`shap.ts`・`shapGroups.ts` | 学習と同じ特徴量、LightGBM の推論、TreeSHAP、観点のまとめ方 |
 | `app/lib/marks.ts`・`raceBets.ts`・`markBets.ts`・`longshot.ts`・`market.ts` | 印、買い目、☆の2段目、市場の確率 |
 | `app/lib/pedigree.ts` | 種牡馬の成績の解析と血統の特徴量（`pedigreeModelValues`。学習データとアプリの両方がここで計算） |
@@ -37,7 +37,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 ワークフロー（`.github/workflows/`）
 - `jra-seiseki.yml`（土日 20:17・月火 12:17 JST）→ 終わると `ml-train.yml`（調教評価・馬場・血統の取得 → `train.py` → `parity.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `drift.py build`。上限 340分。学習用の表は `train.py` が1回作って `data/ml/cache/rows.pkl` に保存し、ほかの手順は読むだけ（`dataset_cache.py`、2026-12-08。見込み 約3時間。実際の時間は次の再学習で確かめる。history.md「再学習の時間を縮める…」）。2026-12-05 の実行（☆10本の形で最初）で 4時間48分＝288分。余りは 52分。history.md「☆10本での最初の再学習の時間（2026-12-05）」）
 - `day-check.yml`（毎日 17:31）：当日の結果と AI 予想の突き合わせ・全レースの一致テスト（`parity_day.ts`）・入力の見張り
-- `odds-snapshot.yml`（6:30・7:30・11:00・12:00・19:50。2026-12-16 から。起動が 1.5〜2時間遅れることがあるので早めに起動し、同じ時間帯を2ジョブで受け持つ。取得済みは取らない）：発走15分前・5分前、当日 9:30、前日 20:00 のオッズを Supabase の `odds_snapshots` に保存（5分前は馬連・ワイド・3連複も。2026-12-16 から、作業ブランチ）。`day-check.yml` が5分前の分を `pre_odds.py` で読み、AI成績の買い目を決め直す
+- `odds-snapshot.yml`（6:30・7:30・11:00・12:00・19:50。2026-12-16 から。起動が 1.5〜2時間遅れることがあるので早めに起動し、同じ時間帯を2ジョブで受け持つ。取得済みは取らない）：発走15分前・5分前、当日 9:30、前日 20:00 のオッズを Supabase の `odds_snapshots` に保存（5分前は馬連・ワイド・3連複も。2026-12-16 から）。`day-check.yml` が5分前の分を `pre_odds.py` で読み、AI成績の買い目を決め直す
 - `pedigree-upcoming.yml`（19:43）：4日分の出走馬の種牡馬の成績。`jra-lap.yml`（日月火 18:07）：JRA の各馬ラップ（G1）
 - 作業ブランチ用：`ml-matrix.yml`（`.github/ml-matrix.txt` の1行を1ジョブで同時に。学習用の表 `dataset.npz` はキャッシュ）、`ml-run.yml`（順に）。ほかに古い作業用（`pl.yml`・`round4.yml`・`seiseki-backfill.yml`・`netkeiba-collect.yml`・`pedigree-collect.yml`・`day-bets-backfill.yml`・`nar-explore.yml`）が残っている
 
