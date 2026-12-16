@@ -637,13 +637,15 @@ function probabilityTier(rank: number | undefined) {
   return rank <= 3 ? " tier-top" : rank <= 6 ? " tier-mid" : "";
 }
 
-function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, scoreRank, onOpen, shapState, move }: {
-  horse: Horse; total: number; categories: CategoryRank[]; mark: string; onMarkChange: (horseId: string, mark: string) => void;
+function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, scoreRank, onOpen, shapState, move, showTop3 }: {
+  horse: Horse; total: number; showTop3?: boolean; categories: CategoryRank[]; mark: string; onMarkChange: (horseId: string, mark: string) => void;
   odds: HorseOdds | null; score: number | null; scoreRank: number | undefined;
   onOpen: () => void; shapState: ShapState; move?: OddsMove;
 }) {
   const prediction = horse.prediction;
   const probability = prediction ? scoreProb(prediction) * 100 : null; // 行と札に出す確率は勝率（AIスコアのもと）
+  // 3着内率順のときは、行の小さい確率を3着内率にする
+  const rowProb = showTop3 ? (prediction ? prediction.probability * 100 : null) : probability;
   const probabilityText = probability === null ? "算出不可" : probability.toFixed(1) + "%";
   const top3Text = prediction ? (prediction.probability * 100).toFixed(1) + "%" : "算出不可";
   const entry = horse.raceEntry;
@@ -661,9 +663,9 @@ function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, 
       <span className="ai-odds">
         {odds?.win != null ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}
       </span>
-      <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、勝率 " + probabilityText}>
+      <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、勝率 " + probabilityText + (showTop3 ? "、3着以内 " + top3Text : "")}>
         <span className="ai-score-num"><strong>{score === null ? "-" : Math.round(score)}</strong>
-          <small>{probability === null ? "-" : (probability < 10 ? probability.toFixed(1) : Math.round(probability)) + "%"}</small></span>
+          <small>{showTop3 && rowProb !== null && <span className="ai-prob-kind">3着内</span>}{rowProb === null ? "-" : (rowProb < 10 ? rowProb.toFixed(1) : Math.round(rowProb)) + "%"}</small></span>
         <span className="ai-score-track">
           <span className="ai-score-fill" style={{ width: (score === null ? 0 : scoreBar(score)) + "%" }} />
           <span className="ai-score-avg" style={{ left: scoreBar(50) + "%" }} />
@@ -955,7 +957,7 @@ export default function RaceDetailPage() {
   const [cacheChecked, setCacheChecked] = useState(false);
   const [marks, setMarks] = useState<Record<string, string>>({});
   const [activeTab, setActiveTab] = useState<"detail" | "prediction" | "marks">("detail");
-  const [predSort, setPredSort] = useState<"number" | "prob">("number");
+  const [predSort, setPredSort] = useState<"number" | "prob" | "top3">("number");
   const [predView, setPredView] = useState<"horse" | "factor">("horse");
   const [factor, setFactor] = useState<string>("能力指数");
   const [assumedGoing, setAssumedGoing] = useState(""); // 馬場未発表時に想定する馬場（空 = 想定なし）
@@ -1129,9 +1131,13 @@ export default function RaceDetailPage() {
     return out;
   }, [horses, factorScores, conditions?.distanceMeters, conditions?.venue]);
   const ranksByScore = useMemo(() => scoreRanks(horses), [horses]);
+  // 3着内率順（2026-12-16 依頼者「3着内率順でも出せるように」）。同じ確率は馬番の小さい順、確率なしは最後
+  const top3Of = (h: Horse) => h.prediction?.probability ?? -1;
+  const byNumber = (a: Horse, b: Horse) => (a.raceEntry?.horseNumber ?? 999) - (b.raceEntry?.horseNumber ?? 999);
   const sortedHorses = useMemo(() => [...horses].sort((a, b) => predSort === "prob"
     ? (ranksByScore.get(a.horseId) ?? 999) - (ranksByScore.get(b.horseId) ?? 999)
-    : (a.raceEntry?.horseNumber ?? 999) - (b.raceEntry?.horseNumber ?? 999)), [horses, predSort, ranksByScore]);
+    : predSort === "top3" ? (top3Of(b) - top3Of(a)) || byNumber(a, b)
+    : byNumber(a, b)), [horses, predSort, ranksByScore]);
   const horseOdds = useMemo(() => horseOddsOf(horses.map((h) => ({ id: h.horseId, num: oddsNum(h.raceEntry) })), odds), [odds, horses]);
   // 発走時刻（日本時間）。オッズの取り直しのすすめ（案9）に使う
   const startAt = conditions?.date && conditions.startTime ? new Date(`${conditions.date}T${conditions.startTime.padStart(5, "0")}:00+09:00`) : null;
@@ -1265,6 +1271,7 @@ export default function RaceDetailPage() {
               {predView === "horse" && <div className="sort-toggle" role="group" aria-label="並び順">
                 <button type="button" className={predSort === "number" ? "active" : ""} onClick={() => setPredSort("number")}>馬番順</button>
                 <button type="button" className={predSort === "prob" ? "active" : ""} onClick={() => setPredSort("prob")}>スコア順</button>
+                <button type="button" className={predSort === "top3" ? "active" : ""} onClick={() => setPredSort("top3")}>3着内率順</button>
               </div>}
             </div>
             {predView === "factor" && <FactorView horses={horses} categoryRanks={categoryRanks} factor={factor} onFactor={setFactor} shapState={shapState} onRetry={() => void loadShap()} />}
@@ -1275,8 +1282,8 @@ export default function RaceDetailPage() {
               score={scores.get(horse.horseId) ?? null}
               scoreRank={ranksByScore.get(horse.horseId)}
               categories={categoryRanks.get(horse.horseId) ?? []}
-              onOpen={() => void loadShap()} shapState={shapState} />)}
-            <p className="ai-legend"><b>AIスコア</b>＝AIが出した勝率を、出走馬の中での偏差値にしたもの（平均50。差が大きいほど抜けている）。線は平均の50。小さい数字は勝率。</p></>}
+              onOpen={() => void loadShap()} shapState={shapState} showTop3={predSort === "top3"} />)}
+            <p className="ai-legend"><b>AIスコア</b>＝AIが出した勝率を、出走馬の中での偏差値にしたもの（平均50。差が大きいほど抜けている）。線は平均の50。小さい数字は{predSort === "top3" ? "3着以内に入る確率（3着内率順のとき）" : "勝率"}。</p></>}
             <details className="model-note">
               <summary>このAI予想について</summary>
               <p>機械学習（LightGBM）で、勝率・連対率・3着以内に入る確率を出している。AIスコアは勝率から。人気・オッズはAIスコアには使っていない。
