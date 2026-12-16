@@ -23,7 +23,7 @@ const readGz = <T>(p: string): T => JSON.parse(gunzipSync(readFileSync(p)).toStr
 
 type InHorse = { n: number; horse: string; finish: number | null; odds: number | null; place: [number, number] | null;
   top3: number; top2: number | null; win: number | null; x: (number | null)[] };
-type InRace = { race_id: string; venue: string; race_no: number; race_name: string; course: string;
+type InRace = { race_id: string; venue: string; race_no: number; race_name: string; course: string; grade?: string | null;
   payouts: Record<string, Record<string, number>>; horses: InHorse[] };
 type Inputs = { date: string; model: string; model_dir?: string; features: string[]; races: InRace[] };
 type ComboOdds = Record<string, Record<string, number | [number, number | null]>>;
@@ -47,7 +47,25 @@ const temper = (p: number, T: number | undefined) => {
 const table = (src: Record<string, number | [number, number | null]> | undefined): OddsTable =>
   Object.fromEntries(Object.entries(src ?? {}).map(([k, v]) => [k, Array.isArray(v) ? { min: v[0], max: v[1] } : { min: v, max: null }]));
 
-type Ticket = { key: string; marks: string[]; prob: number; odds: number | null; hit: boolean; pay: number };
+type Ticket = { key: string; marks: string[]; prob: number; odds: number | null; hit: boolean; pay: number; below?: true };
+
+// 重賞の格（G1・G2・G3）：入力にあればそれ（2026-12-16 から check_jra_day.py が JRA の結果ページの札から入れる）、
+// なければ成績表のレース名の（ＧⅠ）など（data/jra-seiseki/csv/年/races.csv。Ｊ・Ｇ は除く。high_prob_inputs.py と同じ）
+const seisekiGrades = new Map<string, Map<string, string>>();
+function gradeOf(r: InRace, date: string): string | null {
+  if (r.grade !== undefined) return r.grade;
+  const y = date.slice(0, 4);
+  if (!seisekiGrades.has(y)) {
+    const m = new Map<string, string>();
+    const p = path.join(ROOT, "data", "jra-seiseki", "csv", y, "races.csv");
+    if (existsSync(p)) for (const line of readFileSync(p, "utf8").split("\n")) {
+      const g = line.match(/^(\d{12}),[^,]*,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*,[^,]*[（(]([ＪJ]・)?[ＧG]([ⅠⅡⅢ])[）)]/);
+      if (g && !g[2]) m.set(g[1], "G" + { "Ⅰ": "1", "Ⅱ": "2", "Ⅲ": "3" }[g[3]]);
+    }
+    seisekiGrades.set(y, m);
+  }
+  return seisekiGrades.get(y)!.get(r.race_id) ?? null;
+}
 
 function runDay(date: string) {
   const inp = readGz<Inputs>(path.join(ML, "day_check", "inputs", `${date}.json.gz`));
@@ -76,21 +94,23 @@ function runDay(date: string) {
     const marks = planMarks(plan, odds, values, longshot, horseOdds, valueModel.win ?? null);
     const plans = planBets(plan, marks, horseOdds, odds, values, valueModel.combined);
     const pay = (type: string, key: string) => r.payouts[type]?.[key] ?? 0;
-    const grade = (mode: "prob" | "ev") => Object.fromEntries(betLists(plans, odds, mode).map((l) => [l.type, l.tickets.map((t): Ticket => ({
+    const raceGrade = gradeOf(r, date);
+    // high：画面の初期表示「確率が高い」（重賞は、しきい値以上の組がない券種だけ確率順の一番上の1点を below 付きで。2026-12-16 から）
+    const grade = (mode: "prob" | "ev" | "high") => Object.fromEntries(betLists(plans, odds, mode, { graded: !!raceGrade }).map((l) => [l.type, l.tickets.map((t): Ticket => ({
       key: t.key, marks: t.marks.map((m) => m ?? ""), prob: Math.round(t.prob * 10000) / 10000,
       odds: (l.type === "ワイド" ? c["ワイド"]?.[t.key] && (c["ワイド"][t.key] as [number, number])[0] : c[l.type]?.[t.key] as number | undefined) ?? null,
-      hit: pay(l.type, t.key) > 0, pay: pay(l.type, t.key),
+      hit: pay(l.type, t.key) > 0, pay: pay(l.type, t.key), ...("belowThreshold" in t && t.belowThreshold ? { below: true as const } : {}),
     }))]));
     const stars = starTickets(plan, marks, horseOdds, odds).map((t) => ({ kind: t.kind, key: t.key, hit: pay(t.type, t.key) > 0, pay: pay(t.type, t.key) }));
     // 新馬：JRA の結果ページでは「メイクデビュー○○」という名前（2026-11-25 に直した。前は「新馬」だけ見ていて、新馬を除くが効いていなかった）
     return {
-      race_id: r.race_id, venue: r.venue, race_no: r.race_no, race_name: r.race_name, course: r.course,
+      race_id: r.race_id, venue: r.venue, race_no: r.race_no, race_name: r.race_name, course: r.course, grade: raceGrade,
       shinba: /新馬|メイクデビュー/.test(r.race_name), marks_rule: MARKS_RULE, payouts_ok: Object.keys(r.payouts).length > 0, odds_ok: !!odds,
       marks: hs.map((h) => ({ n: h.n, horse: h.horse, mark: marks.get(String(h.n))?.mark ?? null,
         ...(marks.get(String(h.n))?.expensive ? { ex: true } : {}), ...(marks.get(String(h.n))?.recommend ? { rec: marks.get(String(h.n))!.recommend } : {}), finish: h.finish,
         pop: horseOdds.get(String(h.n))?.popularity ?? null, win_pay: pay("単勝", String(h.n)), place_pay: pay("複勝", String(h.n)) }))
         .filter((m) => m.mark).sort((a, b) => "◎○▲☆△消".indexOf(a.mark!) - "◎○▲☆△消".indexOf(b.mark!)),
-      bets: { prob: grade("prob"), ev: grade("ev") }, stars,
+      bets: { high: grade("high"), prob: grade("prob"), ev: grade("ev") }, stars,
     };
   });
   const out = { date, model: inp.model, model_dir: inp.model_dir ?? "", marks_rule: MARKS_RULE, note: "1点100円・確定の払戻。印・買い目は確定オッズで決めた（画面は取ったときのオッズ）",

@@ -101,6 +101,10 @@ def parse_race(block: str, date: str, venue_code: str) -> dict | None:
     kai, day = int(m[1]), int(m[2])
     race_no = int(re.search(r'alt="(\d+)レース"', block)[1])
     name = text(re.search(r'<span class="race_name">(.*?)</span>\s*</span>', block, re.S)[1]) if 'class="race_name"' in block else ""
+    # 重賞の格（G1・G2・G3）：レース名の横の札の画像（icon_grade_g3.png など。2026-12-16。買い目「確率が高い」の重賞の扱いに使う）
+    rn = re.search(r'<span class="race_name">(.*?)</span>\s*</span>', block, re.S)
+    gm = re.search(r'icon_grade_g([123])\.png', rn[1]) if rn else None
+    grade = f"G{gm[1]}" if gm else None
     cm = re.search(r'<div class="cell course">(.*?)</div>', block, re.S)
     ct = text(cm[1]) if cm else ""
     dist = num(re.search(r"([\d,]+)\s*メートル", ct)[1])
@@ -154,7 +158,7 @@ def parse_race(block: str, date: str, venue_code: str) -> dict | None:
     starters = [h for h in results if h["status"] not in ("取消", "除外")]
     payouts = parse_payouts(block)
     oc = re.search(r"'(pw151ou[^']+)'", block)
-    return {"odds_cname": oc[1] if oc else None, "race_no": race_no, "race_name": name, "distance": dist, "course": course, "surface": surface, "going": going,
+    return {"odds_cname": oc[1] if oc else None, "race_no": race_no, "race_name": name, "grade": grade, "distance": dist, "course": course, "surface": surface, "going": going,
             "weather": baba.get("天候"), "prize": [int(prize1[1].replace(",", "")) * 10000] if prize1 else [],
             "race_id": f"{date[:4]}{venue_code}{kai:02d}{day:02d}{race_no:02d}", "date": date, "kai": kai, "day": day,
             "starters": len(starters), "results": results, "laps": laps, "corners": corners, "notes": notes,
@@ -647,7 +651,7 @@ def save_bet_inputs(date, days, rows, rid, raw3, extra_raw, model, mpath) -> Non
                            **({"extra": [store_run(x) for x in features.EXTRA_RUNS[rows[i]["horse"]] if x["date"] < date]}
                               if features.EXTRA_RUNS.get(rows[i]["horse"]) else {})})
         r0 = rows[int(np.flatnonzero(rid == race_id)[0])]
-        races.append({"race_id": race_id, "date": date, "turn": r0.get("turn"), "sband": r0.get("sband"), "venue": d["venue_name"], "race_no": info["race_no"], "race_name": info["race_name"],
+        races.append({"race_id": race_id, "date": date, "turn": r0.get("turn"), "sband": r0.get("sband"), "venue": d["venue_name"], "race_no": info["race_no"], "race_name": info["race_name"], "grade": info.get("grade"),
                       "course": f'{info["surface"]}{info["distance"]}', "payouts": info.get("payouts") or {}, "horses": horses})
     path = OUT / "day_check" / "inputs" / f"{date}.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
