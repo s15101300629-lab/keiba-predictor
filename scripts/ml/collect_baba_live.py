@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "data" / "baba" / "baba.csv"
 BASE = "https://www.jra.go.jp/keiba/baba/"
-UA = "keiba-predictor (personal research)"
+UA = "data-collector/1.0"  # 2026-12-16：前の "keiba-predictor (personal research)" は 12-09 から JRA が 403
 KEYS = ["date", "venue", "kai", "course", "cushion", "turf_goal", "turf_4c", "dirt_goal", "dirt_4c"]
 
 

@@ -248,32 +248,36 @@ def fetch_day(date: str) -> list[dict]:
 # --- netkeiba が続けて失敗したら、その日はもう取りに行かない（2026-12-05。全馬 HTTP 400 で 120分の上限に達したため）.
 # 戦績（海外・地方の交流重賞の走）・調教評価なしで答え合わせを続け、day_check/日付.json の "netkeiba" に残す
 NETKEIBA_MAX_FAIL = int(os.environ.get("NETKEIBA_MAX_FAIL", "5"))
-NETKEIBA = {"ok": 0, "failed": 0, "stopped": None, "first_error": None}
-_nk_streak = 0
+# 止めるのは取得先（db.netkeiba＝戦績・交流重賞の結果／race.netkeiba＝調教ページ）ごと（2026-12-16。12-13 に db.netkeiba の 403 で止めたとき、
+# 通っていた race.netkeiba の調教ページまで取らず、調教評価・短評が全部欠けたため）。"stopped" は最初に止めた分（前と同じ形）、"stopped_hosts" は取得先ごと
+NETKEIBA = {"ok": 0, "failed": 0, "stopped": None, "stopped_hosts": {}, "first_error": None}
+_nk_streak: dict[str, int] = {}
 
 
-def netkeiba_down() -> bool:
-    return NETKEIBA["stopped"] is not None
+def netkeiba_down(host: str = "db") -> bool:
+    return host in NETKEIBA["stopped_hosts"]
 
 
-def netkeiba_result(res, what: str, key: str) -> None:
-    """netkeiba の1回の取得の成否を数える。続けて NETKEIBA_MAX_FAIL 回失敗したら止める."""
-    global _nk_streak
+def netkeiba_result(res, what: str, key: str, host: str = "db") -> None:
+    """netkeiba の1回の取得の成否を数える。同じ取得先で続けて NETKEIBA_MAX_FAIL 回失敗したら、その取得先だけ止める."""
     if res is not None and res.ok:
         NETKEIBA["ok"] += 1
-        _nk_streak = 0
+        _nk_streak[host] = 0
         return
     NETKEIBA["failed"] += 1
-    _nk_streak += 1
+    _nk_streak[host] = _nk_streak.get(host, 0) + 1
     code = res.status_code if res is not None else "-"
     if NETKEIBA["first_error"] is None:  # 原因を調べるために、最初の失敗の応答の一部を残す
         NETKEIBA["first_error"] = {"what": what, "key": key, "status": code,
                                    "headers": {k: v for k, v in (res.headers.items() if res is not None else []) if k.lower() in ("server", "content-type", "cf-ray", "x-cache", "via", "retry-after")},
                                    "body": (res.content[:300].decode("utf-8", "replace") if res is not None else "")}
         print("netkeiba 最初の失敗:", json.dumps(NETKEIBA["first_error"], ensure_ascii=False), file=sys.stderr, flush=True)
-    if _nk_streak >= NETKEIBA_MAX_FAIL and not netkeiba_down():
-        NETKEIBA["stopped"] = f"{what} で {_nk_streak} 回続けて失敗（HTTP {code}）"
-        msg = f"netkeiba を止めた：{NETKEIBA['stopped']}。海外・地方の交流重賞の走、調教評価なしで続ける"
+    if _nk_streak[host] >= NETKEIBA_MAX_FAIL and not netkeiba_down(host):
+        why = f"{what} で {_nk_streak[host]} 回続けて失敗（HTTP {code}）"
+        NETKEIBA["stopped_hosts"][host] = why
+        NETKEIBA["stopped"] = NETKEIBA["stopped"] or why
+        lost = "海外・地方の交流重賞の走" if host == "db" else "調教評価・調教の短評"
+        msg = f"netkeiba（{host}.netkeiba.com）を止めた：{why}。{lost}なしで続ける"
         print(f"::warning::{msg}", flush=True)
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
@@ -284,13 +288,13 @@ def fetch_training(race_ids: list[str]) -> list[dict]:
     from collect_training import URL, WAIT_SECONDS, parse
     out = []
     for rid in race_ids:
-        if netkeiba_down():
+        if netkeiba_down("race"):
             break
         try:
             res = requests.get(URL.format(rid), headers={"User-Agent": "data-collector/1.0", "Connection": "close"}, timeout=20)
         except requests.RequestException:
             res = None
-        netkeiba_result(res, "調教評価", rid)
+        netkeiba_result(res, "調教評価", rid, "race")
         if res is not None and res.ok:
             res.encoding = "utf-8"
             out.append({"race_id": rid, "horses": parse(res.text)})
