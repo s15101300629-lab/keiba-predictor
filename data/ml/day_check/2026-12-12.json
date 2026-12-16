@@ -18,31 +18,20 @@
     "Server": "CloudFront",
     "Content-Type": "text/html",
     "X-Cache": "Error from cloudfront",
-    "Via": "1.1 86ad6dce5c6bd2eccfd339ef94411190.cloudfront.net (CloudFront)"
+    "Via": "1.1 3cededc6247c2956504523dd5843463e.cloudfront.net (CloudFront)"
    },
    "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\n<TITLE>ERROR: The request could not be satisfied</TITLE>\n</HEAD><BODY>\n<H1>403 ERROR</H1>\n<H2>The request could "
   }
  },
  "train_rank_coverage": 0.991,
  "ped_coverage": 0.813,
- "logloss": 0.3938,
- "auc": 0.8445,
+ "logloss": 0.3942,
+ "auc": 0.8436,
  "ai_top3_hit": 0.5714,
  "pop_top3_hit": 0.5429,
  "ai_top1_win": 0.3714,
  "ai_top1_top3": 0.7143,
  "drift": [
-  {
-   "feature": "course_letter",
-   "flags": [
-    "欠け"
-   ],
-   "missing_day": 1.0,
-   "missing_train": 0.50566,
-   "mean_z": null,
-   "th_missing": 0.3023,
-   "th_mean_z": 2.0689
-  },
   {
    "feature": "breeder_top3_py",
    "flags": [
@@ -196,7 +185,7 @@
     {
      "umaban": 12,
      "horse": "シネファイル",
-     "p": 0.636,
+     "p": 0.634,
      "finish": 4,
      "pop": 2,
      "odds": 4.0
@@ -204,7 +193,7 @@
     {
      "umaban": 7,
      "horse": "スワーヴバシレウス",
-     "p": 0.628,
+     "p": 0.627,
      "finish": 1,
      "pop": 1,
      "odds": 1.8
@@ -212,7 +201,7 @@
     {
      "umaban": 3,
      "horse": "ムーンキャスト",
-     "p": 0.445,
+     "p": 0.457,
      "finish": 2,
      "pop": 3,
      "odds": 5.6
@@ -255,7 +244,7 @@
     {
      "umaban": 2,
      "horse": "レイコック",
-     "p": 0.468,
+     "p": 0.479,
      "finish": 1,
      "pop": 1,
      "odds": 2.1
@@ -263,7 +252,7 @@
     {
      "umaban": 14,
      "horse": "エクスマキナ",
-     "p": 0.395,
+     "p": 0.389,
      "finish": 2,
      "pop": 3,
      "odds": 9.0
@@ -271,7 +260,7 @@
     {
      "umaban": 6,
      "horse": "ジオロジー",
-     "p": 0.389,
+     "p": 0.385,
      "finish": 3,
      "pop": 4,
      "odds": 9.3
@@ -314,7 +303,7 @@
     {
      "umaban": 4,
      "horse": "ルージュアルシーヴ",
-     "p": 0.474,
+     "p": 0.482,
      "finish": 4,
      "pop": 1,
      "odds": 3.2
@@ -322,7 +311,7 @@
     {
      "umaban": 13,
      "horse": "サラトガピクルス",
-     "p": 0.442,
+     "p": 0.438,
      "finish": 14,
      "pop": 5,
      "odds": 7.8
@@ -330,7 +319,7 @@
     {
      "umaban": 12,
      "horse": "イシュバランケ",
-     "p": 0.314,
+     "p": 0.313,
      "finish": 11,
      "pop": 3,
      "odds": 5.2
@@ -550,7 +539,7 @@
     {
      "umaban": 8,
      "horse": "ミエノヴィヴィッド",
-     "p": 0.721,
+     "p": 0.714,
      "finish": 1,
      "pop": 1,
      "odds": 1.8
@@ -558,7 +547,7 @@
     {
      "umaban": 1,
      "horse": "シドニーハーバー",
-     "p": 0.56,
+     "p": 0.575,
      "finish": 2,
      "pop": 2,
      "odds": 3.5
@@ -566,7 +555,7 @@
     {
      "umaban": 7,
      "horse": "タクティシアン",
-     "p": 0.454,
+     "p": 0.46,
      "finish": 9,
      "pop": 3,
      "odds": 6.4
@@ -668,7 +657,7 @@
     {
      "umaban": 9,
      "horse": "カナルサンマルタン",
-     "p": 0.626,
+     "p": 0.623,
      "finish": 1,
      "pop": 1,
      "odds": 1.9
@@ -676,7 +665,7 @@
     {
      "umaban": 11,
      "horse": "ホウオウスーペリア",
-     "p": 0.284,
+     "p": 0.274,
      "finish": 6,
      "pop": 6,
      "odds": 22.8
@@ -684,7 +673,7 @@
     {
      "umaban": 13,
      "horse": "ラブリージャブリー",
-     "p": 0.263,
+     "p": 0.261,
      "finish": 8,
      "pop": 4,
      "odds": 13.1
@@ -963,7 +952,7 @@
     {
      "umaban": 7,
      "horse": "ペプチドヘドウィグ",
-     "p": 0.583,
+     "p": 0.581,
      "finish": 1,
      "pop": 1,
      "odds": 3.0
@@ -971,7 +960,7 @@
     {
      "umaban": 16,
      "horse": "スターリーグロウ",
-     "p": 0.552,
+     "p": 0.572,
      "finish": 6,
      "pop": 2,
      "odds": 3.6
@@ -979,7 +968,7 @@
     {
      "umaban": 3,
      "horse": "テラレガル",
-     "p": 0.465,
+     "p": 0.462,
      "finish": 4,
      "pop": 3,
      "odds": 3.8
@@ -1022,7 +1011,7 @@
     {
      "umaban": 3,
      "horse": "ジャスティンモナコ",
-     "p": 0.548,
+     "p": 0.549,
      "finish": 1,
      "pop": 1,
      "odds": 2.0
@@ -1030,7 +1019,7 @@
     {
      "umaban": 2,
      "horse": "ベルノアール",
-     "p": 0.42,
+     "p": 0.429,
      "finish": 2,
      "pop": 4,
      "odds": 9.3
@@ -1038,7 +1027,7 @@
     {
      "umaban": 11,
      "horse": "ダノンブルーバード",
-     "p": 0.373,
+     "p": 0.369,
      "finish": 7,
      "pop": 3,
      "odds": 6.0
@@ -1140,7 +1129,7 @@
     {
      "umaban": 11,
      "horse": "ホウオウザロイヤル",
-     "p": 0.531,
+     "p": 0.529,
      "finish": 4,
      "pop": 1,
      "odds": 2.0
@@ -1148,7 +1137,7 @@
     {
      "umaban": 8,
      "horse": "ヤマニンフェイエル",
-     "p": 0.327,
+     "p": 0.329,
      "finish": 3,
      "pop": 6,
      "odds": 14.9
@@ -1156,7 +1145,7 @@
     {
      "umaban": 12,
      "horse": "マテンロウカナロア",
-     "p": 0.283,
+     "p": 0.28,
      "finish": 2,
      "pop": 7,
      "odds": 16.3
@@ -1199,7 +1188,7 @@
     {
      "umaban": 5,
      "horse": "ピクシーブラスト",
-     "p": 0.752,
+     "p": 0.748,
      "finish": 1,
      "pop": 2,
      "odds": 3.7
@@ -1207,7 +1196,7 @@
     {
      "umaban": 3,
      "horse": "ルージュセレーノ",
-     "p": 0.741,
+     "p": 0.74,
      "finish": 6,
      "pop": 1,
      "odds": 1.5
@@ -1215,7 +1204,7 @@
     {
      "umaban": 7,
      "horse": "シャドウアリア",
-     "p": 0.609,
+     "p": 0.611,
      "finish": 2,
      "pop": 3,
      "odds": 6.1
@@ -1317,7 +1306,7 @@
     {
      "umaban": 11,
      "horse": "ロイドウェバー",
-     "p": 0.55,
+     "p": 0.555,
      "finish": 1,
      "pop": 1,
      "odds": 2.7
@@ -1325,7 +1314,7 @@
     {
      "umaban": 8,
      "horse": "エリプティクカーブ",
-     "p": 0.472,
+     "p": 0.469,
      "finish": 2,
      "pop": 2,
      "odds": 3.9
@@ -1333,7 +1322,7 @@
     {
      "umaban": 7,
      "horse": "セナスタイル",
-     "p": 0.449,
+     "p": 0.446,
      "finish": 5,
      "pop": 3,
      "odds": 5.6
@@ -1376,7 +1365,7 @@
     {
      "umaban": 12,
      "horse": "ライヒスアドラー",
-     "p": 0.462,
+     "p": 0.456,
      "finish": 1,
      "pop": 2,
      "odds": 4.2
@@ -1384,7 +1373,7 @@
     {
      "umaban": 7,
      "horse": "サクラファレル",
-     "p": 0.41,
+     "p": 0.412,
      "finish": 9,
      "pop": 1,
      "odds": 3.9
@@ -1392,7 +1381,7 @@
     {
      "umaban": 17,
      "horse": "サヴォアフェール",
-     "p": 0.403,
+     "p": 0.401,
      "finish": 10,
      "pop": 3,
      "odds": 6.1
@@ -1494,7 +1483,7 @@
     {
      "umaban": 9,
      "horse": "クオーレサンライズ",
-     "p": 0.611,
+     "p": 0.604,
      "finish": 4,
      "pop": 2,
      "odds": 3.2
@@ -1502,7 +1491,7 @@
     {
      "umaban": 1,
      "horse": "ベルコート",
-     "p": 0.572,
+     "p": 0.578,
      "finish": 2,
      "pop": 1,
      "odds": 2.4
@@ -1510,7 +1499,7 @@
     {
      "umaban": 13,
      "horse": "イーサンマリーン",
-     "p": 0.483,
+     "p": 0.471,
      "finish": 1,
      "pop": 4,
      "odds": 8.0
@@ -1553,7 +1542,7 @@
     {
      "umaban": 13,
      "horse": "ランスオブアグア",
-     "p": 0.636,
+     "p": 0.623,
      "finish": 3,
      "pop": 3,
      "odds": 4.8
@@ -1561,7 +1550,7 @@
     {
      "umaban": 10,
      "horse": "インティサール",
-     "p": 0.542,
+     "p": 0.561,
      "finish": 3,
      "pop": 1,
      "odds": 2.6
@@ -1569,7 +1558,7 @@
     {
      "umaban": 11,
      "horse": "スマートソラーレ",
-     "p": 0.502,
+     "p": 0.488,
      "finish": 1,
      "pop": 2,
      "odds": 4.1
@@ -1678,7 +1667,7 @@
     {
      "umaban": 4,
      "horse": "ドラゴングレイス",
-     "p": 0.636,
+     "p": 0.64,
      "finish": 9,
      "pop": 1,
      "odds": 2.8
@@ -1686,7 +1675,7 @@
     {
      "umaban": 12,
      "horse": "エリカリヴァプール",
-     "p": 0.48,
+     "p": 0.476,
      "finish": 3,
      "pop": 2,
      "odds": 3.1
@@ -1694,7 +1683,7 @@
     {
      "umaban": 9,
      "horse": "ランスオブボニー",
-     "p": 0.302,
+     "p": 0.3,
      "finish": 5,
      "pop": 4,
      "odds": 8.3
@@ -1713,7 +1702,7 @@
      "horse": "ビップアーシャ",
      "pop": 5,
      "odds": 15.0,
-     "ai_rank": 6
+     "ai_rank": 7
     },
     {
      "umaban": 12,
@@ -1914,7 +1903,7 @@
     {
      "umaban": 5,
      "horse": "メイショウジェード",
-     "p": 0.618,
+     "p": 0.614,
      "finish": 2,
      "pop": 3,
      "odds": 5.0
@@ -1922,7 +1911,7 @@
     {
      "umaban": 11,
      "horse": "ガリアルダ",
-     "p": 0.472,
+     "p": 0.463,
      "finish": 1,
      "pop": 2,
      "odds": 4.2
@@ -1930,7 +1919,7 @@
     {
      "umaban": 6,
      "horse": "アルデオリエンス",
-     "p": 0.354,
+     "p": 0.368,
      "finish": 4,
      "pop": 6,
      "odds": 9.5
@@ -2032,7 +2021,7 @@
     {
      "umaban": 15,
      "horse": "チェルビアット",
-     "p": 0.467,
+     "p": 0.456,
      "finish": 3,
      "pop": 4,
      "odds": 5.6
@@ -2040,7 +2029,7 @@
     {
      "umaban": 8,
      "horse": "インヴォーグ",
-     "p": 0.409,
+     "p": 0.411,
      "finish": 5,
      "pop": 3,
      "odds": 5.1
@@ -2048,7 +2037,7 @@
     {
      "umaban": 6,
      "horse": "ミナデオロ",
-     "p": 0.339,
+     "p": 0.336,
      "finish": 8,
      "pop": 2,
      "odds": 5.1
@@ -2091,7 +2080,7 @@
     {
      "umaban": 7,
      "horse": "コニーアイランド",
-     "p": 0.694,
+     "p": 0.7,
      "finish": 1,
      "pop": 2,
      "odds": 3.4
@@ -2099,7 +2088,7 @@
     {
      "umaban": 9,
      "horse": "イトカワサクラ",
-     "p": 0.615,
+     "p": 0.608,
      "finish": 2,
      "pop": 3,
      "odds": 4.1
@@ -2107,7 +2096,7 @@
     {
      "umaban": 6,
      "horse": "ファストフォワード",
-     "p": 0.464,
+     "p": 0.46,
      "finish": 5,
      "pop": 1,
      "odds": 2.2
