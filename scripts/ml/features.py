@@ -649,7 +649,8 @@ def load_races(data_root: Path) -> list[dict]:
         if path.parent.name < HISTORY_FROM:
             continue
         day = json.loads(path.read_text(encoding="utf-8"))
-        lm = re.search(r"[（(]芝([A-DＡ-Ｄ])コース[）)]", json.dumps(day, ensure_ascii=False))
+        # 成績表 PDF の新しい形（2026-12-12〜）は「(芝 良Aコース)」と馬場が間に入る（2026-12-16）
+        lm = re.search(r"[（(]芝\s*(?:良|稍重|重|不良)?\s*([A-DＡ-Ｄ])コース[）)]", json.dumps(day, ensure_ascii=False))
         letter = COURSE_LETTER[lm.group(1)] if lm else None
         for r in day["races"]:
             if r.get("surface") not in SURFACE or not r.get("race_id") or not r.get("date") or is_jump_as_turf(r):

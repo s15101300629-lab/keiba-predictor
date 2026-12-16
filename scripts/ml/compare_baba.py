@@ -43,7 +43,7 @@ def load_course_letters() -> dict:
     out = {}
     for f in (DATA / "json").glob("*/*.json"):
         d = json.loads(f.read_text(encoding="utf-8"))
-        m = re.search(r"[（(]芝([A-DＡ-Ｄ])コース[）)]", json.dumps(d, ensure_ascii=False))
+        m = re.search(r"[（(]芝\s*(?:良|稍重|重|不良)?\s*([A-DＡ-Ｄ])コース[）)]", json.dumps(d, ensure_ascii=False))
         if m and d.get("date"):
             out[(d["date"], str(d.get("venue_code")).zfill(2))] = LETTER[m.group(1)]
     return out

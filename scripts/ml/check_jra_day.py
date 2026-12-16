@@ -701,7 +701,7 @@ def odds_backfill() -> None:
 def fill_course_letter(days: list[dict], date: str) -> None:
     """芝の使用コース（A〜D）：結果ページにないので、その日の成績表（後から予測し直すとき。使用コースはレース前に分かる情報）から入れる.
     成績表がまだない当日は、features.load_baba が data/baba/baba.csv の使用コース（collect_baba_live.py が馬場情報のページから足す）を使う"""
-    pat = re.compile(r"[（(]芝([A-DＡ-Ｄ])コース[）)]")
+    pat = re.compile(r"[（(]芝\s*(?:良|稍重|重|不良)?\s*([A-DＡ-Ｄ])コース[）)]")
     letters = {}
     for fp in (DATA / "json" / date[:4]).glob("*.json"):
         d = json.loads(fp.read_text(encoding="utf-8"))
