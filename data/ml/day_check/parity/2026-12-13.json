@@ -3,10 +3,26 @@
  "storeLastDate": "2026-12-12",
  "races": 35,
  "rows": 482,
- "failures": 13720,
+ "failures": 16069,
  "worstFeature": 4.547473508864641e-13,
- "worstPred": 0.036467964639898764,
+ "worstPred": 0.1641492746491594,
  "byFeature": [
+  [
+   "crit_rate",
+   482
+  ],
+  [
+   "crit_n",
+   482
+  ],
+  [
+   "crit_rel",
+   482
+  ],
+  [
+   "crit_rank",
+   482
+  ],
   [
    "ab_wmean_fstd",
    426
@@ -18,6 +34,10 @@
   [
    "cond_ab_top3_gap",
    426
+  ],
+  [
+   "crit_prev_diff",
+   421
   ],
   [
    "ab_wmean_z",
@@ -506,6 +526,41 @@
   },
   {
    "race_id": "202606050401",
+   "horse": "サザンマキシム",
+   "name": "crit_rate",
+   "python": 0.2631372652611927,
+   "ts": null
+  },
+  {
+   "race_id": "202606050401",
+   "horse": "サザンマキシム",
+   "name": "crit_n",
+   "python": 5479,
+   "ts": null
+  },
+  {
+   "race_id": "202606050401",
+   "horse": "サザンマキシム",
+   "name": "crit_rel",
+   "python": 0.06630430085836597,
+   "ts": null
+  },
+  {
+   "race_id": "202606050401",
+   "horse": "サザンマキシム",
+   "name": "crit_rank",
+   "python": 0.3125,
+   "ts": null
+  },
+  {
+   "race_id": "202606050401",
+   "horse": "サザンマキシム",
+   "name": "crit_prev_diff",
+   "python": 0.09764390163570227,
+   "ts": null
+  },
+  {
+   "race_id": "202606050401",
    "horse": "レグルステソーロ",
    "name": "ab_wmean_z",
    "python": 0.39663608552839524,
@@ -576,52 +631,17 @@
   },
   {
    "race_id": "202606050401",
-   "horse": "ドッグズノーズ",
-   "name": "ab_wmean_z",
-   "python": 2.09997378892727,
-   "ts": 2.09999242947965
+   "horse": "レグルステソーロ",
+   "name": "crit_rate",
+   "python": 0.2740582264948863,
+   "ts": null
   },
   {
    "race_id": "202606050401",
-   "horse": "ドッグズノーズ",
-   "name": "ab_wmean_dmean",
-   "python": 0.7167974333498927,
-   "ts": 0.7167926974664681
-  },
-  {
-   "race_id": "202606050401",
-   "horse": "ドッグズノーズ",
-   "name": "ab_best_z",
-   "python": 1.8176365300907362,
-   "ts": 1.8176510993672255
-  },
-  {
-   "race_id": "202606050401",
-   "horse": "ドッグズノーズ",
-   "name": "ab_best_dmean",
-   "python": 0.7171636363636366,
-   "ts": 0.7171454545454546
-  },
-  {
-   "race_id": "202606050401",
-   "horse": "ドッグズノーズ",
-   "name": "ab_wmean_fstd",
-   "python": 0.34133637149635776,
-   "ts": 0.3413310864382877
-  },
-  {
-   "race_id": "202606050401",
-   "horse": "ドッグズノーズ",
-   "name": "ab_wmean_dtop3",
-   "python": 0.3209978142076505,
-   "ts": 0.32096448087431695
-  },
-  {
-   "race_id": "202606050401",
-   "horse": "ドッグズノーズ",
-   "name": "ab_wmean_top3_gap",
-   "python": 0.39579961914224215,
-   "ts": 0.3958282165921514
+   "horse": "レグルステソーロ",
+   "name": "crit_n",
+   "python": 9017,
+   "ts": null
   }
  ]
 }
