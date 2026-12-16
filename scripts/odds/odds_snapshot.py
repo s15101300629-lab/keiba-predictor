@@ -4,7 +4,7 @@
     python scripts/odds/odds_snapshot.py --from 00:00 --to 14:30 --morning 09:30   # ＋当日 9:30 に全レースの単勝・複勝（source = "actions-morning"）
     python scripts/odds/odds_snapshot.py --prev 20:00   # 前日 20:00 に、翌日のレースのうち前日発売があるものの単勝・複勝・馬連・ワイド（source = "actions-prev"）
 環境変数：SUPABASE_URL・SUPABASE_SERVICE_ROLE_KEY（GitHub の Secrets）。開催のない日は何もしない。
-netkeiba への負担：1レース2回（単勝・複勝は1回の取得で両方）＋開催一覧1回。1日 約50〜75回。User-Agent はブラウザのふりをしない
+netkeiba への負担：1レース2回（5分前は＋馬連・ワイド・3連複の3回。2026-12-16 から）（単勝・複勝は1回の取得で両方）＋開催一覧1回。1日 約50〜75回。User-Agent はブラウザのふりをしない
 保存する行：source = "actions-15"・"actions-5"（何分前に取ったか）。表の形は supabase/odds_snapshots.sql（3連単などは取らない）
 2026-12-01 追加：actions-prev・actions-morning。発売前の予想オッズ（status = "yoso"）は保存しない。
 前日発売があるかは、出馬一覧に目印がないので、オッズの API（type=1）の status で見る（"yoso" ＝まだ発売していない。発売中は "middle"）。
@@ -80,8 +80,29 @@ def get_odds(rid: str, typ: int) -> dict:
     return res.json()
 
 
+def supabase() -> tuple[str, dict]:
+    url, key = os.environ["SUPABASE_URL"].strip().rstrip("/").removesuffix("/rest/v1"), os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
+    auth = {"Authorization": f"Bearer {key}"} if key.startswith("eyJ") else {}  # 新しい形の鍵（sb_secret_…）は JWT ではないので apikey だけ
+    return url, {"apikey": key, **auth}
+
+
+def saved_already(rid: str, source: str) -> bool:
+    """同じレース・同じ source の行がもうあるか（同じ時刻を受け持つジョブが2つあるので、先に取った方だけ残す。2026-12-16）"""
+    url, h = supabase()
+    try:
+        r = requests.get(f"{url}/rest/v1/odds_snapshots", headers=h, timeout=20,
+                         params={"select": "id", "race_id": f"eq.{rid}", "source": f"eq.{source}", "limit": "1"})
+        return r.ok and len(r.json()) > 0
+    except requests.RequestException:
+        return False
+
+
 def snapshot(rid: str, minutes, extra_types: tuple[int, ...] = ()) -> bool:
-    """単勝・複勝を取り、発売中なら保存する。extra_types（4=馬連・5=ワイド）も、発売中のときだけ1秒ずつあけて取る。保存したら True"""
+    """単勝・複勝を取り、発売中なら保存する。extra_types（4=馬連・5=ワイド・7=3連複）も、発売中のときだけ1秒ずつあけて取る。保存したら True"""
+    source = minutes if isinstance(minutes, str) else f"actions-{minutes}"
+    if source != "actions-prev" and saved_already(rid, source):
+        print(rid, source, "取得済み", flush=True)
+        return False
     now = datetime.now(JST)
     j = get_odds(rid, 1)
     odds = (j.get("data") or {}).get("odds") or {}
@@ -92,17 +113,15 @@ def snapshot(rid: str, minutes, extra_types: tuple[int, ...] = ()) -> bool:
         return False
     row = {"race_id": rid, "fetched_at": now.isoformat(), "fetched_at_jst": now.strftime("%Y-%m-%d %H:%M:%S"),
            "official_time": (j.get("data") or {}).get("official_datetime"), "status": j.get("status"),
-           "source": minutes if isinstance(minutes, str) else f"actions-{minutes}", "win": win, "place": place}
+           "source": source, "win": win, "place": place}
     for typ in extra_types:
         time.sleep(1)
         try:
-            row[{4: "umaren", 5: "wide"}[typ]] = norm(((get_odds(rid, typ).get("data") or {}).get("odds") or {}).get(str(typ)))
+            row[{4: "umaren", 5: "wide", 7: "trio"}[typ]] = norm(((get_odds(rid, typ).get("data") or {}).get("odds") or {}).get(str(typ)))
         except Exception as e:  # noqa: BLE001
             print(rid, label, "type", typ, "error", e, flush=True)
-    url, key = os.environ["SUPABASE_URL"].strip().rstrip("/").removesuffix("/rest/v1"), os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
-    auth = {"Authorization": f"Bearer {key}"} if key.startswith("eyJ") else {}  # 新しい形の鍵（sb_secret_…）は JWT ではないので apikey だけ
-    r = requests.post(f"{url}/rest/v1/odds_snapshots", headers={"apikey": key, **auth,
-                                                                 "Content-Type": "application/json", "Prefer": "return=minimal"},
+    url, h = supabase()
+    r = requests.post(f"{url}/rest/v1/odds_snapshots", headers={**h, "Content-Type": "application/json", "Prefer": "return=minimal"},
                       data=json.dumps(row), timeout=20)
     print(rid, label, row["fetched_at_jst"], row["status"], len(win), "頭", "保存" if r.ok else f"失敗 {r.status_code} {r.text[:200]}", flush=True)
     return r.ok
@@ -152,15 +171,17 @@ def main() -> None:
     jobs = sorted(jobs, key=lambda j: (j[0], j[3], j[1]))
     jobs = [j for j in jobs if lo <= j[0] < hi]
     print(day, len(races), "レース、受け持ち", len(jobs), "回", flush=True)
+    lag = timedelta(seconds=int(arg("--lag", "0")))  # 予備のジョブは少し遅らせて、先のジョブが保存したかを見てから取る（2026-12-16）
     for at, rid, m, start in jobs:
-        wait = (at - datetime.now(JST)).total_seconds()
+        wait = (at + lag - datetime.now(JST)).total_seconds()
         if wait > 0:
             time.sleep(wait)
         elif datetime.now(JST) > start:  # 起動が遅れて発走を過ぎたものは取らない
             print(rid, m, "発走を過ぎたので取らない", flush=True)
             continue
         try:
-            snapshot(rid, m)
+            # 5分前は馬連・ワイド・3連複も（AI成績の「5分前のオッズで決めた買い目」で、馬連・3連複を実際のオッズと合わせる部分に使う。2026-12-16）
+            snapshot(rid, m, (4, 5, 7) if m == 5 else ())
         except Exception as e:  # noqa: BLE001
             print(rid, m, "error", e, flush=True)
         time.sleep(1)
