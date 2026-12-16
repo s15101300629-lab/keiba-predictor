@@ -8,12 +8,15 @@ export type RaceDetail = {
 };
 export type Drift = { feature: string; flags: string[]; missing_day: number; missing_train: number; mean_z: number | null };
 export type Day = { date: string; detail: RaceDetail[]; drift?: Drift[] | null };
-type BetTicket = { key: string; marks: string[]; prob: number; odds: number | null; hit: boolean; pay: number };
+type BetTicket = { key: string; marks: string[]; prob: number; odds: number | null; hit: boolean; pay: number; below?: boolean };
+type BetMode = "high" | "prob" | "ev";
 export type BetRace = {
   race_id: string; venue: string; race_no: number; race_name: string; shinba: boolean; payouts_ok: boolean; odds_ok: boolean;
   marks_rule?: string; // 印の決め方の版（"2026-12-06"＝◎○▲が AI の勝率1・2・3位。ないのはそれより前の決め方）
   marks: { n: number; horse: string; mark: string; ex?: boolean; rec?: string; finish: number | null; pop: number | null; win_pay: number; place_pay: number }[];
-  bets: Record<"prob" | "ev", Record<string, BetTicket[]>>; stars: { kind: string; key: string; hit: boolean; pay: number }[];
+  grade?: string | null;
+  // high（確率が高い＝画面の初期表示）は 2026-12-12 の分から
+  bets: Record<"prob" | "ev", Record<string, BetTicket[]>> & { high?: Record<string, BetTicket[]> }; stars: { kind: string; key: string; hit: boolean; pay: number }[];
 };
 export type BetDay = { date: string; races: BetRace[] };
 
@@ -24,11 +27,11 @@ const MARKS_RULE = "2026-12-06"; // 今の印の決め方（app/lib/marks.ts）�
 const yen = (x: number) => x.toLocaleString("ja-JP") + "円";
 
 /** 券種ごと：買ったレース数・点数・当たったレース数・払戻. */
-function betStats(races: BetRace[], mode: "prob" | "ev") {
+function betStats(races: BetRace[], mode: BetMode) {
   const rows = BET_TYPES.map((t) => {
     let racesN = 0, points = 0, hitRaces = 0, ret = 0;
     for (const r of races) {
-      const ts = r.bets[mode][t] ?? [];
+      const ts = r.bets[mode]?.[t] ?? [];
       if (!ts.length) continue;
       racesN++; points += ts.length; ret += ts.reduce((s, x) => s + x.pay, 0);
       if (ts.some((x) => x.hit)) hitRaces++;
@@ -57,9 +60,10 @@ function markStats(races: BetRace[]) {
 }
 
 function BetSummary({ races, label }: { races: BetRace[]; label: string }) {
-  const [mode, setMode] = useState<"prob" | "ev">("prob");
+  const hasHigh = races.some((r) => r.bets.high);
+  const [mode, setMode] = useState<BetMode>(hasHigh ? "high" : "prob");
   const [skip, setSkip] = useState(false);
-  const rs = races.filter((r) => r.payouts_ok && r.odds_ok && !(skip && r.shinba));
+  const rs = races.filter((r) => r.payouts_ok && r.odds_ok && !(skip && r.shinba) && (mode !== "high" || r.bets.high));
   const { rows, stars } = betStats(rs, mode);
   const total = rows.reduce((a, r) => ({ points: a.points + r.points, ret: a.ret + r.ret }), { points: 0, ret: 0 });
   const line = (r: { label: string; racesN: number; points: number; hitRaces: number; ret: number }, unit: string) => <tr key={r.label}>
@@ -69,6 +73,7 @@ function BetSummary({ races, label }: { races: BetRace[]; label: string }) {
     <p className="check-summary-label">{label} 買い方の成績<span>{rs.length}レース</span></p>
     <div className="bet-summary-toolbar">
       <div className="sort-toggle" role="group" aria-label="買い目の選び方">
+        {hasHigh && <button type="button" className={mode === "high" ? "active" : ""} onClick={() => setMode("high")}>確率が高い</button>}
         <button type="button" className={mode === "prob" ? "active" : ""} onClick={() => setMode("prob")}>確率順</button>
         <button type="button" className={mode === "ev" ? "active" : ""} onClick={() => setMode("ev")}>期待値順</button>
       </div>
@@ -111,7 +116,7 @@ function BetSummary({ races, label }: { races: BetRace[]; label: string }) {
       <p className="check-note">2026-12-06 から印の意味を変えた（◎○▲＝AIの勝率1・2・3位）。この表は新しい印を付けた日だけ。買い目の表は前の印の日も含む</p>
     </section>
     <p className="check-note">1点100円・確定の払戻。印と買い目は画面と同じ計算だが、オッズは確定オッズで決めた（レース前に見た印・買い目と違うことがある）。
-      期待値順もオッズは確定オッズ。的中したレース＝その券種の買い目のどれかが当たったレースの割合</p>
+      期待値順もオッズは確定オッズ。的中したレース＝その券種の買い目のどれかが当たったレースの割合。確率が高いは 12/12 の分から（重賞の「基準未満」の1点も含む）</p>
   </div>;
 }
 
@@ -164,6 +169,47 @@ function rowsOf(race: RaceDetail, betRace?: BetRace): Row[] {
   return [...rows.values()].sort((a, b) => (a.finish ?? 99) - (b.finish ?? 99));
 }
 
+const MODE_LABEL: Record<BetMode, string> = { high: "確率が高い", prob: "確率順", ev: "期待値順" };
+
+/** そのレースの買い目1点ずつの的中・外れと払戻（data/ml/day_bets。1点100円・確定の払戻）. */
+function RaceBets({ bets }: { bets: BetRace }) {
+  const modes = (["high", "prob", "ev"] as BetMode[]).filter((m) => bets.bets[m]);
+  const [mode, setMode] = useState<BetMode>(modes[0]);
+  const lists = bets.bets[mode] ?? {};
+  const rows = BET_TYPES.map((t) => ({ t, ts: lists[t] ?? [] }));
+  const stars = bets.stars ?? [];
+  const all = [...rows.flatMap((r) => r.ts), ...stars];
+  const ret = all.reduce((s, x) => s + x.pay, 0);
+  const hitN = all.filter((x) => x.hit).length;
+  if (!bets.payouts_ok) return <p className="check-note">払戻が取れていないので、買い目の当たり外れは出せない。</p>;
+  return <details className="race-bets">
+    <summary>買い目の当たり外れ <b className={hitN ? "strong" : ""}>{hitN}点的中</b>／{all.length}点・払戻 {yen(ret)}（{MODE_LABEL[mode]}・☆の買い目を含む）</summary>
+    <div className="sort-toggle" role="group" aria-label="買い目の選び方">
+      {modes.map((m) => <button key={m} type="button" className={mode === m ? "active" : ""} onClick={() => setMode(m)}>{MODE_LABEL[m]}</button>)}
+    </div>
+    <table className="check-table race-bet-table">
+      <thead><tr><th>券種</th><th>買い目</th><th>確率</th><th>判定</th><th>払戻</th></tr></thead>
+      <tbody>
+        {rows.map(({ t, ts }) => ts.length === 0
+          ? <tr key={t}><th>{t}</th><td colSpan={4} className="muted">{mode === "high" ? "該当なし" : "なし"}</td></tr>
+          : ts.map((x, i) => <tr key={t + x.key} className={x.hit ? "row-的中" : ""}>
+            {i === 0 && <th rowSpan={ts.length}>{t}</th>}
+            <td>{x.key}<small>{x.marks.join("")}{x.below ? "・基準未満" : ""}</small></td>
+            <td>{(x.prob * 100).toFixed(1)}%</td>
+            <td><span className={"check-label " + (x.hit ? "的中" : "外れ")}>{x.hit ? "的中" : "外れ"}</span></td>
+            <td className={x.hit ? "strong" : ""}>{x.hit ? yen(x.pay) : "–"}</td>
+          </tr>))}
+        {stars.map((x) => <tr key={x.kind + x.key} className={x.hit ? "row-的中" : ""}>
+          <th>{x.kind.replace("☆", " ☆")}</th><td>{x.key}</td><td>–</td>
+          <td><span className={"check-label " + (x.hit ? "的中" : "外れ")}>{x.hit ? "的中" : "外れ"}</span></td>
+          <td className={x.hit ? "strong" : ""}>{x.hit ? yen(x.pay) : "–"}</td>
+        </tr>)}
+      </tbody>
+    </table>
+    <p className="check-note">1点100円・確定の払戻。買い目は確定オッズで決めたので、レース前に見た買い目と違うことがある（☆・消はオッズで変わる）。</p>
+  </details>;
+}
+
 function RaceCard({ race, bets }: { race: RaceDetail; bets?: BetRace }) {
   return <article className="check-race">
     <header>
@@ -181,6 +227,7 @@ function RaceCard({ race, bets }: { race: RaceDetail; bets?: BetRace }) {
         <td><span className={"check-label " + r.label}>{r.label}</span></td>
       </tr>)}</tbody>
     </table>
+    {bets && <RaceBets bets={bets} />}
   </article>;
 }
 
