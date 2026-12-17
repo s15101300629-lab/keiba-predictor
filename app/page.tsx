@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { LoadingScreen } from "@/app/components/LoadingScreen";
 import { ConfidenceBadge, readConfidence } from "@/app/components/ConfidenceBadge";
 import type { RaceConfidence } from "@/app/lib/raceBets";
 
@@ -91,7 +92,6 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(""); // 前回保存の一覧を出しているとき・一部の日が取れなかったときの注意
-  const [refreshing, setRefreshing] = useState(false); // 保存した一覧を出したまま、裏で最新の一覧を取っている間（2026-12-17）
   const [restored, setRestored] = useState(false);
   const [viewReady, setViewReady] = useState(false); // 前の競馬場のタブを読み終えたか（読む前に「重賞・メイン」で上書きしないため）
 
@@ -118,7 +118,11 @@ export default function Home() {
     const cacheMatchesMonth = cached?.data.year === today.year && cached?.data.month === today.month;
     const cacheHasToday = cached?.data.startDate === today.today;
     const hasCache = Boolean(cached && cacheMatchesMonth);
-    if (hasCache && cached) {
+    const cacheIsFresh = Boolean(cached && cacheMatchesMonth && cacheHasToday &&
+      !(cached.data.failedDates?.length) &&
+      Date.now() - cached.savedAt < CLIENT_CACHE_TTL_MS);
+    // 保存した一覧を出すのは、取り直さなくてよいとき（10分以内）だけ。古いときは取り直しが終わってから出す（2026-12-17 依頼者）
+    if (cacheIsFresh && cached) {
       // 保存した一覧のうち、今日より前の日は出さない
       const dates = (cached.data.raceDates ?? []).filter((d) => d >= today.today);
       setRaces((cached.data.races ?? []).filter((r) => r.raceDate >= today.today));
@@ -127,14 +131,10 @@ export default function Home() {
       setSelectedDate((current) => pickDate(dates, current));
       setLoading(false);
     }
-    const cacheIsFresh = Boolean(cached && cacheMatchesMonth && cacheHasToday &&
-      !(cached.data.failedDates?.length) &&
-      Date.now() - cached.savedAt < CLIENT_CACHE_TTL_MS);
     if (cacheIsFresh) return () => { active = false; };
     async function load() {
       try {
-        if (!hasCache) setLoading(true);
-        else setRefreshing(true);
+        setLoading(true);
         setError("");
         const response = await fetch("/api/race-list", { cache: "no-store" });
         const data = (await response.json()) as RaceListResponse;
@@ -153,11 +153,16 @@ export default function Home() {
         const message = err instanceof Error ? err.message : "開催情報の取得に失敗しました。";
         if (active && !hasCache) setError(message);
         if (active && hasCache && cached) {
+          const dates = (cached.data.raceDates ?? []).filter((d) => d >= today.today);
+          setRaces((cached.data.races ?? []).filter((r) => r.raceDate >= today.today));
+          setRaceDates(dates);
+          setMonth(cached.data.month ?? "");
+          setSelectedDate((current) => pickDate(dates, current));
           const saved = new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric",
             hour: "2-digit", minute: "2-digit" }).format(new Date(cached.savedAt));
           setNotice(`最新の開催情報を取得できなかったので、${saved}（日本時間）に保存した一覧を表示している。（${message}）`);
         }
-      } finally { if (active) { setLoading(false); setRefreshing(false); } }
+      } finally { if (active) setLoading(false); }
     }
     void load();
     return () => { active = false; };
@@ -193,21 +198,8 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <p className="month-caption">
-        {month ? `${Number(month)}月の開催` : "開催情報を取得中"}
-        {refreshing && (
-          <span className="refresh-note" role="status">
-            <span className="loading-spinner" aria-hidden="true" />最新の一覧を確認中
-          </span>
-        )}
-      </p>
-
-      {loading && (
-        <div className="state-panel loading-panel">
-          <span className="loading-spinner" aria-hidden="true" />
-          <span>当月の開催情報を取得しています…</span>
-        </div>
-      )}
+      {loading && <LoadingScreen message="開催情報を取得しています…" />}
+      {!loading && <p className="month-caption">{month ? `${Number(month)}月の開催` : "開催情報"}</p>}
       {!loading && error && (
         <div className="state-panel error-panel">
           <b>開催情報を取得できませんでした</b>
@@ -254,12 +246,12 @@ export default function Home() {
         </>
       )}
 
-      <section className="sample-section">
+      {!loading && <section className="sample-section">
         <h3>検証用レース</h3>
         <RaceCard race={{ raceId: "202608050411", raceDate: "20261115", venue: "京都", raceNumber: 11,
           raceTitle: "エリザベス女王杯", startTime: "15:40", course: "芝2200m", runners: 18, grade: "G1" }}
           dateLabel="11/15（日）" />
-      </section>
+      </section>}
     </main>
   );
 }
