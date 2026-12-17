@@ -476,6 +476,10 @@ footer span { letter-spacing:0; }
 .site-footer-inner p { margin: 0; }
 .site-footer-warn { margin-top: 6px !important; color: #c9a85a; }
 .month-caption { margin: 18px 0 10px; color: var(--text-sub); font-size: 15px; font-weight: 700; }
+/* 画面の真ん中の読み込み中（トップ・レース詳細。2026-12-17） */
+.loading-screen { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.loading-screen-spinner { width: 44px; height: 44px; border: 4px solid #9a8f7840; border-top-color: var(--accent); border-radius: 50%; animation: loading-spin .8s linear infinite; }
+.loading-screen-text { color: var(--text-sub); font-size: 14px; font-weight: 600; letter-spacing: .02em; }
 
 /* ===== オッズ・市場比較（2026-11-20） ===== */
 .race-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }

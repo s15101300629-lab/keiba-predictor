@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { JraLapRun } from "@/app/lib/jraLap";
+import { LoadingScreen } from "@/app/components/LoadingScreen";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { OddsMove } from "@/app/lib/oddsMove";
@@ -1190,9 +1191,7 @@ export default function RaceDetailPage() {
   };
 
   return <main className="race-detail-shell">
-    {loading && cacheChecked && !data && <div className="state-panel loading-panel">
-      <span className="loading-spinner" aria-hidden="true" /><span>初回データを取得しています…</span>
-    </div>}
+    {!data && (loading || !cacheChecked) && <LoadingScreen message="初回データを取得しています…" />}
     {!data && !loading && error && <div className="state-panel error-panel"><b>レース情報を取得できませんでした</b><p>{error}</p></div>}
     {data && conditions && <>
       <header className="detail-hero">
