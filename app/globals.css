@@ -475,7 +475,9 @@ footer span { letter-spacing:0; }
 .site-footer-inner { width: min(100% - 32px, 900px); margin: 0 auto; padding: 18px 0 28px; color: var(--muted); font-size: 11px; line-height: 1.8; }
 .site-footer-inner p { margin: 0; }
 .site-footer-warn { margin-top: 6px !important; color: #c9a85a; }
-.month-caption { margin: 18px 0 10px; color: var(--text-sub); font-size: 15px; font-weight: 700; }
+.month-caption { margin: 18px 0 10px; color: var(--text-sub); font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+.refresh-note { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; color: var(--accent); font-size: 12px; font-weight: 600; }
+.refresh-note .loading-spinner { width: 12px; height: 12px; flex-basis: 12px; }
 
 /* ===== オッズ・市場比較（2026-11-20） ===== */
 .race-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }

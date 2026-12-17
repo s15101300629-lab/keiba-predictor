@@ -91,6 +91,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(""); // 前回保存の一覧を出しているとき・一部の日が取れなかったときの注意
+  const [refreshing, setRefreshing] = useState(false); // 保存した一覧を出したまま、裏で最新の一覧を取っている間（2026-12-17）
   const [restored, setRestored] = useState(false);
   const [viewReady, setViewReady] = useState(false); // 前の競馬場のタブを読み終えたか（読む前に「重賞・メイン」で上書きしないため）
 
@@ -133,6 +134,7 @@ export default function Home() {
     async function load() {
       try {
         if (!hasCache) setLoading(true);
+        else setRefreshing(true);
         setError("");
         const response = await fetch("/api/race-list", { cache: "no-store" });
         const data = (await response.json()) as RaceListResponse;
@@ -155,7 +157,7 @@ export default function Home() {
             hour: "2-digit", minute: "2-digit" }).format(new Date(cached.savedAt));
           setNotice(`最新の開催情報を取得できなかったので、${saved}（日本時間）に保存した一覧を表示している。（${message}）`);
         }
-      } finally { if (active) setLoading(false); }
+      } finally { if (active) { setLoading(false); setRefreshing(false); } }
     }
     void load();
     return () => { active = false; };
@@ -191,7 +193,14 @@ export default function Home() {
 
   return (
     <main className="shell">
-      <p className="month-caption">{month ? `${Number(month)}月の開催` : "開催情報を取得中"}</p>
+      <p className="month-caption">
+        {month ? `${Number(month)}月の開催` : "開催情報を取得中"}
+        {refreshing && (
+          <span className="refresh-note" role="status">
+            <span className="loading-spinner" aria-hidden="true" />最新の一覧を確認中
+          </span>
+        )}
+      </p>
 
       {loading && (
         <div className="state-panel loading-panel">
