@@ -516,19 +516,19 @@ footer span { letter-spacing:0; }
 .ai-conditions { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; color: var(--muted); font-size: 12px; }
 .ai-conditions b { color: var(--text); margin-left: 4px; }
 .ai-conditions select { margin-left: 4px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); font: inherit; }
-.prediction-horse-summary.ai-row { display: grid; grid-template-columns: 26px clamp(96px, 31vw, 128px) 46px minmax(84px, 1fr) 46px; align-items: center; gap: 5px; min-height: 52px; padding: 8px 10px; }
+.prediction-horse-summary.ai-row { display: grid; grid-template-columns: 26px clamp(92px, 28.5vw, 120px) 46px minmax(84px, 1fr) 46px; align-items: center; gap: 5px; min-height: 52px; padding: 8px 10px; }
 /* 馬名は1行（2026-12-16 依頼者「馬名が折り返してる」）。最長9文字が iPhone 13 の幅で入る大きさに。出馬表と同じ決め方 */
-.ai-row .horse-main b { font-size: clamp(10px, 3vw, 14px); line-height: 1.25; white-space: nowrap; overflow: visible; text-overflow: clip; display: block; letter-spacing: -0.02em; }
-.ai-row .horse-main small { margin-top: 2px; }
+.ai-row .horse-main b { font-size: clamp(10px, 3vw, 14px); line-height: 18px; white-space: nowrap; overflow: visible; text-overflow: clip; display: block; letter-spacing: -0.02em; }
+.ai-row .horse-main small { margin-top: 0; display: block; line-height: 14px; }
 /* 幅の狭い端末（360px 未満）は数字の列を詰めて馬名の場所を取る */
 @media (max-width: 359px) { .prediction-horse-summary.ai-row { grid-template-columns: 24px clamp(88px, 31vw, 110px) 40px minmax(68px, 1fr) 42px; gap: 4px; padding: 8px 6px; } .ai-row .horse-main b { letter-spacing: -0.05em; } }
-.ai-odds { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.ai-odds b { font-size: 14px; }
+.ai-odds { display: flex; flex-direction: column; align-items: center; line-height: 14px; font-variant-numeric: tabular-nums; }
+.ai-odds b { font-size: 14px; line-height: 18px; }
 .ai-odds b.fav { color: #ff6b5e; }
-.ai-odds small { margin-top: 3px; color: var(--muted); font-size: 10px; white-space: nowrap; }
-.ai-score { display: flex; align-items: center; align-self: stretch; gap: 5px; }
+.ai-odds small { margin-top: 0; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.ai-score { display: flex; align-items: flex-start; gap: 5px; }
 .ai-score strong { flex: 0 0 22px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
-.ai-score-track { position: relative; flex: 1; height: 8px; border-radius: 999px; background: #3a3222; overflow: visible; }
+.ai-score-track { position: relative; flex: 1; height: 8px; margin-top: 5px; border-radius: 999px; background: #3a3222; overflow: visible; }
 .ai-score-fill { display: block; height: 100%; border-radius: 999px; background: #7a6f58; }
 .tier-top .ai-score-fill { background: var(--accent); }
 .tier-top .ai-score strong { color: var(--accent-strong); }
@@ -801,12 +801,12 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .star-ev { flex: 1 1 100%; display: block; width: auto; color: var(--muted); font-size: 11px; }
 
 /* AIスコアの横に3着以内確率（案11） */
-.ai-score-num { flex: 0 0 30px; align-self: stretch; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: end; line-height: 1.05; }
-.ai-score-num strong { grid-row: 2; }
-.ai-score-num small { grid-row: 3; align-self: start; text-align: right; }
+.ai-score-num { flex: 0 0 46px; display: flex; flex-direction: column; align-items: flex-end; }
+.ai-score-num strong { line-height: 18px; }
+.ai-score-num small { line-height: 14px; white-space: nowrap; }
 .ai-score-num strong { font-size: 14px; font-variant-numeric: tabular-nums; }
 .ai-score-num small { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ai-score-num .ai-prob-kind { display: block; white-space: nowrap; font-size: 10px; }
+.ai-score-num .ai-prob-kind { display: inline; margin-right: 2px; font-size: 10px; }
 .tier-top .ai-score-num strong { color: var(--accent-strong); }
 
 /* AI成績：買い方の成績（2026-11-24） */
