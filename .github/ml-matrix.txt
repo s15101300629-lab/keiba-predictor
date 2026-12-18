@@ -1,1 +1,13 @@
-# 2026-12-07：入力データの直しの比較と一致テストは終わった（data/ml/seed_compare/clean）
+# 2026-12-18 生まれ月（生年月日）の比較。TAG bd。今＝今の252項目、bd2＝2歳の行だけ、bd23＝2・3歳、bdall＝全年齢に日齢・出走馬の中の差・順位
+python seed_compare.py fit bd 今 1
+python seed_compare.py fit bd 今 2
+python seed_compare.py fit bd 今 3
+python birth_cols.py --ages 2 --out ../../data/ml/cache/bd2.npz && python seed_compare.py fit bd bd2 1 --dataset ../../data/ml/cache/bd2.npz
+python birth_cols.py --ages 2 --out ../../data/ml/cache/bd2.npz && python seed_compare.py fit bd bd2 2 --dataset ../../data/ml/cache/bd2.npz
+python birth_cols.py --ages 2 --out ../../data/ml/cache/bd2.npz && python seed_compare.py fit bd bd2 3 --dataset ../../data/ml/cache/bd2.npz
+python birth_cols.py --ages 2,3 --out ../../data/ml/cache/bd23.npz && python seed_compare.py fit bd bd23 1 --dataset ../../data/ml/cache/bd23.npz
+python birth_cols.py --ages 2,3 --out ../../data/ml/cache/bd23.npz && python seed_compare.py fit bd bd23 2 --dataset ../../data/ml/cache/bd23.npz
+python birth_cols.py --ages 2,3 --out ../../data/ml/cache/bd23.npz && python seed_compare.py fit bd bd23 3 --dataset ../../data/ml/cache/bd23.npz
+python birth_cols.py --ages 2,3,4,5,6,7,8,9,10,11,12,13 --out ../../data/ml/cache/bdall.npz && python seed_compare.py fit bd bdall 1 --dataset ../../data/ml/cache/bdall.npz
+python birth_cols.py --ages 2,3,4,5,6,7,8,9,10,11,12,13 --out ../../data/ml/cache/bdall.npz && python seed_compare.py fit bd bdall 2 --dataset ../../data/ml/cache/bdall.npz
+python birth_cols.py --ages 2,3,4,5,6,7,8,9,10,11,12,13 --out ../../data/ml/cache/bdall.npz && python seed_compare.py fit bd bdall 3 --dataset ../../data/ml/cache/bdall.npz
