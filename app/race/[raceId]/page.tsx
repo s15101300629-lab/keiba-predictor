@@ -1200,7 +1200,7 @@ export default function RaceDetailPage() {
   };
 
   return <main className="race-detail-shell">
-    {!data && (loading || !cacheChecked) && <LoadingScreen message="初回データを取得しています…" />}
+    {!data && (loading || !cacheChecked) && <LoadingScreen />}
     {goingBusy && <BusyOverlay />}
     {!data && !loading && error && <div className="state-panel error-panel"><b>レース情報を取得できませんでした</b><p>{error}</p></div>}
     {data && conditions && <>
