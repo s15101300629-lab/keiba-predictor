@@ -1281,16 +1281,7 @@ export default function RaceDetailPage() {
               score={scores.get(horse.horseId) ?? null}
               scoreRank={ranksByScore.get(horse.horseId)}
               categories={categoryRanks.get(horse.horseId) ?? []}
-              onOpen={() => void loadShap()} shapState={shapState} showTop3={predSort === "top3"} />)}
-            <p className="ai-legend"><b>AIスコア</b>＝AIが出した勝率を、出走馬の中での偏差値にしたもの（平均50。差が大きいほど抜けている）。線は平均の50。小さい数字は{predSort === "top3" ? "3着以内に入る確率（3着内率順のとき）" : "勝率"}。</p></>}
-            <details className="model-note">
-              <summary>このAI予想について</summary>
-              <p>機械学習（LightGBM）で、勝率・連対率・3着以内に入る確率を出している。AIスコアは勝率から。人気・オッズはAIスコアには使っていない。
-                学習データ：JRA成績表 〜{data.ml?.dataUntil ?? "-"}。
-                {data.ml?.goingSource === "user" ? `想定馬場「${conditions.going}」で計算。` : data.ml?.goingAssumed ? "馬場状態が未発表のため「良」として計算。" : ""}
-                {data.ml?.bodyWeightAssumed ? "馬体重が未発表の馬は、前走の馬体重・増減0として計算。" : ""}
-                {data.ml?.metrics ? `${data.ml.metrics.testYear}年の検証：3着以内確率の上位3頭の3着内率 ${(Math.round(data.ml.metrics.raceTop3Hit * 1000) / 10)}%。` : ""}</p>
-            </details>
+              onOpen={() => void loadShap()} shapState={shapState} showTop3={predSort === "top3"} />)}</>}
           </section>
         </> : <p className="state-panel">AI予想は利用できない（モデル未学習、または対象外のレース）。</p>}
       </section>}
