@@ -1,6 +1,7 @@
 name: 出走馬の生年月日の取得
 
-# scripts/ml/collect_birthdays.py（続きから再開できる）。5時間半ずつのジョブを順に3回まで。15分ごとに commit。
+# scripts/ml/collect_birthdays.py（JRA の競走馬検索。続きから再開できる）。5時間半ずつのジョブを順に4回まで。15分ごとに commit。
+# 2026-12-18 の試し：2本同時で約58頭/分（3本同時は 503 が出た）→ 全馬 約5.4万頭で約16時間
 on:
   push:
     branches: [claude/project-thread-awuc85]
@@ -8,7 +9,8 @@ on:
   workflow_dispatch:
 
 env:
-  SCOPE: young   # young（2歳戦の出走馬）か all（全馬）
+  SCOPE: all   # young（2歳戦の出走馬）か all（全馬）
+  BIRTHDAY_THREADS: "2"
 
 permissions:
   contents: write
@@ -22,7 +24,7 @@ jobs:
     strategy:
       max-parallel: 1
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
