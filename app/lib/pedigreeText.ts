@@ -1,8 +1,8 @@
 // 血統の説明の文（観点別の「血統」。2026-12-08、依頼者の指示）。値の計算は app/lib/pedigree.ts、判定の基準は app/lib/ml/featureText.ts
 import type { StallionAptitude as FullAptitude } from "@/app/lib/pedigree";
-import { judge } from "@/app/lib/ml/featureText";
+import { judge, JUDGE_MIN_STARTS } from "@/app/lib/ml/featureText";
 
-type StallionAptitude = Pick<FullAptitude, "heavyStarts" | "bandStartsBy" | "goingCounts">;
+type StallionAptitude = Pick<FullAptitude, "heavyStarts" | "bandStartsBy" | "goingCounts" | "band">;
 type PedigreeAptitude = { heavyRatio: number | null; bandRates: Record<string, number>;
   sources: { label: string; name: string | null; weight: number; aptitude: StallionAptitude }[];
 };
@@ -66,3 +66,62 @@ export function bloodlineTexts(apt: PedigreeAptitude): string[] {
   return out;
 }
 
+// --- 血統の S〜D 評価（2026-12-18、依頼者の指示：「普通」などの言葉でなく S・A で。距離は今回のレースの距離区分の評価） ---
+// 値は3つ（どれも今回の芝ダでの値。父・母父・母母父の産駒成績を 50:25:12.5 で平均。走数は3頭の合計）：
+// - surface：今回の芝ダの3着内率 ÷ もう一方の芝ダの3着内率
+// - heavy：重・不良の3着内率 ÷ 良（今までの「道悪」と同じ heavyRatio）
+// - dist：今回の距離区分の3着内率 ÷ 全区分の平均（distanceFit と同じ）
+// 区切りは data/ml/pedigree_grade.json（scripts/ml/pedigree_grade.ts。2026年の全出走馬の値の中で S10・A20・B40・C20・D10%）。
+// 30走未満は評価なし（「データが少ない」。今までと同じ基準）
+// 今回の距離区分の範囲（netkeiba の区分。1600m なら 1401〜1800m）
+const BAND_RANGES: Record<string, string> = { "-1400": "〜1400m", "-1800": "1401〜1800m", "-2200": "1801〜2200m", "-2600": "2201〜2600m", "2600-": "2601m〜" };
+export type BloodKey = "surface" | "heavy" | "dist";
+export type BloodValue = { ratio: number; n: number };
+export type BloodGradeCuts = Record<string, Record<BloodKey, { S: number; A: number; B: number; C: number }>>;
+
+export function bloodlineValues(apt: PedigreeAptitude, surface: string): Record<BloodKey, BloodValue | null> & { band: string | null } {
+  const src = apt.sources;
+  const rateOf = (sf: string) => {
+    let sum = 0; let w = 0; let n = 0;
+    for (const s of src) {
+      const g = s.aptitude.goingCounts?.[sf];
+      if (!g) continue;
+      let st = 0; let t3 = 0;
+      for (const c of Object.values(g)) if (c) { st += c[0]; t3 += c[1]; }
+      if (!st) continue;
+      sum += s.weight * (t3 / st); w += s.weight; n += st;
+    }
+    return w ? { rate: sum / w, n } : null;
+  };
+  const other = surface === "芝" ? "ダート" : "芝";
+  const a = rateOf(surface); const b = rateOf(other);
+  const surfaceV = a && b && b.rate > 0 ? { ratio: a.rate / b.rate, n: Math.min(a.n, b.n) } : null;
+  const heavyV = apt.heavyRatio != null ? { ratio: apt.heavyRatio, n: src.reduce((x, s) => x + (s.aptitude.heavyStarts ?? 0), 0) } : null;
+  const band = src.find((s) => s.aptitude.band)?.aptitude.band ?? null;
+  const vals = Object.values(apt.bandRates);
+  const mean = vals.length ? vals.reduce((x, y) => x + y, 0) / vals.length : 0;
+  const distV = band && apt.bandRates[band] !== undefined && mean > 0
+    ? { ratio: apt.bandRates[band] / mean, n: src.reduce((x, s) => x + (s.aptitude.bandStartsBy?.[band] ?? 0), 0) } : null;
+  return { surface: surfaceV, heavy: heavyV, dist: distV, band };
+}
+
+export function bloodGrade(v: BloodValue | null, cut: { S: number; A: number; B: number; C: number } | undefined): string | null {
+  if (!v || !cut) return null;
+  if (v.n < JUDGE_MIN_STARTS) return "データが少ない";
+  return v.ratio >= cut.S ? "S" : v.ratio >= cut.A ? "A" : v.ratio >= cut.B ? "B" : v.ratio >= cut.C ? "C" : "D";
+}
+
+/** 画面の文（S〜D）。区切りがない芝ダ（障害など）は今までの言葉の文 */
+export function bloodlineGradeTexts(apt: PedigreeAptitude, surface: string | null, cuts: BloodGradeCuts): string[] {
+  const c = surface ? cuts[surface] : undefined;
+  if (!surface || !c) return bloodlineTexts(apt);
+  const v = bloodlineValues(apt, surface);
+  const out: string[] = [];
+  const sg = bloodGrade(v.surface, c.surface);
+  if (sg) out.push(`${surface}：${sg}`);
+  const hg = bloodGrade(v.heavy, c.heavy);
+  if (hg) out.push(`道悪：${hg}`);
+  const dg = bloodGrade(v.dist, c.dist);
+  if (dg) out.push(`距離（${BAND_RANGES[v.band ?? ""] ?? v.band}）：${dg}`);
+  return out;
+}

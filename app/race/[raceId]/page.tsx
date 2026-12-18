@@ -11,7 +11,8 @@ import { betLists, comboOdds, HIGH_PROB, horseOddsOf, isGradedRace, planBets, pl
 import { useParams } from "next/navigation";
 import { valueLabels, type ValueModel, type ValueResult } from "@/app/lib/market";
 import { BIG_GROUPS, SHAP_GROUPS, subGroupsOf } from "@/app/lib/ml/shapGroups";
-import { bloodlineTexts } from "@/app/lib/pedigreeText";
+import { bloodlineGradeTexts, type BloodGradeCuts } from "@/app/lib/pedigreeText";
+import pedigreeGrade from "@/data/ml/pedigree_grade.json";
 import { distanceCategory } from "@/app/lib/distanceCategory";
 import { ConfidenceBadge, saveConfidence } from "@/app/components/ConfidenceBadge";
 
@@ -310,6 +311,7 @@ function buildCategoryRanks(
   factorScores: Map<string, FactorScore[]>,
   distanceMeters: number | null,
   venue: string | null,
+  surface: string | null = null,
 ): Map<string, CategoryRank[]> {
   const result = new Map<string, CategoryRank[]>();
   const categories = ["全体成績", "重賞実績", "調子", "騎手", "調教", "血統", "距離適性", "コース適性", "馬場適性", "枠順", "種牡馬", "ポジション"];
@@ -417,7 +419,8 @@ function buildCategoryRanks(
     if (bloodlineRow && apt) {
       const names = apt.sources.map((s) => `${s.label}${s.name ?? ""}`).join("・");
       // 2026-12-08（依頼者「もっとシンプルに」）：結論だけ。元は父・母父・母母父の産駒成績（50:25:12.5）
-      bloodlineRow.detail = [...bloodlineTexts(apt), `（${names}の産駒成績から）`].join(" / ");
+      // 2026-12-18（依頼者）：言葉でなく S〜D。距離は今回の距離区分の評価（app/lib/pedigreeText.ts の bloodlineGradeTexts）
+      bloodlineRow.detail = [...bloodlineGradeTexts(apt, surface, pedigreeGrade.cuts as BloodGradeCuts), `（${names}の産駒成績から）`].join(" / ");
     }
     const sireRow = row("種牡馬");
     const sire = apt?.sources.find((s) => s.label === "父");
@@ -1098,7 +1101,7 @@ export default function RaceDetailPage() {
   const factorScores = useMemo(() => buildFactorScores(horses), [horses]);
   const categoryRanks = useMemo(() => {
     // 各観点：SHAP の寄与を観点ごとに足し、出走馬の中で AIスコアを押し上げた量の順位（app/lib/ml/shapGroups.ts）
-    const base = buildCategoryRanks(horses, factorScores, conditions?.distanceMeters ?? null, conditions?.venue ?? null);
+    const base = buildCategoryRanks(horses, factorScores, conditions?.distanceMeters ?? null, conditions?.venue ?? null, conditions?.surface ?? null);
     const oldDetail = (horseId: string, label: string) => base.get(horseId)?.find((c) => c.label === label && c.detail !== NO_DATA)?.detail ?? null;
     const rows = horses.filter((h) => h.prediction?.shapGroups);
     const fine = new Map<string, CategoryRank[]>();
@@ -1136,7 +1139,7 @@ export default function RaceDetailPage() {
       }
     }
     return out;
-  }, [horses, factorScores, conditions?.distanceMeters, conditions?.venue]);
+  }, [horses, factorScores, conditions?.distanceMeters, conditions?.venue, conditions?.surface]);
   const ranksByScore = useMemo(() => scoreRanks(horses), [horses]);
   // 3着内率順（2026-12-16 依頼者「3着内率順でも出せるように」）。同じ確率は馬番の小さい順、確率なしは最後
   const top3Of = (h: Horse) => h.prediction?.probability ?? -1;
