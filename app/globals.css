@@ -527,7 +527,7 @@ footer span { letter-spacing:0; }
 .ai-odds b.fav { color: #ff6b5e; }
 .ai-odds small { margin-top: 0; color: var(--muted); font-size: 10px; white-space: nowrap; }
 .ai-score { display: flex; align-items: flex-start; gap: 5px; }
-.ai-score strong { flex: 0 0 22px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ai-score strong { text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ai-score-track { position: relative; flex: 1; height: 8px; margin-top: 5px; border-radius: 999px; background: #3a3222; overflow: visible; }
 .ai-score-fill { display: block; height: 100%; border-radius: 999px; background: #7a6f58; }
 .tier-top .ai-score-fill { background: var(--accent); }
@@ -801,7 +801,7 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .star-ev { flex: 1 1 100%; display: block; width: auto; color: var(--muted); font-size: 11px; }
 
 /* AIスコアの横に3着以内確率（案11） */
-.ai-score-num { flex: 0 0 46px; display: flex; flex-direction: column; align-items: flex-end; }
+.ai-score-num { flex: 0 0 46px; display: flex; flex-direction: column; align-items: center; }
 .ai-score-num strong { line-height: 18px; }
 .ai-score-num small { line-height: 14px; white-space: nowrap; }
 .ai-score-num strong { font-size: 14px; font-variant-numeric: tabular-nums; }
