@@ -1,0 +1,14 @@
+{
+ "name": "bdall",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/bdall.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 255,
+ "params_override": {},
+ "rounds": {
+  "2024": 1014,
+  "2025": 1591,
+  "2026": 1459
+ }
+}
