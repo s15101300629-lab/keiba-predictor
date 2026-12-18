@@ -1,2 +1,2 @@
-# AI成績：発走前（5分前）のオッズで決めた買い目の当たり外れを、過去の日に足す（2026-12-16）
-for d in 2026-11-30 2026-12-05 2026-12-06 2026-12-12 2026-12-13; do python scripts/odds/pre_odds.py $d && npx tsx scripts/ml/day_bets.ts --pre-only $d; done
+# ☆の基準（1.2）の確かめ：過去3年の☆の候補を1頭ずつ書き出す（2026-12-18）
+cd scripts/ml && python star_threshold.py
