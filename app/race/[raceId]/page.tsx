@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { JraLapRun } from "@/app/lib/jraLap";
-import { LoadingScreen } from "@/app/components/LoadingScreen";
+import { BusyOverlay, LoadingScreen } from "@/app/components/LoadingScreen";
 import { type BetType } from "@/app/lib/bets";
 import { AI_MARK_ORDER, assignAiMarks, type AiMark } from "@/app/lib/marks";
 import type { OddsMove } from "@/app/lib/oddsMove";
@@ -962,6 +962,7 @@ export default function RaceDetailPage() {
   const [predView, setPredView] = useState<"horse" | "factor">("horse");
   const [factor, setFactor] = useState<string>("能力指数");
   const [assumedGoing, setAssumedGoing] = useState(""); // 馬場未発表時に想定する馬場（空 = 想定なし）
+  const [goingBusy, setGoingBusy] = useState(false); // 想定の馬場を変えて計算し直している間（画面を暗くしてタップできなくする。2026-12-18、依頼者の指示）
   const [storedOdds, setOdds] = useState<OddsData | null>(null);
   // 枠順の確定前に取ったオッズ（仮の番号）は、確定後は別の馬に付いてしまうので使わない（取り直す）。drawn がない古い保存分は確定後に取ったものとみなす
   const drawnNow = (data?.results ?? []).some((h) => h.raceEntry?.horseNumber != null);
@@ -1192,6 +1193,7 @@ export default function RaceDetailPage() {
 
   return <main className="race-detail-shell">
     {!data && (loading || !cacheChecked) && <LoadingScreen message="初回データを取得しています…" />}
+    {goingBusy && <BusyOverlay message={`馬場「${assumedGoing || "良"}」で計算し直しています…`} />}
     {!data && !loading && error && <div className="state-panel error-panel"><b>レース情報を取得できませんでした</b><p>{error}</p></div>}
     {data && conditions && <>
       <header className="detail-hero">
@@ -1249,7 +1251,9 @@ export default function RaceDetailPage() {
             <span>馬場{data.ml.goingSource === "announced" ? " " : "（想定）"}
               {data.ml.goingSource !== "announced"
                 ? <select aria-label="想定する馬場" value={assumedGoing} disabled={refreshing || loading} onChange={(event) => {
-                  setAssumedGoing(event.target.value); void load(true, event.target.value);
+                  const going = event.target.value;
+                  setAssumedGoing(going); setGoingBusy(true);
+                  void load(true, going).finally(() => setGoingBusy(false));
                 }}>
                   <option value="">良</option>
                   {["良", "稍重", "重", "不良"].map((going) => <option key={going} value={going}>{going}</option>)}

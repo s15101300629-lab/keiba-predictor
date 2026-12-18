@@ -1007,3 +1007,8 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .race-bet-table td small { display: block; margin: 2px 0 0; color: var(--muted); font-size: 10px; }
 .race-bet-table td.muted { color: var(--muted); font-size: 11px; }
 .basis-toggle { margin: 4px 0 8px; }
+
+/* 想定の馬場を変えて計算し直す間：画面全体を少し暗くしてタップできなくし、真ん中にスピナー（2026-12-18） */
+.busy-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55); touch-action: none; overscroll-behavior: contain; }
+.busy-overlay-box { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 28px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.busy-overlay .loading-screen-text { color: var(--text); }
