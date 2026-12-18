@@ -1089,7 +1089,12 @@ export default function RaceDetailPage() {
   useEffect(() => { if (shap && shap.key !== shapKey) { setShap(null); setShapState("idle"); } }, [shap, shapKey]);
   const horses = useMemo(() => !shap || shap.key !== shapKey ? rawHorses : rawHorses.map((h) => h.prediction && shap.groups[h.horseId]
     ? { ...h, prediction: { ...h.prediction, shapGroups: shap.groups[h.horseId] } } : h), [rawHorses, shap, shapKey]);
-  useEffect(() => { if (activeTab === "prediction" && predView === "factor") void loadShap(); }, [activeTab, predView, loadShap]);
+  // 2026-12-18（依頼者の指示）：観点別は画面を出したあと裏で先に計算しておく（描画は待たない。サーバーの計算はレースを開くたびに約0.3秒増える）。
+  // 裏で取り直している間は、取り直した後の入力で1回だけ計算する（観点別を開いているときは待たない）。失敗したら、観点別の「再試行」か行を開いたときにやり直す
+  useEffect(() => {
+    if (!data || shapState !== "idle") return;
+    if (!refreshing || (activeTab === "prediction" && predView === "factor")) void loadShap();
+  }, [data, shapState, refreshing, activeTab, predView, loadShap]);
   const factorScores = useMemo(() => buildFactorScores(horses), [horses]);
   const categoryRanks = useMemo(() => {
     // 各観点：SHAP の寄与を観点ごとに足し、出走馬の中で AIスコアを押し上げた量の順位（app/lib/ml/shapGroups.ts）
@@ -1193,7 +1198,7 @@ export default function RaceDetailPage() {
 
   return <main className="race-detail-shell">
     {!data && (loading || !cacheChecked) && <LoadingScreen message="初回データを取得しています…" />}
-    {goingBusy && <BusyOverlay message={`馬場「${assumedGoing || "良"}」で計算し直しています…`} />}
+    {goingBusy && <BusyOverlay />}
     {!data && !loading && error && <div className="state-panel error-panel"><b>レース情報を取得できませんでした</b><p>{error}</p></div>}
     {data && conditions && <>
       <header className="detail-hero">

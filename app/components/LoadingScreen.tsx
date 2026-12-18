@@ -9,13 +9,11 @@ export function LoadingScreen({ message }: { message: string }) {
 }
 
 /** 画面全体を少し暗くして、真ん中にスピナーを出す（その間はタップできない）。2026-12-18、馬場の想定を変えて計算し直す間に使う */
-export function BusyOverlay({ message }: { message: string }) {
+// 文言は出さない（2026-12-18、依頼者「文言は要らない」）。読み上げ用のラベルだけ付ける
+export function BusyOverlay() {
   return (
-    <div className="busy-overlay" role="status" aria-live="polite" aria-busy="true">
-      <div className="busy-overlay-box">
-        <span className="loading-screen-spinner" aria-hidden="true" />
-        <span className="loading-screen-text">{message}</span>
-      </div>
+    <div className="busy-overlay" role="status" aria-live="polite" aria-busy="true" aria-label="計算し直しています">
+      <span className="loading-screen-spinner" aria-hidden="true" />
     </div>
   );
 }
