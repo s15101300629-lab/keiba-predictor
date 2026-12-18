@@ -1,0 +1,54 @@
+name: 出走馬の生年月日の取得
+
+# scripts/ml/collect_birthdays.py（続きから再開できる）。5時間半ずつのジョブを順に3回まで。15分ごとに commit。
+on:
+  push:
+    branches: [claude/project-thread-awuc85]
+    paths: [.github/workflows/birthdays.yml]
+  workflow_dispatch:
+
+env:
+  SCOPE: young   # young（2歳戦の出走馬）か all（全馬）
+
+permissions:
+  contents: write
+
+concurrency:
+  group: birthdays
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    strategy:
+      max-parallel: 1
+      matrix:
+        part: [1, 2, 3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - run: git pull -q --rebase origin "${GITHUB_REF_NAME}"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Collect
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          save() {
+            git add data/pedigree/all/birthdays.json
+            if git diff --cached --quiet; then return 0; fi
+            git commit -q -m "data: 出走馬の生年月日（途中結果・part ${{ matrix.part }}）"
+            for i in 1 2 3 4; do
+              git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && return 0
+              sleep $((i * 10))
+            done
+            return 1
+          }
+          for round in $(seq 1 21); do
+            python scripts/ml/collect_birthdays.py --scope "$SCOPE" --max-minutes 15 | tee /tmp/out.log
+            save
+            if grep -q "^done" /tmp/out.log; then echo "all collected"; exit 0; fi
+            if grep -q "too many failures" /tmp/out.log; then echo "stopped by failures"; exit 1; fi
+          done
