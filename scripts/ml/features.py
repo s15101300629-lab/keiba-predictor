@@ -1284,6 +1284,9 @@ def rl_features(runs: list[dict], race: dict, horse: str, hist) -> dict:
     return f
 
 
+RANK_EPS = 1e-9
+
+
 def add_rl_field(rows: list[dict]) -> None:
     """rl_elo_wall・rl_ab_wall の、出走馬の中の順位÷頭数・偏差（小さい順に並べて足す＝TS と同じ順）."""
     for key in ("rl_elo_wall", "rl_ab_wall"):
@@ -1299,7 +1302,8 @@ def add_rl_field(rows: list[dict]) -> None:
             if math.isnan(v):
                 r[key + "_rank"] = r[key + "_z"] = NAN
             else:
-                r[key + "_rank"] = (1 + sum(1 for o in vals if o > v)) / len(rows)
+                # 1e-9 より小さい差は同じ値とみなす（exp の最後の桁が Python と JS で違い、同じ値の馬の順位がずれたため。2026-12-18）
+                r[key + "_rank"] = (1 + sum(1 for o in vals if o > v + RANK_EPS)) / len(rows)
                 r[key + "_z"] = (v - m) / sd if sd > 0 else 0.0
 
 

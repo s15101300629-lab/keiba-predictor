@@ -1151,6 +1151,7 @@ function rlFeatures(race: RaceInput, runs: Store["horses"][string]): Features {
   f.rl_after_top3_5 = n ? t / n : NaN;
   return f;
 }
+const RANK_EPS = 1e-9;
 function addRlField(rows: Features[]): void {
   for (const key of ["rl_elo_wall", "rl_ab_wall"]) {
     const vals = rows.map((r) => r[key]).filter((v) => !Number.isNaN(v)).sort((a, b) => a - b);
@@ -1168,7 +1169,8 @@ function addRlField(rows: Features[]): void {
     for (const r of rows) {
       const v = r[key];
       if (Number.isNaN(v)) { r[key + "_rank"] = NaN; r[key + "_z"] = NaN; continue; }
-      r[key + "_rank"] = (1 + vals.filter((o) => o > v).length) / rows.length;
+      // 1e-9 より小さい差は同じ値とみなす（features.py の RANK_EPS と同じ。exp の最後の桁が JS と Python で違うため）
+      r[key + "_rank"] = (1 + vals.filter((o) => o > v + RANK_EPS).length) / rows.length;
       r[key + "_z"] = sd > 0 ? (v - m) / sd : 0;
     }
   }
