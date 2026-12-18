@@ -1,0 +1,14 @@
+{
+ "name": "bd23",
+ "seed": 1,
+ "dataset": "../../data/ml/cache/bd23.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 255,
+ "params_override": {},
+ "rounds": {
+  "2024": 1284,
+  "2025": 1009,
+  "2026": 1253
+ }
+}
