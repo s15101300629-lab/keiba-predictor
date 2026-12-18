@@ -417,10 +417,10 @@ function buildCategoryRanks(
     const apt = horse.pedigreeAptitude;
     const bloodlineRow = row("血統");
     if (bloodlineRow && apt) {
-      const names = apt.sources.map((s) => `${s.label}${s.name ?? ""}`).join("・");
       // 2026-12-08（依頼者「もっとシンプルに」）：結論だけ。元は父・母父・母母父の産駒成績（50:25:12.5）
       // 2026-12-18（依頼者）：言葉でなく S〜D。距離は今回の距離区分の評価（app/lib/pedigreeText.ts の bloodlineGradeTexts）
-      bloodlineRow.detail = [...bloodlineGradeTexts(apt, surface, pedigreeGrade.cuts as BloodGradeCuts), `（${names}の産駒成績から）`].join(" / ");
+      // 2026-12-18（依頼者）：下の「（父…の産駒成績から）」は出さない
+      bloodlineRow.detail = bloodlineGradeTexts(apt, surface, pedigreeGrade.cuts as BloodGradeCuts).join(" / ");
     }
     const sireRow = row("種牡馬");
     const sire = apt?.sources.find((s) => s.label === "父");

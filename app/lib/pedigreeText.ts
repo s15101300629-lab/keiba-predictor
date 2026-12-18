@@ -73,8 +73,6 @@ export function bloodlineTexts(apt: PedigreeAptitude): string[] {
 // - dist：今回の距離区分の3着内率 ÷ 全区分の平均（distanceFit と同じ）
 // 区切りは data/ml/pedigree_grade.json（scripts/ml/pedigree_grade.ts。2026年の全出走馬の値の中で S10・A20・B40・C20・D10%）。
 // 30走未満は評価なし（「データが少ない」。今までと同じ基準）
-// 今回の距離区分の範囲（netkeiba の区分。1600m なら 1401〜1800m）
-const BAND_RANGES: Record<string, string> = { "-1400": "〜1400m", "-1800": "1401〜1800m", "-2200": "1801〜2200m", "-2600": "2201〜2600m", "2600-": "2601m〜" };
 export type BloodKey = "surface" | "heavy" | "dist";
 export type BloodValue = { ratio: number; n: number };
 export type BloodGradeCuts = Record<string, Record<BloodKey, { S: number; A: number; B: number; C: number }>>;
@@ -122,6 +120,6 @@ export function bloodlineGradeTexts(apt: PedigreeAptitude, surface: string | nul
   const hg = bloodGrade(v.heavy, c.heavy);
   if (hg) out.push(`道悪：${hg}`);
   const dg = bloodGrade(v.dist, c.dist);
-  if (dg) out.push(`距離（${BAND_RANGES[v.band ?? ""] ?? v.band}）：${dg}`);
+  if (dg) out.push(`距離：${dg}`); // 2026-12-18（依頼者）：範囲の「1401〜1800m」は出さない
   return out;
 }
