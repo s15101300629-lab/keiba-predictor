@@ -666,7 +666,7 @@ function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, 
       </span>
       <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、勝率 " + probabilityText + (showTop3 ? "、3着以内 " + top3Text : "")}>
         <span className="ai-score-num"><strong>{score === null ? "-" : Math.round(score)}</strong>
-          <small>{showTop3 && rowProb !== null && <span className="ai-prob-kind">3着内</span>}{rowProb === null ? "-" : (rowProb < 10 ? rowProb.toFixed(1) : Math.round(rowProb)) + "%"}</small></span>
+          <small>{rowProb === null ? "-" : (rowProb < 10 ? rowProb.toFixed(1) : Math.round(rowProb)) + "%"}</small></span>
         <span className="ai-score-track">
           <span className="ai-score-fill" style={{ width: (score === null ? 0 : scoreBar(score)) + "%" }} />
           <span className="ai-score-avg" style={{ left: scoreBar(50) + "%" }} />

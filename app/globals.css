@@ -806,7 +806,6 @@ body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 .ai-score-num small { line-height: 14px; white-space: nowrap; }
 .ai-score-num strong { font-size: 14px; font-variant-numeric: tabular-nums; }
 .ai-score-num small { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.ai-score-num .ai-prob-kind { display: inline; margin-right: 2px; font-size: 10px; }
 .tier-top .ai-score-num strong { color: var(--accent-strong); }
 
 /* AI成績：買い方の成績（2026-11-24） */
