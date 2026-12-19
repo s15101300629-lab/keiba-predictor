@@ -1,23 +1,26 @@
 name: 発走前のオッズを保存
 
 # 2026-11-30（指示2）：開催日に、各レースの発走15分前と5分前の単勝・複勝オッズを netkeiba から取り、Supabase の odds_snapshots に保存する。
-# 2026-12-16 から（12-19 に直した）：GitHub の時刻指定の起動が 3〜5時間遅れることがある（12-19 は 6:30 予定が 9:50、11:00 予定が 16:23 に起動して、午後のレースの5分前が全部取れなかった）。
-# 1時間おきに 5:00〜12:00 JST の8本を起動し、どれも「起動した時点から23:59まで」を受け持つ（1ジョブは最長 350分）。
-# 同じレース・同じ時刻の行がもうあれば取らない（odds_snapshot.py の saved_already）。順番に 15秒ずつ遅らせて見るので、2重には保存されない。
-# 2026-12-01 追加：当日 9:30 の全レースの単勝・複勝（午前のジョブの中で取る。source = "actions-morning"）と、
-# 前日 20:00 の、翌日のレースのうち前日発売があるものの単勝・複勝・馬連・ワイド（19:50 JST 起動、20:00 まで待つ。source = "actions-prev"）。
-# 発売前の予想オッズ（status "yoso"）は保存しない
+# 2026-12-01 追加：当日 9:30 の全レースの単勝・複勝（source = "actions-morning"）と、前日 20:00 の、翌日のレースのうち前日発売があるものの
+# 単勝・複勝・馬連・ワイド（19:50 JST 起動、20:00 まで待つ。source = "actions-prev"）。発売前の予想オッズ（status "yoso"）は保存しない。
+# 2026-12-16：5分前は馬連・ワイド・3連複も取る。
+#
+# 起動の遅れへの備え（2026-12-19 に作り直し）：GitHub の時刻指定の起動は数時間遅れることがある（12-19 は 3〜6時間）。
+# そこで当日分（day）は
+#   - 0:30・3:30・6:00・9:00・12:00 JST の5本を起動する（どれか1本が動けば足りる。ほかは予備）。
+#   - 1回の実行は、起動から300分たったら自分で次の実行を workflow_dispatch で起動し（手動の起動は遅れない）、330分まで取り続けて終わる。
+#     引き継ぎの間は2つの実行が重なるので隙間はできない。0:30 の分が動けば 0:30〜6:00・5:30〜11:00・10:30〜16:00・15:30〜 とつながる。
+#   - どの実行も「起動した時点から23:59まで」を受け持ち、同じレース・同じ時刻の行がもうあれば取らない（odds_snapshot.py の saved_already）。
+#     5本は 0・45・90・135・180秒、引き継ぐたびに10秒ずつ遅らせて見るので、先の実行が保存したものは取らない。発走を過ぎたものは取らない。
+#   - 開催一覧が取れない（403 など）ときは 5〜15分あけて取り直す。その日の 17:00 を過ぎたら次の実行は起動しない。
 # 必要な Secrets：SUPABASE_URL・SUPABASE_SERVICE_ROLE_KEY。時刻指定の起動は main にあるときだけ動く
 on:
   schedule:
-    - cron: "0 20 * * *"   # 5:00 JST
-    - cron: "0 21 * * *"   # 6:00
-    - cron: "0 22 * * *"   # 7:00
-    - cron: "0 23 * * *"   # 8:00
-    - cron: "0 0 * * *"    # 9:00
-    - cron: "0 1 * * *"    # 10:00
-    - cron: "0 2 * * *"    # 11:00
-    - cron: "0 3 * * *"    # 12:00
+    - cron: "30 15 * * *"  # 0:30 JST
+    - cron: "30 18 * * *"  # 3:30 JST
+    - cron: "0 21 * * *"   # 6:00 JST
+    - cron: "0 0 * * *"    # 9:00 JST
+    - cron: "0 3 * * *"    # 12:00 JST
     - cron: "50 10 * * *"  # 19:50 JST（前日発売。20:00 まで待って取る）
   workflow_dispatch:
     inputs:
@@ -25,9 +28,18 @@ on:
         description: "day（その日の全部。起動した時点から）／prev（翌日の前日発売。20:00 まで待つ）"
         required: false
         default: "day"
+      date:
+        description: "日付（YYYY-MM-DD。空なら今日）。引き継ぎの実行は前の実行の日付を受け取る"
+        required: false
+        default: ""
+      lag:
+        description: "取る時刻から何秒遅らせるか（予備の実行どうしで2重に取らないため）"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
+  actions: write  # 次の実行を workflow_dispatch で起動する
 
 jobs:
   snapshot:
@@ -43,21 +55,26 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GH_TOKEN: ${{ github.token }}  # 次の実行の起動（gh workflow run）
+          IN_PART: ${{ github.event.inputs.part }}
+          IN_DATE: ${{ github.event.inputs.date }}
+          IN_LAG: ${{ github.event.inputs.lag }}
+          SCHEDULE: ${{ github.event.schedule }}
         run: |
-          part="${{ github.event.inputs.part }}"
+          part="$IN_PART"; lag="${IN_LAG:-0}"
           if [ -z "$part" ]; then
-            case "${{ github.event.schedule }}" in
-              "50 10 * * *") part=prev; lag=0 ;;
-              "0 20 * * *") part=day; lag=0 ;;
-              "0 21 * * *") part=day; lag=15 ;;
-              "0 22 * * *") part=day; lag=30 ;;
-              "0 23 * * *") part=day; lag=45 ;;
-              "0 0 * * *") part=day; lag=60 ;;
-              "0 1 * * *") part=day; lag=75 ;;
-              "0 2 * * *") part=day; lag=90 ;;
-              "0 3 * * *") part=day; lag=105 ;;
-              *) part=day; lag=0 ;;
+            case "$SCHEDULE" in
+              "50 10 * * *") part=prev ;;
+              "30 15 * * *") part=day; lag=0 ;;
+              "30 18 * * *") part=day; lag=45 ;;
+              "0 21 * * *") part=day; lag=90 ;;
+              "0 0 * * *") part=day; lag=135 ;;
+              "0 3 * * *") part=day; lag=180 ;;
+              *) part=day ;;
             esac
           fi
-          if [ "$part" = "prev" ]; then python scripts/odds/odds_snapshot.py --prev 20:00
-          else python scripts/odds/odds_snapshot.py --from 00:00 --to 23:59 --morning 09:30 --lag "${lag:-0}"; fi
+          echo "part=$part lag=$lag"
+          if [ "$part" = "prev" ]; then python scripts/odds/odds_snapshot.py --prev 20:00; exit 0; fi
+          day="${IN_DATE:-$(TZ=Asia/Tokyo date +%F)}"
+          echo "day=$day"
+          python scripts/odds/odds_snapshot.py --date "$day" --from 00:00 --to 23:59 --morning 09:30 --lag "$lag" --soft-minutes 300 --hard-minutes 330 --chain

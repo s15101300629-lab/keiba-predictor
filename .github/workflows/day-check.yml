@@ -3,13 +3,19 @@ name: 答え合わせ（当日の結果と AI 予想）
 # 毎日 17:31 JST に、JRA のレース結果ページ（accessS）とオッズのページ（accessO）からその日の結果を取り、
 # AI 予想（今の data/ml/model.json）と突き合わせて data/ml/day_check/日付.json を main に保存する。開催のない日は何もしない。
 # 画面の「答え合わせ」（app/results）がこれを読む。成績表 PDF での再学習とは別（学習には使わない）
+# 2026-12-19：時刻指定の起動は数時間遅れ（12-17・12-18 は 17:31 の分が翌 0:1x に起動）、同じ concurrency の group の待ちは
+# あとから来た実行に取り消される。そこで 17:31・20:31・23:31・3:31 の4本を起動し、日付は「起動したのが 17時以降なら今日、
+# 17時より前なら前の日」にする（どれだけ遅れても、前の日の答え合わせになる）。時刻指定の起動で、その日の答え合わせと買い方の成績がもうあれば何もしない。
 on:
   schedule:
-    - cron: "31 8 * * *"
+    - cron: "31 8 * * *"   # 17:31 JST
+    - cron: "31 11 * * *"  # 20:31 JST（予備）
+    - cron: "31 14 * * *"  # 23:31 JST（予備）
+    - cron: "31 18 * * *"  # 3:31 JST（予備）
   workflow_dispatch:
     inputs:
       date:
-        description: "日付（YYYY-MM-DD。空なら今日）"
+        description: "日付（YYYY-MM-DD。空なら、17時以降は今日・17時より前は前の日）"
         required: false
         default: ""
       model_dir:
@@ -19,61 +25,124 @@ on:
 
 permissions:
   contents: write
+  actions: read  # 再学習が動いているかを見る
 
+# 2026-12-19：前は jra-seiseki（再学習など）と同じ group だったが、同じ group の待ちはあとから来た実行に取り消されるので、
+# 予備の起動が再学習の待ちを消したり、答え合わせの待ちが消されたりする。別の group にして、push のぶつかりは取り込み直しで解く
 concurrency:
-  group: jra-seiseki
+  group: day-check
   cancel-in-progress: false
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    env:
+      # 予想に使うモデル一式（check_jra_day.py・day_bets.ts が読む。Wait for retrain でその日の 17:00 の版に戻し、Commit の前に元に戻す）
+      PINNED: data/ml/model.json data/ml/model_win.json data/ml/model_top2.json data/ml/model_longshot.json data/ml/calibration.json data/ml/value_combine.json data/ml/feature_stats.json
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
+      # 答え合わせする日（DAY）。時刻指定の起動で、その日の分がもう main にあれば、あとの手順は飛ばす（SKIP=1）
+      - name: Decide date
+        env:
+          IN_DATE: ${{ github.event.inputs.date }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$(TZ=Asia/Tokyo date +%-H)" -ge 17 ]; then auto=$(TZ=Asia/Tokyo date +%F); else auto=$(TZ=Asia/Tokyo date -d yesterday +%F); fi
+          d="${IN_DATE:-$auto}"
+          echo "DAY=$d" >> "$GITHUB_ENV"
+          if [ "$EVENT" = "schedule" ] && [ -f "data/ml/day_check/$d.json" ] && [ -f "data/ml/day_bets/$d.json" ]; then
+            echo "SKIP=1" >> "$GITHUB_ENV"; echo "$d の答え合わせはもうある"
+          else
+            echo "SKIP=0" >> "$GITHUB_ENV"; echo "$d を答え合わせする"
+          fi
+
+      # 成績表の取り込み・再学習（jra-seiseki・ml-train）が動いている間は待つ（再学習は本体と☆・係数を2回に分けて push するので、
+      # 途中の版を使わないため。前は同じ concurrency の group で順番にしていた。2026-12-19）。最大220分待ち、終わったら最新を取り込む。
+      # そのうえで、予想に使うモデル一式は「その日の 17:00 JST の時点で main にあった版」に戻す（土日の夜の再学習はその日の結果を学習に入れるので、
+      # それで答え合わせすると答えを見たモデルになる。画面で予想したときと同じモデルで答え合わせする）。戻したファイルはコミットしない
+      - name: Wait for retrain
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 110); do
+            n=0
+            for w in jra-seiseki.yml ml-train.yml; do
+              for st in in_progress queued waiting pending; do
+                c=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$w/runs?status=$st&per_page=1" --jq .total_count 2>/dev/null) || c=0
+                [[ "$c" =~ ^[0-9]+$ ]] || c=0
+                n=$((n + c))
+              done
+            done
+            if [ "$n" -eq 0 ]; then break; fi
+            echo "再学習などが動いているので待つ（$i 回目）"; sleep 120
+          done
+          git pull --ff-only
+          # 待っている間に、ほかの実行がこの日の答え合わせを入れていたら、ここで終える
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ -f "data/ml/day_check/$DAY.json" ] && [ -f "data/ml/day_bets/$DAY.json" ]; then
+            echo "SKIP=1" >> "$GITHUB_ENV"; echo "$DAY の答え合わせはもうある"; exit 0
+          fi
+          git fetch -q --shallow-since="$(date -d "$DAY -10 days" +%F)" origin "$GITHUB_REF_NAME"
+          rev=$(git rev-list -1 --before="$DAY 17:00:00 +0900" FETCH_HEAD)
+          if [ -z "$rev" ]; then echo "::error::$DAY 17:00 の時点の版が見つからない"; exit 1; fi
+          echo "予想に使うモデル一式：$rev（$(git log -1 --format='%ci %s' "$rev")）"
+          for f in $PINNED; do
+            if git cat-file -e "$rev:$f" 2>/dev/null; then git checkout "$rev" -- "$f"; fi
+          done
+          git status --short data/ml | head -20
+
       - uses: actions/setup-python@v5
+        if: env.SKIP != '1'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: scripts/ml/requirements.txt
 
       - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
         with:
           node-version: "22"
 
-      - run: pip install -r scripts/ml/requirements.txt requests
+      - if: env.SKIP != '1'
+        run: pip install -r scripts/ml/requirements.txt requests
 
-      - run: npm install --no-audit --no-fund
+      - if: env.SKIP != '1'
+        run: npm install --no-audit --no-fund
 
       # クッション値・含水率（JRA の馬場情報のページ。答え合わせの入力にも使う）
       - name: Collect baba
+        if: env.SKIP != '1'
         run: python scripts/ml/collect_baba_live.py || true
 
       - name: Build pedigree features
+        if: env.SKIP != '1'
         run: npx tsx scripts/ml/pedigree_all_features.ts
 
       # 調教評価（netkeiba の調教ページ）も当日分を取って入れる
       - name: Check results
+        if: env.SKIP != '1'
         working-directory: scripts/ml
-        run: python check_jra_day.py ${{ github.event.inputs.date }} --training ${{ github.event.inputs.model_dir && format('--model=../../data/ml/{0}/model.json', github.event.inputs.model_dir) || '' }}
+        run: python check_jra_day.py "$DAY" --training ${{ github.event.inputs.model_dir && format('--model=../../data/ml/{0}/model.json', github.event.inputs.model_dir) || '' }}
 
       # 一致テスト（その日の全レース・全項目。Python の入力とアプリと同じ TS の計算を比べる。依頼者の案 5）
       - name: Parity (all races)
+        if: env.SKIP != '1'
         run: |
-          d=$(ls data/ml/day_check/inputs/*.json.gz 2>/dev/null | sort | tail -1 | xargs -r basename | cut -c1-10)
-          if [ -n "${{ github.event.inputs.date }}" ]; then d="${{ github.event.inputs.date }}"; fi
+          d="$DAY"
           if [ -n "$d" ] && [ -f "data/ml/day_check/inputs/$d.json.gz" ]; then
             node --experimental-strip-types scripts/ml/parity_day.ts "$d" | tee -a "$GITHUB_STEP_SUMMARY" || echo "::warning::一致テストでずれ（data/ml/day_check/parity/$d.json）"
           fi
 
       # 買い方の成績（画面と同じ計算の AI印・印から作る買い目を、確定の払戻で数える。scripts/ml/day_bets.ts）
       - name: Bet results
+        if: env.SKIP != '1'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          d=$(ls data/ml/day_check/inputs/*.json.gz 2>/dev/null | sort | tail -1 | xargs -r basename | cut -c1-10)
-          if [ -n "${{ github.event.inputs.date }}" ]; then d="${{ github.event.inputs.date }}"; fi
+          d="$DAY"
           if [ -n "$d" ] && [ -f "data/ml/day_check/inputs/$d.json.gz" ]; then
             # 発走前（5分前）のオッズ（Supabase）。印・買い目を発走前のオッズでも決め直す（2026-12-16）。取れなくても続ける
             python scripts/odds/pre_odds.py "$d" || echo "::warning::発走前のオッズが取れない"
@@ -81,7 +150,9 @@ jobs:
           fi
 
       - name: Commit
+        if: env.SKIP != '1'
         run: |
+          for f in $PINNED; do git checkout HEAD -- "$f" 2>/dev/null || true; done  # 予想のために戻したモデル一式を元に戻す（コミットしない）
           git add data/ml/day_check data/jra-results data/baba
           git add data/nar 2>/dev/null || true
           git add data/ml/day_bets 2>/dev/null || true
@@ -92,6 +163,13 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "day check: $(ls -t data/ml/day_check/*.json | head -1 | xargs basename)"
-          git pull --rebase --autostash
-          git push
+          git commit -m "day check: $DAY.json"
+          # main に push：ほかのワークフローと同時に push してぶつかったら、取り込み直して最大5回やり直す。
+          # 同じファイル（data/baba/baba.csv など）がぶつかったときは、この実行の版を使う（-X theirs）。2026-12-19
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs --autostash && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git reset -q --merge 2>/dev/null || true  # 取り込みの途中の状態（ぶつかったままの印）を残さない
+            sleep $((i * 20))
+          done
+          echo "::error::push できない"; exit 1
