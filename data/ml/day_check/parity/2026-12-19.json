@@ -1,0 +1,899 @@
+{
+ "date": "2026-12-19",
+ "storeLastDate": "2026-12-13",
+ "races": 35,
+ "rows": 515,
+ "failures": 15666,
+ "worstFeature": 5.225819776910612e-13,
+ "worstPred": 0.12614689417763467,
+ "byFeature": [
+  [
+   "crit_rate",
+   513
+  ],
+  [
+   "crit_n",
+   513
+  ],
+  [
+   "crit_rel",
+   513
+  ],
+  [
+   "crit_rank",
+   513
+  ],
+  [
+   "ab_wmean_fstd",
+   427
+  ],
+  [
+   "ab_wmean_top3_gap",
+   427
+  ],
+  [
+   "cond_ab_top3_gap",
+   427
+  ],
+  [
+   "crit_prev_diff",
+   420
+  ],
+  [
+   "ab_wmean_z",
+   395
+  ],
+  [
+   "ab_wmean_dmean",
+   395
+  ],
+  [
+   "ab_best_z",
+   395
+  ],
+  [
+   "ab_best_dmean",
+   380
+  ],
+  [
+   "cond_ab_dtop3",
+   376
+  ],
+  [
+   "ab_wmean_dtop3",
+   358
+  ],
+  [
+   "rl_ab_wall_z",
+   343
+  ],
+  [
+   "rl_ab_wall",
+   340
+  ],
+  [
+   "cond_ab_d3",
+   337
+  ],
+  [
+   "rl_ab3_wall",
+   325
+  ],
+  [
+   "cond_ab_dmax",
+   322
+  ],
+  [
+   "ab_wmean_dmax",
+   320
+  ],
+  [
+   "abd_w_dmax",
+   316
+  ],
+  [
+   "abd_w_d3",
+   314
+  ],
+  [
+   "abn_w_dmax",
+   313
+  ],
+  [
+   "ab_wmean_d3",
+   306
+  ],
+  [
+   "abn_w_d3",
+   302
+  ],
+  [
+   "cond_ab",
+   294
+  ],
+  [
+   "abd_w",
+   294
+  ],
+  [
+   "ab_wmean",
+   288
+  ],
+  [
+   "abn_w",
+   281
+  ],
+  [
+   "ab_best_dmax",
+   243
+  ],
+  [
+   "sc_ab_mean",
+   221
+  ],
+  [
+   "rel_tidx_mean5",
+   216
+  ],
+  [
+   "pace_sl",
+   211
+  ],
+  [
+   "ab_std",
+   208
+  ],
+  [
+   "fit_turn",
+   205
+  ],
+  [
+   "pace_hi",
+   204
+  ],
+  [
+   "fit_shape",
+   203
+  ],
+  [
+   "fit_change",
+   199
+  ],
+  [
+   "fit_going",
+   197
+  ],
+  [
+   "ab_last",
+   195
+  ],
+  [
+   "ab_best",
+   194
+  ],
+  [
+   "g_m3_m10",
+   190
+  ],
+  [
+   "ab_trend",
+   189
+  ],
+  [
+   "sc_strong_ab",
+   189
+  ],
+  [
+   "g_last2",
+   183
+  ],
+  [
+   "lv_field_tidx",
+   172
+  ],
+  [
+   "sc_ab_best",
+   168
+  ],
+  [
+   "fit_venue",
+   161
+  ],
+  [
+   "rel_tidx_best5",
+   150
+  ],
+  [
+   "fit_surface",
+   136
+  ],
+  [
+   "fit_dist",
+   126
+  ],
+  [
+   "g_layoff",
+   125
+  ],
+  [
+   "g_last_best",
+   121
+  ],
+  [
+   "scp_ab_best",
+   90
+  ],
+  [
+   "ab_wmean_close",
+   32
+  ],
+  [
+   "tidx_mean5",
+   27
+  ],
+  [
+   "rank_tidx_best5",
+   16
+  ],
+  [
+   "form_dev",
+   16
+  ],
+  [
+   "field_front",
+   16
+  ],
+  [
+   "field_front_ratio",
+   16
+  ],
+  [
+   "rel_prize_ratio_mean5",
+   16
+  ],
+  [
+   "rank_prize_ratio_mean5",
+   16
+  ],
+  [
+   "field_form_mean",
+   16
+  ],
+  [
+   "elom_z",
+   16
+  ],
+  [
+   "rl_elo_wall_z",
+   16
+  ],
+  [
+   "cond_ab_close",
+   16
+  ],
+  [
+   "jk3_course_top3",
+   15
+  ],
+  [
+   "jk3_venue_top3",
+   15
+  ],
+  [
+   "rel_pos_rank",
+   14
+  ],
+  [
+   "rank_tidx_mean5",
+   13
+  ],
+  [
+   "tidx_best5",
+   11
+  ],
+  [
+   "ab_best_rank",
+   10
+  ],
+  [
+   "cond_ab_rank",
+   10
+  ],
+  [
+   "ab_wmean_rank",
+   8
+  ],
+  [
+   "abn_w_rank",
+   8
+  ],
+  [
+   "jk3_course_n",
+   7
+  ],
+  [
+   "jk3_course_aff",
+   7
+  ],
+  [
+   "jk3_venue_n",
+   7
+  ],
+  [
+   "jk3_venue_aff",
+   7
+  ],
+  [
+   "tidx_last1",
+   7
+  ],
+  [
+   "abd_w_rank",
+   6
+  ],
+  [
+   "elom_rank",
+   4
+  ],
+  [
+   "rl_ab_wall_rank",
+   4
+  ],
+  [
+   "n_prior",
+   1
+  ],
+  [
+   "days_since_last",
+   1
+  ],
+  [
+   "form_raw",
+   1
+  ],
+  [
+   "last1_finish_c",
+   1
+  ],
+  [
+   "last1_time_c",
+   1
+  ],
+  [
+   "form_finish_mean",
+   1
+  ],
+  [
+   "form_time_mean",
+   1
+  ],
+  [
+   "pos_first_mean",
+   1
+  ],
+  [
+   "pos_last_mean",
+   1
+  ],
+  [
+   "nige_rate",
+   1
+  ],
+  [
+   "senko_rate",
+   1
+  ],
+  [
+   "sp_n",
+   1
+  ],
+  [
+   "sp_top3",
+   1
+  ],
+  [
+   "prize_ratio_last",
+   1
+  ],
+  [
+   "prize_ratio_mean5",
+   1
+  ],
+  [
+   "dist_change",
+   1
+  ],
+  [
+   "surface_change",
+   1
+  ],
+  [
+   "weight_change",
+   1
+  ],
+  [
+   "jockey_change",
+   1
+  ],
+  [
+   "last1_victim",
+   1
+  ],
+  [
+   "victim_n5",
+   1
+  ],
+  [
+   "pos_std",
+   1
+  ],
+  [
+   "lv_field_form",
+   1
+  ],
+  [
+   "lv_after_n",
+   1
+  ],
+  [
+   "lv_after_top3",
+   1
+  ],
+  [
+   "lv_beaten_form",
+   1
+  ],
+  [
+   "lv_lost_form",
+   1
+  ],
+  [
+   "c4_rate",
+   1
+  ],
+  [
+   "c4_adv",
+   1
+  ],
+  [
+   "c4_bias",
+   1
+  ],
+  [
+   "c4_n",
+   1
+  ],
+  [
+   "elom",
+   1
+  ],
+  [
+   "elom_n",
+   1
+  ],
+  [
+   "elom_dmax",
+   1
+  ],
+  [
+   "jc_prev_top3_py",
+   1
+  ],
+  [
+   "jc_delta_py",
+   1
+  ],
+  [
+   "jc_delta_ty",
+   1
+  ],
+  [
+   "rl_elo_wall",
+   1
+  ],
+  [
+   "rl_elo3_wall",
+   1
+  ],
+  [
+   "rl_elo_wall_rank",
+   1
+  ],
+  [
+   "rl_after_n5",
+   1
+  ],
+  [
+   "rl_after_top3_5",
+   1
+  ],
+  [
+   "trank_prev_diff",
+   1
+  ],
+  [
+   "pop_last1",
+   1
+  ],
+  [
+   "mktp_last1",
+   1
+  ],
+  [
+   "lodds_last1",
+   1
+  ],
+  [
+   "pop_mean5",
+   1
+  ],
+  [
+   "beat_last1",
+   1
+  ],
+  [
+   "beat_mean5",
+   1
+  ],
+  [
+   "favfail_n5",
+   1
+  ],
+  [
+   "g_up_streak",
+   1
+  ]
+ ],
+ "examples": [
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_wmean",
+   "python": -0.4387,
+   "ts": -0.4386
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_best",
+   "python": -0.4387,
+   "ts": -0.4386
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_last",
+   "python": -0.4387,
+   "ts": -0.4386
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_wmean_z",
+   "python": 1.9618540795324848,
+   "ts": 1.9656713378092754
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_wmean_dmean",
+   "python": 1.6710056353754794,
+   "ts": 1.6694029031350421
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_best_z",
+   "python": 1.6808325521966538,
+   "ts": 1.6847338156600244
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_best_dmean",
+   "python": 1.43478,
+   "ts": 1.4331733333333334
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_wmean_fstd",
+   "python": 0.851748176792886,
+   "ts": 0.8492787532810943
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "cond_ab",
+   "python": -0.4387,
+   "ts": -0.4386
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_wmean_d3",
+   "python": 0.40596393442622947,
+   "ts": 0.406022950819672
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_wmean_dtop3",
+   "python": 0.2365546448087431,
+   "ts": 0.23660765027322406
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "ab_wmean_top3_gap",
+   "python": 1.4344509905667362,
+   "ts": 1.4327952528618182
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "cond_ab_d3",
+   "python": 0.5597444444444445,
+   "ts": 0.5598333333333334
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "cond_ab_dtop3",
+   "python": 0.28781481481481475,
+   "ts": 0.2878777777777778
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "cond_ab_top3_gap",
+   "python": 1.4321011481481483,
+   "ts": 1.4304374444444443
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "abd_w",
+   "python": -0.4386999999999999,
+   "ts": -0.4386
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "abd_w_d3",
+   "python": 0.42085921685156896,
+   "ts": 0.4209210747716092
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "abn_w",
+   "python": -0.4387,
+   "ts": -0.4386
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "abn_w_d3",
+   "python": 0.40596393442622947,
+   "ts": 0.406022950819672
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "crit_rate",
+   "python": 0.23613271062931684,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "crit_n",
+   "python": 3672,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "crit_rel",
+   "python": 0.0698300998851212,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "crit_rank",
+   "python": 0.1875,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "ダノンマローネ",
+   "name": "crit_prev_diff",
+   "python": -0.12273393871054772,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_wmean_z",
+   "python": -0.04765114578990113,
+   "ts": -0.049794615284671266
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_wmean_dmean",
+   "python": -0.04058677654864029,
+   "ts": -0.042289508789077335
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_wmean_dmax",
+   "python": -1.7115924119241197,
+   "ts": -1.7116924119241195
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_best_z",
+   "python": 0.7337988360898114,
+   "ts": 0.7343203113889918
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_best_dmean",
+   "python": 0.6263799999999997,
+   "ts": 0.6246733333333332
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_best_dmax",
+   "python": -0.8084000000000001,
+   "ts": -0.8085000000000001
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_wmean_fstd",
+   "python": 0.851748176792886,
+   "ts": 0.8492787532810943
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_wmean_d3",
+   "python": -1.3056284774978901,
+   "ts": -1.3056694611044475
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_wmean_dtop3",
+   "python": -1.4750377671153765,
+   "ts": -1.4750847616508955
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "ab_wmean_top3_gap",
+   "python": 1.4344509905667362,
+   "ts": 1.4327952528618182
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "cond_ab_d3",
+   "python": -1.0216455555555557,
+   "ts": -1.0216566666666669
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "cond_ab_dtop3",
+   "python": -1.2935751851851855,
+   "ts": -1.2936122222222224
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "cond_ab_top3_gap",
+   "python": 1.4321011481481483,
+   "ts": 1.4304374444444443
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "cond_ab_dmax",
+   "python": -1.5813900000000003,
+   "ts": -1.58149
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "abd_w_dmax",
+   "python": -1.5191800708828953,
+   "ts": -1.5192800708828953
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "abd_w_d3",
+   "python": -1.0983208540313263,
+   "ts": -1.098358996111286
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "abn_w_dmax",
+   "python": -1.7115924119241197,
+   "ts": -1.7116924119241195
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "abn_w_d3",
+   "python": -1.3056284774978901,
+   "ts": -1.3056694611044475
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "rl_ab_wall",
+   "python": -2.1759922954106328,
+   "ts": -2.1759933979186843
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "rl_ab3_wall",
+   "python": -1.185720582796386,
+   "ts": -1.185723522817856
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "rl_ab_wall_z",
+   "python": -0.35559036961819274,
+   "ts": -0.35358451889682746
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "crit_rate",
+   "python": 0.2742467175858924,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "crit_n",
+   "python": 9029,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "crit_rel",
+   "python": 0.10794410684169678,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "crit_rank",
+   "python": 0.0625,
+   "ts": null
+  },
+  {
+   "race_id": "202606050501",
+   "horse": "サンクレセント",
+   "name": "crit_prev_diff",
+   "python": 0.05799659002519947,
+   "ts": null
+  }
+ ]
+}

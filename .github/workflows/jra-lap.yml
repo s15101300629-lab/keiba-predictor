@@ -46,5 +46,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "data: JRA 各馬ラップタイム（$(date -d '+9 hours' +%Y-%m-%d)）"
-          git pull --rebase --autostash
-          git push
+          # main に push：ほかのワークフローと同時に push してぶつかったら、取り込み直して最大5回やり直す。
+          # 同じファイル（data/baba/baba.csv など）がぶつかったときは、この実行の版を使う（-X theirs）。2026-12-19
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs --autostash && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git reset -q --merge 2>/dev/null || true  # 取り込みの途中の状態（ぶつかったままの印）を残さない
+            sleep $((i * 20))
+          done
+          echo "::error::push できない"; exit 1

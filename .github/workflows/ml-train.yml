@@ -88,8 +88,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "model: retrain AI prediction ($(date -u +%Y-%m-%d))"
-          git pull --rebase --autostash
-          git push
+          # main に push：ほかのワークフローと同時に push してぶつかったら、取り込み直して最大5回やり直す。
+          # 同じファイル（data/baba/baba.csv など）がぶつかったときは、この実行の版を使う（-X theirs）。2026-12-19
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs --autostash && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git reset -q --merge 2>/dev/null || true  # 取り込みの途中の状態（ぶつかったままの印）を残さない
+            sleep $((i * 20))
+          done
+          echo "::error::push できない"; exit 1
 
       # 本体が変わったら、オッズと合わせる係数・AI印の過去の成績・人気薄専用の2段目（☆）も作り直す（2026-11-22）
       # どれも年ごとに前年までで学習した本体の予測（backtest_value.prepare）を使う。最初の train_longshot.py が 2022年からの予測を作ってためる
@@ -130,5 +137,12 @@ jobs:
             exit 0
           fi
           git commit -m "model: refit market combination, AI marks and longshot model ($(date -u +%Y-%m-%d))"
-          git pull --rebase --autostash
-          git push
+          # main に push：ほかのワークフローと同時に push してぶつかったら、取り込み直して最大5回やり直す。
+          # 同じファイル（data/baba/baba.csv など）がぶつかったときは、この実行の版を使う（-X theirs）。2026-12-19
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs --autostash && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            git reset -q --merge 2>/dev/null || true  # 取り込みの途中の状態（ぶつかったままの印）を残さない
+            sleep $((i * 20))
+          done
+          echo "::error::push できない"; exit 1

@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -31,8 +32,22 @@ def arg(name: str, default: str) -> str:
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
+class FetchError(Exception):
+    """開催一覧が取れない（HTTP の状態が 200 でない、つながらない）。403 などのページを「開催なし」と取り違えないため（2026-12-19）"""
+
+    def __init__(self, msg: str, status: int | None = None):
+        super().__init__(msg)
+        self.status = status
+
+
 def races_today(day: str) -> list[tuple[str, datetime]]:
-    t = requests.get(f"https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={day.replace('-', '')}", headers=UA, timeout=30).text
+    try:
+        res = requests.get(f"https://race.netkeiba.com/top/race_list_sub.html?kaisai_date={day.replace('-', '')}", headers=UA, timeout=30)
+    except requests.RequestException as e:
+        raise FetchError(f"つながらない {e}") from e
+    if res.status_code != 200:
+        raise FetchError(f"HTTP {res.status_code}", res.status_code)
+    t = res.text
     out = {}
     for block in re.split(r"<li[^>]*RaceList_DataItem", t)[1:]:
         rid = re.search(r"race_id=(\d{12})", block)
@@ -136,11 +151,21 @@ def wait_until(at: datetime) -> None:
 def prev_day() -> None:
     """前日 20:00：翌日のレースのうち前日発売があるもの（単勝の status が "yoso" でない）の単勝・複勝・馬連・ワイド"""
     now = datetime.now(JST)
+    if now.hour < 12 and "--date" not in sys.argv:  # 起動が日付をまたいで遅れたとき：その日のレースはもう発売中なので「前日」の分にならない（2026-12-19）
+        print("起動が遅れて日付が変わったので取らない", now.strftime("%Y-%m-%d %H:%M"), flush=True)
+        return
     hm = arg("--prev", "20:00")
     at = datetime.fromisoformat(f"{now.strftime('%Y-%m-%d')}T{hm}:00").replace(tzinfo=JST)
+    if (at - now).total_seconds() > 330 * 60:  # 待つ時間が1ジョブの上限（350分）を超える：起動が遅れすぎ（2026-12-19）
+        print("20:00 まで待つと時間切れになるので取らない", now.strftime("%Y-%m-%d %H:%M"), flush=True)
+        return
     day = arg("--date", (now + timedelta(days=1)).strftime("%Y-%m-%d"))  # 取る対象の日（翌日）
     wait_until(at)
-    races = races_today(day)
+    try:
+        races = races_today(day)
+    except FetchError as e:
+        print(day, "開催一覧が取れない", e, flush=True)
+        return
     if not races:
         print(day, "開催なし")
         return
@@ -155,28 +180,95 @@ def prev_day() -> None:
     print(day, "前日発売で保存", saved, "レース", flush=True)
 
 
+def start_next_run(day: str, lag: int) -> bool:
+    """同じ workflow の次の実行を workflow_dispatch で起動する（時刻指定の起動は数時間遅れるが、これは遅れない）。2026-12-19.
+    次の実行は lag を10秒ふやす：引き継ぎの間（約30分）は前の実行と両方が動くので、前の実行が先に保存し、次の実行は「取得済み」で飛ばす"""
+    repo, ref = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_REF_NAME")
+    if not repo or not ref or not os.environ.get("GH_TOKEN"):
+        print("次の実行を起動できない（GITHUB_REPOSITORY・GITHUB_REF_NAME・GH_TOKEN がない）", flush=True)
+        return False
+    nxt = min(lag + 10, 230)  # 引き継ぐたびに10秒ふやす（上限 230秒。5分前の分が発走の1分前より遅くならないように）
+    cmd = ["gh", "workflow", "run", "odds-snapshot.yml", "--repo", repo, "--ref", ref, "-f", "part=day", "-f", f"date={day}", "-f", f"lag={nxt}"]
+    for i in range(4):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+            if r.returncode == 0:
+                print("次の実行を起動した", day, "lag", nxt, flush=True)
+                return True
+            print("次の実行の起動に失敗", r.returncode, r.stderr.strip()[:300], flush=True)
+        except Exception as e:  # noqa: BLE001
+            print("次の実行の起動に失敗", e, flush=True)
+        if i < 3:
+            time.sleep(15 * (i + 1))
+    return False
+
+
 def main() -> None:
-    now = datetime.now(JST)
-    day = arg("--date", now.strftime("%Y-%m-%d"))
-    lo = datetime.fromisoformat(f"{day}T{arg('--from', '00:00')}:00").replace(tzinfo=JST)
-    hi = datetime.fromisoformat(f"{day}T{arg('--to', '23:59')}:00").replace(tzinfo=JST)
-    races = races_today(day)
+    t0 = datetime.now(JST)
+    # 1回の実行の受け持ち：起動から soft 分たったら次の実行を起動し、hard 分まで取り続けて終わる（Actions の1ジョブは 350分まで）。
+    # 次の実行は起動に1〜3分かかるので、その間も前の実行が取る（取りこぼす隙間をつくらない）
+    soft = t0 + timedelta(minutes=int(arg("--soft-minutes", "300")))
+    hard = t0 + timedelta(minutes=int(arg("--hard-minutes", "330")))
+    day = arg("--date", "") or t0.strftime("%Y-%m-%d")
+    lag_s = int(arg("--lag", "0"))
+    lag = timedelta(seconds=lag_s)  # 予備の実行は少し遅らせて、先の実行が保存したかを見てから取る
+    chain = "--chain" in sys.argv
+    day_end = datetime.fromisoformat(f"{day}T17:00:00").replace(tzinfo=JST)  # 最終レースは 16:30 ごろ
+    handed = False
+
+    def hand_over(reason: str) -> None:
+        nonlocal handed
+        if handed or not chain:
+            return
+        if datetime.now(JST).strftime("%Y-%m-%d") > day or datetime.now(JST) >= day_end:
+            print("その日の受け持ちは終わりなので、次の実行は起動しない", flush=True)
+            handed = True
+            return
+        print("次の実行を起動する：", reason, flush=True)
+        start_next_run(day, lag_s)
+        handed = True  # 起動を試すのは1回の実行で1度だけ（失敗してもくり返さない。予備の起動がある）
+
+    # 開催一覧：取れなければ、時間をあけて取り直す（403 は 15分、そのほかは 5分あける。netkeiba に負担をかけないように）
+    races = None
+    while races is None:
+        try:
+            races = races_today(day)
+        except FetchError as e:
+            wait = 900 if e.status == 403 else 300
+            print(day, "開催一覧が取れない", e, f"{wait // 60}分後に取り直す", flush=True)
+            if datetime.now(JST) + timedelta(seconds=wait) > soft:
+                hand_over("開催一覧が取れないまま受け持ちの終わりが近い")
+            if datetime.now(JST) + timedelta(seconds=wait) > hard or datetime.now(JST) >= day_end:
+                print(day, "開催一覧が取れないまま終わる", flush=True)
+                return
+            time.sleep(wait)
     if not races:
-        print(day, "開催なし")
+        print(day, "開催なし（開催一覧のページは取れたが、レースが0件）")
         return
     jobs = [(start - timedelta(minutes=m), rid, m, start) for rid, start in races for m in MINUTES]
     if "--morning" in sys.argv:  # 当日朝（9:30）：その日の全レースの単勝・複勝
         at = datetime.fromisoformat(f"{day}T{arg('--morning', '09:30')}:00").replace(tzinfo=JST)
         jobs += [(at, rid, "actions-morning", start) for rid, start in races]
     jobs = sorted(jobs, key=lambda j: (j[0], j[3], j[1]))
-    jobs = [j for j in jobs if lo <= j[0] < hi]
-    print(day, len(races), "レース、受け持ち", len(jobs), "回", flush=True)
-    lag = timedelta(seconds=int(arg("--lag", "0")))  # 予備のジョブは少し遅らせて、先のジョブが保存したかを見てから取る（2026-12-16）
-    for at, rid, m, start in jobs:
-        wait = (at + lag - datetime.now(JST)).total_seconds()
-        if wait > 0:
-            time.sleep(wait)
-        elif datetime.now(JST) > start:  # 起動が遅れて発走を過ぎたものは取らない
+    jobs = [j for j in jobs if lo_hi(day, j[0])]
+    print(day, len(races), "レース、受け持ち", len(jobs), "回", "次の実行の起動", soft.strftime("%H:%M"), "終わり", hard.strftime("%H:%M"), "lag", lag_s, flush=True)
+    # 予備の実行どうしで2重に取らないよう、最初に1度だけ lag 秒待つ（同時に起動したときも、先の実行が先に保存する）。
+    # そのあとは「取る時刻＋lag」まで待つ。取る時刻を過ぎた分（遅れて起動したとき）は待たずに取る
+    time.sleep(lag_s)
+    for k, (at, rid, m, start) in enumerate(jobs):
+        if datetime.now(JST) > start:  # 起動が遅れて発走を過ぎたものは取らない
+            print(rid, m, "発走を過ぎたので取らない", flush=True)
+            continue
+        if at + lag > soft and not handed:
+            # 引き継ぎは「起動から soft 分たった時」にする（早く起動した実行が、すぐ次の実行を起動しないように）
+            wait_until(min(at + lag, soft))
+            if datetime.now(JST) >= soft and any(a + lag > hard for a, _r, _m, _st in jobs[k:]):
+                hand_over(f"残り {len(jobs) - k} 回のうち、この実行の終わり（{hard.strftime('%H:%M')}）より後の分がある")
+        if at + lag > hard:  # この実行の受け持ちの終わり：残りは次の実行で
+            print(rid, m, "以降は次の実行で（残り", len(jobs) - k, "回）", flush=True)
+            return
+        wait_until(at + lag)
+        if datetime.now(JST) > start:
             print(rid, m, "発走を過ぎたので取らない", flush=True)
             continue
         try:
@@ -185,6 +277,12 @@ def main() -> None:
         except Exception as e:  # noqa: BLE001
             print(rid, m, "error", e, flush=True)
         time.sleep(1)
+
+
+def lo_hi(day: str, at: datetime) -> bool:
+    lo = datetime.fromisoformat(f"{day}T{arg('--from', '00:00')}:00").replace(tzinfo=JST)
+    hi = datetime.fromisoformat(f"{day}T{arg('--to', '23:59')}:00").replace(tzinfo=JST)
+    return lo <= at < hi
 
 
 if __name__ == "__main__":
