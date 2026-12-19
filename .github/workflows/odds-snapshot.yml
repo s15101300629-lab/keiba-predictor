@@ -1,26 +1,30 @@
 name: 発走前のオッズを保存
 
 # 2026-11-30（指示2）：開催日に、各レースの発走15分前と5分前の単勝・複勝オッズを netkeiba から取り、Supabase の odds_snapshots に保存する。
-# 1つのジョブは6時間まで。2026-12-16 から、GitHub の時刻指定の起動が 1.5〜2時間遅れることがあった（12/13 は 9:05 予定が 10:34、14:20 予定が 16:16）ため、
-# 早めに起動し、同じ時間帯を2つのジョブで受け持つ（am1 6:30・am2 7:30 が 12:15／13:15 まで、pm1 11:00・pm2 12:00 が 12:00 から 16:45／17:40 まで）。
-# 同じレース・同じ時刻の行がもうあれば取らない（odds_snapshot.py の saved_already。予備は40秒遅らせて見る）。起動したら決めた時刻まで待って取る。
+# 2026-12-16 から（12-19 に直した）：GitHub の時刻指定の起動が 3〜5時間遅れることがある（12-19 は 6:30 予定が 9:50、11:00 予定が 16:23 に起動して、午後のレースの5分前が全部取れなかった）。
+# 1時間おきに 5:00〜12:00 JST の8本を起動し、どれも「起動した時点から23:59まで」を受け持つ（1ジョブは最長 350分）。
+# 同じレース・同じ時刻の行がもうあれば取らない（odds_snapshot.py の saved_already）。順番に 15秒ずつ遅らせて見るので、2重には保存されない。
 # 2026-12-01 追加：当日 9:30 の全レースの単勝・複勝（午前のジョブの中で取る。source = "actions-morning"）と、
 # 前日 20:00 の、翌日のレースのうち前日発売があるものの単勝・複勝・馬連・ワイド（19:50 JST 起動、20:00 まで待つ。source = "actions-prev"）。
 # 発売前の予想オッズ（status "yoso"）は保存しない
 # 必要な Secrets：SUPABASE_URL・SUPABASE_SERVICE_ROLE_KEY。時刻指定の起動は main にあるときだけ動く
 on:
   schedule:
-    - cron: "30 21 * * *"  # 6:30 JST（am1）
-    - cron: "30 22 * * *"  # 7:30 JST（am2。am1 の予備）
-    - cron: "0 2 * * *"    # 11:00 JST（pm1）
-    - cron: "0 3 * * *"    # 12:00 JST（pm2。pm1 の予備）
+    - cron: "0 20 * * *"   # 5:00 JST
+    - cron: "0 21 * * *"   # 6:00
+    - cron: "0 22 * * *"   # 7:00
+    - cron: "0 23 * * *"   # 8:00
+    - cron: "0 0 * * *"    # 9:00
+    - cron: "0 1 * * *"    # 10:00
+    - cron: "0 2 * * *"    # 11:00
+    - cron: "0 3 * * *"    # 12:00
     - cron: "50 10 * * *"  # 19:50 JST（前日発売。20:00 まで待って取る）
   workflow_dispatch:
     inputs:
       part:
-        description: "am（13:15 より前＋9:30 の全レース）／pm（12:00 以降）／prev（翌日の前日発売。20:00 まで待つ）"
+        description: "day（その日の全部。起動した時点から）／prev（翌日の前日発売。20:00 まで待つ）"
         required: false
-        default: "am"
+        default: "day"
 
 permissions:
   contents: read
@@ -43,19 +47,17 @@ jobs:
           part="${{ github.event.inputs.part }}"
           if [ -z "$part" ]; then
             case "${{ github.event.schedule }}" in
-              "30 21 * * *") part=am1 ;;
-              "30 22 * * *") part=am2 ;;
-              "0 2 * * *") part=pm1 ;;
-              "0 3 * * *") part=pm2 ;;
-              "50 10 * * *") part=prev ;;
-              *) part=am ;;
+              "50 10 * * *") part=prev; lag=0 ;;
+              "0 20 * * *") part=day; lag=0 ;;
+              "0 21 * * *") part=day; lag=15 ;;
+              "0 22 * * *") part=day; lag=30 ;;
+              "0 23 * * *") part=day; lag=45 ;;
+              "0 0 * * *") part=day; lag=60 ;;
+              "0 1 * * *") part=day; lag=75 ;;
+              "0 2 * * *") part=day; lag=90 ;;
+              "0 3 * * *") part=day; lag=105 ;;
+              *) part=day; lag=0 ;;
             esac
           fi
-          # 起動から終わりまで 5時間50分（timeout 350分）に収まるように、受け持ちの終わりを決めてある
-          case "$part" in
-            am1) python scripts/odds/odds_snapshot.py --from 00:00 --to 12:15 --morning 09:30 ;;
-            pm1) python scripts/odds/odds_snapshot.py --from 12:00 --to 16:45 ;;
-            pm|pm2) python scripts/odds/odds_snapshot.py --from 12:00 --to 17:40 --lag 40 ;;
-            prev) python scripts/odds/odds_snapshot.py --prev 20:00 ;;
-            *) python scripts/odds/odds_snapshot.py --from 00:00 --to 13:15 --morning 09:30 --lag 40 ;;
-          esac
+          if [ "$part" = "prev" ]; then python scripts/odds/odds_snapshot.py --prev 20:00
+          else python scripts/odds/odds_snapshot.py --from 00:00 --to 23:59 --morning 09:30 --lag "${lag:-0}"; fi
