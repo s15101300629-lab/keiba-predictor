@@ -1,2 +1,2 @@
-# 溜まった発走前オッズの量と、予想に使えるかの集計（2026-12-19）。結果は data/ml/odds_coverage/summary.json（集計だけ）
+# 溜まった発走前オッズの量（2026-12-19 再集計。成績表がまだない 12-19 も数える）
 python scripts/odds/odds_coverage.py

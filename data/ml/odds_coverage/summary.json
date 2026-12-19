@@ -1,311 +1,300 @@
 {
- "made_at_jst": "2026-12-19 15:08 JST",
- "rows_total": 814,
+ "made_at_jst": "2026-12-19 22:01 JST",
+ "rows_total": 363,
  "rows_by_source": {
-  "app": 253,
-  "actions-prev": 144,
-  "actions-morning": 162,
-  "actions-15": 130,
-  "actions-5": 125
+  "actions-morning": 124,
+  "actions-15": 122,
+  "actions-5": 117
  },
- "duplicates_by_source": {
-  "app": 161
- },
+ "duplicates_by_source": {},
  "fetched_dates": [
   "2026-11-30",
-  "2026-12-19"
+  "2026-12-13"
  ],
- "first_race_date": "2026-12-05",
+ "first_race_date": "2026-11-30",
  "per_day": [
+  {
+   "date": "2026-11-30",
+   "races": 12,
+   "actions-prev": 0,
+   "actions-morning": 10,
+   "actions-15": 9,
+   "actions-15_late2min": 3,
+   "actions-5": 8,
+   "actions-5_late2min": 2,
+   "missing_5_race_no": {
+    "1": 1,
+    "4": 1,
+    "8": 1,
+    "11": 1
+   }
+  },
   {
    "date": "2026-12-05",
    "races": 36,
-   "actions-prev": 36,
-   "actions-morning": 32,
-   "actions-15": 29,
-   "actions-15_late2min": 2,
-   "actions-5": 28,
-   "actions-5_late2min": 1,
+   "actions-prev": 0,
+   "actions-morning": 31,
+   "actions-15": 31,
+   "actions-15_late2min": 11,
+   "actions-5": 26,
+   "actions-5_late2min": 9,
    "missing_5_race_no": {
-    "1": 3,
-    "2": 1,
-    "10": 3,
-    "11": 1
+    "1": 1,
+    "2": 2,
+    "5": 2,
+    "7": 1,
+    "8": 3,
+    "10": 1
    }
   },
   {
    "date": "2026-12-06",
    "races": 36,
-   "actions-prev": 36,
-   "actions-morning": 34,
-   "actions-15": 31,
-   "actions-15_late2min": 3,
-   "actions-5": 30,
-   "actions-5_late2min": 1,
+   "actions-prev": 0,
+   "actions-morning": 30,
+   "actions-15": 27,
+   "actions-15_late2min": 10,
+   "actions-5": 27,
+   "actions-5_late2min": 9,
    "missing_5_race_no": {
-    "1": 3,
-    "10": 3
+    "2": 1,
+    "3": 1,
+    "4": 2,
+    "6": 1,
+    "8": 1,
+    "11": 2,
+    "12": 1
    }
   },
   {
    "date": "2026-12-12",
    "races": 36,
-   "actions-prev": 36,
-   "actions-morning": 31,
+   "actions-prev": 0,
+   "actions-morning": 28,
    "actions-15": 27,
-   "actions-15_late2min": 2,
-   "actions-5": 26,
-   "actions-5_late2min": 1,
+   "actions-15_late2min": 8,
+   "actions-5": 29,
+   "actions-5_late2min": 9,
    "missing_5_race_no": {
-    "1": 3,
-    "2": 2,
-    "10": 3,
-    "11": 2
+    "1": 1,
+    "3": 1,
+    "4": 1,
+    "5": 1,
+    "8": 1,
+    "10": 1,
+    "11": 1
    }
   },
   {
    "date": "2026-12-13",
    "races": 36,
-   "actions-prev": 36,
-   "actions-morning": 30,
-   "actions-15": 23,
-   "actions-15_late2min": 2,
-   "actions-5": 22,
-   "actions-5_late2min": 0,
+   "actions-prev": 0,
+   "actions-morning": 25,
+   "actions-15": 28,
+   "actions-15_late2min": 10,
+   "actions-5": 27,
+   "actions-5_late2min": 11,
    "missing_5_race_no": {
-    "1": 3,
-    "2": 3,
-    "10": 3,
-    "11": 3,
+    "2": 1,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 2,
+    "9": 1,
     "12": 2
    }
   }
  ],
  "minutes_before_start": {
   "actions-15": {
-   "n": 110,
-   "min": -0.3,
-   "p10": 14.0,
-   "median": 15.0,
-   "max": 15.0
+   "n": 122,
+   "min": -140.0,
+   "p10": -104.5,
+   "median": 70.0,
+   "max": 265.0
   },
   "actions-5": {
-   "n": 106,
-   "min": -0.4,
-   "p10": 4.6,
-   "median": 5.0,
-   "max": 5.0
+   "n": 117,
+   "min": -140.0,
+   "p10": -107.0,
+   "median": 60.0,
+   "max": 265.0
   }
  },
  "compare_with_final": {
   "actions-prev": {
-   "races": 141,
-   "days": 4,
-   "win_market": {
-    "this": 2.185,
-    "final": 1.89782,
-    "diff": 0.28718,
-    "ci95": [
-     0.2029,
-     0.37607
-    ]
-   },
-   "win_combined": {
-    "this": 2.15942,
-    "final": 1.89634,
-    "diff": 0.26308,
-    "ci95": [
-     0.17872,
-     0.3527
-    ]
-   },
-   "top3_market": {
-    "this": 0.47093,
-    "final": 0.42755,
-    "diff": 0.04337,
-    "ci95": [
-     0.03089,
-     0.05649
-    ]
-   },
-   "top3_combined": {
-    "this": 0.45368,
-    "final": 0.42624,
-    "diff": 0.02744,
-    "ci95": [
-     0.01827,
-     0.03742
-    ]
-   },
-   "top3_ai_only": 0.43953,
-   "fav_win_rate": 0.2199,
-   "fav_win_rate_final": 0.3121
+   "races": 0
   },
   "actions-morning": {
    "races": 124,
-   "days": 4,
+   "days": 5,
    "win_market": {
-    "this": 2.02138,
-    "final": 1.90056,
-    "diff": 0.12082,
+    "this": 1.88766,
+    "final": 1.90042,
+    "diff": -0.01275,
     "ci95": [
-     0.04838,
-     0.18451
+     -0.03067,
+     0.005
     ]
    },
    "win_combined": {
-    "this": 2.00857,
-    "final": 1.90049,
-    "diff": 0.10809,
+    "this": 1.88738,
+    "final": 1.89994,
+    "diff": -0.01256,
     "ci95": [
-     0.04537,
-     0.17294
+     -0.0293,
+     0.00407
     ]
    },
    "top3_market": {
-    "this": 0.44697,
-    "final": 0.43264,
-    "diff": 0.01433,
+    "this": 0.42051,
+    "final": 0.41982,
+    "diff": 0.00068,
     "ci95": [
-     0.00566,
-     0.0227
+     -0.00161,
+     0.00291
     ]
    },
    "top3_combined": {
-    "this": 0.44044,
-    "final": 0.43125,
-    "diff": 0.00919,
+    "this": 0.41925,
+    "final": 0.41889,
+    "diff": 0.00036,
     "ci95": [
-     0.00225,
-     0.01575
+     -0.00136,
+     0.00209
     ]
    },
-   "top3_ai_only": 0.44434,
-   "fav_win_rate": 0.2984,
-   "fav_win_rate_final": 0.3306
+   "top3_ai_only": 0.43332,
+   "fav_win_rate": 0.3145,
+   "fav_win_rate_final": 0.3226
   },
   "actions-15": {
-   "races": 107,
-   "days": 4,
+   "races": 122,
+   "days": 5,
    "win_market": {
-    "this": 1.99265,
-    "final": 1.93743,
-    "diff": 0.05522,
+    "this": 1.91699,
+    "final": 1.90373,
+    "diff": 0.01327,
     "ci95": [
-     0.00371,
-     0.10523
+     -0.00463,
+     0.03072
     ]
    },
    "win_combined": {
-    "this": 1.98737,
-    "final": 1.93825,
-    "diff": 0.04912,
+    "this": 1.91494,
+    "final": 1.90209,
+    "diff": 0.01285,
     "ci95": [
-     -0.00224,
-     0.09936
+     -0.00435,
+     0.03162
     ]
    },
    "top3_market": {
-    "this": 0.44897,
-    "final": 0.44047,
-    "diff": 0.0085,
+    "this": 0.42798,
+    "final": 0.42563,
+    "diff": 0.00235,
     "ci95": [
-     0.00129,
-     0.01604
+     4e-05,
+     0.00463
     ]
    },
    "top3_combined": {
-    "this": 0.44391,
-    "final": 0.43842,
-    "diff": 0.00549,
+    "this": 0.42645,
+    "final": 0.42467,
+    "diff": 0.00179,
     "ci95": [
-     -1e-05,
-     0.01057
+     3e-05,
+     0.00367
     ]
    },
-   "top3_ai_only": 0.44911,
-   "fav_win_rate": 0.2523,
-   "fav_win_rate_final": 0.2991
+   "top3_ai_only": 0.43986,
+   "fav_win_rate": 0.2869,
+   "fav_win_rate_final": 0.3197
   },
   "actions-5": {
-   "races": 103,
-   "days": 4,
+   "races": 117,
+   "days": 5,
    "win_market": {
-    "this": 2.00032,
-    "final": 1.93988,
-    "diff": 0.06043,
+    "this": 1.96211,
+    "final": 1.95195,
+    "diff": 0.01016,
     "ci95": [
-     0.01853,
-     0.10458
+     -0.00841,
+     0.02924
     ]
    },
    "win_combined": {
-    "this": 1.99787,
-    "final": 1.9416,
-    "diff": 0.05627,
+    "this": 1.95869,
+    "final": 1.94882,
+    "diff": 0.00988,
     "ci95": [
-     0.01336,
-     0.09935
+     -0.00808,
+     0.02798
     ]
    },
    "top3_market": {
-    "this": 0.45176,
-    "final": 0.44183,
-    "diff": 0.00993,
+    "this": 0.43249,
+    "final": 0.43074,
+    "diff": 0.00175,
     "ci95": [
-     0.004,
-     0.01598
+     -0.00076,
+     0.00425
     ]
    },
    "top3_combined": {
-    "this": 0.44667,
-    "final": 0.43962,
-    "diff": 0.00704,
+    "this": 0.43082,
+    "final": 0.42958,
+    "diff": 0.00124,
     "ci95": [
-     0.00276,
-     0.01121
+     -0.00066,
+     0.00322
     ]
    },
-   "top3_ai_only": 0.44953,
-   "fav_win_rate": 0.2718,
-   "fav_win_rate_final": 0.301
+   "top3_ai_only": 0.44299,
+   "fav_win_rate": 0.2564,
+   "fav_win_rate_final": 0.2821
   }
  },
  "morning_to_5min_move": {
-  "races": 103,
-  "days": 4,
-  "win_logloss_without_move": 2.07714,
-  "win_logloss_with_move": 2.09871,
-  "diff": 0.02157,
+  "races": 96,
+  "days": 5,
+  "win_logloss_without_move": 1.99619,
+  "win_logloss_with_move": 1.98093,
+  "diff": -0.01526,
   "ci95": [
-   0.00524,
-   0.04014
+   -0.05731,
+   0.02737
   ],
   "coef_all_days[ai,market5,move]": [
-   0.262,
-   0.787,
-   -0.134
+   0.291,
+   0.809,
+   -1.43
   ],
   "coef_by_left_out_day": [
    [
-    0.811,
-    0.384,
-    -0.314
+    0.369,
+    0.715,
+    -1.197
    ],
    [
-    0.392,
-    0.601,
-    0.077
+    0.483,
+    0.668,
+    -1.435
    ],
    [
-    -0.107,
-    0.995,
-    0.251
+    0.463,
+    0.766,
+    -1.328
    ],
    [
-    0.154,
-    1.016,
-    -0.493
+    -0.143,
+    1.092,
+    -1.99
+   ],
+   [
+    0.327,
+    0.784,
+    -1.251
    ]
   ]
  },

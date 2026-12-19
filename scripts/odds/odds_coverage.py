@@ -153,6 +153,17 @@ def main() -> None:
         miss5 = sorted(int(rid[-2:]) for rid in rids if (rid, "actions-5") not in snaps)
         row["missing_5_race_no"] = dict(Counter(miss5))
         per_day.append(row)
+    # 成績表がまだない日：その日に1行でもあるレースを全体として数える（発走時刻がないので何分前かは出さない）
+    known = {v["date"] for v in sei.values()}
+    for d in sorted({r["fetched_at_jst"][:10] for r in rows if r["source"].startswith("actions")}):
+        rids = sorted({rid for (rid, s) in snaps if s.startswith("actions") and s != "actions-prev" and snaps[(rid, s)]["fetched_at_jst"][:10] == d})
+        if not rids or d in known or (first and d < first):
+            continue
+        row = {"date": d, "races_seen": len(rids), "no_seiseki": True}
+        for s in SOURCES:
+            row[s] = sum((rid, s) in snaps for rid in rids)
+        row["missing_5_race_no"] = dict(Counter(int(rid[-2:]) for rid in rids if (rid, "actions-5") not in snaps))
+        per_day.append(row)
     timing = {s: {"n": len(v), "min": round(min(v), 1), "p10": round(float(np.percentile(v, 10)), 1), "median": round(float(np.median(v)), 1),
                   "max": round(max(v), 1)} for s, v in mins_before.items() if v}
 
