@@ -1,2 +1,2 @@
-# ☆の基準（1.2）の確かめ：過去3年の☆の候補を1頭ずつ書き出す（2026-12-18）
-cd scripts/ml && python star_threshold.py
+# AI成績の 11/30・12/6 を当時の☆モデル（data/ml/asof_日付）で作り直す（発走前オッズの分も。2026-12-19）
+for d in 2026-11-30 2026-12-06; do python scripts/odds/pre_odds.py $d && npx tsx scripts/ml/day_bets.ts $d; done
