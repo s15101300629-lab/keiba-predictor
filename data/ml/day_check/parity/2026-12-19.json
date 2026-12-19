@@ -3,7 +3,7 @@
  "storeLastDate": "2026-12-13",
  "races": 35,
  "rows": 515,
- "failures": 15666,
+ "failures": 15648,
  "worstFeature": 5.225819776910612e-13,
  "worstPred": 0.12614689417763467,
  "byFeature": [
@@ -37,7 +37,7 @@
   ],
   [
    "crit_prev_diff",
-   420
+   418
   ],
   [
    "ab_wmean_z",
@@ -157,7 +157,7 @@
   ],
   [
    "fit_change",
-   199
+   198
   ],
   [
    "fit_going",
@@ -213,7 +213,7 @@
   ],
   [
    "g_layoff",
-   125
+   126
   ],
   [
    "g_last_best",
@@ -265,10 +265,6 @@
   ],
   [
    "rl_elo_wall_z",
-   16
-  ],
-  [
-   "cond_ab_close",
    16
   ],
   [

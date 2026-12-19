@@ -4,29 +4,16 @@
  "runners": 515,
  "training": true,
  "netkeiba": {
-  "ok": 35,
-  "failed": 5,
-  "stopped": "戦績 で 5 回続けて失敗（HTTP 403）",
-  "stopped_hosts": {
-   "db": "戦績 で 5 回続けて失敗（HTTP 403）"
-  },
-  "first_error": {
-   "what": "戦績",
-   "key": "2024104077",
-   "status": 403,
-   "headers": {
-    "Server": "CloudFront",
-    "Content-Type": "text/html",
-    "X-Cache": "Error from cloudfront",
-    "Via": "1.1 6c817c450e5e7afcb8f5e032ed620da6.cloudfront.net (CloudFront)"
-   },
-   "body": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\">\n<HTML><HEAD><META HTTP-EQUIV=\"Content-Type\" CONTENT=\"text/html; charset=iso-8859-1\">\n<TITLE>ERROR: The request could not be satisfied</TITLE>\n</HEAD><BODY>\n<H1>403 ERROR</H1>\n<H2>The request could "
-  }
+  "ok": 463,
+  "failed": 0,
+  "stopped": null,
+  "stopped_hosts": {},
+  "first_error": null
  },
  "train_rank_coverage": 0.996,
  "ped_coverage": 0.765,
- "logloss": 0.4105,
- "auc": 0.792,
+ "logloss": 0.4107,
+ "auc": 0.7915,
  "ai_top3_hit": 0.4762,
  "pop_top3_hit": 0.5143,
  "ai_top1_win": 0.2857,
@@ -657,7 +644,7 @@
     {
      "umaban": 12,
      "horse": "ジョイフルニュース",
-     "p": 0.523,
+     "p": 0.511,
      "finish": 1,
      "pop": 1,
      "odds": 1.9
@@ -665,7 +652,7 @@
     {
      "umaban": 2,
      "horse": "エリカエクスプレス",
-     "p": 0.365,
+     "p": 0.364,
      "finish": 3,
      "pop": 2,
      "odds": 5.3
@@ -673,7 +660,7 @@
     {
      "umaban": 14,
      "horse": "マスターソアラ",
-     "p": 0.339,
+     "p": 0.327,
      "finish": 11,
      "pop": 3,
      "odds": 11.5
@@ -692,7 +679,7 @@
      "horse": "ワタシマツワ",
      "pop": 11,
      "odds": 49.8,
-     "ai_rank": 10
+     "ai_rank": 12
     },
     {
      "umaban": 2,
@@ -834,7 +821,7 @@
     {
      "umaban": 9,
      "horse": "ケイアイアマゾン",
-     "p": 0.582,
+     "p": 0.579,
      "finish": 2,
      "pop": 1,
      "odds": 2.5
@@ -842,7 +829,7 @@
     {
      "umaban": 10,
      "horse": "アメリカンスタイル",
-     "p": 0.449,
+     "p": 0.451,
      "finish": 5,
      "pop": 3,
      "odds": 5.6
@@ -1365,7 +1352,7 @@
     {
      "umaban": 6,
      "horse": "タガノアバンドーネ",
-     "p": 0.572,
+     "p": 0.571,
      "finish": 4,
      "pop": 1,
      "odds": 2.2
@@ -1373,7 +1360,7 @@
     {
      "umaban": 1,
      "horse": "アラレタバシル",
-     "p": 0.497,
+     "p": 0.496,
      "finish": 2,
      "pop": 2,
      "odds": 4.7
@@ -1381,7 +1368,7 @@
     {
      "umaban": 10,
      "horse": "ショウサンジョージ",
-     "p": 0.412,
+     "p": 0.411,
      "finish": 9,
      "pop": 3,
      "odds": 6.5
@@ -1896,7 +1883,7 @@
     {
      "umaban": 10,
      "horse": "デュランバローズ",
-     "p": 0.474,
+     "p": 0.459,
      "finish": 5,
      "pop": 5,
      "odds": 9.6
@@ -1904,7 +1891,7 @@
     {
      "umaban": 8,
      "horse": "エピドゥブレ",
-     "p": 0.387,
+     "p": 0.384,
      "finish": 1,
      "pop": 1,
      "odds": 3.7
@@ -1912,7 +1899,7 @@
     {
      "umaban": 1,
      "horse": "サンライズレガシー",
-     "p": 0.37,
+     "p": 0.368,
      "finish": 8,
      "pop": 2,
      "odds": 4.4
@@ -2073,7 +2060,7 @@
     {
      "umaban": 13,
      "horse": "マウンテンバローズ",
-     "p": 0.464,
+     "p": 0.463,
      "finish": 4,
      "pop": 1,
      "odds": 2.7
@@ -2081,7 +2068,7 @@
     {
      "umaban": 4,
      "horse": "デイトナチャンプ",
-     "p": 0.393,
+     "p": 0.392,
      "finish": 5,
      "pop": 6,
      "odds": 10.3
@@ -2089,7 +2076,7 @@
     {
      "umaban": 6,
      "horse": "グッドピース",
-     "p": 0.363,
+     "p": 0.362,
      "finish": 3,
      "pop": 4,
      "odds": 7.4
