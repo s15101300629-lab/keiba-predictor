@@ -37,7 +37,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 ワークフロー（`.github/workflows/`。時刻は JST）
 - `jra-seiseki.yml`（土日 20:17・月火 12:17）→ 終わると `ml-train.yml`：調教評価・馬場・血統の取得 → `train.py` → `parity.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `drift.py build`。上限 340分。学習用の表は `train.py` が1回作って `data/ml/cache/rows.pkl` に置き、ほかは読むだけ。実測 95〜181分（2026-12-13 の3回・12-18）
 - `day-check.yml`（毎日 17:31）：当日の結果と AI 予想の突き合わせ・全レースの一致テスト（`parity_day.ts`）・入力の見張り・5分前オッズでの買い目（`scripts/odds/pre_odds.py`）
-- `odds-snapshot.yml`（6:30・7:30・11:00・12:00・19:50。同じ時間帯を2ジョブで受け持ち、取得済みは取らない）：発走15分前・5分前・当日 9:30・前日 20:00 のオッズを Supabase の `odds_snapshots` に（5分前は馬連・ワイド・3連複も）
+- `odds-snapshot.yml`（5:00〜12:00 の1時間おき8本・19:50。起動が 3〜5時間遅れることがあるので、どれも起動した時点から夜まで受け持ち、取得済みは取らない。history.md「発走前のオッズの取りこぼし・2回目の直し」）：発走15分前・5分前・当日 9:30・前日 20:00 のオッズを Supabase の `odds_snapshots` に（5分前は馬連・ワイド・3連複も）
 - `pedigree-upcoming.yml`（19:43）：4日分の出走馬の種牡馬の成績。`jra-lap.yml`（日月火 18:07）：JRA の各馬ラップ（G1）
 - 作業ブランチ用：`ml-matrix.yml`（`.github/ml-matrix.txt` の1行を1ジョブで同時に。作業ブランチを workflow の branches に足さないと push で動かない）、`ml-run.yml`（順に）。ほかは古い作業用
 
