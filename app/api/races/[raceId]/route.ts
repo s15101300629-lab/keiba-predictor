@@ -1259,10 +1259,14 @@ async function getRace(
     raceConditions.weatherForecast = false;
     raceConditions.going = jraGoing;
     if (jra && (jraGoing || jra.weather)) raceConditions.conditionSource = "JRA" + (jra.asOf ? "（" + jra.asOf + "）" : "");
-    // 馬場状態が未発表のときだけ、画面で選んだ想定の馬場（?going=重 など）を使う
+    // 画面で選んだ想定の馬場（?going=重 など）を使うのは、馬場状態が未発表のときと、開催日の前（JRA の前日発表は当日に変わりうる）のとき。
+    // 前は未発表のときだけで、前日の夕方に JRA が翌日の馬場を出すと開催日前でも選べなくなっていた（2026-12-19）
     const goingParam = searchParams.get("going");
+    const announcedGoing = raceConditions.going;
+    const todayJst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+    const goingChangeable = !announcedGoing || (!!raceConditions.date && raceConditions.date > todayJst);
     let goingSource: "announced" | "user" | "default" = raceConditions.going ? "announced" : "default";
-    if (!raceConditions.going && goingParam && goingParam in GOING_CODE) {
+    if (goingChangeable && goingParam && goingParam in GOING_CODE) {
       raceConditions.going = goingParam;
       raceConditions.fieldStatus.going = "assumed_by_user";
       goingSource = "user";
@@ -1599,7 +1603,7 @@ async function getRace(
       });
       const f0 = rows[activeIdx[0]]?.features;
       mlSummary = {
-        status: "available", dataUntil: ml.store.lastDate, goingAssumed, goingSource, valueModel: ml.valueModel, marksEvidence: ml.marksEvidence, betsEvidence: ml.betsEvidence,
+        status: "available", dataUntil: ml.store.lastDate, goingAssumed, goingSource, goingChangeable, announcedGoing, valueModel: ml.valueModel, marksEvidence: ml.marksEvidence, betsEvidence: ml.betsEvidence,
           betsSkipClasses: ml.betsSkipClasses, betsExtras: ml.betsExtras, highProbEvidence: ml.highProbEvidence,
         longshotReady, featureCount: ml.model.features.length,
         bodyWeightAssumed: activeIdx.some((i) => rows[i].bodyWeightAssumed),

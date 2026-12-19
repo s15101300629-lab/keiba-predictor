@@ -107,6 +107,8 @@ type MlSummary = {
   status: "available" | "unavailable"; dataUntil?: string; goingAssumed?: boolean; pedigreeIncluded?: boolean; bodyWeightAssumed?: boolean;
   raceInTraining?: boolean;
   goingSource?: "announced" | "user" | "default";
+  goingChangeable?: boolean; // 想定の馬場を選べる（未発表か、開催日の前）
+  announcedGoing?: string | null; // JRA が発表した馬場（開催日の前なら前日発表）
   metrics?: { auc: number; raceTop3Hit: number; testYear: string };
   valueModel?: ValueModel | null;
   longshotReady?: boolean;
@@ -964,7 +966,7 @@ export default function RaceDetailPage() {
   const [predSort, setPredSort] = useState<"number" | "prob" | "top3">("number");
   const [predView, setPredView] = useState<"horse" | "factor">("horse");
   const [factor, setFactor] = useState<string>("能力指数");
-  const [assumedGoing, setAssumedGoing] = useState(""); // 馬場未発表時に想定する馬場（空 = 想定なし）
+  const [assumedGoing, setAssumedGoing] = useState(""); // 想定する馬場（未発表か開催日の前だけ選べる。空 = 想定なし）
   const [goingBusy, setGoingBusy] = useState(false); // 想定の馬場を変えて計算し直している間（画面を暗くしてタップできなくする。2026-12-18、依頼者の指示）
   const [storedOdds, setOdds] = useState<OddsData | null>(null);
   // 枠順の確定前に取ったオッズ（仮の番号）は、確定後は別の馬に付いてしまうので使わない（取り直す）。drawn がない古い保存分は確定後に取ったものとみなす
@@ -1212,7 +1214,7 @@ export default function RaceDetailPage() {
             course={[conditions.direction, conditions.courseLayout, conditions.courseLetter ? conditions.courseLetter + "コース" : null].filter(Boolean).join(" ")}
             heads={data.horseCount ? data.horseCount + "頭" : ""}
             weather={conditions.weather ? conditions.weather + (conditions.weatherForecast ? "（予報）" : "") : "未発表"}
-            going={data.ml?.goingSource === "user" ? "未発表" : conditions.going ?? "未発表"} confidence={confidence} />
+            going={data.ml?.goingSource === "user" ? data.ml.announcedGoing ?? "未発表" : conditions.going ?? "未発表"} confidence={confidence} />
           <div className="race-info-footer">
             <div className="race-info-meta">
               {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
@@ -1256,14 +1258,14 @@ export default function RaceDetailPage() {
       {activeTab === "prediction" && <section className="prediction-panel" role="tabpanel">
         {data.ml?.status === "available" ? <>
           <div className="ai-conditions">
-            <span>馬場{data.ml.goingSource === "announced" ? " " : "（想定）"}
-              {data.ml.goingSource !== "announced"
+            <span>馬場{data.ml.goingSource === "announced" && !data.ml.goingChangeable ? " " : data.ml.announcedGoing ? "（前日発表 " + data.ml.announcedGoing + "）" : "（想定）"}
+              {data.ml.goingSource !== "announced" || data.ml.goingChangeable
                 ? <select aria-label="想定する馬場" value={assumedGoing} disabled={refreshing || loading} onChange={(event) => {
                   const going = event.target.value;
                   setAssumedGoing(going); setGoingBusy(true);
                   void load(true, going).finally(() => setGoingBusy(false));
                 }}>
-                  <option value="">良</option>
+                  <option value="">{data.ml.announcedGoing ?? "良"}</option>
                   {["良", "稍重", "重", "不良"].map((going) => <option key={going} value={going}>{going}</option>)}
                 </select>
                 : <b>{conditions.going ?? "-"}</b>}
