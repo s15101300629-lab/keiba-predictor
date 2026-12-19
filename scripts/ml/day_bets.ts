@@ -83,7 +83,15 @@ function runDay(date: string) {
   // 発走前のオッズがないとき（Secrets のない環境で作り直したときなど）は、前に作った pre をそのまま残す
   const oldPre = !pre && existsSync(outPath) ? new Map((readJson<{ races: { race_id: string; pre?: unknown }[] }>(outPath).races).map((r) => [r.race_id, r.pre])) : null;
   const { calibration, valueModel, longshotModel } = loadConfig(inp.model_dir ?? "");
-  const longshotReady = !!longshotModel && inp.features.every((f, k) => longshotModel.features[k] === f);
+  // ☆の2段目は「本体の項目＋6項目」。名前が先頭から同じでも項目数が違えば使わない（2026-12-18。前は長さを見ず、古い入力に新しいモデルを当てて
+  // ずれた位置の値で計算していた：11/30・12/6 の☆が1レース5〜7頭に。history.md「☆が1レースに多く出る件と基準 1.2 の確かめ」）
+  const longshotReady = !!longshotModel && longshotModel.features.length === inp.features.length + 6
+    && inp.features.every((f, k) => longshotModel.features[k] === f);
+  if (longshotModel && !longshotReady && existsSync(outPath)) {
+    // 本番のモデルが入力のときと変わった（再学習のあと）。作ったときの結果を残す（☆なしで上書きしない）
+    console.error(date, "☆の2段目の項目が入力と合わない（入力", inp.features.length, "項目・モデル", longshotModel.features.length, "項目）。前の結果を残す");
+    return;
+  }
   const races = inp.races.map((r) => {
     const hs = r.horses;
     const base3 = hs.map((h) => temper(h.top3, calibration.top3));
