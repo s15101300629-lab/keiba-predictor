@@ -649,7 +649,7 @@ def save_bet_inputs(date, days, rows, rid, raw3, extra_raw, model, mpath) -> Non
                            "win": float(extra_raw["win"][i]) if "win" in extra_raw else None,
                            "x": [None if (v is None or (isinstance(v, float) and math.isnan(v))) else float(v) for v in x],
                            # 一致テスト（parity_day.ts）用：アプリと同じ入力から TS で計算し直して、項目ごとに比べる
-                           "meta": {k: rows[i].get(k) for k in ("jockey", "trainer", "owner", "breeder", "sire_id", "bms_id")},
+                           "meta": {k: rows[i].get(k) for k in ("jockey", "trainer", "owner", "breeder", "sire_id", "bms_id", "critic")},
                            # 外国馬（海外の厩舎）と、足した海外の走（store.horses と同じ形）。アプリと同じ扱いを TS で確かめるため
                            **({"foreign": True} if features.is_foreign_trainer(rows[i].get("trainer")) else {}),
                            **({"extra": [store_run(x) for x in features.EXTRA_RUNS[rows[i]["horse"]] if x["date"] < date]}
@@ -758,6 +758,12 @@ def main() -> None:
     features.EXTRA_RUNS_RACES = {r["race_id"] for d in days for r in d["races"]}  # 足すのはその日のレースだけ（アプリと同じ）
     # 外国馬の扱い（2026-11-26。アプリと同じ）：レーティングの初めの値、騎手（短期免許は通算）・調教師・馬主・生産者（日本馬の中央値）
     features.FOREIGN_FIX = {"rating": True, "people": True}
+    # 基準タイムなど全期間から作る基準は、アプリの store.json を作ったときと同じ範囲（store の最終日まで。その日より前）にする（2026-12-20）
+    sp = OUT / "store.json"
+    last = json.loads(sp.read_text(encoding="utf-8")).get("lastDate") if sp.exists() else None
+    prev_day = (datetime.fromisoformat(date) - timedelta(days=1)).strftime("%Y-%m-%d")
+    features.STATS_UNTIL = min(last, prev_day) if last else prev_day
+    print("stats until", features.STATS_UNTIL, file=sys.stderr, flush=True)
     ri = DATA.parent / "overseas" / "rating_init.json"
     features.RATING_INIT = json.loads(ri.read_text(encoding="utf-8"))["coef"] if ri.exists() else None
     wb = DATA.parent / "overseas" / "wbrr.json"
