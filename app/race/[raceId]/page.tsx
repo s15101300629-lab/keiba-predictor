@@ -143,7 +143,7 @@ type ResponseData = {
 };
 type CachedRace = { savedAt: number; data: ResponseData };
 type OddsMap = Record<string, { min: number; max: number | null }>;
-type OddsData = { ok: boolean; fetchedAt: string; officialTime: string | null; errors: string[]; status?: string | null;
+type OddsData = { ok: boolean; raceId?: string; fetchedAt: string; officialTime: string | null; errors: string[]; status?: string | null;
   drawn?: boolean; // 取ったときに枠順が確定していたか（確定前の番号は仮の番号なので、確定後は使わない）
   win: OddsMap; place: OddsMap; umaren: OddsMap; wide: OddsMap; trio: OddsMap; trifecta: OddsMap };
 type HorseOdds = { win: number | null; place: { min: number; max: number | null } | null; popularity: number | null };
@@ -165,6 +165,19 @@ const oddsCacheKey = (id: string) => "keiba-race-odds-v1:" + id;
 // 取り直す前のオッズ（集計時刻が今と違う、一つ前の分）。取り直しの前後の差を出すのに使う
 const prevOddsCacheKey = (id: string) => "keiba-race-odds-prev-v1:" + id;
 const MARK_OPTIONS = ["", "◎", "○", "▲", "△", "☆", "注", "消"];
+
+// 端末に保存する。容量（Safari は約5MB）がいっぱいで保存できないときは、ほかのレース・古いモデルの版のレース詳細とオッズを消して1回だけやり直す。
+// 前は消す仕組みがなく、いくつかレースを開くと保存が黙って失敗し、取り直す前のオッズが残らなかった（2026-12-20 朝日杯FS で「前」が出なかった）。自分の印は消さない
+function storeItem(key: string, value: string, raceId: string) {
+  try { window.localStorage.setItem(key, value); return; } catch { /* 下で空けてやり直す */ }
+  try {
+    const keep = [cacheKey(raceId), oddsCacheKey(raceId), prevOddsCacheKey(raceId)];
+    const stale = Object.keys(window.localStorage).filter((k) =>
+      (k.startsWith("keiba-race-detail-") || k.startsWith("keiba-race-odds-")) && !keep.includes(k));
+    for (const k of stale) window.localStorage.removeItem(k);
+    window.localStorage.setItem(key, value);
+  } catch { /* 保存できない場合も画面表示は継続する */ }
+}
 
 function readMarks(id: string): Record<string, string> {
   try {
@@ -193,8 +206,7 @@ function readCachedOdds(id: string): OddsData | null {
   } catch { return null; }
 }
 function saveCachedOdds(id: string, odds: OddsData) {
-  try { window.localStorage.setItem(oddsCacheKey(id), JSON.stringify(odds)); }
-  catch { /* 保存できない場合も画面表示は継続する */ }
+  storeItem(oddsCacheKey(id), JSON.stringify(odds), id);
 }
 function readPrevOdds(id: string): OddsData | null {
   try {
@@ -205,8 +217,7 @@ function readPrevOdds(id: string): OddsData | null {
   } catch { return null; }
 }
 function savePrevOdds(id: string, odds: OddsData) {
-  try { window.localStorage.setItem(prevOddsCacheKey(id), JSON.stringify(odds)); }
-  catch { /* 保存できない場合も画面表示は継続する */ }
+  storeItem(prevOddsCacheKey(id), JSON.stringify(odds), id);
 }
 /** 取り直したとき、前の分を「前のオッズ」にするか。単勝が変わっていて、枠順の確定前後が同じで、どちらも発売前の予想オッズでないときだけ
  * （同じオッズを取り直しても、前の「前のオッズ」を残す。集計時刻は見ない＝2026-12-20 朝日杯FS で出なかったため） */
@@ -237,8 +248,7 @@ function readCachedRace(id: string): CachedRace | null {
   } catch { return null; }
 }
 function saveCachedRace(id: string, data: ResponseData, savedAt: number) {
-  try { window.localStorage.setItem(cacheKey(id), JSON.stringify({ savedAt, data })); }
-  catch { /* キャッシュできない場合も画面表示は継続する */ }
+  storeItem(cacheKey(id), JSON.stringify({ savedAt, data }), id);
 }
 function display(value: string | number | null | undefined) {
   return value === null || value === undefined || value === "" ? "" : String(value);
@@ -1000,6 +1010,8 @@ export default function RaceDetailPage() {
   const drawnNow = (data?.results ?? []).some((h) => h.raceEntry?.horseNumber != null);
   const odds = storedOdds && (storedOdds.drawn ?? true) === drawnNow ? storedOdds : null;
   const [storedPrevOdds, setPrevOdds] = useState<OddsData | null>(null);
+  const oddsRef = useRef<OddsData | null>(null);
+  useEffect(() => { oddsRef.current = storedOdds; }, [storedOdds]);
   const prevOdds = odds && storedPrevOdds && (storedPrevOdds.drawn ?? true) === drawnNow ? storedPrevOdds : null;
   const [oddsState, setOddsState] = useState<"idle" | "loading" | "error">("idle");
   const [oddsError, setOddsError] = useState("");
@@ -1012,7 +1024,8 @@ export default function RaceDetailPage() {
       if (!res.ok || !json.ok) throw new Error(json.errors?.join(" / ") || json.error || "HTTP " + res.status);
       json.drawn = (dataRef.current?.results ?? []).some((h) => h.raceEntry?.horseNumber != null);
       // 取り直す前の分（端末に保存した今のオッズ）を「前のオッズ」に残す（2026-12-20 依頼者「取り直した時の前後の差」）
-      const before = readCachedOdds(raceId);
+      // 前の分は画面が持っている今のオッズ（端末の保存に失敗していても取れる）。まだなければ端末に保存した分
+      const before = (oddsRef.current?.raceId === raceId ? oddsRef.current : null) ?? readCachedOdds(raceId);
       if (shouldKeepAsPrev(before, json)) { savePrevOdds(raceId, before); setPrevOdds(before); }
       setOdds(json); saveCachedOdds(raceId, json); setOddsState("idle");
     } catch (err) {
