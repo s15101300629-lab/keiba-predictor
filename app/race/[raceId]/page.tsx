@@ -217,15 +217,10 @@ function shouldKeepAsPrev(before: OddsData | null, after: OddsData): before is O
   const keys = new Set([...Object.keys(before.win), ...Object.keys(after.win)]);
   return [...keys].some((k) => before.win[k]?.min !== after.win[k]?.min);
 }
-// 前のオッズとの差（出馬表・予想結果のオッズの下に「前 12.3」。今の方が低い＝人気が上がったら赤、高いなら青）
+// 前のオッズ（出馬表・予想結果のオッズの下に「前 12.3」。変わっていなければ出さない。2026-12-20 依頼者「オッズの数字の下に前のオッズの数字を出すだけ」）
 function PrevOdds({ now, prev }: { now: HorseOdds | null; prev?: HorseOdds | null }) {
   if (now?.win == null || prev?.win == null || prev.win === now.win) return null;
-  return <small className={"odds-prev " + (now.win < prev.win ? "down" : "up")}
-    title={`前 ${prev.win.toFixed(1)}倍 ${prev.popularity ?? "-"}番人気 → 今 ${now.win.toFixed(1)}倍 ${now.popularity ?? "-"}番人気`}>前 {prev.win.toFixed(1)}</small>;
-}
-function prevOddsText(now: HorseOdds | null, prev?: HorseOdds | null): string {
-  if (now?.win == null || prev?.win == null || (prev.win === now.win && prev.popularity === now.popularity)) return "";
-  return `（前 ${prev.win.toFixed(1)}倍・${prev.popularity ?? "-"}番人気）`;
+  return <small>前 {prev.win.toFixed(1)}</small>;
 }
 function formatSavedAt(ms: number): string {
   return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric",
@@ -537,7 +532,7 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds, prevOdds, raceDate, 
   const facts: [string, string][] = ([
     ["馬体重", entry?.bodyWeight == null ? "" : String(entry.bodyWeight) + "kg"],
     ["人気", odds?.popularity != null ? String(odds.popularity) + "番人気" : entry?.popularity == null ? "" : String(entry.popularity) + "番人気"],
-    ["単勝", odds?.win ? odds.win.toFixed(1) + "倍" + prevOddsText(odds, prevOdds) : ""],
+    ["単勝", odds?.win ? odds.win.toFixed(1) + "倍" : ""],
     ["複勝", odds?.place ? odds.place.min.toFixed(1) + (odds.place.max ? "〜" + odds.place.max.toFixed(1) : "") + "倍" : ""],
     ["調教師", entry?.trainer ?? ""],
     ["獲得賞金", profileValue("中央獲得賞金") ?? ""],
@@ -723,7 +718,7 @@ function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, prevOdd
       <div className="ai-detail-head">
         <div>
           <b>{horse.name}</b>
-          <small>{[odds?.win != null ? odds.win.toFixed(1) + "倍 " + (odds.popularity ?? "-") + "番人気" + prevOddsText(odds, prevOdds) : null, entry?.sexAge, entry?.jockey,
+          <small>{[odds?.win != null ? odds.win.toFixed(1) + "倍 " + (odds.popularity ?? "-") + "番人気" : null, entry?.sexAge, entry?.jockey,
             entry?.carriedWeight != null ? entry.carriedWeight.toFixed(1) + "kg" : null].filter(Boolean).join(" / ")}</small>
           {prediction && prediction.winProbability != null && prediction.top2Probability != null &&
             <small>勝率 {(prediction.winProbability * 100).toFixed(1)}% ・ 連対率 {(prediction.top2Probability * 100).toFixed(1)}% ・ 3着以内 {top3Text}</small>}
@@ -1259,7 +1254,6 @@ export default function RaceDetailPage() {
             <div className="race-info-meta">
               {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
               <span>{formatOddsFetchedAt(odds?.fetchedAt ?? null, odds?.officialTime ?? null)}{refreshing && " ・ 最新情報を確認中"}</span>
-              {prevOdds && <span>「前」＝{formatOddsFetchedAt(prevOdds.fetchedAt, prevOdds.officialTime).replace("オッズ取得：", "").replace("のオッズ）", "）")} に取ったオッズ</span>}
               {oddsState === "error" && <span className="bet-warn" role="alert">{odds ? "オッズの取り直しに失敗した（表示は前に取った分）" : "オッズを取れなかった（割高・☆・消・中穴は出せない）"}：{oddsError}</span>}
               {longshotError && <span className="bet-warn" role="alert">☆の計算に失敗した（☆なしで表示）</span>}
             </div>

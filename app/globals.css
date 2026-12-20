@@ -526,8 +526,6 @@ footer span { letter-spacing:0; }
 .ai-odds b { font-size: 14px; line-height: 18px; }
 .ai-odds b.fav { color: #ff6b5e; }
 .ai-odds small { margin-top: 0; color: var(--muted); font-size: 10px; white-space: nowrap; }
-.ai-odds small.odds-prev.down { color: #ff6b5e; }
-.ai-odds small.odds-prev.up { color: #4a8fe0; }
 .ai-score { display: flex; align-items: flex-start; gap: 5px; }
 .ai-score strong { text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 .ai-score-track { position: relative; flex: 1; height: 8px; margin-top: 5px; border-radius: 999px; background: #3a3222; overflow: visible; }
