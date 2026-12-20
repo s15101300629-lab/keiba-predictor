@@ -162,6 +162,8 @@ const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
 const cacheKey = (id: string) => "keiba-race-detail-v7:" + (process.env.NEXT_PUBLIC_MODEL_VERSION ?? "") + ":" + id;
 const marksCacheKey = (id: string) => "keiba-race-marks-v1:" + id;
 const oddsCacheKey = (id: string) => "keiba-race-odds-v1:" + id;
+// 取り直す前のオッズ（集計時刻が今と違う、一つ前の分）。取り直しの前後の差を出すのに使う
+const prevOddsCacheKey = (id: string) => "keiba-race-odds-prev-v1:" + id;
 const MARK_OPTIONS = ["", "◎", "○", "▲", "△", "☆", "注", "消"];
 
 function readMarks(id: string): Record<string, string> {
@@ -193,6 +195,37 @@ function readCachedOdds(id: string): OddsData | null {
 function saveCachedOdds(id: string, odds: OddsData) {
   try { window.localStorage.setItem(oddsCacheKey(id), JSON.stringify(odds)); }
   catch { /* 保存できない場合も画面表示は継続する */ }
+}
+function readPrevOdds(id: string): OddsData | null {
+  try {
+    const raw = window.localStorage.getItem(prevOddsCacheKey(id));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as OddsData;
+    return parsed && parsed.ok && parsed.win && typeof parsed.fetchedAt === "string" ? parsed : null;
+  } catch { return null; }
+}
+function savePrevOdds(id: string, odds: OddsData) {
+  try { window.localStorage.setItem(prevOddsCacheKey(id), JSON.stringify(odds)); }
+  catch { /* 保存できない場合も画面表示は継続する */ }
+}
+/** 取り直したとき、前の分を「前のオッズ」にするか。単勝が変わっていて、枠順の確定前後が同じで、どちらも発売前の予想オッズでないときだけ
+ * （同じ集計時刻・同じオッズを取り直しても、前の「前のオッズ」を残す） */
+function shouldKeepAsPrev(before: OddsData | null, after: OddsData): before is OddsData {
+  if (!before || (before.drawn ?? true) !== (after.drawn ?? true)) return false;
+  if (before.status === "yoso" || after.status === "yoso") return false;
+  if (before.officialTime && after.officialTime && before.officialTime === after.officialTime) return false;
+  const keys = new Set([...Object.keys(before.win), ...Object.keys(after.win)]);
+  return [...keys].some((k) => before.win[k]?.min !== after.win[k]?.min);
+}
+// 前のオッズとの差（出馬表・予想結果のオッズの下に「前 12.3」。今の方が低い＝人気が上がったら赤、高いなら青）
+function PrevOdds({ now, prev }: { now: HorseOdds | null; prev?: HorseOdds | null }) {
+  if (now?.win == null || prev?.win == null || prev.win === now.win) return null;
+  return <small className={"odds-prev " + (now.win < prev.win ? "down" : "up")}
+    title={`前 ${prev.win.toFixed(1)}倍 ${prev.popularity ?? "-"}番人気 → 今 ${now.win.toFixed(1)}倍 ${now.popularity ?? "-"}番人気`}>前 {prev.win.toFixed(1)}</small>;
+}
+function prevOddsText(now: HorseOdds | null, prev?: HorseOdds | null): string {
+  if (now?.win == null || prev?.win == null || (prev.win === now.win && prev.popularity === now.popularity)) return "";
+  return `（前 ${prev.win.toFixed(1)}倍・${prev.popularity ?? "-"}番人気）`;
 }
 function formatSavedAt(ms: number): string {
   return new Intl.DateTimeFormat("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric",
@@ -489,8 +522,8 @@ function OddsMoveLegend({ moves }: { moves: Record<string, OddsMove> }) {
   </p>;
 }
 
-function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate, move }: {
-  horse: Horse; mark: string; onMarkChange: (horseId: string, mark: string) => void; odds: HorseOdds | null; raceDate: string | null; move?: OddsMove;
+function HorseDetailCard({ horse, mark, onMarkChange, odds, prevOdds, raceDate, move }: {
+  horse: Horse; mark: string; onMarkChange: (horseId: string, mark: string) => void; odds: HorseOdds | null; prevOdds?: HorseOdds | null; raceDate: string | null; move?: OddsMove;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -504,7 +537,7 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate, move }: {
   const facts: [string, string][] = ([
     ["馬体重", entry?.bodyWeight == null ? "" : String(entry.bodyWeight) + "kg"],
     ["人気", odds?.popularity != null ? String(odds.popularity) + "番人気" : entry?.popularity == null ? "" : String(entry.popularity) + "番人気"],
-    ["単勝", odds?.win ? odds.win.toFixed(1) + "倍" : ""],
+    ["単勝", odds?.win ? odds.win.toFixed(1) + "倍" + prevOddsText(odds, prevOdds) : ""],
     ["複勝", odds?.place ? odds.place.min.toFixed(1) + (odds.place.max ? "〜" + odds.place.max.toFixed(1) : "") + "倍" : ""],
     ["調教師", entry?.trainer ?? ""],
     ["獲得賞金", profileValue("中央獲得賞金") ?? ""],
@@ -525,7 +558,7 @@ function HorseDetailCard({ horse, mark, onMarkChange, odds, raceDate, move }: {
         <small>{[entry?.sexAge, entry?.jockey, entry?.carriedWeight != null ? String(entry.carriedWeight) : null].filter(Boolean).join("・")}</small>
       </span>
       <span className="entry-body-weight">{displayBodyWeight(horse, raceDate) != null ? <><b>{displayBodyWeight(horse, raceDate)}kg</b><small>馬体重</small></> : ""}</span>
-      <span className="ai-odds">{odds?.win ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}</span>
+      <span className="ai-odds">{odds?.win ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small><PrevOdds now={odds} prev={prevOdds} /></> : <small>-</small>}</span>
       {/* 印の操作で開閉しないように、クリックの既定動作（summary の開閉）を止める */}
       <span className="horse-mark-slot" onClick={(event) => event.preventDefault()}>
         <select className={"horse-mark-select" + (mark ? " marked" : "")} aria-label={horse.name + "の印"} value={mark}
@@ -643,9 +676,9 @@ function probabilityTier(rank: number | undefined) {
   return rank <= 3 ? " tier-top" : rank <= 6 ? " tier-mid" : "";
 }
 
-function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, scoreRank, onOpen, shapState, move, showTop3 }: {
+function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, prevOdds, score, scoreRank, onOpen, shapState, move, showTop3 }: {
   horse: Horse; total: number; showTop3?: boolean; categories: CategoryRank[]; mark: string; onMarkChange: (horseId: string, mark: string) => void;
-  odds: HorseOdds | null; score: number | null; scoreRank: number | undefined;
+  odds: HorseOdds | null; prevOdds?: HorseOdds | null; score: number | null; scoreRank: number | undefined;
   onOpen: () => void; shapState: ShapState; move?: OddsMove;
 }) {
   const prediction = horse.prediction;
@@ -667,7 +700,7 @@ function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, 
         {prediction?.foreign && <small><span className="foreign-tag">外国馬</span></small>}
       </span>
       <span className="ai-odds">
-        {odds?.win != null ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small></> : <small>-</small>}
+        {odds?.win != null ? <><b className={odds.popularity != null && odds.popularity <= 3 ? "fav" : ""}>{odds.win.toFixed(1)}</b><small>{odds.popularity}番人気</small><PrevOdds now={odds} prev={prevOdds} /></> : <small>-</small>}
       </span>
       <span className="ai-score" role="img" aria-label={horse.name + " AIスコア（出走馬の中の偏差値） " + (score === null ? "算出不可" : score.toFixed(1)) + "、勝率 " + probabilityText + (showTop3 ? "、3着以内 " + top3Text : "")}>
         <span className="ai-score-num"><strong>{score === null ? "-" : Math.round(score)}</strong>
@@ -690,7 +723,7 @@ function OverallHorseCard({ horse, categories, mark, onMarkChange, odds, score, 
       <div className="ai-detail-head">
         <div>
           <b>{horse.name}</b>
-          <small>{[odds?.win != null ? odds.win.toFixed(1) + "倍 " + (odds.popularity ?? "-") + "番人気" : null, entry?.sexAge, entry?.jockey,
+          <small>{[odds?.win != null ? odds.win.toFixed(1) + "倍 " + (odds.popularity ?? "-") + "番人気" + prevOddsText(odds, prevOdds) : null, entry?.sexAge, entry?.jockey,
             entry?.carriedWeight != null ? entry.carriedWeight.toFixed(1) + "kg" : null].filter(Boolean).join(" / ")}</small>
           {prediction && prediction.winProbability != null && prediction.top2Probability != null &&
             <small>勝率 {(prediction.winProbability * 100).toFixed(1)}% ・ 連対率 {(prediction.top2Probability * 100).toFixed(1)}% ・ 3着以内 {top3Text}</small>}
@@ -972,6 +1005,8 @@ export default function RaceDetailPage() {
   // 枠順の確定前に取ったオッズ（仮の番号）は、確定後は別の馬に付いてしまうので使わない（取り直す）。drawn がない古い保存分は確定後に取ったものとみなす
   const drawnNow = (data?.results ?? []).some((h) => h.raceEntry?.horseNumber != null);
   const odds = storedOdds && (storedOdds.drawn ?? true) === drawnNow ? storedOdds : null;
+  const [storedPrevOdds, setPrevOdds] = useState<OddsData | null>(null);
+  const prevOdds = odds && storedPrevOdds && (storedPrevOdds.drawn ?? true) === drawnNow ? storedPrevOdds : null;
   const [oddsState, setOddsState] = useState<"idle" | "loading" | "error">("idle");
   const [oddsError, setOddsError] = useState("");
   // 画面を開いたときの自動取得と、画面上部のボタンからの再取得で共用する
@@ -982,6 +1017,9 @@ export default function RaceDetailPage() {
       const json = await res.json() as OddsData & { error?: string };
       if (!res.ok || !json.ok) throw new Error(json.errors?.join(" / ") || json.error || "HTTP " + res.status);
       json.drawn = (dataRef.current?.results ?? []).some((h) => h.raceEntry?.horseNumber != null);
+      // 取り直す前の分（端末に保存した今のオッズ）を「前のオッズ」に残す（2026-12-20 依頼者「取り直した時の前後の差」）
+      const before = readCachedOdds(raceId);
+      if (shouldKeepAsPrev(before, json)) { savePrevOdds(raceId, before); setPrevOdds(before); }
       setOdds(json); saveCachedOdds(raceId, json); setOddsState("idle");
     } catch (err) {
       setOddsState("error"); setOddsError(err instanceof Error ? err.message : "取得に失敗した");
@@ -1025,6 +1063,7 @@ export default function RaceDetailPage() {
     }
     setMarks(readMarks(raceId));
     setOdds(readCachedOdds(raceId));
+    setPrevOdds(readPrevOdds(raceId));
     const cached = readCachedRace(raceId);
     setCacheChecked(true);
     if (cached) {
@@ -1151,6 +1190,7 @@ export default function RaceDetailPage() {
     : predSort === "top3" ? (top3Of(b) - top3Of(a)) || byNumber(a, b)
     : byNumber(a, b)), [horses, predSort, ranksByScore]);
   const horseOdds = useMemo(() => horseOddsOf(horses.map((h) => ({ id: h.horseId, num: oddsNum(h.raceEntry) })), odds), [odds, horses]);
+  const prevHorseOdds = useMemo(() => horseOddsOf(horses.map((h) => ({ id: h.horseId, num: oddsNum(h.raceEntry) })), prevOdds), [prevOdds, horses]);
   // 発走時刻（日本時間）。オッズの取り直しのすすめ（案9）に使う
   const startAt = conditions?.date && conditions.startTime ? new Date(`${conditions.date}T${conditions.startTime.padStart(5, "0")}:00+09:00`) : null;
   // AI予想タブの目安（妙味あり・妥当・割高）。AI の確率（合計をそろえる前）と単勝オッズから（app/lib/market.ts の valueLabels）
@@ -1219,6 +1259,7 @@ export default function RaceDetailPage() {
             <div className="race-info-meta">
               {conditions.conditionSource && <span>天候・馬場：{conditions.conditionSource}</span>}
               <span>{formatOddsFetchedAt(odds?.fetchedAt ?? null, odds?.officialTime ?? null)}{refreshing && " ・ 最新情報を確認中"}</span>
+              {prevOdds && <span>「前」＝{formatOddsFetchedAt(prevOdds.fetchedAt, prevOdds.officialTime).replace("オッズ取得：", "").replace("のオッズ）", "）")} に取ったオッズ</span>}
               {oddsState === "error" && <span className="bet-warn" role="alert">{odds ? "オッズの取り直しに失敗した（表示は前に取った分）" : "オッズを取れなかった（割高・☆・消・中穴は出せない）"}：{oddsError}</span>}
               {longshotError && <span className="bet-warn" role="alert">☆の計算に失敗した（☆なしで表示）</span>}
             </div>
@@ -1247,7 +1288,7 @@ export default function RaceDetailPage() {
       {activeTab === "detail" && <div role="tabpanel">
         <section className="detail-section">
           <OddsMoveLegend moves={oddsMoves} />
-          {horses.map((horse) => <HorseDetailCard key={horse.horseId} horse={horse} odds={horseOdds.get(horse.horseId) ?? null} raceDate={conditions.date} move={moveOf(horse)}
+          {horses.map((horse) => <HorseDetailCard key={horse.horseId} horse={horse} odds={horseOdds.get(horse.horseId) ?? null} prevOdds={prevHorseOdds.get(horse.horseId)} raceDate={conditions.date} move={moveOf(horse)}
             mark={marks[horse.horseId] ?? ""} onMarkChange={handleMarkChange} />)}
         </section>
       </div>}
@@ -1291,7 +1332,7 @@ export default function RaceDetailPage() {
             {predView === "horse" && <><OddsMoveLegend moves={oddsMoves} />{sortedHorses.map((horse) => <OverallHorseCard key={horse.horseId} horse={horse} move={moveOf(horse)}
               total={predictedCount}
               mark={marks[horse.horseId] ?? ""} onMarkChange={handleMarkChange}
-              odds={horseOdds.get(horse.horseId) ?? null}
+              odds={horseOdds.get(horse.horseId) ?? null} prevOdds={prevHorseOdds.get(horse.horseId)}
               score={scores.get(horse.horseId) ?? null}
               scoreRank={ranksByScore.get(horse.horseId)}
               categories={categoryRanks.get(horse.horseId) ?? []}
