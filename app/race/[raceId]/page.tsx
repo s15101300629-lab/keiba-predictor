@@ -209,11 +209,10 @@ function savePrevOdds(id: string, odds: OddsData) {
   catch { /* 保存できない場合も画面表示は継続する */ }
 }
 /** 取り直したとき、前の分を「前のオッズ」にするか。単勝が変わっていて、枠順の確定前後が同じで、どちらも発売前の予想オッズでないときだけ
- * （同じ集計時刻・同じオッズを取り直しても、前の「前のオッズ」を残す） */
+ * （同じオッズを取り直しても、前の「前のオッズ」を残す。集計時刻は見ない＝2026-12-20 朝日杯FS で出なかったため） */
 function shouldKeepAsPrev(before: OddsData | null, after: OddsData): before is OddsData {
   if (!before || (before.drawn ?? true) !== (after.drawn ?? true)) return false;
   if (before.status === "yoso" || after.status === "yoso") return false;
-  if (before.officialTime && after.officialTime && before.officialTime === after.officialTime) return false;
   const keys = new Set([...Object.keys(before.win), ...Object.keys(after.win)]);
   return [...keys].some((k) => before.win[k]?.min !== after.win[k]?.min);
 }
