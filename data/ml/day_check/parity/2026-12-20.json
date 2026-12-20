@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-20",
+ "storeLastDate": "2026-12-13",
+ "races": 35,
+ "rows": 539,
+ "failures": 0,
+ "worstFeature": 4.547473508864641e-13,
+ "worstPred": 5.551115123125783e-17,
+ "byFeature": [],
+ "examples": []
+}
