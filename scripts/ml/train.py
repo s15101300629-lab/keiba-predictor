@@ -32,6 +32,9 @@ OUT = REPO / "data" / "ml"
 TRAIN_FROM = "2018-01-01"  # 2017年は過去走の蓄積期間。2018年から学習（years_comparison.json：3年とも logloss 改善）
 STORE_DAYS = 550  # この日数以内に走った馬は全部の過去走を store に入れる
 STORE_DAYS_LONG = 1100  # 最後の走がそれより前でもこの日数以内なら、近20走だけ入れる（長く休んだ馬が、アプリで初出走扱いにならないように）
+# それより前に最後に走った馬も、最終日の年で7歳以下なら近20走を入れる（8歳まで広げると store が 62→81MB、7歳で 73MB）（3年以上休んで戻る馬。2026-12-19 のネクストブレイクは
+# 2023-08 以来で、アプリだけ初出走扱いになり一致テストでずれた。2026-12-20）
+STORE_MAX_AGE = 7
 STORE_LONG_RUNS = 20
 
 # 2026-11-21：Optuna で調整（tune_params.py。検証の年 2023〜2025年、data/ml/param_tuning.json）
@@ -129,7 +132,8 @@ def build_store(hist, last_date: str) -> dict:
         return n, t
 
     for name, runs in hist.horses.items():
-        if runs and runs[-1]["date"] >= cutoff_long:
+        young = features.HORSE_BIRTH.get(name, 0) >= int(last_date[:4]) - STORE_MAX_AGE
+        if runs and (runs[-1]["date"] >= cutoff_long or young):
             if runs[-1]["date"] < cutoff:
                 runs = runs[-STORE_LONG_RUNS:]
             horses[name] = [[r["date"], r["venue"], r["surface"], r["distance"],
@@ -160,12 +164,12 @@ def build_store(hist, last_date: str) -> dict:
     prev_year_start = str(int(last_date[:4]) - 1) + "-01-01"
     jockeys = {}
     # 騎手の直近3年（JK3_FEATURES）のため、最終日の3年前より70日前から残す（一致テストで最終日の60日前までのレースも計算するため）。
-    # 騎乗が最終日の前年の1月より前で終わっている騎手は、アプリでは使わないので入れない（全騎手の集計は jk3Global に別に入れる）
+    # 騎乗が最終日の前年の1月より前で終わっている騎手も入れる（全騎手の集計は jk3Global に別に入れる）
     jk3_from = (date.fromisoformat(last_date) - timedelta(days=3 * 366 + 70)).isoformat()
     jk3_global: dict[str, dict[str, list[int]]] = {}
     for name, rides in hist.jockeys.items():
         sel = [[r["date"], r["venue"], r["surface"], r["distance"], r["top3"]] for r in rides if r["date"] >= jk3_from]
-        if sel and sel[-1][0] >= prev_year_start:
+        if sel:  # 前は前年の1月より前で騎乗が終わった騎手を入れていなかった（長く休んで戻った騎手の直近3年の成績が0になる。2026-12-19 の永野猛蔵。2026-12-20）
             jockeys[name] = sel
         for r in rides:
             if r["date"] < jk3_from:

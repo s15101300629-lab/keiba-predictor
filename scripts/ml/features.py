@@ -425,12 +425,12 @@ def add_ability(races: list[dict], data_root: Path) -> None:
             winner[r["race_id"]] = w[0]
     by_class: dict[tuple, list[float]] = defaultdict(list)
     for r in races:
-        if r["race_id"] in winner:
+        if r["race_id"] in winner and in_stats(r):
             by_class[(r["surface"], class_band(r["prize_1st"]))].append(winner[r["race_id"]])
     class_med = {k: median(v) for k, v in by_class.items()}
     day: dict[tuple, list[float]] = defaultdict(list)
     for r in races:
-        if r["race_id"] in winner:
+        if r["race_id"] in winner and (r["surface"], class_band(r["prize_1st"])) in class_med:
             day[(r["date"], r["venue"], r["surface"])].append(winner[r["race_id"]] - class_med[(r["surface"], class_band(r["prize_1st"]))])
     variant = {k: median(v) * len(v) / (len(v) + 2) for k, v in day.items()}
     seq: dict[tuple, list[tuple]] = defaultdict(list)
@@ -438,7 +438,7 @@ def add_ability(races: list[dict], data_root: Path) -> None:
         v = variant.get((r["date"], r["venue"], r["surface"]), 0.0)
         for h in r["runners"]:
             h["ab"] = None if h.get("tidx") is None else h["tidx"] - v
-            if h["ab"] is not None:
+            if h["ab"] is not None and in_stats(r):
                 seq[(h["horse"], r["surface"])].append((r["date"], h.get("weight"), h["ab"]))
     sxy = sxx = 0.0
     for xs in seq.values():
@@ -514,6 +514,14 @@ def add_relative(rows: list[dict], key: str, with_fstd: bool) -> None:
 
 # 成績表を読む最初の年（過去走・基準タイムなどの元）。2017年から（compare_years.py、2026-11-23）
 HISTORY_FROM = "2017"
+# 全期間から作る基準（タイム指数の基準タイム・クラスの勝ち馬の中央値・斤量の係数・ペースの区切り）に使うレースの最終日（この日を含む）。
+# None なら全部。答え合わせ（check_jra_day.py）は store の最終日にして、アプリの store.json を作ったときと同じ基準にする
+# （その日の結果まで入れると過去走の能力指数などが最後の桁で変わり、一致テストがずれる。2026-12-20）
+STATS_UNTIL: str | None = None
+
+
+def in_stats(r: dict) -> bool:
+    return STATS_UNTIL is None or r["date"] <= STATS_UNTIL
 
 
 BABA_VENUE = {"札幌": 1, "函館": 2, "福島": 3, "新潟": 4, "東京": 5, "中山": 6, "中京": 7, "京都": 8, "阪神": 9, "小倉": 10}
@@ -691,7 +699,7 @@ def load_races(data_root: Path) -> list[dict]:
     # ペース判定: 芝ダ×距離帯ごとに pace_index を3等分（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない
     groups: dict[str, list[float]] = defaultdict(list)
     for r in races:
-        if r["pace_index"] is not None:
+        if r["pace_index"] is not None and in_stats(r):
             groups[pace_group(r["surface"], r["distance"])].append(r["pace_index"])
     cuts = {}
     for g, vals in groups.items():
@@ -702,7 +710,7 @@ def load_races(data_root: Path) -> list[dict]:
     win_times: dict[tuple, list[float]] = defaultdict(list)
     for r in races:
         wt = min((h["time_sec"] for h in r["runners"] if h["finish"] == 1 and h.get("time_sec")), default=None)
-        if wt is not None and r["distance"]:
+        if wt is not None and r["distance"] and in_stats(r):
             win_times[(r["venue"], r["surface"], r["distance"], r["going"])].append(wt)
             win_times[(r["venue"], r["surface"], r["distance"], None)].append(wt)
     def median(xs):
