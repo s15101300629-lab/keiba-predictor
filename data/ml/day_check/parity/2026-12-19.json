@@ -3,238 +3,10 @@
  "storeLastDate": "2026-12-13",
  "races": 35,
  "rows": 515,
- "failures": 15648,
+ "failures": 331,
  "worstFeature": 5.225819776910612e-13,
- "worstPred": 0.12614689417763467,
+ "worstPred": 0.029472544251124777,
  "byFeature": [
-  [
-   "crit_rate",
-   513
-  ],
-  [
-   "crit_n",
-   513
-  ],
-  [
-   "crit_rel",
-   513
-  ],
-  [
-   "crit_rank",
-   513
-  ],
-  [
-   "ab_wmean_fstd",
-   427
-  ],
-  [
-   "ab_wmean_top3_gap",
-   427
-  ],
-  [
-   "cond_ab_top3_gap",
-   427
-  ],
-  [
-   "crit_prev_diff",
-   418
-  ],
-  [
-   "ab_wmean_z",
-   395
-  ],
-  [
-   "ab_wmean_dmean",
-   395
-  ],
-  [
-   "ab_best_z",
-   395
-  ],
-  [
-   "ab_best_dmean",
-   380
-  ],
-  [
-   "cond_ab_dtop3",
-   376
-  ],
-  [
-   "ab_wmean_dtop3",
-   358
-  ],
-  [
-   "rl_ab_wall_z",
-   343
-  ],
-  [
-   "rl_ab_wall",
-   340
-  ],
-  [
-   "cond_ab_d3",
-   337
-  ],
-  [
-   "rl_ab3_wall",
-   325
-  ],
-  [
-   "cond_ab_dmax",
-   322
-  ],
-  [
-   "ab_wmean_dmax",
-   320
-  ],
-  [
-   "abd_w_dmax",
-   316
-  ],
-  [
-   "abd_w_d3",
-   314
-  ],
-  [
-   "abn_w_dmax",
-   313
-  ],
-  [
-   "ab_wmean_d3",
-   306
-  ],
-  [
-   "abn_w_d3",
-   302
-  ],
-  [
-   "cond_ab",
-   294
-  ],
-  [
-   "abd_w",
-   294
-  ],
-  [
-   "ab_wmean",
-   288
-  ],
-  [
-   "abn_w",
-   281
-  ],
-  [
-   "ab_best_dmax",
-   243
-  ],
-  [
-   "sc_ab_mean",
-   221
-  ],
-  [
-   "rel_tidx_mean5",
-   216
-  ],
-  [
-   "pace_sl",
-   211
-  ],
-  [
-   "ab_std",
-   208
-  ],
-  [
-   "fit_turn",
-   205
-  ],
-  [
-   "pace_hi",
-   204
-  ],
-  [
-   "fit_shape",
-   203
-  ],
-  [
-   "fit_change",
-   198
-  ],
-  [
-   "fit_going",
-   197
-  ],
-  [
-   "ab_last",
-   195
-  ],
-  [
-   "ab_best",
-   194
-  ],
-  [
-   "g_m3_m10",
-   190
-  ],
-  [
-   "ab_trend",
-   189
-  ],
-  [
-   "sc_strong_ab",
-   189
-  ],
-  [
-   "g_last2",
-   183
-  ],
-  [
-   "lv_field_tidx",
-   172
-  ],
-  [
-   "sc_ab_best",
-   168
-  ],
-  [
-   "fit_venue",
-   161
-  ],
-  [
-   "rel_tidx_best5",
-   150
-  ],
-  [
-   "fit_surface",
-   136
-  ],
-  [
-   "fit_dist",
-   126
-  ],
-  [
-   "g_layoff",
-   126
-  ],
-  [
-   "g_last_best",
-   121
-  ],
-  [
-   "scp_ab_best",
-   90
-  ],
-  [
-   "ab_wmean_close",
-   32
-  ],
-  [
-   "tidx_mean5",
-   27
-  ],
-  [
-   "rank_tidx_best5",
-   16
-  ],
   [
    "form_dev",
    16
@@ -245,6 +17,14 @@
   ],
   [
    "field_front_ratio",
+   16
+  ],
+  [
+   "rel_tidx_mean5",
+   16
+  ],
+  [
+   "rel_tidx_best5",
    16
   ],
   [
@@ -268,6 +48,10 @@
    16
   ],
   [
+   "rl_ab_wall_z",
+   16
+  ],
+  [
    "jk3_course_top3",
    15
   ],
@@ -280,28 +64,8 @@
    14
   ],
   [
-   "rank_tidx_mean5",
+   "rank_tidx_best5",
    13
-  ],
-  [
-   "tidx_best5",
-   11
-  ],
-  [
-   "ab_best_rank",
-   10
-  ],
-  [
-   "cond_ab_rank",
-   10
-  ],
-  [
-   "ab_wmean_rank",
-   8
-  ],
-  [
-   "abn_w_rank",
-   8
   ],
   [
    "jk3_course_n",
@@ -320,12 +84,8 @@
    7
   ],
   [
-   "tidx_last1",
+   "rank_tidx_mean5",
    7
-  ],
-  [
-   "abd_w_rank",
-   6
   ],
   [
    "elom_rank",
@@ -333,7 +93,7 @@
   ],
   [
    "rl_ab_wall_rank",
-   4
+   2
   ],
   [
    "n_prior",
@@ -412,6 +172,18 @@
    1
   ],
   [
+   "tidx_mean5",
+   1
+  ],
+  [
+   "tidx_best5",
+   1
+  ],
+  [
+   "tidx_last1",
+   1
+  ],
+  [
    "last1_victim",
    1
   ],
@@ -425,6 +197,10 @@
   ],
   [
    "lv_field_form",
+   1
+  ],
+  [
+   "lv_field_tidx",
    1
   ],
   [
@@ -496,11 +272,23 @@
    1
   ],
   [
+   "rl_ab_wall",
+   1
+  ],
+  [
+   "rl_ab3_wall",
+   1
+  ],
+  [
    "rl_after_n5",
    1
   ],
   [
    "rl_after_top3_5",
+   1
+  ],
+  [
+   "crit_prev_diff",
    1
   ],
   [
@@ -534,362 +322,358 @@
   [
    "favfail_n5",
    1
-  ],
-  [
-   "g_up_streak",
-   1
   ]
  ],
  "examples": [
   {
    "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_wmean",
-   "python": -0.4387,
-   "ts": -0.4386
+   "horse": "ジンクピリチオン",
+   "name": "jk3_course_n",
+   "python": 39,
+   "ts": 0
   },
   {
    "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_best",
-   "python": -0.4387,
-   "ts": -0.4386
+   "horse": "ジンクピリチオン",
+   "name": "jk3_course_top3",
+   "python": 0.17962770420101903,
+   "ts": 0.1946659841084583
   },
   {
    "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_last",
-   "python": -0.4387,
-   "ts": -0.4386
+   "horse": "ジンクピリチオン",
+   "name": "jk3_course_aff",
+   "python": 0.9989840290557127,
+   "ts": 1
   },
   {
    "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_wmean_z",
-   "python": 1.9618540795324848,
-   "ts": 1.9656713378092754
+   "horse": "ジンクピリチオン",
+   "name": "jk3_venue_n",
+   "python": 81,
+   "ts": 0
   },
   {
    "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_wmean_dmean",
-   "python": 1.6710056353754794,
-   "ts": 1.6694029031350421
+   "horse": "ジンクピリチオン",
+   "name": "jk3_venue_top3",
+   "python": 0.1492622688991041,
+   "ts": 0.20093796111324014
   },
   {
    "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_best_z",
-   "python": 1.6808325521966538,
-   "ts": 1.6847338156600244
+   "horse": "ジンクピリチオン",
+   "name": "jk3_venue_aff",
+   "python": 0.8041986564515428,
+   "ts": 1
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_best_dmean",
-   "python": 1.43478,
-   "ts": 1.4331733333333334
+   "race_id": "202606050502",
+   "horse": "セイウンラミエル",
+   "name": "jk3_course_n",
+   "python": 40,
+   "ts": 0
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_wmean_fstd",
-   "python": 0.851748176792886,
-   "ts": 0.8492787532810943
+   "race_id": "202606050502",
+   "horse": "セイウンラミエル",
+   "name": "jk3_course_top3",
+   "python": 0.13872902332496673,
+   "ts": 0.20609554612140774
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "cond_ab",
-   "python": -0.4387,
-   "ts": -0.4386
+   "race_id": "202606050502",
+   "horse": "セイウンラミエル",
+   "name": "jk3_course_aff",
+   "python": 0.728742365194475,
+   "ts": 1
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_wmean_d3",
-   "python": 0.40596393442622947,
-   "ts": 0.406022950819672
+   "race_id": "202606050502",
+   "horse": "セイウンラミエル",
+   "name": "jk3_venue_n",
+   "python": 81,
+   "ts": 0
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_wmean_dtop3",
-   "python": 0.2365546448087431,
-   "ts": 0.23660765027322406
+   "race_id": "202606050502",
+   "horse": "セイウンラミエル",
+   "name": "jk3_venue_top3",
+   "python": 0.1492622688991041,
+   "ts": 0.20093796111324014
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "ab_wmean_top3_gap",
-   "python": 1.4344509905667362,
-   "ts": 1.4327952528618182
+   "race_id": "202606050502",
+   "horse": "セイウンラミエル",
+   "name": "jk3_venue_aff",
+   "python": 0.8041986564515428,
+   "ts": 1
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "cond_ab_d3",
-   "python": 0.5597444444444445,
-   "ts": 0.5598333333333334
+   "race_id": "202606050503",
+   "horse": "ニシノメガミサマ",
+   "name": "jk3_course_n",
+   "python": 10,
+   "ts": 0
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "cond_ab_dtop3",
-   "python": 0.28781481481481475,
-   "ts": 0.2878777777777778
+   "race_id": "202606050503",
+   "horse": "ニシノメガミサマ",
+   "name": "jk3_course_top3",
+   "python": 0.23095091809438176,
+   "ts": 0.22511372165055274
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "cond_ab_top3_gap",
-   "python": 1.4321011481481483,
-   "ts": 1.4304374444444443
+   "race_id": "202606050503",
+   "horse": "ニシノメガミサマ",
+   "name": "jk3_course_aff",
+   "python": 1.1106904062338219,
+   "ts": 0.9999999999999999
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "abd_w",
-   "python": -0.4386999999999999,
-   "ts": -0.4386
+   "race_id": "202606050503",
+   "horse": "ニシノメガミサマ",
+   "name": "jk3_venue_n",
+   "python": 53,
+   "ts": 0
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "abd_w_d3",
-   "python": 0.42085921685156896,
-   "ts": 0.4209210747716092
+   "race_id": "202606050503",
+   "horse": "ニシノメガミサマ",
+   "name": "jk3_venue_top3",
+   "python": 0.2280443464004029,
+   "ts": 0.21391382156835423
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "abn_w",
-   "python": -0.4387,
-   "ts": -0.4386
+   "race_id": "202606050503",
+   "horse": "ニシノメガミサマ",
+   "name": "jk3_venue_aff",
+   "python": 1.1541327340526115,
+   "ts": 1
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "abn_w_d3",
-   "python": 0.40596393442622947,
-   "ts": 0.406022950819672
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "form_dev",
+   "python": 59.38120019947963,
+   "ts": 59.79954626839826
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "crit_rate",
-   "python": 0.23613271062931684,
-   "ts": null
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "field_front",
+   "python": 3,
+   "ts": 2
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "crit_n",
-   "python": 3672,
-   "ts": null
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "crit_rel",
-   "python": 0.0698300998851212,
-   "ts": null
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "crit_rank",
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "field_front_ratio",
    "python": 0.1875,
-   "ts": null
+   "ts": 0.125
   },
   {
-   "race_id": "202606050501",
-   "horse": "ダノンマローネ",
-   "name": "crit_prev_diff",
-   "python": -0.12273393871054772,
-   "ts": null
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "rel_pos_rank",
+   "python": 0.875,
+   "ts": 0.8125
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_wmean_z",
-   "python": -0.04765114578990113,
-   "ts": -0.049794615284671266
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "rel_tidx_mean5",
+   "python": 0.6220225,
+   "ts": 0.6196026666666667
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_wmean_dmean",
-   "python": -0.04058677654864029,
-   "ts": -0.042289508789077335
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "rel_tidx_best5",
+   "python": 0.18055000000000004,
+   "ts": 0.1937266666666667
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_wmean_dmax",
-   "python": -1.7115924119241197,
-   "ts": -1.7116924119241195
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "rank_tidx_best5",
+   "python": 0.3125,
+   "ts": 0.25
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_best_z",
-   "python": 0.7337988360898114,
-   "ts": 0.7343203113889918
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "rel_prize_ratio_mean5",
+   "python": -0.021651085882996135,
+   "ts": 0.00963278111874355
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_best_dmean",
-   "python": 0.6263799999999997,
-   "ts": 0.6246733333333332
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "rank_prize_ratio_mean5",
+   "python": 0.4375,
+   "ts": 0.375
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_best_dmax",
-   "python": -0.8084000000000001,
-   "ts": -0.8085000000000001
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "field_form_mean",
+   "python": 0.5631429296296026,
+   "ts": 0.5509248205498206
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_wmean_fstd",
-   "python": 0.851748176792886,
-   "ts": 0.8492787532810943
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "elom_z",
+   "python": 0.9411226478081641,
+   "ts": 0.9843925047302099
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_wmean_d3",
-   "python": -1.3056284774978901,
-   "ts": -1.3056694611044475
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
+   "name": "rl_elo_wall_z",
+   "python": -0.6797404342205589,
+   "ts": -1.2638921731845032
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_wmean_dtop3",
-   "python": -1.4750377671153765,
-   "ts": -1.4750847616508955
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "ab_wmean_top3_gap",
-   "python": 1.4344509905667362,
-   "ts": 1.4327952528618182
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "cond_ab_d3",
-   "python": -1.0216455555555557,
-   "ts": -1.0216566666666669
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "cond_ab_dtop3",
-   "python": -1.2935751851851855,
-   "ts": -1.2936122222222224
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "cond_ab_top3_gap",
-   "python": 1.4321011481481483,
-   "ts": 1.4304374444444443
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "cond_ab_dmax",
-   "python": -1.5813900000000003,
-   "ts": -1.58149
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "abd_w_dmax",
-   "python": -1.5191800708828953,
-   "ts": -1.5192800708828953
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "abd_w_d3",
-   "python": -1.0983208540313263,
-   "ts": -1.098358996111286
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "abn_w_dmax",
-   "python": -1.7115924119241197,
-   "ts": -1.7116924119241195
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "abn_w_d3",
-   "python": -1.3056284774978901,
-   "ts": -1.3056694611044475
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "rl_ab_wall",
-   "python": -2.1759922954106328,
-   "ts": -2.1759933979186843
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "rl_ab3_wall",
-   "python": -1.185720582796386,
-   "ts": -1.185723522817856
-  },
-  {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
+   "race_id": "202606050508",
+   "horse": "マーガレットクレア",
    "name": "rl_ab_wall_z",
-   "python": -0.35559036961819274,
-   "ts": -0.35358451889682746
+   "python": -0.8143232491955986,
+   "ts": -0.9412202290114206
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "crit_rate",
-   "python": 0.2742467175858924,
-   "ts": null
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "form_dev",
+   "python": 57.385834920749296,
+   "ts": 57.8260260557649
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "crit_n",
-   "python": 9029,
-   "ts": null
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "field_front",
+   "python": 3,
+   "ts": 2
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "crit_rel",
-   "python": 0.10794410684169678,
-   "ts": null
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "field_front_ratio",
+   "python": 0.1875,
+   "ts": 0.125
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "crit_rank",
-   "python": 0.0625,
-   "ts": null
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rel_pos_rank",
+   "python": 0.25,
+   "ts": 0.1875
   },
   {
-   "race_id": "202606050501",
-   "horse": "サンクレセント",
-   "name": "crit_prev_diff",
-   "python": 0.05799659002519947,
-   "ts": null
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rel_tidx_mean5",
+   "python": 0.2703825,
+   "ts": 0.26796266666666674
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rel_tidx_best5",
+   "python": -0.19124999999999995,
+   "ts": -0.17807333333333328
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rank_tidx_best5",
+   "python": 0.875,
+   "ts": 0.8125
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rel_prize_ratio_mean5",
+   "python": -0.021651085882996135,
+   "ts": 0.00963278111874355
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rank_prize_ratio_mean5",
+   "python": 0.4375,
+   "ts": 0.375
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "field_form_mean",
+   "python": 0.5631429296296026,
+   "ts": 0.5509248205498206
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "elom_z",
+   "python": 1.153282395630182,
+   "ts": 1.1921764804798503
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rl_elo_wall_z",
+   "python": 1.4346866106241962,
+   "ts": 1.8011643859129873
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "シスター",
+   "name": "rl_ab_wall_z",
+   "python": -0.42346146135570456,
+   "ts": -0.5356682822906587
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "チケットトゥヘブン",
+   "name": "form_dev",
+   "python": 54.556112037161654,
+   "ts": 55.0272827046403
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "チケットトゥヘブン",
+   "name": "field_front",
+   "python": 3,
+   "ts": 2
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "チケットトゥヘブン",
+   "name": "field_front_ratio",
+   "python": 0.1875,
+   "ts": 0.125
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "チケットトゥヘブン",
+   "name": "rel_pos_rank",
+   "python": 0.3125,
+   "ts": 0.25
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "チケットトゥヘブン",
+   "name": "rel_tidx_mean5",
+   "python": 0.05480250000000003,
+   "ts": 0.052382666666666744
+  },
+  {
+   "race_id": "202606050508",
+   "horse": "チケットトゥヘブン",
+   "name": "rel_tidx_best5",
+   "python": 0.14205000000000007,
+   "ts": 0.15522666666666673
   }
  ]
 }
