@@ -28101,6 +28101,26 @@
   "warnings": [],
   "unknown_glyphs": {}
  },
+ "2026-4chukyo5": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo5.pdf",
+  "date": "2026-12-19",
+  "sha256": "79918a6b1dd4015954ef8426162586075e577216ba8ec6e747166a0385e20c01",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [
+   "202607040508: unknown glyph in #11 ブリガンティン/長谷川〓(佐賀)/松山将樹",
+   "202607040508: unknown glyph in #16 パーシャングレー/中山〓人(浦和)/池添学",
+   "202607040508: unknown glyph in #8 チャイボーグ/藤田凌〓(北海道)/的場均",
+   "202607040510: unknown glyph in #1 サンコンクエスト/藤田凌〓(北海道)/渡辺薫彦",
+   "202607040510: unknown glyph in #12 シュレン/中山〓人(浦和)/千葉直人",
+   "202607040510: unknown glyph in #3 テンクウジョー/長谷川〓(佐賀)/手塚貴徳"
+  ],
+  "unknown_glyphs": {
+   "38c3016865ff": 2,
+   "a38e8bef1dc2": 2,
+   "8f023f4c2242": 2
+  }
+ },
  "2026-4hanshin1": {
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin1.pdf",
   "date": "2026-09-05",
@@ -28536,6 +28556,18 @@
    "49d1fbb60408": 14
   }
  },
+ "2026-5hanshin5": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin5.pdf",
+  "date": "2026-12-19",
+  "sha256": "0b9fc9a9fc3afdd940c5e5c56dcf1af0b053d6bacfde9c995850901fb292e368",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {
+   "cdcfbe02a6a5": 1,
+   "448cfe1b1543": 1
+  }
+ },
  "2026-5kyoto1": {
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto1.pdf",
   "date": "2026-11-07",
@@ -28639,6 +28671,15 @@
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama4.pdf",
   "date": "2026-12-13",
   "sha256": "f87787c8d84230c7107e071625af5a0e841f85c2463459b2433ec2fff7538298",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {}
+ },
+ "2026-5nakayama5": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama5.pdf",
+  "date": "2026-12-19",
+  "sha256": "65cc13053ca8d9e3ab82d3d211193e5e66d1d91f96421ecfd6fcc25ed2234fbf",
   "races": 12,
   "parser_version": "3",
   "warnings": [],
