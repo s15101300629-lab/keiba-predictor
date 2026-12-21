@@ -1,2 +1,4 @@
-# 有馬記念（2026-12-27 中山11R）の登録馬で AI 予想を取る（2026-12-21）
-bash scripts/ml/screen_fetch.sh 202606050811
+# 有馬記念（2026-12-27 中山11R）：JRA の特別登録＋成績表から入力を作り、枠を回して平均した AI 予想と観点を出す（2026-12-21）
+mkdir -p data/ml/probe && npx tsx scripts/ml/pedigree_all_features.ts
+python scripts/probe/arima_rows.py 良
+npx tsx scripts/probe/arima_shap.ts > data/ml/probe/arima_shap.txt
