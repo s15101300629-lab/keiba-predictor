@@ -28121,6 +28121,19 @@
    "8f023f4c2242": 2
   }
  },
+ "2026-4chukyo6": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4chukyo6.pdf",
+  "date": "2026-12-20",
+  "sha256": "e5026c4b6426f8f00bde9dbc102479bc8c6de4e42ffccabc891608249c6d459e",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {
+   "ambiguous:EdiF-Dsgbv11tmkZvH$-00z:1": 2,
+   "ambiguous:EdiF-Dsgbv11tmkZvH$-00z:2": 2,
+   "a339766859e0": 10
+  }
+ },
  "2026-4hanshin1": {
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-4hanshin1.pdf",
   "date": "2026-09-05",
@@ -28568,6 +28581,18 @@
    "448cfe1b1543": 1
   }
  },
+ "2026-5hanshin6": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5hanshin6.pdf",
+  "date": "2026-12-20",
+  "sha256": "64677e9b3780238b2277a0362e20be6590fa82fe8e7f71692f6ef14b9b22bd8c",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {
+   "bc8aac891010": 1,
+   "a339766859e0": 14
+  }
+ },
  "2026-5kyoto1": {
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5kyoto1.pdf",
   "date": "2026-11-07",
@@ -28680,6 +28705,15 @@
   "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama5.pdf",
   "date": "2026-12-19",
   "sha256": "65cc13053ca8d9e3ab82d3d211193e5e66d1d91f96421ecfd6fcc25ed2234fbf",
+  "races": 12,
+  "parser_version": "3",
+  "warnings": [],
+  "unknown_glyphs": {}
+ },
+ "2026-5nakayama6": {
+  "url": "https://www.jra.go.jp/datafile/seiseki/report/2026/2026-5nakayama6.pdf",
+  "date": "2026-12-20",
+  "sha256": "4aa007c502ab0d9b8fd3c08e46ddab54fd4d283fb64603dc5a3ddeb25ef8ec87",
   "races": 12,
   "parser_version": "3",
   "warnings": [],
