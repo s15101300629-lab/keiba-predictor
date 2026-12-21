@@ -1,2 +1,2 @@
-# AI成績：発走前（5分前）のオッズで決めた買い目の当たり外れを、過去の日に足す（2026-12-16）
-for d in 2026-11-30 2026-12-05 2026-12-06 2026-12-12 2026-12-13; do python scripts/odds/pre_odds.py $d && npx tsx scripts/ml/day_bets.ts --pre-only $d; done
+# 有馬記念（2026-12-27 中山11R）の登録馬で AI 予想を取る（2026-12-21）
+bash scripts/ml/screen_fetch.sh 202606050811
