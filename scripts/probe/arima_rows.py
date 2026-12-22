@@ -51,7 +51,9 @@ days = [{"file": "jra-html-2026-12-27-nakayama", "year": 2026, "kai": 5, "venue"
          "day": 8, "date": DATE, "races": [race]}]
 # ここから check_jra_day.main と同じ
 cj.fill_course_letter(days, DATE)
-features.EXTRA_RUNS = {}
+# 海外・地方の交流重賞の走（クラウドで netkeiba の戦績から check_jra_day と同じ形で作ったもの。2026-12-23）
+features.EXTRA_RUNS = json.loads((OUT / "probe" / "arima_extra_runs.json").read_text(encoding="utf-8"))
+features.STATS_UNTIL = json.loads((OUT / "store.json").read_text(encoding="utf-8"))["lastDate"]  # アプリと同じ範囲
 features.EXTRA_RUNS_RACES = {RID}
 features.FOREIGN_FIX = {"rating": True, "people": True}
 ri = DATA.parent / "overseas" / "rating_init.json"
@@ -134,4 +136,5 @@ res["gate_avg"] = avg
 res["horses"] = [r["horse"] for r in rows_]
 res["umaban"] = [r["umaban"] for r in rows_]
 (OUT / "probe" / f"{RID}_rows.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+print("海外の走を足した馬", [(k, len(v)) for k, v in features.EXTRA_RUNS.items() if k in {r["horse"] for r in rows_}], file=sys.stderr)
 print("saved", len(rows_), file=sys.stderr)
