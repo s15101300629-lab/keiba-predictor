@@ -1,0 +1,14 @@
+{
+ "name": "備考",
+ "seed": 1,
+ "dataset": "../../data/ml/cache/dataset_tt.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 290,
+ "params_override": {},
+ "rounds": {
+  "2024": 1557,
+  "2025": 1579,
+  "2026": 1521
+ }
+}
