@@ -1,2 +1,7 @@
-# 2026-12-23：調教タイムを入れたモデルで評価の区切りを決め直す
-grade
+# 2026-12-24：備考（過去走の出遅れ・不利）を今の本番（調教タイム入り）に足す。基準は docs/history.md「調教タイムを本番に入れる」の最後
+remarks 本番 1 rm
+remarks 本番 2 rm
+remarks 本番 3 rm
+remarks 備考 1 -
+remarks 備考 2 -
+remarks 備考 3 -
