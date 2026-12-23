@@ -1,0 +1,74 @@
+name: 厩舎コメントの取得（会員・作業ブランチ用）
+
+# netkeiba の厩舎コメントを、会員の cookie で新馬戦・特別レースの分だけ取る（scripts/ml/collect_comments.py）。2026-12-23
+# 本文は公開できないので、途中は Supabase Storage の非公開バケット、1年分そろったら secret の TRAINING_TIMES_KEY で
+# 暗号化して data/comments-member/<年>.jsonl.gz.enc をコミットする（調教タイムと同じ形）。
+# .github/comments-start.txt の1行目が test なら数レースだけの試し（保存もコミットもしない）、all なら全期間。
+on:
+  push:
+    branches: [claude/project-thread-j1uigg]
+    paths: [.github/comments-start.txt]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: comments-member
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      years: ${{ steps.plan.outputs.years }}
+      limit: ${{ steps.plan.outputs.limit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        run: |
+          case "$(head -n1 .github/comments-start.txt)" in
+            test) echo 'years=["2026","2018"]' >> "$GITHUB_OUTPUT"; echo 'limit=4' >> "$GITHUB_OUTPUT" ;;
+            all) echo 'years=["2026","2025","2024","2023","2022","2021","2020","2019","2018","2017"]' >> "$GITHUB_OUTPUT"; echo 'limit=' >> "$GITHUB_OUTPUT" ;;
+            *) exit 1 ;;
+          esac
+  collect:
+    needs: plan
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        year: ${{ fromJSON(needs.plan.outputs.years) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - env:
+          NETKEIBA_COOKIE: ${{ secrets.NETKEIBA_COOKIE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          COMMENT_LIMIT: ${{ needs.plan.outputs.limit }}
+        working-directory: scripts/ml
+        run: python collect_comments.py ${{ matrix.year }}
+      - name: Encrypt and commit
+        if: needs.plan.outputs.limit == ''
+        env:
+          TRAINING_TIMES_KEY: ${{ secrets.TRAINING_TIMES_KEY }}
+        run: |
+          y=${{ matrix.year }}
+          mkdir -p data/comments-member
+          gzip -n -9 -c data/comments-member/$y.jsonl > /tmp/$y.jsonl.gz
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:TRAINING_TIMES_KEY -in /tmp/$y.jsonl.gz -out data/comments-member/$y.jsonl.gz.enc
+          # 戻せることを確かめてからコミットする
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TRAINING_TIMES_KEY -in data/comments-member/$y.jsonl.gz.enc | gunzip | cmp - data/comments-member/$y.jsonl
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/comments-member/$y.jsonl.gz.enc
+          git commit -q -m "data: stable comments $y (encrypted)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 10))
+          done

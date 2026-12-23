@@ -8,3 +8,6 @@ data/baba/pdf/
 data/ml/prev/cache/
 data/jra-lap/.tmp/
 .cache/
+
+# 会員向けの厩舎コメント（平文はコミットしない）
+data/comments-member/*.jsonl
