@@ -1,0 +1,58 @@
+name: 調教タイムの取得（会員・作業ブランチ用）
+
+# netkeiba の調教ページ（中間の調教全て）を、会員の cookie で全レース分取る（scripts/ml/collect_training_times.py）。2026-12-21
+# 会員向けの中身なので、取っている途中は Supabase Storage の非公開バケットに置き、1年分そろったら
+# 鍵（secret の TRAINING_TIMES_KEY）で暗号化して data/training-times/<年>.jsonl.gz.enc をコミットする（依頼者の決定 2026-12-21）。
+# 戻し方：openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TRAINING_TIMES_KEY -in X.jsonl.gz.enc | gunzip
+# 1年＝1ジョブ（約3,400ページ、2秒おきで約2.5時間）。netkeiba への負担を抑えるため、同時には1ジョブだけ。
+on:
+  push:
+    branches: [claude/project-thread-eg1woc]
+    paths: [.github/training-times-start.txt]  # このファイルを足して push すると始まる
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: training-times
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        year: ["2026", "2025", "2024", "2023", "2022", "2021", "2020", "2019", "2018", "2017"]
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - env:
+          NETKEIBA_COOKIE: ${{ secrets.NETKEIBA_COOKIE }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        working-directory: scripts/ml
+        run: python collect_training_times.py ${{ matrix.year }}
+      - name: Encrypt and commit
+        env:
+          TRAINING_TIMES_KEY: ${{ secrets.TRAINING_TIMES_KEY }}
+        run: |
+          y=${{ matrix.year }}
+          gzip -n -9 -c data/training-times/$y.jsonl > /tmp/$y.jsonl.gz
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:TRAINING_TIMES_KEY -in /tmp/$y.jsonl.gz -out data/training-times/$y.jsonl.gz.enc
+          # 戻せることを確かめてからコミットする
+          openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TRAINING_TIMES_KEY -in data/training-times/$y.jsonl.gz.enc | gunzip | cmp - data/training-times/$y.jsonl
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/training-times/$y.jsonl.gz.enc
+          git commit -q -m "data: training times $y (encrypted)"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 10))
+          done

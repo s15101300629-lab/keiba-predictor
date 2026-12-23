@@ -11,10 +11,14 @@ from __future__ import annotations
 import json
 import re
 import math
+import sys
 import unicodedata
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from training_feats import TT_FEATURES, TrainingState, TrainingTimes  # noqa: E402
 
 # 追加候補の5グループ
 EXTRA_GROUPS = {
@@ -152,6 +156,9 @@ CRIT_FEATURES = ["crit_rate", "crit_n", "crit_rel", "crit_rank", "crit_prev_diff
 PASTPOP_FEATURES = ["pop_last1", "mktp_last1", "lodds_last1", "pop_mean5", "beat_last1", "beat_mean5", "favfail_n5"]
 CRIT_POP_FEATURES = CRIT_FEATURES + PASTPOP_FEATURES
 FEATURES = FEATURES + CRIT_POP_FEATURES
+FEATURES_BEFORE_TT = list(FEATURES)  # 調教タイムを入れる前の252項目
+# 調教タイム（2026-12-23、依頼者の指示。seed 3本の平均で3年とも logloss が 0.0025 以上改善）。計算は training_feats.py・app/lib/ml/training.ts
+FEATURES = FEATURES + TT_FEATURES
 CRIT_K = 50.0
 CRIT_PRIOR0 = 0.3  # 短評の集計がまだないときの全体の率
 RL_RUNS = 20
@@ -735,6 +742,7 @@ class History:
 
     def __init__(self):
         self.horses: dict[str, list[dict]] = defaultdict(list)
+        self.training = TrainingState()  # 調教タイム（TT_FEATURES）
         # レーティング（RATING_FEATURES）：馬 → 点数・更新日数、(馬, 芝ダ) → 点数・更新日数
         self.elom: dict[str, float] = {}
         self.elom_n: dict[str, int] = {}
@@ -1774,6 +1782,9 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
     """全平地レースの出走馬1頭=1行。label=3着以内. 戻り値の History は全期間分."""
     races = load_races(data_root)
     hist = History()
+    times = TrainingTimes(data_root.parent / "training-times")
+    if not times:
+        print("::warning::調教タイム（data/training-times/*.jsonl）がない。tt_* は全部欠けになる（secret_files.py decrypt で戻す）", file=sys.stderr, flush=True)
     rows: list[dict] = []
     i = 0
     while i < len(races):
@@ -1788,6 +1799,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
             jockey_missing: list[bool] = []
             jockey_target: list = []
             ctx: list[tuple] = []
+            tt = hist.training.field(times.get(race["race_id"]), race["date"])
             for h in race["runners"]:
                 course = hist.course_waku.get((race["venue"], race["surface"], race["distance"]))
                 runs = hist.horses.get(h["horse"], [])
@@ -1796,6 +1808,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                 f = runner_features(race, h, runs, hist.jockeys.get(norm_jockey(h.get("jockey")), []),
                                     hist.trainers.get(norm_jockey(h.get("trainer")), []), {k: list(v) for k, v in course.items()} if course else None,
                                     hist.people, hist.jockeys)
+                f.update(tt.get(h.get("umaban")) or dict.fromkeys(TT_FEATURES, NAN))
                 f.update(c4_features(hist.c4, race, runs))
                 f.update(rl_features(runs, race, h["horse"], hist))
                 f.update(crit_pop_features(runs, h, *crit_rate_of(h.get("critic"), hist.crit.get(h.get("critic") or ""), *hist.crit_all)))
@@ -1855,6 +1868,10 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
         for race in same_day:  # 当日のレースは翌日以降の履歴としてだけ使う
             hist.add_race(race)
         update_ratings(hist, same_day)
+        if STATS_UNTIL is None or date <= STATS_UNTIL:
+            hist.training.commit(date)
+        else:
+            hist.training.later = []
     add_jk3_features(rows, hist)
     add_line_features(rows, data_root, hist)
     return rows, hist
