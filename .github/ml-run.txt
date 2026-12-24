@@ -1,2 +1,3 @@
-# AI成績：発走前（5分前）のオッズで決めた買い目の当たり外れを、過去の日に足す（2026-12-16）
-for d in 2026-11-30 2026-12-05 2026-12-06 2026-12-12 2026-12-13; do python scripts/odds/pre_odds.py $d && npx tsx scripts/ml/day_bets.ts --pre-only $d; done
+# 有馬記念2026のゴリアットが低く出すぎかの確かめ（2026-12-25）
+python scripts/probe/foreign_check.py
+RATING_ALL=1 python scripts/probe/arima_rows.py && python scripts/probe/arima_predict.py --rows=data/ml/probe/202606050811_rows_ratingall.json "--gates=クロワデュノール,ダノンデサイル,エコロディノス,アドマイヤテラ,ファミリータイム,ヴェルテンベルク,コスモキュランダ,メイショウタバル,スティンガーグラス,マスカレードボール,レガレイラ,ヘデントール,ロブチェン,ジュウリョクピエロ,バステール,ゴリアット"
