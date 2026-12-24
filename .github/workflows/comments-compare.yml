@@ -64,6 +64,8 @@ jobs:
           read -r tag name seed drop years <<< "$TASK"
           python training_cols.py
           python comment_cols.py
+          # 公開前（印を隠した入力）の確かめ：「mask TAG SEED」
+          if [[ "$TASK" == mask* ]]; then python comment_mask.py ${TASK#mask}; exit; fi
           # 備考の7列は不採用なので、いつも外す
           d="$(python training_cols.py drop rm)"
           [ "$drop" = "-" ] || d="$d,$(python comment_cols.py drop "$drop")"

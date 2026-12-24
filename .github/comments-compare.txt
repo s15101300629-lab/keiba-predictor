@@ -1,2 +1,4 @@
-# 2026-12-25：2021〜2023年のまとめ
-early-report comments-early 本番 印 全部
+# 2026-12-25：公開前（印を隠した入力）の確かめ
+mask comments 1
+mask comments 2
+mask comments 3
