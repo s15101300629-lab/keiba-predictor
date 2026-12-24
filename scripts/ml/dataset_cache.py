@@ -23,7 +23,7 @@ import features  # noqa: E402
 
 CACHE = HERE.parent.parent / "data" / "ml" / "cache" / "rows.pkl"
 CHUNK = 20000
-INPUTS = [("jra-seiseki/json", "*.json"), ("training", "*.jsonl"), ("training-times", "*.jsonl"), ("pedigree", "*"), ("baba", "*"), ("overseas", "*"), ("nar", "*")]
+INPUTS = [("jra-seiseki/json", "*.json"), ("training", "*.jsonl"), ("training-times", "*.jsonl"), ("comments-member", "*.jsonl"), ("pedigree", "*"), ("baba", "*"), ("overseas", "*"), ("nar", "*")]
 
 
 def _files(data_root: Path) -> list[Path]:
@@ -33,7 +33,7 @@ def _files(data_root: Path) -> list[Path]:
         base = data / sub
         out += sorted(p for p in base.rglob(pat) if p.is_file()) if base.exists() else []
     out.append(data / "ml" / "agari_estimate.json")
-    out += [HERE / "features.py", HERE / "training_feats.py"]
+    out += [HERE / "features.py", HERE / "training_feats.py", HERE / "comment_feats.py"]
     return [p for p in out if p.exists()]
 
 

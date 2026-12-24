@@ -30,7 +30,7 @@ from longshot_eval import P2, logit  # noqa: E402
 from popularity import popularity  # noqa: E402,F401  （ほかのスクリプトはここから import している）
 from secret_files import write_side  # noqa: E402
 from train import OUT, export_model, without_training_times  # noqa: E402
-from training_feats import TT_FEATURES  # noqa: E402
+from comment_feats import MEMBER_FEATURES  # noqa: E402
 
 bv.PRED_YEARS = ["2020", "2021", "2022", "2023", "2024", "2025", "2026"]  # 2026-12-04 から 2020年〜（前は 2022年〜）
 SEEDS = list(range(1, 11))  # 2026-12-04 から10本の平均（前は P2 の seed 7 の1本）
@@ -96,7 +96,7 @@ def main() -> None:
     pred = model.predict(X2)
     mcal = lm.predict_proba(logit(d["mkt_top3"])[:, None])[:, 1]
     parity, side = [], {}
-    tt = [FEATURES.index(c) for c in TT_FEATURES if c in FEATURES]  # 調教タイムの公開前用のモデル（pre_models.py）にはない
+    tt = [FEATURES.index(c) for c in MEMBER_FEATURES if c in FEATURES]  # 調教タイムの公開前用のモデル（pre_models.py）にはない
     for g in [g for g in d["gs"] if year[g[0]] == bv.PRED_YEARS[-1]][::-1]:
         if len(parity) >= PARITY_RACES:
             break

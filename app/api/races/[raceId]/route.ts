@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
 import { decryptJson } from "@/app/lib/ml/secret";
-import { isMemberPage, parseTrainingTimes, trainingFeatures, TT_FEATURES, type TrainingHorse, type TrainingState } from "@/app/lib/ml/training";
+import { commentFeatures, commentsPending, parseCommentMarks, type CommentMark, type CommentState } from "@/app/lib/ml/comment";
+import { isMemberPage, MEMBER_FEATURES, parseTrainingTimes, trainingFeatures, type TrainingHorse, type TrainingState } from "@/app/lib/ml/training";
 import { jraLapRuns, type JraLapRun } from "@/app/lib/jraLap";
 import { parseGrade } from "@/app/lib/grade";
 import path from "node:path";
@@ -973,6 +974,23 @@ async function loadTrainingTimes(raceId: string): Promise<{ horses: TrainingHors
   }
 }
 
+// 厩舎コメントの評価の印（会員向けのページ。新馬戦と特別レースだけ。公開はレース前日13時）。本文は使わない。
+// 平場（名前の付かない未勝利・勝クラス）は対象外なので取らない（scripts/ml/collect_comments.py の PLAIN と同じ）
+const PLAIN_RACE = /^\d歳(以上)?(未勝利|[\d１-３]勝クラス)/;
+async function loadCommentMarks(raceId: string, raceName: string | null): Promise<{ horses: CommentMark[] | null; problem: string | null }> {
+  if (PLAIN_RACE.test(raceName ?? "")) return { horses: null, problem: null };
+  const without = "（印なしで計算）";
+  try {
+    const page = await fetchHtml(`https://race.netkeiba.com/race/comment.html?race_id=${raceId}`, 1800, false, "utf-8", { Cookie: `nkauth=${process.env.NETKEIBA_COOKIE?.trim()}` });
+    if (!page.ok) return { horses: null, problem: `厩舎コメントのページを取れなかった${without}` };
+    if (!isMemberPage(page.html)) return { horses: null, problem: `厩舎コメントのページに会員として入れなかった${without}` };
+    if (commentsPending(page.html)) return { horses: null, problem: "厩舎コメントの印はまだ公開されていない（前日13時ごろから。今は印なしで計算）" };
+    return { horses: parseCommentMarks(page.html), problem: null };
+  } catch {
+    return { horses: null, problem: `厩舎コメントのページを読めなかった${without}` };
+  }
+}
+
 const LIVE_STALLION_MS = 7 * 24 * 3600 * 1000;
 
 // 予測に使うモデルと、そのモデルの予測で当てはめた係数（入力の項目はモデルの features）
@@ -994,7 +1012,7 @@ let mlAssets: Promise<{
   winModel: Model | null; top2Model: Model | null; valueModel: unknown; marksEvidence: unknown; betsEvidence: unknown; longshotFeatures: string[] | null;
   calibration: { top3: number; top2: number; win: number } | null;
   betsSkipClasses: string[] | null; betsExtras: unknown;
-  trainingState: TrainingState | null;
+  trainingState: (TrainingState & { comment?: CommentState }) | null;
   pre: PredictionSet | null; // 調教タイムなしで学習した一式
   highProbEvidence: { year: string; types: Record<string, { hit: number; roi: number }> } | null;
 } | null> | null = null;
@@ -1013,7 +1031,7 @@ function loadMlAssets() {
       // 画面の目安（妙味あり・妥当・割高）の係数（scripts/ml/backtest_value.py が書き出す）。なければ目安は出さない
       // 調教タイムの平均・前走の値（scripts/ml/train.py。暗号化してある）。鍵がなければ調教タイムなしで予測する
       const ttKey = process.env.TRAINING_TIMES_KEY?.trim();
-      const trainingState = ttKey ? await readFile(path.join(dir, "training_state.json.gz.enc")).then((b) => decryptJson<TrainingState>(b, ttKey))
+      const trainingState = ttKey ? await readFile(path.join(dir, "training_state.json.gz.enc")).then((b) => decryptJson<TrainingState & { comment?: CommentState }>(b, ttKey))
         .catch((e) => { console.error("training_state を読めない", e instanceof Error ? e.message : e); return null; }) : null;
       const valueModel = await readFile(path.join(dir, "value_combine.json"), "utf8").then((text) => JSON.parse(text) as unknown).catch(() => null);
       // AI印の過去の成績（scripts/ml/backtest_marks.py）。2026-12-06 からの印の決め方（rule）で作ったものだけ使う（前の決め方の成績は出さない）
@@ -1291,6 +1309,8 @@ async function getRace(
 
     phase.race = performance.now() - tRace;
     const raceConditions = extractRaceConditions(race.html, raceId);
+    // 印を使うのは調教タイム入りの一式だけなので、調教タイムがないときは取らない。ほかの取得と並べて取り、予測の前に待つ
+    const commentRequest = trainingTimes.horses ? loadCommentMarks(raceId, raceConditions.raceName) : Promise.resolve({ horses: null, problem: null });
     // 天候・馬場は JRA の馬場情報（同じ競馬場・同じ開催日のもの）から取る（app/lib/jraBaba.ts。10分ためる）
     const tJra = performance.now();
     const jraPages = await fetchJraBaba(false).catch(() => { sourceFailures.jraGoing = true; return []; });
@@ -1473,7 +1493,7 @@ async function getRace(
 
     timing.fetch += performance.now() - t0All; // ここまではページの取得と解析
     const tAssets = performance.now();
-    const assets = await loadMlAssets();
+    const [assets, commentMarks] = await Promise.all([loadMlAssets(), commentRequest]);
     // 調教タイムがない（公開前・会員のページが読めない・鍵がない）ときは、調教タイムなしで学習した一式（data/ml/pre）で予測する
     const hasTrainingTimes = !!trainingTimes.horses && !!assets?.trainingState;
     if (trainingTimes.horses && assets && !assets.trainingState) trainingTimes.problem = "調教タイムの平均のファイルを読めない（調教タイムなしで計算）";
@@ -1567,10 +1587,13 @@ async function getRace(
           const entry = h.horse_id ? entryByHorseId.get(h.horse_id) : undefined;
           return { ...h, cancel: h.cancel || (!!entry && !activeIdx.some((i) => horses[i].horseId === h.horse_id)) };
         }), raceInput.date) : null;
+      const cmByNumber = commentMarks.horses && ml.trainingState?.comment
+        ? commentFeatures(ml.trainingState.comment, commentMarks.horses, activeIdx.flatMap((i) => entryByHorseId.get(horses[i].horseId)?.horseNumber ?? [])) : null;
       activeIdx.forEach((i) => {
         const n = entryByHorseId.get(horses[i].horseId)?.horseNumber;
         const tt = n != null ? ttByNumber?.get(n) : undefined;
-        for (const c of TT_FEATURES) rows[i].features[c] = tt?.[c] ?? NaN;
+        const cm = n != null ? cmByNumber?.get(n) : undefined;
+        for (const c of MEMBER_FEATURES) rows[i].features[c] = tt?.[c] ?? cm?.[c] ?? NaN;
       });
       addFieldFeatures(activeIdx.map((i) => rows[i].features));
       addOpponentFeatures(ml.store, raceInput, activeIdx.map((i) => rows[i].features), activeIdx.map((i) => rows[i].horseKey));
@@ -1733,6 +1756,7 @@ async function getRace(
     if (failedStallions.size) warnings.push(`種牡馬の成績を取れなかった（血統の項目が一部欠ける）：${[...failedStallions].join("・")}`);
     if (sourceFailures.training) warnings.push("調教のページを取れなかった（調教評価・短評なしで計算）");
     if (trainingTimes.problem) warnings.push(trainingTimes.problem);
+    if (commentMarks.problem) warnings.push(commentMarks.problem);
     if (sourceFailures.jraGoing) warnings.push("JRA の馬場情報を取れなかった（天候・馬場は未発表として表示・計算）");
     if (sourceFailures.jraBaba.length) warnings.push(`JRA の${sourceFailures.jraBaba.join("・")}を取れなかった（その項目なしで計算）`);
 

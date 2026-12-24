@@ -37,6 +37,7 @@ const PREFIX: [string, ShapGroup][] = [
   ["jk3_", "騎手"], ["jc_", "騎手"], ["bff_", "血統"], ["baba_", "レース条件"], ["course_letter", "レース条件"],
   // 2026-12-09（依頼者）：調教の短評・調教評価の前走からの変化は「調教」、過去走の人気・オッズは「調子」（12-07 に足した13項目。それまでどの観点にも入っていなかった）
   ["tt_", "調教"], // 調教タイム（2026-12-23）
+  ["cm_", "調教"], // 厩舎コメントの評価の印（2026-12-25）
   ["crit_", "調教"], ["trank_prev_diff", "調教"],
   ["pop_", "調子"], ["mktp_", "調子"], ["lodds_", "調子"], ["beat_", "調子"], ["favfail_", "調子"],
 ];
@@ -137,6 +138,7 @@ const LABELS: Record<string, string> = {
   rl_after_n5: "近5走の相手の、その後の出走数", rl_after_top3_5: "近5走の相手の、その後の3着内率",
   crit_rate: "調教の短評の3着内率", crit_n: "調教の短評の元の走数", crit_rel: "調教の短評の3着内率（出走馬の平均との差）",
   crit_rank: "調教の短評の3着内率の順位", crit_prev_diff: "調教の短評の3着内率（前走からの変化）", trank_prev_diff: "調教評価の前走からの変化",
+  cm_mark_rate: "厩舎コメントの印の3着内率", cm_mark_rel: "厩舎コメントの印の3着内率（出走馬の平均との差）", cm_mark_rank: "厩舎コメントの印の順位", cm_mark_prev_diff: "厩舎コメントの印の3着内率（前回との差）",
   tt_fin_z: "最終追切の時計", tt_fin_adj: "最終追切の時計（追い方をそろえた比較）", tt_fin_1f: "最終追切のラスト1F", tt_fin_accel: "最終追切の終いの伸び",
   tt_fin_load: "最終追切の追い方", tt_fin_slope: "最終追切が坂路", tt_fin_wood: "最終追切がウッド", tt_fin_days: "最終追切からの日数", tt_fin_jockey: "最終追切に騎手が乗ったか",
   tt_fin_awase: "最終追切の併せ馬の着差", tt_fin_awase_load: "最終追切の併せ馬の相手との追い方の差", tt_best_adj: "調教の一番良い時計", tt_mean_adj: "調教の時計の平均",

@@ -45,7 +45,7 @@ def target(r: dict) -> bool:
     if r["surface"] not in ("芝", "ダート"):
         return False
     name = r["race_name"]
-    if "新馬" in name or "新馬" in r["conditions"]:
+    if "新馬" in name or "新馬" in (r.get("conditions") or ""):
         return True
     return not (name.startswith("サラブレッド系") or PLAIN.fullmatch(name))
 

@@ -194,8 +194,10 @@ def main() -> None:
     for y in sorted(set(year)):
         m = year == y
         print(y, int(m.sum()), *(f"{c} {np.mean(~np.isnan(add[m, COLS.index(c)])):.4f}" for c in ("cm_mark_rate", "cm_score", "cm_score_prev_diff")), file=sys.stderr)
-    d["X"] = np.hstack([d["X"], add])
-    d["features"] = np.array([*names, *COLS])
+    # 本番の項目に入っている列（表は鍵なしで作るので全部欠け）は、ここで作った値に置き換える
+    old = [k for k, n in enumerate(names) if n not in COLS]
+    d["X"] = np.hstack([d["X"][:, old], add])
+    d["features"] = np.array([*(names[k] for k in old), *COLS])
     np.savez_compressed(CACHE / "dataset_cm.npz", **d)
     print(f"wrote dataset_cm.npz {d['X'].shape}", file=sys.stderr)
 
