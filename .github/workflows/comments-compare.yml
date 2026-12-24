@@ -66,6 +66,8 @@ jobs:
           python comment_cols.py
           # 公開前（印を隠した入力）の確かめ：「mask TAG SEED」
           if [[ "$TASK" == mask* ]]; then python comment_mask.py ${TASK#mask}; exit; fi
+          # 「grade」の行は、調教・調教師・馬主生産者の評価の区切りを今の本番のモデルで決め直す（data/ml/training_grade.json・pre/）
+          if [[ "$TASK" == grade ]]; then python training_grade.py ../../data/ml/cache/dataset_cm.npz && node --experimental-strip-types training_grade.ts > /dev/null && node --experimental-strip-types training_grade.ts pre > /dev/null; exit; fi
           # 備考の7列は不採用なので、いつも外す
           d="$(python training_cols.py drop rm)"
           [ "$drop" = "-" ] || d="$d,$(python comment_cols.py drop "$drop")"
@@ -76,7 +78,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/ml/seed_compare
+          git add data/ml/seed_compare data/ml/training_grade.json data/ml/training_grade_oos.json data/ml/pre/training_grade.json
           git commit -q -m "compare: ${{ matrix.task }}"
           for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 15)); done
           exit 1
