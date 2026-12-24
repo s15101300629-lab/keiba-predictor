@@ -1,2 +1,7 @@
-# 2026-12-24：出遅れの組み合わせのまとめ
-report slowmix 本番 全部 予測
+# 2026-12-24：予測の2項目を外した21項目。基準は docs/history.md「出遅れの情報を他の項目と組み合わせる」
+slow slowmix 予測以外 1 pred
+slow slowmix 予測以外 2 pred
+slow slowmix 予測以外 3 pred
+slow slowidea 予測以外 1 pred 2021,2022,2023
+slow slowidea 予測以外 2 pred 2021,2022,2023
+slow slowidea 予測以外 3 pred 2021,2022,2023
