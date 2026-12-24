@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shlex
 import sys
 from pathlib import Path
@@ -41,7 +42,7 @@ from train import OUT, PARAMS  # noqa: E402
 from tune_params import CACHE, HOLDOUT, normalize_sum  # noqa: E402
 
 DIR = OUT / "seed_compare"
-YEARS = ["2024", "2025", "2026"]
+YEARS = os.environ.get("SEED_COMPARE_YEARS", "2024,2025,2026").split(",")  # 案を絞る下調べは 2021〜2023年で（2026-12-24）
 BOOT = 2000
 
 
