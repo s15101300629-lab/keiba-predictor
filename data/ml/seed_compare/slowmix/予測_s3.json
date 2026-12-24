@@ -1,0 +1,43 @@
+{
+ "name": "予測",
+ "seed": 3,
+ "dataset": "../../data/ml/cache/dataset_slow.npz",
+ "rows": 408790,
+ "drop": [
+  "rm_any_last1",
+  "rm_block_last1",
+  "rm_block_n5",
+  "rm_slow_field",
+  "rm_slow_last1",
+  "rm_slow_n5",
+  "rm_slow_rate",
+  "sl_ab_when_slow",
+  "sl_abdrop",
+  "sl_clean_best",
+  "sl_clean_gain",
+  "sl_clean_n",
+  "sl_clean_w",
+  "sl_clean_w_rel",
+  "sl_drop_last1",
+  "sl_drop_mean",
+  "sl_excuse_last1",
+  "sl_exp_pos",
+  "sl_exp_pos_rank",
+  "sl_front_rivals",
+  "sl_good_n5",
+  "sl_jk_excess",
+  "sl_p",
+  "sl_p_front",
+  "sl_p_inner",
+  "sl_p_rel",
+  "sl_p_short",
+  "sl_tr_excess"
+ ],
+ "n_features": 285,
+ "params_override": {},
+ "rounds": {
+  "2024": 1403,
+  "2025": 1338,
+  "2026": 1731
+ }
+}
