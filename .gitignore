@@ -10,7 +10,7 @@ data/ml/prev/cache/
 data/jra-lap/.tmp/
 .cache/
 
-# 会員向けの厩舎コメント（平文はコミットしない）
+# 会員向けの中身（平文はコミットしない）
 data/comments-member/*.jsonl
 data/training-times/*.jsonl
 data/remarks-member/*.jsonl

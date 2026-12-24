@@ -1,0 +1,13 @@
+# 2026-12-24：厩舎コメントを今の本番（調教タイム入り）に足す比較
+comments 本番 1 mark,text
+comments 印 1 text
+comments 文章 1 mark
+comments 全部 1 -
+comments 本番 2 mark,text
+comments 印 2 text
+comments 文章 2 mark
+comments 全部 2 -
+comments 本番 3 mark,text
+comments 印 3 text
+comments 文章 3 mark
+comments 全部 3 -
