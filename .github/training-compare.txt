@@ -1,4 +1,7 @@
-# 2026-12-24：出遅れの組み合わせの案を絞るため、今の本番の形で 2021〜2023年を予測
-early slowidea 下調べ 1
-early slowidea 下調べ 2
-early slowidea 下調べ 3
+# 2026-12-24：出遅れと他の項目の組み合わせ。基準は docs/history.md「出遅れの情報を他の項目と組み合わせる」
+slow slowmix 全部 1 -
+slow slowmix 全部 2 -
+slow slowmix 全部 3 -
+slow slowmix 予測 1 size,clean,excuse,risk,pace
+slow slowmix 予測 2 size,clean,excuse,risk,pace
+slow slowmix 予測 3 size,clean,excuse,risk,pace

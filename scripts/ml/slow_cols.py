@@ -8,6 +8,7 @@
 - clean（まともに走れたときの力）：備考のない走だけの能力指数（直近・最高・出走馬の中の差）、備考のある走も含めた値との差
 - excuse（負けた理由・遅れても好走）：前走が遅れて人気より負けた分、近5走で遅れても3着以内だった回数、遅れた走の能力指数−いつもの値
 - risk（今回遅れそうか）：馬・騎手・厩舎の遅れる率を合わせた見込み、出走馬の中の差、先行力・短距離・内枠との掛け合わせ
+- pred（今回の遅れを予測）：馬の遅れ歴・騎手・厩舎・枠・馬番の偶数奇数・頭数・距離・競馬場・上の列で「今回遅れるか」を学習した確率（その年より前の年だけで学習）
 - pace（展開）：先に行く馬が遅れる見込みを入れた、前に行く相手の数と、自分の位置取りの見込み・順位
 """
 
@@ -17,7 +18,9 @@ import sys
 from collections import defaultdict
 from itertools import groupby
 
+import lightgbm as lgb
 import numpy as np
+from sklearn.metrics import roc_auc_score
 
 import features
 from train import DATA
@@ -31,6 +34,7 @@ GROUPS = {
     "clean": ["sl_clean_w", "sl_clean_best", "sl_clean_w_rel", "sl_clean_gain", "sl_clean_n"],
     "excuse": ["sl_excuse_last1", "sl_good_n5", "sl_ab_when_slow"],
     "risk": ["sl_jk_excess", "sl_tr_excess", "sl_p", "sl_p_rel", "sl_p_front", "sl_p_short", "sl_p_inner"],
+    "pred": ["sl_pred", "sl_pred_rel"],
     "pace": ["sl_front_rivals", "sl_exp_pos", "sl_exp_pos_rank"],
 }
 COLS = [c for g in GROUPS.values() for c in g]
@@ -93,6 +97,18 @@ def horse_cols(runs: list[dict], surface: int, all_rate: float) -> dict:
     return f
 
 
+def predict_slow(X: np.ndarray, y: np.ndarray, year: np.ndarray) -> np.ndarray:
+    """今回遅れる確率。年ごとに、その前の年までの走で学習する（最初の年は NaN）."""
+    p = np.full(len(y), np.nan)
+    for t in sorted(set(year))[1:]:
+        fit, use = year < t, year == t
+        b = lgb.train(dict(objective="binary", learning_rate=0.05, num_leaves=31, min_data_in_leaf=200, feature_fraction=0.6, bagging_fraction=0.8,
+                           bagging_freq=1, verbose=-1, seed=1), lgb.Dataset(X[fit], y[fit]), 250)
+        p[use] = b.predict(X[use])
+        print("今回遅れるかの予測", t, "AUC", round(roc_auc_score(y[use], p[use]), 4), file=sys.stderr, flush=True)
+    return p
+
+
 def build() -> dict[str, list[float]]:
     remarks = {rid: {h["umaban"]: h["remark"] or "" for h in hs} for rid, hs in load_jsonl("remarks-member").items()}
     races = features.load_races(DATA)
@@ -101,6 +117,10 @@ def build() -> dict[str, list[float]]:
     people: dict[tuple, list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
     total = [0, 0]
     out: dict[str, list[float]] = {}
+    extra: list[list[float]] = []  # 今回の遅れを予測する材料
+    slow_now: list[bool] = []
+    years: list[str] = []
+    race_of: list[str] = []
     for _, same_day in groupby(races, key=lambda r: r["date"]):
         later = []
         rate = (total[1] + 25) / (total[0] + 100)
@@ -121,9 +141,16 @@ def build() -> dict[str, list[float]]:
                 f["sl_p_short"] = p * max(0.0, (2000 - (r["distance"] or 2000)) / 1000)
                 f["sl_p_inner"] = p * (1 - ((h.get("umaban") or 1) - 1) / max(1, r["field_size"] - 1))
                 f["sl_exp_pos"] = usual + p * f["_drop"]
+                past = [x["slow"] for x in runs[h["horse"]]]
+                extra.append([*(float(past[-1 - j]) if len(past) > j else NAN for j in range(3)), len(past), sum(past) / len(past) if past else NAN,
+                              (h.get("umaban") or 0) % 2, h.get("umaban") or 0, r["field_size"], r["distance"] or 0, r["surface"], r["venue"],
+                              h.get("weight") or NAN])
                 fs.append(f)
                 kinds = kinds_of(texts.get(h.get("umaban"), ""))
                 slow = bool(kinds & START)
+                slow_now.append(slow)
+                years.append(r["date"][:4])
+                race_of.append(r["race_id"])
                 later.append((h["horse"], who, f["_rate"], slow, {
                     "surface": r["surface"], "finish": h["finish"], "pop": h.get("popularity"), "field": r["field_size"], "ab": h["ab"],
                     "pos": first_pos(h, r["field_size"]), "slow": slow, "any": bool(kinds)}))
@@ -145,6 +172,15 @@ def build() -> dict[str, list[float]]:
                 v[0] += 1
                 v[1] += slow
                 v[2] += hr
+    keys = list(out)
+    if len(keys) != len(extra):
+        raise SystemExit(f"行の数が合わない {len(keys)} {len(extra)}")
+    p = predict_slow(np.hstack([np.array(list(out.values())), np.array(extra)]), np.array(slow_now, dtype=float), np.array(years))
+    group = np.unique(np.array(race_of), return_inverse=True)[1]
+    rel = p - (np.bincount(group, p) / np.bincount(group))[group]
+    a, b = COLS.index("sl_pred"), COLS.index("sl_pred_rel")
+    for i, k in enumerate(keys):
+        out[k][a], out[k][b] = float(p[i]), float(rel[i])
     return out
 
 

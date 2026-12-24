@@ -76,6 +76,14 @@ jobs:
             read -r _ tag name seed <<< "$TASK"
             SEED_COMPARE_YEARS=2021,2022,2023 python seed_compare.py fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_tt.npz --drop "$(python training_cols.py drop rm)"; exit
           fi
+          # 「slow TAG 名前 SEED 外すまとまり（slow_cols.py。なしは -）」の行は、出遅れと他の項目の組み合わせ（備考の7列は外す）
+          if [[ "$TASK" == slow\ * ]]; then
+            read -r _ tag name seed drop <<< "$TASK"
+            python slow_cols.py
+            d="$(python training_cols.py drop rm)"
+            [ "$drop" = "-" ] || d="$d,$(python slow_cols.py drop "$drop")"
+            python seed_compare.py fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_slow.npz --drop "$d"; exit
+          fi
           # 1行＝「TAG 名前 SEED 外すまとまり（tt,rm・なしは -）」
           read -r tag name seed drop <<< "$TASK"
           args=(fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_tt.npz)
