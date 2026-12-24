@@ -1,10 +1,2 @@
-# 2026-12-24：選ぶのに使っていない 2021〜2023年での確かめ
-comments-early 本番 1 mark,text 2021,2022,2023
-comments-early 印 1 text 2021,2022,2023
-comments-early 全部 1 - 2021,2022,2023
-comments-early 本番 2 mark,text 2021,2022,2023
-comments-early 印 2 text 2021,2022,2023
-comments-early 全部 2 - 2021,2022,2023
-comments-early 本番 3 mark,text 2021,2022,2023
-comments-early 印 3 text 2021,2022,2023
-comments-early 全部 3 - 2021,2022,2023
+# 2026-12-25：2021〜2023年のまとめ
+early-report comments-early 本番 印 全部
