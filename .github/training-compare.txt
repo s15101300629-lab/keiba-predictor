@@ -1,10 +1,2 @@
-# 2026-12-24：過去走の出遅れ・不利を足し戻した能力指数・レースレベルで比べる。基準は docs/history.md「出遅れ・不利で馬の強さとレースレベルを補正する」
-trip tripfix 基準 1 なし
-trip tripfix 基準 2 なし
-trip tripfix 基準 3 なし
-trip tripfix 全部 1 全部
-trip tripfix 全部 2 全部
-trip tripfix 全部 3 全部
-trip tripfix 不利 1 不利
-trip tripfix 不利 2 不利
-trip tripfix 不利 3 不利
+# 2026-12-24：出遅れ・不利の補正のまとめ
+report tripfix 基準 全部 不利
