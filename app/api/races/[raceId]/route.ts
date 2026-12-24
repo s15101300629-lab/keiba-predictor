@@ -976,7 +976,7 @@ async function loadTrainingTimes(raceId: string): Promise<{ horses: TrainingHors
 
 // 厩舎コメントの評価の印（会員向けのページ。新馬戦と特別レースだけ。公開はレース前日13時）。本文は使わない。
 // 平場（名前の付かない未勝利・勝クラス）は対象外なので取らない（scripts/ml/collect_comments.py の PLAIN と同じ）
-const PLAIN_RACE = /^\d歳(以上)?(未勝利|[\d１-３]勝クラス)/;
+const PLAIN_RACE = /^[\d０-９]歳(以上)?(未勝利|[\d０-９]勝クラス)/;
 async function loadCommentMarks(raceId: string, raceName: string | null): Promise<{ horses: CommentMark[] | null; problem: string | null }> {
   if (PLAIN_RACE.test(raceName ?? "")) return { horses: null, problem: null };
   const without = "（印なしで計算）";
