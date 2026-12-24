@@ -1,4 +1,5 @@
-# 有馬記念：海外の走を過去走に足して作り直す（2026-12-23）
+# 有馬記念：発表された騎手と12-23のモデル（調教タイムの公開前用 pre）で入力を作り直す（2026-12-24）
 mkdir -p data/ml/probe && npx tsx scripts/ml/pedigree_all_features.ts
 python scripts/probe/arima_rows.py 良
+python scripts/probe/arima_predict.py
 npx tsx scripts/probe/arima_shap.ts > data/ml/probe/arima_shap.txt

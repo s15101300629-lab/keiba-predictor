@@ -4,10 +4,9 @@
 // 2026-11-29 から AIスコアは勝率の偏差値なので、内訳も勝率のモデル（model_win.json）の SHAP で出す（それまでは3着以内のモデル）。
 // 観点の点（scorePoints）と順位は出走馬全部の SHAP を比べて出すので、1頭の内訳でもレースの全馬の分を計算する。結果はためて使い回す
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import { NextResponse } from "next/server";
 import type { Model } from "@/app/lib/ml/model";
+import { modelSetLoader } from "@/app/lib/ml/modelSets";
 import { treeShap } from "@/app/lib/ml/shap";
 import { groupPoints, scorePoints, shapGroupOf } from "@/app/lib/ml/shapGroups";
 
@@ -22,9 +21,7 @@ export type ShapGroupOut = { group: string; phi: number; points: number; top: Ra
 // 調教・調教師・馬主生産者（調教のまとまりの3つ）。データがない馬は付けない
 type Cuts = Record<string, number>; // S+〜D+ の下限（D− はそれ未満）
 type GradeCuts = { groups: Record<string, { cutoffs: Cuts }> };
-let gradePromise: Promise<GradeCuts | null> | null = null;
-const loadGrade = () => (gradePromise ??= readFile(path.join(process.cwd(), "data", "ml", "training_grade.json"), "utf8")
-  .then((t) => JSON.parse(t) as GradeCuts).catch(() => null));
+const loadGrades = modelSetLoader<GradeCuts>("training_grade.json");
 const GRADES = ["S+", "S−", "A+", "A−", "B+", "B−", "C+", "C−", "D+"];
 // 馬主・生産者だけ5段階（S・A・B・C・D）。10段階に細かく切ると上位の順序が逆転するため（2026-12-11、依頼者の指示。history.md）。
 // 5段階の下限は10段階の下限から取れる：S＝S−の下限、A＝A−、B＝B−、C＝C−（上から10・30・70・90%）
@@ -33,13 +30,10 @@ const gradeOf = (phi: number, c: Cuts, group: string) => group === "馬主・生
   ? FIVE.find((g) => phi >= c[g + "−"]) ?? "D"
   : GRADES.find((g) => phi >= c[g]) ?? "D−";
 
-let modelPromise: Promise<Model> | null = null;
-const loadModel = () => (modelPromise ??= readFile(path.join(process.cwd(), "data", "ml", "model_win.json"), "utf8").then((t) => JSON.parse(t) as Model));
+const loadModels = modelSetLoader<Model>("model_win.json");
 // メリハリの補正の T（calibration.json の win。レース詳細の API と同じ。なければ 1）。画面の勝率は σ(T × 木の log-odds) を合計1にそろえたものなので、
 // SHAP（木の log-odds の内訳）に T を掛けてから点に直すと、全観点の点の合計が AIスコア − 50 にぴったり一致する（2026-11-29。前は約 1/T 倍だった）
-let tPromise: Promise<number> | null = null;
-const loadT = () => (tPromise ??= readFile(path.join(process.cwd(), "data", "ml", "calibration.json"), "utf8")
-  .then((t) => { const v = (JSON.parse(t) as { win?: number }).win; return typeof v === "number" && v > 0 ? v : 1; }).catch(() => 1));
+const loadCalibrations = modelSetLoader<{ win?: number }>("calibration.json");
 
 // 同じ入力（同じレース・同じ入力の行）の結果をためる（新しいものから 50 件）
 const cache = new Map<string, Record<string, ShapGroupOut[]>>();
@@ -50,7 +44,14 @@ export async function POST(request: Request) {
   try { body = await request.json(); } catch { return NextResponse.json({ ok: false, error: "JSON が読めない" }, { status: 400 }); }
   const rows = body.rows ?? [];
   if (!rows.length) return NextResponse.json({ ok: false, error: "rows がない" }, { status: 400 });
-  const [model, T, gradeCuts] = await Promise.all([loadModel(), loadT(), loadGrade()]);
+  const [models, calibrations, grades] = await Promise.all([loadModels(), loadCalibrations(), loadGrades()]);
+  // 入力の項目数で、本番か公開前用（data/ml/pre）かを見分ける
+  const set = models.find((m) => m.data.features.length === rows[0].inputRow?.length) ?? models[0];
+  if (!set) return NextResponse.json({ ok: false, error: "model_win.json がない" }, { status: 503 });
+  const model = set.data;
+  const win = calibrations.find((c) => c.dir === set.dir)?.data.win;
+  const T = typeof win === "number" && win > 0 ? win : 1;
+  const gradeCuts = grades.find((g) => g.dir === set.dir)?.data ?? null;
   if (rows.some((r) => !Array.isArray(r.inputRow) || r.inputRow.length !== model.features.length || !(r.probability > 0))) {
     // モデルが変わった後に、前の入力が送られてきたとき（画面のためた結果）。取り直してもらう
     return NextResponse.json({ ok: false, error: "入力の項目の数がモデルと合わない（レースを更新してから開き直す）" }, { status: 409 });

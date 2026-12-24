@@ -12,17 +12,24 @@ from train import DATA, OUT  # noqa: E402
 
 RID, DATE = "202606050811", "2026-12-27"
 # 特別登録（JRA 出走馬決定順一覧 2026/12/13 確定）から、ファン投票10頭＋外国馬＋賞金順5頭＝16頭（仮の出走馬）。
-# 騎手・馬体重は前走の値（仮）。枠・馬番は仮で、予測は16通りに回して平均する（arima_shap.ts）
+# 馬体重は前走の値（仮）。枠・馬番は仮で、arima_predict.py で決まった馬番に置き換える（決まる前は16通りの平均）
 NAMES = ["ダノンデサイル", "ロブチェン", "クロワデュノール", "メイショウタバル", "レガレイラ", "ジュウリョクピエロ", "マスカレードボール",
          "アドマイヤテラ", "ファミリータイム", "エコロディノス", "ゴリアット（Goliath（GER））（仏）", "ヘデントール", "コスモキュランダ",
          "ヴェルテンベルク", "バステール", "スティンガーグラス"]
 if len(sys.argv) > 2:
     NAMES = sys.argv[2].split(",")
 KIN = {"ロブチェン": 56, "レガレイラ": 56, "ジュウリョクピエロ": 54, "バステール": 56, "シートゥサミット": 56, "アクアヴァーナル": 56}
-last = {}
+# 騎手：JRA の出馬表（2026-12-24 発表）。成績表の書き方（外国人騎手は国名つき）にそろえる
+JOCKEY = {"アドマイヤテラ": "岩田康誠", "ヴェルテンベルク": "横山典弘", "エコロディノス": "田口貫太", "クロワデュノール": "C.デムーロ", "コスモキュランダ": "丹内祐次",
+          "ゴリアット（Goliath（GER））（仏）": "C.スミヨン", "ジュウリョクピエロ": "今村聖奈", "スティンガーグラス": "T.マーカンド", "ダノンデサイル": "戸崎圭太",
+          "バステール": "川田将雅", "ファミリータイム": "菅原明良", "ヘデントール": "A.プーシャン", "マスカレードボール": "C.ルメール", "メイショウタバル": "武豊",
+          "レガレイラ": "岩田望来", "ロブチェン": "松山弘平"}
+last, jnames = {}, {}
 for fp in sorted((DATA / "json").glob("202[3456]/*.json")):
     for r in json.loads(fp.read_text(encoding="utf-8"))["races"]:
         for h in r["results"]:
+            if h.get("jockey") and r["date"] >= jnames.get(h["jockey"], ""):
+                jnames[h["jockey"]] = r["date"]
             if (last.get(h["horse"]) or ("",))[0] < r["date"]:
                 last[h["horse"]] = (r["date"], r["race_id"], h)
 for fp in sorted((DATA.parent / "jra-results").glob("2026-12-*.json")):  # 成績表にまだない日
@@ -31,6 +38,13 @@ for fp in sorted((DATA.parent / "jra-results").glob("2026-12-*.json")):  # 成�
             for h in r.get("results", []):
                 if (last.get(h.get("horse")) or ("",))[0] < r.get("date", ""):
                     last[h["horse"]] = (r["date"], r["race_id"], h)
+def full_jockey(short: str) -> str:
+    c = sorted((n for n in jnames if n == short or n.startswith(short + "(")), key=lambda n: jnames[n], reverse=True)
+    if not c:
+        print("::warning::成績表にない騎手", short, file=sys.stderr)
+    return c[0] if c else short
+
+
 rh = json.loads((DATA.parent / "pedigree" / "all" / "race_horses.json").read_text(encoding="utf-8"))
 out = []
 for i, name in enumerate(NAMES):
@@ -38,11 +52,11 @@ for i, name in enumerate(NAMES):
     hid = (rh.get(prid) or {}).get(str(prev.get("umaban")))
     age = int(prev["age"]) + (1 if dt < "2026-01-01" else 0)
     out.append({"waku": (i + 2) // 2, "umaban": i + 1, "horse": name, "horse_id": hid, "sex": prev["sex"], "age": age,
-                "weight": float(KIN.get(name, 58)), "jockey": prev["jockey"], "jockey_mark": None, "owner": prev.get("owner"),
+                "weight": float(KIN.get(name, 58)), "jockey": full_jockey(JOCKEY[name]), "jockey_mark": None, "owner": prev.get("owner"),
                 "breeder": prev.get("breeder"), "trainer": prev["trainer"], "status": None, "body_weight": prev.get("body_weight"),
                 "body_weight_diff": 0, "popularity": None, "time": None, "time_sec": 150.0 + 0.1 * i, "finish": i + 1,
                 "corner_positions": [], "odds": None, "region": prev.get("region")})
-    print(i + 1, name, hid, prev["jockey"], prev["trainer"], prev.get("body_weight"), dt, file=sys.stderr)
+    print(i + 1, name, hid, full_jockey(JOCKEY[name]), "（前走", prev["jockey"], "）", prev["trainer"], prev.get("body_weight"), dt, file=sys.stderr)
 n = len(out)
 race = {"race_no": 11, "race_name": "有馬記念（ＧⅠ）", "distance": 2500, "course": "芝・右", "surface": "芝",
         "going": sys.argv[1] if len(sys.argv) > 1 else "良", "weather": "晴", "prize": [500000000], "race_id": RID, "date": DATE, "kai": 5, "day": 8,
@@ -107,34 +121,9 @@ for h in out:
 rows_, _ = build_dataset(root)
 rows_ = [r for r in rows_ if r["race_id"] == RID]
 shutil.rmtree(tmp)
-res = {}
-for kind in ("", "_win", "_top2"):
-    mk = json.loads((OUT / f"model{kind}.json").read_text(encoding="utf-8"))
-    X = np.array([[r.get(f, float("nan")) for f in mk["features"]] for r in rows_], dtype=np.float64)
-    res[kind or "top3"] = cj.predict(mk, X).tolist()
-    if kind == "_win":
-        res["inputRows"] = [[None if (isinstance(v, float) and math.isnan(v)) else float(v) for v in x] for x in X]
-        res["features"] = mk["features"]
-# 枠・馬番は仮なので、16通りに回して（馬 i を i+k 番の枠に）補正・合計をそろえた確率を平均する
-cal = json.loads((OUT / "calibration.json").read_text(encoding="utf-8"))
-GATE = ["waku", "umaban", "umaban_ratio"]
-avg = {}
-for kind, key, tot in (("", "top3", 3), ("_top2", "top2", 2), ("_win", "win", 1)):
-    mk = json.loads((OUT / f"model{kind}.json").read_text(encoding="utf-8"))
-    X = np.array([[r.get(f, float("nan")) for f in mk["features"]] for r in rows_], dtype=np.float64)
-    gi = [mk["features"].index(f) for f in GATE if f in mk["features"]]
-    acc = np.zeros(len(X))
-    for k in range(len(X)):
-        Xk = X.copy()
-        for i in range(len(X)):
-            Xk[i, gi] = X[(i + k) % len(X), gi]
-        p = cj.predict(mk, Xk)
-        q = 1 / (1 + np.exp(-cal[key] * np.log(p / (1 - p))))
-        acc += q * tot / q.sum()
-    avg[key] = (acc / len(X)).tolist()
-res["gate_avg"] = avg
-res["horses"] = [r["horse"] for r in rows_]
-res["umaban"] = [r["umaban"] for r in rows_]
+feats = json.loads((OUT / "pre" / "model.json").read_text(encoding="utf-8"))["features"]  # 調教タイムの公開前用（252項目）
+res = {"features": feats, "horses": [r["horse"] for r in rows_], "umaban": [r["umaban"] for r in rows_],
+       "inputRows": [[None if (isinstance(v, float) and math.isnan(v)) else float(v) for v in (r.get(f, float("nan")) for f in feats)] for r in rows_]}
+print("海外の走を足した馬", [(k, len(v)) for k, v in features.EXTRA_RUNS.items() if k in res["horses"]], file=sys.stderr)
 (OUT / "probe" / f"{RID}_rows.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-print("海外の走を足した馬", [(k, len(v)) for k, v in features.EXTRA_RUNS.items() if k in {r["horse"] for r in rows_}], file=sys.stderr)
 print("saved", len(rows_), file=sys.stderr)

@@ -1,0 +1,24 @@
+name: netkeiba 403 の原因調べ（作業ブランチ用）
+
+# 接続元（ランナー）ごとに netkeiba のどのホストが 403 を返すかを見る。2026-12-21
+on:
+  push:
+    branches: [claude/project-thread-eg1woc]
+    paths: [scripts/probe/netkeiba_403_diag.py, .github/workflows/netkeiba-403-diag.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        n: [1, 2, 3, 4, 5, 6]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - run: python scripts/probe/netkeiba_403_diag.py

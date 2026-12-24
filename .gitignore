@@ -3,8 +3,11 @@ node_modules/
 *.tsbuildinfo
 data/pedigree/all/runner_features.csv
 data/ml/cache/
+data/ml/pre/cache/
 data/pedigree/all/runner_features_extra.csv
 data/baba/pdf/
 data/ml/prev/cache/
 data/jra-lap/.tmp/
 .cache/
+data/training-times/*.jsonl
+data/remarks-member/*.jsonl

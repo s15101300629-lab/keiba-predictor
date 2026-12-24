@@ -1,0 +1,22 @@
+{
+ "name": "調教",
+ "seed": 3,
+ "dataset": "../../data/ml/cache/dataset_tt.npz",
+ "rows": 408790,
+ "drop": [
+  "rm_any_last1",
+  "rm_block_last1",
+  "rm_block_n5",
+  "rm_slow_field",
+  "rm_slow_last1",
+  "rm_slow_n5",
+  "rm_slow_rate"
+ ],
+ "n_features": 283,
+ "params_override": {},
+ "rounds": {
+  "2024": 1206,
+  "2025": 1059,
+  "2026": 1756
+ }
+}

@@ -6,8 +6,10 @@ import { treeShap } from "../../app/lib/ml/shap.ts";
 import { shapGroupOf } from "../../app/lib/ml/shapGroups.ts";
 
 const root = new URL("../../", import.meta.url).pathname;
-const model = JSON.parse(fs.readFileSync(root + "data/ml/model_win.json", "utf8"));
-const T = JSON.parse(fs.readFileSync(root + "data/ml/calibration.json", "utf8")).win ?? 1;
+// 引数 pre：調教タイムなしの一式（data/ml/pre）の区切りを決める
+const dir = root + "data/ml/" + (process.argv[2] ? process.argv[2] + "/" : "");
+const model = JSON.parse(fs.readFileSync(dir + "model_win.json", "utf8"));
+const T = JSON.parse(fs.readFileSync(dir + "calibration.json", "utf8")).win ?? 1;
 const meta = JSON.parse(fs.readFileSync(root + "data/ml/cache/tg_sample.json", "utf8"));
 const buf = fs.readFileSync(root + "data/ml/cache/tg_sample.bin");
 const X = new Float64Array(buf.buffer, buf.byteOffset, buf.byteLength / 8);
@@ -49,5 +51,5 @@ for (const g of GROUPS) {
   groups[g] = { features: gIdx[g].map((k: number) => model.features[k]), cutoffs, inSampleStats: stats };
 }
 const out = { note: "調教のまとまり（調教・調教師・馬主生産者）の5段階の切り方（本番の勝率のモデルの観点ごとの SHAP×T の合計。画面の /api/shap の phi と同じ）。2026-12-11", modelTrees: model.trees.length, T, rows: N, shares: Object.fromEntries(shares), groups };
-fs.writeFileSync(root + "data/ml/training_grade.json", JSON.stringify(out, null, 1) + "\n");
+fs.writeFileSync(dir + "training_grade.json", JSON.stringify(out, null, 1) + "\n");
 console.log(JSON.stringify(out));
