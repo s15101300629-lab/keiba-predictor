@@ -1,0 +1,24 @@
+{
+ "name": "予測以外",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_slow.npz",
+ "rows": 408790,
+ "drop": [
+  "rm_any_last1",
+  "rm_block_last1",
+  "rm_block_n5",
+  "rm_slow_field",
+  "rm_slow_last1",
+  "rm_slow_n5",
+  "rm_slow_rate",
+  "sl_pred",
+  "sl_pred_rel"
+ ],
+ "n_features": 304,
+ "params_override": {},
+ "rounds": {
+  "2024": 1296,
+  "2025": 1316,
+  "2026": 1590
+ }
+}
