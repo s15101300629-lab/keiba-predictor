@@ -59,13 +59,16 @@ jobs:
         env:
           TASK: ${{ matrix.task }}
         run: |
+          if [[ "$TASK" == early-report* ]]; then SEED_COMPARE_YEARS=2021,2022,2023 python seed_compare.py ${TASK#early-}; exit; fi
           if [[ "$TASK" == report* ]]; then python seed_compare.py $TASK; exit; fi
-          read -r tag name seed drop <<< "$TASK"
+          read -r tag name seed drop years <<< "$TASK"
           python training_cols.py
           python comment_cols.py
           # 備考の7列は不採用なので、いつも外す
           d="$(python training_cols.py drop rm)"
           [ "$drop" = "-" ] || d="$d,$(python comment_cols.py drop "$drop")"
+          # 名前の後ろに年をカンマで書くと、その年を予測する（TAG 名前 SEED 外すまとまり 年）
+          [ -z "$years" ] || export SEED_COMPARE_YEARS="$years"
           python seed_compare.py fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_cm.npz --drop "$d"
       - name: Commit
         run: |
