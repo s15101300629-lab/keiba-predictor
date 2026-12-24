@@ -39,7 +39,8 @@ jobs:
     env:
       # 予想に使うモデル一式（check_jra_day.py・day_bets.ts・parity_day.ts が読む。Wait for retrain でその日の 17:00 の版に戻し、Commit の前に元に戻す）
       # store.json も戻す（画面がその日に使った履歴と比べる。check_jra_day.py は store の最終日までで基準タイムなどを作る。2026-12-20）
-      PINNED: data/ml/model.json data/ml/model_win.json data/ml/model_top2.json data/ml/model_longshot.json data/ml/calibration.json data/ml/value_combine.json data/ml/feature_stats.json data/ml/store.json
+      PINNED: data/ml/model.json data/ml/model_win.json data/ml/model_top2.json data/ml/model_longshot.json data/ml/calibration.json data/ml/value_combine.json data/ml/feature_stats.json data/ml/store.json data/ml/training_state.json.gz.enc data/ml/pre/model.json data/ml/pre/model_win.json data/ml/pre/model_top2.json data/ml/pre/model_longshot.json data/ml/pre/calibration.json data/ml/pre/value_combine.json
+      TRAINING_TIMES_KEY: ${{ secrets.TRAINING_TIMES_KEY }}
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
@@ -121,10 +122,17 @@ jobs:
         if: env.SKIP != '1'
         run: npx tsx scripts/ml/pedigree_all_features.ts
 
-      # 調教評価（netkeiba の調教ページ）も当日分を取って入れる
+      # 会員向けの調教タイム（暗号化してコミットしてある）を戻す。平文は .gitignore
+      - name: Decrypt training times
+        if: env.SKIP != '1'
+        run: python scripts/ml/secret_files.py decrypt
+
+      # 調教評価・調教タイム（netkeiba の調教ページ）も当日分を取って入れる
       - name: Check results
         if: env.SKIP != '1'
         working-directory: scripts/ml
+        env:
+          NETKEIBA_COOKIE: ${{ secrets.NETKEIBA_COOKIE }}
         run: python check_jra_day.py "$DAY" --training ${{ github.event.inputs.model_dir && format('--model=../../data/ml/{0}/model.json', github.event.inputs.model_dir) || '' }}
 
       # 一致テスト（その日の全レース・全項目。Python の入力とアプリと同じ TS の計算を比べる。依頼者の案 5）
@@ -155,6 +163,7 @@ jobs:
         run: |
           for f in $PINNED; do git checkout HEAD -- "$f" 2>/dev/null || true; done  # 予想のために戻したモデル一式を元に戻す（コミットしない）
           git add data/ml/day_check data/jra-results data/baba
+          git add data/ml/tt_side 2>/dev/null || true
           git add data/nar 2>/dev/null || true
           git add data/ml/day_bets 2>/dev/null || true
           git add data/jra-odds 2>/dev/null || true

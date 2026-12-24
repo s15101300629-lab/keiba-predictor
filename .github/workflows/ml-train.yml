@@ -19,6 +19,8 @@ jobs:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    env:
+      TRAINING_TIMES_KEY: ${{ secrets.TRAINING_TIMES_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -38,6 +40,21 @@ jobs:
       - name: Collect training ratings
         working-directory: scripts/ml
         run: python collect_training.py "$(TZ=Asia/Tokyo date +%Y)"
+
+      # 会員向けの調教タイム（暗号化してコミットしてある）を戻す。平文は .gitignore
+      - name: Decrypt training times
+        run: python scripts/ml/secret_files.py decrypt
+
+      # 新しいレースの調教タイム（1ページ2秒間隔）。取れなくても、その分を欠けにして続ける
+      - name: Collect training times
+        working-directory: scripts/ml
+        env:
+          NETKEIBA_COOKIE: ${{ secrets.NETKEIBA_COOKIE }}
+        run: |
+          y=$(TZ=Asia/Tokyo date +%Y); f=../../data/training-times/$y.jsonl
+          n=$( [ -f "$f" ] && wc -l < "$f" || echo 0 )
+          python collect_training_times.py "$y" || echo "::warning::調教タイムを取り切れない（次の再学習で続きから）"
+          [ -f "$f" ] && python secret_files.py encrypt-year "$y" "$n"
 
       # クッション値・含水率（JRA の馬場情報のページの直近の分。過去の PDF は data/baba/baba.csv に入っている）
       - name: Collect baba
@@ -60,7 +77,11 @@ jobs:
         run: python train.py
 
       - name: Check Python/TypeScript feature parity
-        run: node --experimental-strip-types scripts/ml/parity.ts
+        run: |
+          node --experimental-strip-types scripts/ml/parity.ts
+          # 調教タイムの計算（app/lib/ml/training.ts）
+          (cd scripts/ml && python parity_training.py)
+          node --experimental-strip-types scripts/ml/parity_training.ts
 
       # 外国馬の扱い：短期免許の外国人騎手の JRA での通算（アプリが読む。2026-11-26）
       - name: Foreign jockeys' JRA career
@@ -80,7 +101,7 @@ jobs:
 
       - name: Commit model
         run: |
-          git add data/ml data/pedigree data/training data/baba data/overseas
+          git add data/ml data/pedigree data/training data/training-times data/baba data/overseas
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0
@@ -118,6 +139,14 @@ jobs:
       # 印の決め方が Python（backtest_marks.py）と画面（app/lib/marks.ts）で同じか（2026-12-06）
       - name: Check Python/TypeScript AI mark parity
         run: npx tsx scripts/ml/parity_marks.ts
+
+      # 調教タイムの公開前・会員のページが読めないとき用の一式（data/ml/pre。約60分）
+      - name: Train models without training times
+        working-directory: scripts/ml
+        run: python pre_models.py
+
+      - name: Check Python/TypeScript longshot parity (pre)
+        run: npx tsx scripts/ml/parity_longshot.ts pre
 
       # 入力の見張り（drift.py）の基準を、今の本体の項目で作り直す（2026-12-03、依頼者の判断。前は 216項目のままで、新しい項目が見張られていなかった）
       - name: Rebuild feature drift stats

@@ -5,6 +5,7 @@
 // 入力：check_jra_day.py が書く data/ml/day_check/inputs/日付.json.gz（各馬のモデルの生の確率・本体の入力・確定オッズ・着順・払戻）と、
 //       全部の組み合わせの確定オッズ data/jra-odds/日付.json.gz
 // 画面との違い：オッズは確定オッズ（画面は取ったときのオッズ）。☆・消・▲はオッズで変わるので、レース前に見た印と違うことがある
+import { loadSide, sideOf } from "./tt_side";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -25,7 +26,7 @@ type InHorse = { n: number; horse: string; finish: number | null; odds: number |
   top3: number; top2: number | null; win: number | null; x: (number | null)[] };
 type InRace = { race_id: string; venue: string; race_no: number; race_name: string; course: string; grade?: string | null;
   payouts: Record<string, Record<string, number>>; horses: InHorse[] };
-type Inputs = { date: string; model: string; model_dir?: string; features: string[]; races: InRace[] };
+type Inputs = { tt_side?: boolean; date: string; model: string; model_dir?: string; features: string[]; races: InRace[] };
 type ComboOdds = Record<string, Record<string, number | [number, number | null]>>;
 
 // 係数は、予測に使ったモデルと同じフォルダ（入力の model_dir。"" は本番、"prev" は 2025年までの一式 prev_models.py）から読む
@@ -75,6 +76,12 @@ const PRE_DIR = path.join(ROOT, ".cache", "pre_odds");
 
 function runDay(date: string) {
   const inp = readGz<Inputs>(path.join(ML, "day_check", "inputs", `${date}.json.gz`));
+  // 調教タイムの列は暗号化して別に置いてある（☆の2段目の入力）。鍵がなくて読めないときは☆を計算できない
+  const side = inp.tt_side ? loadSide(`day_${date}`) : null;
+  const ttMissing = !!inp.tt_side && !side;
+  if (side) for (const r of inp.races) for (const h of r.horses) {
+    for (const [c, v] of Object.entries(sideOf(side, r.race_id, h.n))) { const k = inp.features.indexOf(c); if (k >= 0) h.x[k] = v; }
+  }
   const oddsPath = path.join(ROOT, "data", "jra-odds", `${date}.json.gz`);
   const combos = existsSync(oddsPath) ? readGz<{ races: Record<string, ComboOdds> }>(oddsPath).races : {};
   const prePath = path.join(PRE_DIR, `${date}.json.gz`);
@@ -85,7 +92,7 @@ function runDay(date: string) {
   const { calibration, valueModel, longshotModel } = loadConfig(inp.model_dir ?? "");
   // ☆の2段目は「本体の項目＋6項目」。名前が先頭から同じでも項目数が違えば使わない（2026-12-18。前は長さを見ず、古い入力に新しいモデルを当てて
   // ずれた位置の値で計算していた：11/30・12/6 の☆が1レース5〜7頭に。history.md「☆が1レースに多く出る件と基準 1.2 の確かめ」）
-  const longshotReady = !!longshotModel && longshotModel.features.length === inp.features.length + 6
+  const longshotReady = !ttMissing && !!longshotModel && longshotModel.features.length === inp.features.length + 6
     && inp.features.every((f, k) => longshotModel.features[k] === f);
   if (longshotModel && !longshotReady && existsSync(outPath)) {
     // 本番のモデルが入力のときと変わった（再学習のあと）。作ったときの結果を残す（☆なしで上書きしない）

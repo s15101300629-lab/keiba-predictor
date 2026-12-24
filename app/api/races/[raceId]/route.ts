@@ -2,6 +2,8 @@ import { courseTendency as courseTendencyOf, type TendencyFile } from "@/app/lib
 import { NextResponse } from "next/server";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { readFile } from "node:fs/promises";
+import { decryptJson } from "@/app/lib/ml/secret";
+import { isMemberPage, parseTrainingTimes, trainingFeatures, TT_FEATURES, type TrainingHorse, type TrainingState } from "@/app/lib/ml/training";
 import { jraLapRuns, type JraLapRun } from "@/app/lib/jraLap";
 import { parseGrade } from "@/app/lib/grade";
 import path from "node:path";
@@ -466,14 +468,15 @@ async function fetchHtml(
   url: string,
   revalidateSeconds: number,
   forceRefresh: boolean,
-  fallbackEncoding: "utf-8" | "euc-jp" = "utf-8"
+  fallbackEncoding: "utf-8" | "euc-jp" = "utf-8",
+  extraHeaders: Record<string, string> = {}
 ) {
   const tFetch = performance.now();
   const once = () => fetch(url, {
     ...(forceRefresh
       ? { cache: "no-store" as const }
       : { cache: "force-cache" as const, next: { revalidate: revalidateSeconds } }),
-    headers: { Accept: "text/html" },
+    headers: { Accept: "text/html", ...extraHeaders },
     signal: AbortSignal.timeout(10000),
   });
   // 一時的な失敗（接続の切断・5xx・429）は1回だけ取り直す。時間切れ（10秒）は待ち時間が倍になるので取り直さない（2026-12-07）
@@ -952,13 +955,47 @@ let storedStallions: Promise<Record<string, StallionRaw>> | null = null;
 const loadStoredStallions = () => (storedStallions ??= readFile(path.join(process.cwd(), "data", "pedigree", "stallions.json"), "utf8")
   .then((t) => JSON.parse(t) as Record<string, StallionRaw>).catch((): Record<string, StallionRaw> => ({})));
 const liveStallions = new Map<string, { raw: StallionRaw; at: number }>();
+// 調教タイム（netkeiba の会員向けの調教ページ。cookie は環境変数 NETKEIBA_COOKIE。UA などはほかの race.netkeiba と同じ）。
+// 公開は前日13時（G1 は前々日13時）ごろ。その前は時計のある調教が1本もない
+async function loadTrainingTimes(raceId: string): Promise<{ horses: TrainingHorse[] | null; problem: string | null }> {
+  const cookie = process.env.NETKEIBA_COOKIE?.trim();
+  const without = "（調教タイムなしで計算）";
+  if (!cookie || !process.env.TRAINING_TIMES_KEY) return { horses: null, problem: `調教タイムを読む設定がない${without}` };
+  try {
+    const page = await fetchHtml(`https://race.netkeiba.com/race/oikiri.html?race_id=${raceId}&type=1`, 1800, false, "utf-8", { Cookie: `nkauth=${cookie}` });
+    if (!page.ok) return { horses: null, problem: `調教タイムのページを取れなかった${without}` };
+    if (!isMemberPage(page.html)) return { horses: null, problem: `調教タイムのページに会員として入れなかった${without}` };
+    const horses = parseTrainingTimes(page.html);
+    if (!horses.some((h) => h.sessions.some((s) => s.times.some((t) => t)))) return { horses: null, problem: `調教タイムはまだ公開されていない（前日13時ごろ、G1 は前々日13時ごろから。今は調教タイムなしで計算）` };
+    return { horses, problem: null };
+  } catch {
+    return { horses: null, problem: `調教タイムのページを読めなかった${without}` };
+  }
+}
+
 const LIVE_STALLION_MS = 7 * 24 * 3600 * 1000;
+
+// 予測に使うモデルと、そのモデルの予測で当てはめた係数（入力の項目はモデルの features）
+type PredictionSet = {
+  model: Model; winModel: Model | null; top2Model: Model | null; valueModel: unknown; longshotFeatures: string[] | null;
+  calibration: { top3: number; top2: number; win: number } | null;
+};
+async function loadPredictionSet(dir: string): Promise<PredictionSet> {
+  const read = <T>(name: string) => readFile(path.join(dir, name), "utf8").then((text) => JSON.parse(text) as T);
+  const [model, winModel, top2Model, valueModel, longshot, calibration] = await Promise.all([
+    read<Model>("model.json"), read<Model>("model_win.json"), read<Model>("model_top2.json"), read<unknown>("value_combine.json"),
+    read<{ features: string[] }>("model_longshot.json"), read<{ top3: number; top2: number; win: number }>("calibration.json"),
+  ]);
+  return { model, winModel, top2Model, valueModel, longshotFeatures: longshot.features, calibration };
+}
 
 let mlAssets: Promise<{
   model: Model; store: Store; metrics: Record<string, unknown>; stack: StackAsset | null; heavy: HeavyAdjustment | null;
   winModel: Model | null; top2Model: Model | null; valueModel: unknown; marksEvidence: unknown; betsEvidence: unknown; longshotFeatures: string[] | null;
   calibration: { top3: number; top2: number; win: number } | null;
   betsSkipClasses: string[] | null; betsExtras: unknown;
+  trainingState: TrainingState | null;
+  pre: PredictionSet | null; // 調教タイムなしで学習した一式
   highProbEvidence: { year: string; types: Record<string, { hit: number; roi: number }> } | null;
 } | null> | null = null;
 function loadMlAssets() {
@@ -974,6 +1011,10 @@ function loadMlAssets() {
       const heavy = await readFile(path.join(dir, "heavy_adjustment.json"), "utf8").then((text) => JSON.parse(text) as HeavyAdjustment).catch(() => null);
       // 勝率（1着）・連対率（2着以内）のモデル（scripts/ml/train.py が書き出す）。なければ出さない
       // 画面の目安（妙味あり・妥当・割高）の係数（scripts/ml/backtest_value.py が書き出す）。なければ目安は出さない
+      // 調教タイムの平均・前走の値（scripts/ml/train.py。暗号化してある）。鍵がなければ調教タイムなしで予測する
+      const ttKey = process.env.TRAINING_TIMES_KEY?.trim();
+      const trainingState = ttKey ? await readFile(path.join(dir, "training_state.json.gz.enc")).then((b) => decryptJson<TrainingState>(b, ttKey))
+        .catch((e) => { console.error("training_state を読めない", e instanceof Error ? e.message : e); return null; }) : null;
       const valueModel = await readFile(path.join(dir, "value_combine.json"), "utf8").then((text) => JSON.parse(text) as unknown).catch(() => null);
       // AI印の過去の成績（scripts/ml/backtest_marks.py）。2026-12-06 からの印の決め方（rule）で作ったものだけ使う（前の決め方の成績は出さない）
       // recommend：推奨の△、triangleOther：推奨以外の△
@@ -1030,7 +1071,8 @@ function loadMlAssets() {
           .map(([t, v]) => [t, { hit: v.hit_per_point!, roi: v.roi! }]));
         return Object.keys(types).length ? { year: "2023", types } : null;
       }).catch(() => null);
-      return { model, store, metrics, stack, heavy, winModel, top2Model, valueModel, marksEvidence, betsEvidence, betsSkipClasses, betsExtras, highProbEvidence, longshotFeatures, calibration };
+      const pre = await loadPredictionSet(path.join(dir, "pre")).catch(() => null);
+      return { pre, model, store, metrics, stack, heavy, winModel, top2Model, valueModel, marksEvidence, betsEvidence, betsSkipClasses, betsExtras, highProbEvidence, longshotFeatures, calibration, trainingState };
     } catch {
       mlAssets = null; // 次のリクエストで再試行
       return null;
@@ -1222,6 +1264,7 @@ async function getRace(
       fetchHtml(raceUrl, 60, false),
       fetchHtml(`https://race.netkeiba.com/race/oikiri.html?race_id=${raceId}`, 3600, false).catch(() => null),
     ]);
+    const trainingTimes = await loadTrainingTimes(raceId);
     let race = race0;
     // 馬番が空の馬がいれば、ためたページを使わず取り直す（枠順の確定を反映する）
     if (race.ok && extractRaceEntries(race.html).some((e) => !e.scratched && e.horseNumber === null)) {
@@ -1430,7 +1473,11 @@ async function getRace(
 
     timing.fetch += performance.now() - t0All; // ここまではページの取得と解析
     const tAssets = performance.now();
-    const ml = await loadMlAssets();
+    const assets = await loadMlAssets();
+    // 調教タイムがない（公開前・会員のページが読めない・鍵がない）ときは、調教タイムなしで学習した一式（data/ml/pre）で予測する
+    const hasTrainingTimes = !!trainingTimes.horses && !!assets?.trainingState;
+    if (trainingTimes.horses && assets && !assets.trainingState) trainingTimes.problem = "調教タイムの平均のファイルを読めない（調教タイムなしで計算）";
+    const ml = assets && !hasTrainingTimes && assets.pre ? { ...assets, ...assets.pre } : assets;
     timing.assets += performance.now() - tAssets;
     // 出走取消・競走除外の馬は、頭数・出走馬の中での比較・予測から外す（学習データと同じ扱い）
     const activeIdx = horses.map((_, i) => i).filter((i) => !entryByHorseId.get(horses[i].horseId)?.scratched);
@@ -1514,6 +1561,17 @@ async function getRace(
         .forEach((keys, k) => { rows[activeIdx[k]].estimated = keys; });
       addFormDeviation(activeIdx.map((i) => rows[i].features));
       addCritField(activeIdx.map((i) => rows[i].features));
+      // 調教タイム（会員向けのページ）
+      const ttByNumber = trainingTimes.horses && ml.trainingState
+        ? trainingFeatures(ml.trainingState, trainingTimes.horses.map((h) => {
+          const entry = h.horse_id ? entryByHorseId.get(h.horse_id) : undefined;
+          return { ...h, cancel: h.cancel || (!!entry && !activeIdx.some((i) => horses[i].horseId === h.horse_id)) };
+        }), raceInput.date) : null;
+      activeIdx.forEach((i) => {
+        const n = entryByHorseId.get(horses[i].horseId)?.horseNumber;
+        const tt = n != null ? ttByNumber?.get(n) : undefined;
+        for (const c of TT_FEATURES) rows[i].features[c] = tt?.[c] ?? NaN;
+      });
       addFieldFeatures(activeIdx.map((i) => rows[i].features));
       addOpponentFeatures(ml.store, raceInput, activeIdx.map((i) => rows[i].features), activeIdx.map((i) => rows[i].horseKey));
       fillForeignLevel(activeIdx.map((i) => rows[i].features), activeIdx.map((i) => rows[i].runner))
@@ -1674,6 +1732,7 @@ async function getRace(
     if (noProfile.length) warnings.push(`プロフィールを取れなかった馬（馬主・生産者なしで計算）：${noProfile.join("・")}`);
     if (failedStallions.size) warnings.push(`種牡馬の成績を取れなかった（血統の項目が一部欠ける）：${[...failedStallions].join("・")}`);
     if (sourceFailures.training) warnings.push("調教のページを取れなかった（調教評価・短評なしで計算）");
+    if (trainingTimes.problem) warnings.push(trainingTimes.problem);
     if (sourceFailures.jraGoing) warnings.push("JRA の馬場情報を取れなかった（天候・馬場は未発表として表示・計算）");
     if (sourceFailures.jraBaba.length) warnings.push(`JRA の${sourceFailures.jraBaba.join("・")}を取れなかった（その項目なしで計算）`);
 

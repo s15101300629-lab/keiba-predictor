@@ -28,7 +28,9 @@ import backtest_value as bv  # noqa: E402
 from features import FEATURES  # noqa: E402
 from longshot_eval import P2, logit  # noqa: E402
 from popularity import popularity  # noqa: E402,F401  （ほかのスクリプトはここから import している）
-from train import OUT, export_model  # noqa: E402
+from secret_files import write_side  # noqa: E402
+from train import OUT, export_model, without_training_times  # noqa: E402
+from training_feats import TT_FEATURES  # noqa: E402
 
 bv.PRED_YEARS = ["2020", "2021", "2022", "2023", "2024", "2025", "2026"]  # 2026-12-04 から 2020年〜（前は 2022年〜）
 SEEDS = list(range(1, 11))  # 2026-12-04 から10本の平均（前は P2 の seed 7 の1本）
@@ -93,17 +95,21 @@ def main() -> None:
     # 一致テスト用：2026年の最後のほうのレース（同じオッズの馬がいるレースも入れる。2026-12-04 から：人気の決め方の一致も確かめる）
     pred = model.predict(X2)
     mcal = lm.predict_proba(logit(d["mkt_top3"])[:, None])[:, 1]
-    parity = []
+    parity, side = [], {}
+    tt = [FEATURES.index(c) for c in TT_FEATURES if c in FEATURES]  # 調教タイムの公開前用のモデル（pre_models.py）にはない
     for g in [g for g in d["gs"] if year[g[0]] == bv.PRED_YEARS[-1]][::-1]:
         if len(parity) >= PARITY_RACES:
             break
         parity.append({"race_id": str(d["race_id"][g[0]]), "horses": [{
             "umaban": int(d["umaban"][i]), "horse": str(d["horse"][i]),
-            "x": [None if np.isnan(v) else float(v) for v in d["X"][i]],
+            "x": without_training_times(FEATURES, [None if np.isnan(v) else float(v) for v in d["X"][i]]),
             "top3": float(d["ptop3_raw"][i]), "win": float(d["pwin_raw"][i]), "odds": float(d["odds"][i]),
             "extra": [float(v) for v in X2[i, len(FEATURES):]], "p": float(pred[i]), "market": float(mcal[i]),
         } for i in g]})
+        side.update({f"{d['race_id'][i]}-{int(d['umaban'][i])}": [None if np.isnan(v) else float(v) for v in d["X"][i][tt]] for i in g})
     out["parity"] = parity
+    if tt:
+        write_side("longshot_parity", side)
     (OUT / "model_longshot.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     sel = long & (pred / mcal >= THRESHOLD)
     print(json.dumps({"rounds": rounds, "train_rows": int(long.sum()), "market_cal": out["market_cal"],

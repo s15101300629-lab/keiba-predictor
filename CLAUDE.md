@@ -19,11 +19,12 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 
 | 場所 | 内容 |
 | --- | --- |
-| `app/api/races/[raceId]/route.ts` | レース詳細 API。netkeiba の出馬表・調教・各馬のプロフィール・戦績・血統表、JRA の馬場を取り、特徴量・AI の確率（3着以内・連対・勝ち）・印の材料を返す。取れなかったものは `warnings` |
+| `app/api/races/[raceId]/route.ts` | レース詳細 API。netkeiba の出馬表・調教・各馬のプロフィール・戦績・血統表、JRA の馬場と会員の調教ページを取り、特徴量・AI の確率（3着以内・連対・勝ち）・印の材料を返す。取れなかったものは `warnings` |
 | `app/api/shap`・`longshot`・`odds`・`odds-move`・`race-list` | 観点の SHAP（画面を出したあと裏で計算）、☆の2段目、オッズ、人気の急な変化、レース一覧 |
 | `app/race/[raceId]/page.tsx` | レース詳細。タブは「出馬表」「予想結果」（馬ごと／観点別）「買い目」 |
 | `app/results` | AI成績（`data/ml/day_check`・`day_bets`）。各レースの下に買い目1点ずつの的中・払戻（既定は発走5分前のオッズで決めた買い目、確定オッズに切り替え可） |
 | `app/lib/ml/features.ts`・`model.ts`・`shap.ts`・`shapGroups.ts`・`featureRank.ts` | 学習と同じ特徴量、LightGBM の推論、TreeSHAP、観点のまとめ方、状態の値 |
+| `app/lib/ml/training.ts`・`secret.ts`・`modelSets.ts` | 調教タイムの読み取りと31項目（学習側は `training_feats.py`）、暗号化ファイルの復号、モデル一式の選び分け |
 | `app/lib/marks.ts`・`raceBets.ts`・`markBets.ts`・`longshot.ts`・`market.ts` | 印、買い目・荒れ具合（`raceConfidence`）、☆の2段目、市場の確率 |
 | `app/lib/pedigree.ts`・`pedigreeText.ts` | 種牡馬の成績と血統の特徴量（`pedigreeModelValues`。学習データとアプリの両方）、血統の S〜D |
 | `app/lib/courseTendency.ts`・`distanceCategory.ts`・`grade.ts` | コース傾向（表示だけ）、距離区分、重賞の格 |
@@ -31,11 +32,11 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 | `app/components/LoadingScreen.tsx` | 読み込み中のスピナー・`BusyOverlay` |
 | `scripts/jra_seiseki/` | JRA 成績表 PDF → JSON/CSV（`data/jra-seiseki`、2017年〜）。2026-12-12 分から字の形で読む（`glyph_match.py`・`glyph_ref.npz`・`glyph_map.json`。読めない字は manifest の `unknown_glyphs` → `glyph_tool.py` で登録） |
 | `scripts/ml/` | 学習 `train.py`・特徴量 `features.py`・一致テスト `parity*.ts`・☆ `train_longshot.py`・合わせる係数 `backtest_value.py`・印の過去成績 `backtest_marks.py`・答え合わせ `check_jra_day.py`・比較 `seed_compare.py`・`compare_*.py` |
-| `data/ml/` | `model.json`（3着以内）・`model_win.json`・`model_top2.json`・`model_longshot.json`・`store.json`（アプリ用の履歴）・`calibration.json`・`value_combine.json`・`metrics.json`・各評価の区切り（`training_grade.json`・`pedigree_grade.json`）・検証結果 |
-| `data/` のほか | `training`（調教評価 2020年〜）、`pedigree`（重賞の4代血統・`all/` 全馬の父・母父・母母父・`stallions.json`）、`baba`、`nar`・`overseas`（地方・海外の走）、`jra-odds`、`jra-results`、`jra-lap` |
+| `data/ml/` | `model.json`（3着以内）・`model_win.json`・`model_top2.json`・`model_longshot.json`・`store.json`（アプリ用の履歴）・`calibration.json`・`value_combine.json`・`metrics.json`・各評価の区切り（`training_grade.json`・`pedigree_grade.json`）・検証結果。`pre/` は調教タイムなしのモデル一式、`training_state.json.gz.enc`・`tt_side/` は暗号化した調教タイムの平均・一致テスト用の値 |
+| `data/` のほか | `training-times`・`remarks-member`（会員向けの調教タイム・備考。暗号化）、`training`（調教評価 2020年〜）、`pedigree`（重賞の4代血統・`all/` 全馬の父・母父・母母父・`stallions.json`）、`baba`、`nar`・`overseas`（地方・海外の走）、`jra-odds`、`jra-results`、`jra-lap` |
 
 ワークフロー（`.github/workflows/`。時刻は JST）
-- `jra-seiseki.yml`（土日 20:17・月火 12:17）→ 終わると `ml-train.yml`：調教評価・馬場・血統の取得 → `train.py` → `parity.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `drift.py build`。上限 340分。学習用の表は `train.py` が1回作って `data/ml/cache/rows.pkl` に置き、ほかは読むだけ。実測 95〜181分（2026-12-13 の3回・12-18）
+- `jra-seiseki.yml`（土日 20:17・月火 12:17）→ 終わると `ml-train.yml`：調教評価・調教タイム・馬場・血統の取得 → `train.py` → `parity.ts`・`parity_training.ts` → `train_stack.py` → `train_longshot.py` → `parity_longshot.ts` → `backtest_value.py` → `backtest_marks.py` → `pre_models.py`（調教タイムなしの一式） → `drift.py build`。上限 340分。学習用の表は `train.py` が1回作って `data/ml/cache/rows.pkl` に置き、ほかは読むだけ。実測 228分（2026-12-23、2つのモデル一式）
 - `day-check.yml`（17:31・予備 20:31・23:31・3:31。group は `day-check`）：結果と AI 予想の突き合わせ・全レースの一致テスト（`parity_day.ts`）・入力の見張り・5分前オッズでの買い目（`scripts/odds/pre_odds.py`）。日付は起動が17時以降なら今日・前なら前の日。その日の分があれば何もしない。jra-seiseki・ml-train が動いていれば終わるまで待ち、予想に使うモデル一式はその日の 17:00 の版に戻す（コミットしない）
 - `odds-snapshot.yml`（0:30・3:30・6:00・9:00・12:00・19:50）：発走15分前・5分前・当日 9:30・前日 20:00 のオッズを Supabase の `odds_snapshots` に（5分前は馬連・ワイド・3連複も）。起動が数時間遅れても取れるよう、1回の実行は300分で次の実行を自分で起動して330分まで重ねて取る。取得済みは取らない（history.md「発走前のオッズの取りこぼし・2回目の直し」）
 - main に push する workflow（day-check・ml-train・jra-seiseki・pedigree-upcoming・jra-lap）は、ぶつかったら取り込み直して5回までやり直す（同じファイルはその実行の版を使う）
@@ -46,7 +47,8 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 
 - 今通っている取得コード（UA・間隔・取得元）を使い回す。新しい UA を作らない。ブラウザのふり・UA を次々変えての回避はしない
 - 通る形：JRA（成績表・馬場）と netkeiba は UA `data-collector/1.0`。race.netkeiba の出馬表・一覧は Node 既定＋Accept text/html。海外は `keiba-predictor (personal research)`
-- netkeiba はクラウドのセッションからは 403（CloudFront）。Actions で取る。db.netkeiba の馬ページは Actions からも一時的に 403 になることがある（2026-12-09〜14）。同じ形のまま時間をあけて試し直す
+- netkeiba の 403 は CloudFront の入口で接続元の回線ごとに断るもの（回数・UA ではない）。Actions（Microsoft の回線）からは db.netkeiba・db.sp・regist（ログイン）が断られることがあり（2026-12-09〜14・12-20〜21）、race.netkeiba・race.sp・www は通る。向こうの設定しだいで付いたり外れたりするので、時間をあけても直るとは限らない。db・ログインが要るものは Actions に頼らない（クラウドのセッションは 12-21 は全部通った）。history.md「netkeiba の有料会員で調教タイムを取る」
+- netkeiba の会員（スーパープレミアム）：cookie を secret `NETKEIBA_COOKIE` に入れてある（ログインはクラウドのセッションで。2027-12-22 まで）。会員向けの中身は平文でコミットしない（暗号化して `*.enc`、鍵は secret `TRAINING_TIMES_KEY`。Vercel にも `NETKEIBA_COOKIE` と `TRAINING_TIMES_KEY` を設定済み。Actions のログ・キャッシュにも中身を出さない）
 - 失敗したら、同じ取得元の他のワークフローの直近のログ（`day_check/日付.json` の `netkeiba`、`pedigree-upcoming` のログ）でいつから断られているかを先に見る
 - 間隔：netkeiba は1本ずつ 2〜5秒。day-check は取得先（db／race）ごとに5回続けて失敗したら止める。400・403・404 はやり直さない。取得は予測する出走馬と必要な分に限る
 - netkeiba は UTF-8（`fetchHtml` はページが示す文字コードで読む）。Node から外へは `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`
@@ -55,22 +57,24 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 ## 今のモデル
 
 - 予測するもの：3着以内（二値分類）。勝ち・連対も同じ入力で別モデル（`train.py` の `EXTRA_TARGETS`）。平地だけ
-- 入力：252項目（`features.FEATURES`。レースの日より前の情報だけ。今回の人気・オッズは入れない。過去走の人気・オッズは入れる）
+- モデル一式は2つ：本番 `data/ml/`（調教タイムあり 283項目）と `data/ml/pre/`（なし 252項目）。調教タイムは前日13時ごろ（G1 は前々日13時ごろ）公開。公開前・会員のページが読めないときは pre を使い、画面の上に理由を出す（history.md「調教タイムを本番に入れる」）
+- 入力：283項目（`features.FEATURES`。レースの日より前の情報だけ。今回の人気・オッズは入れない。過去走の人気・オッズは入れる）
   - レース条件（芝ダ・距離・馬場・クッション値・含水率・使用コース・頭数・競馬場・1着賞金）、枠・馬番・斤量・年齢・性別・馬体重
   - 調子（近5走の着順・タイム差、偏差値）、能力指数（タイム指数から馬場差・斤量を除いた値）、推定上がり、レーティング（多頭版イロ）
   - 条件適性、展開（脚質・ペース別・逃げ先行の数・コース×4角の位置）、クラスの上下、前走レベル・直接対決、出走レースレベル（相手のレーティング・能力指数・その後）
   - 騎手（今年・前年・競馬場・コース・直近3年のコース実績・乗り替わり）、調教師、馬主・生産者、調教評価（netkeiba の A〜D、2020年〜）
   - 血統（父 50%・母父 25%・母母父 12.5% で平均した産駒成績。父の父・母父の父ごとのコース実績）
   - 調教の短評（言葉ごとの3着内率・出走馬の中の差と順位・前走からの変化）、過去走の人気・市場の勝率・log 単勝オッズ・人気より上下の着順（`CRIT_POP_FEATURES`）
+  - 調教タイム（31項目 `training_feats.TT_FEATURES`。netkeiba の会員向け、2017年〜）
 - 学習：成績表の 2018-01-01〜（`train.TRAIN_FROM`）。過去走は 2017年〜。全馬の血統は 2019年〜のレースの分。調教評価は 2020年〜
 - パラメータ：`train.PARAMS`（Optuna で調整、学習率 0.03、seed 42）。木の本数は前年を検証にして決める
-- 今の本番（2026-12-18 学習、store の最終日 2026-12-13）：木 1,761本。2026年の検証 AUC 0.8059、logloss 0.4139、上位3頭の3着内率 51.75%（人気順 53.01%）。勝ち 770本・連対 1,019本（`metrics.json`）
+- 今の本番（2026-12-23 学習、store の最終日 2026-12-20）：木 1,341本。2026年の検証 AUC 0.8072、logloss 0.4123、上位3頭の3着内率 51.9%（人気順 52.9%）。勝ち 1,121本・連対 1,523本（`metrics.json`）。調教タイムなしの一式（`pre/`）は木 1,362本・AUC 0.8052・logloss 0.4140
 - アプリでの扱い
-  - 確率の補正：p ← σ(T·logit p) のあと、レースの合計を 3・2・1 にそろえる。T は `calibration.json`（3着以内 1.053・連対 1.058・勝ち 1.051）
+  - 確率の補正：p ← σ(T·logit p) のあと、レースの合計を 3・2・1 にそろえる。T は `calibration.json`（3着以内 1.056・連対 1.052・勝ち 1.047）
   - 馬体重の発表前は前走の馬体重・増減0。馬場が未発表なら良。未発表のときと開催日の前（JRA の前日発表があっても）は画面で想定の馬場を選べる。開催日の当日は JRA の発表に固定
   - 取消・除外は外す。海外の走・地方の交流重賞の走は予測するレースだけ過去走に足す（学習データには入れない）。外国馬は補完あり
-- 市場と合わせる（`value_combine.json`、2026年の予測で当てはめ）：勝率は条件付きロジット（AI 0.065・市場 0.970）。3着以内はロジスティック回帰（AI 0.247・市場 0.660・切片 −0.070）。補正した市場（市場だけ）0.843・−0.142。再学習のたびに当てはめ直す。目安＝合わせた3着以内÷補正した市場、0.9 以下＝割高
-- ☆の2段目（`model_longshot.json`）：6番人気以下だけで3着以内を学習。本体の239項目＋AI と市場の3着以内・勝率・log 単勝オッズ・人気。学習 2020年〜、seed 1〜10 の10本の平均。補正した市場 0.827・−0.158
+- 市場と合わせる（`value_combine.json`、2026年の予測で当てはめ）：勝率は条件付きロジット（AI 0.111・市場 0.927）。3着以内はロジスティック回帰（AI 0.268・市場 0.640・切片 −0.070）。補正した市場（市場だけ）0.841・−0.143。再学習のたびに当てはめ直す。目安＝合わせた3着以内÷補正した市場、0.9 以下＝割高
+- ☆の2段目（`model_longshot.json`）：6番人気以下だけで3着以内を学習。本体の283項目＋AI と市場の3着以内・勝率・log 単勝オッズ・人気。学習 2020年〜、seed 1〜10 の10本の平均。補正した市場 0.827・−0.158
 - 人気は単勝オッズの順位で、同じオッズは馬番の小さい順（`popularity.py`・`raceBets.ts`・`longshot.ts` で同じ）
 
 ## 今の画面
@@ -100,27 +104,28 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 
 ## 今の成績（どれも確定オッズ・確定の払戻。買う時点のオッズではない）
 
-年ごとの検証（前年までで学習して各年を予測。`backtest_years.json`。2026年は 2026-11-21 以降を含む）
+年ごとの検証（前年までで学習して各年を予測。seed 1〜3 の平均、2026-11-20 まで。`seed_compare/traintime/report.json`。`backtest_years.json` は調教タイムを入れる前の古い値）
 | | 2024 | 2025 | 2026 |
 | --- | --- | --- | --- |
-| AUC | 0.8035 | 0.8019 | 0.8048 |
-| logloss | 0.4176 | 0.4155 | 0.4146 |
-| 上位3頭の3着内率（人気順） | 51.6%（53.5%） | 50.9%（52.9%） | 51.5%（53.2%） |
-| 1位の勝率（1番人気） | 32.1%（34.3%） | 31.3%（33.0%） | 30.9%（34.2%） |
+| AUC | 0.8117 | 0.8112 | 0.8125 |
+| logloss | 0.4108 | 0.4081 | 0.4083 |
+| 上位3頭の3着内率 | 52.0% | 51.7% | 52.2% |
+| 1位の勝率 | 32.2% | 31.4% | 32.1% |
 
-- AI 単独は人気順より約2pt 低い。市場と合わせた確率なら人気順と同じくらい。人気の帯ごとの AUC もどの帯も市場が同じか少し上
+- AI 単独は人気順より低い（上位3頭の3着内率で約1〜2pt）。市場と合わせた確率なら人気順と同じくらい。人気の帯ごとの AUC もどの帯も市場が同じか少し上
 - 印ごと（`marks_backtest.json`）2024 / 2025 / 2026：
 
 | 印 | 3着内率 | 単勝回収率 | 複勝回収率 |
 | --- | --- | --- | --- |
-| ◎ | 63.5・63.4・62.2% | 84.3・83.4・80.4% | 87.2・87.7・84.4% |
-| ○ | 48.3・48.7・50.5% | 78.1・80.8・78.9% | 80.4・83.5・84.2% |
-| ▲ | 40.6・39.8・39.7% | 78.8・72.2・83.6% | 81.0・79.4・80.7% |
-| ☆ | 12.7・13.7・14.4% | 102.4・97.5・85.1% | 85.1・86.1・83.7% |
-| △ | 28.7・28.0・28.6% | 74.0・74.9・80.7% | 78.1・76.7・77.8% |
-| 消 | 34.9・36.8・33.8% | 56.3・83.9・70.2% | 72.1・80.9・72.8% |
+| ◎ | 63.1・62.9・62.7% | 84.3・82.5・80.1% | 86.4・86.8・85.0% |
+| ○ | 50.5・50.6・49.2% | 79.4・82.1・79.6% | 83.5・85.1・83.0% |
+| ▲ | 40.5・41.4・41.3% | 80.7・83.0・77.5% | 82.1・83.0・82.3% |
+| ☆ | 13.9・14.3・14.1% | 104.6・99.2・81.4% | 90.7・90.9・81.0% |
+| △ | 29.1・28.1・28.8% | 74.7・70.6・79.7% | 76.7・75.9・77.0% |
+| 消 | 30.6・30.0・31.2% | 54.9・65.6・63.9% | 66.5・66.1・73.7% |
 
-- 推奨の△ 34.7・33.1・35.3%（推奨以外の△ 約25%）
+- 推奨の△ 34.8・32.5・35.9%（推奨以外の△ 約25%）
+- 下の買い目・荒れ具合の値は調教タイムを入れる前のモデルのもの（作り直していない）
 - 確率順の買い目の回収率（全券種）78.1・79.2・76.7%。「確率が高い」85.3・86.0・84.6%（しきい値を選んだ年。選ぶのに使っていない 2023年は 79.3%）
 - ☆の買い目（ワイド◎-☆・ワイド○-☆・3連複◎○-☆）は3年とも 100% を超えるものはない
 - 荒れ具合「堅い」ほど1〜3着が全部印（75%）だが配当が安い。どの区分も 100% 未満
@@ -130,7 +135,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 
 - 採用の基準（依頼者の決定）：seed 3本以上の確率の平均どうしで、2024・2025・2026年とも logloss が 0.0003 以上良くなること。結果を見る前に基準を書く。差には年ごとの勝ち負けと 95% の範囲（レースを選び直すブートストラップ）を付け、0 をまたぐ差は「分からない」と書く。乱数の種だけで logloss は 0.0001 前後揺れる
 - 検証の方法：前年までで学習して各年を予測（木の本数はその前年で決める。`tune_params.evaluate`）。logloss はレースの合計を3にそろえた後（`normalize_sum`）
-- 比べ方の形：`scripts/ml/seed_compare.py`。`fit TAG 名前 SEED [--drop …] [--params JSON] [--dataset …]` を ml-matrix で seed ごとに1ジョブ → `report TAG 基準 比べる…` で `data/ml/seed_compare/TAG/report.json`。新しい列は別のスクリプト（`*_cols.py`）で作り、採用が決まるまで `features.py` は触らない
+- 比べ方の形：`scripts/ml/seed_compare.py`。`fit TAG 名前 SEED [--drop …] [--params JSON] [--dataset …]` を ml-matrix で seed ごとに1ジョブ → `report TAG 基準 比べる…` で `data/ml/seed_compare/TAG/report.json`。調教タイムは `training_cols.py` の `dataset_tt.npz` を使う（共通の `dataset.npz` では欠け。`training-compare.yml`）。新しい列は別のスクリプト（`*_cols.py`）で作り、採用が決まるまで `features.py` は触らない
 - 取っておくレース：2026-12-07 以降を採否・調整に使わない（比較のスクリプトは今 `HOLDOUT = "2026-11-21"`。変えるときは依頼者と決める）。2024〜2026-11-20 は多くの比較に使ったので数字は少し甘い
 - `features.py` と `features.ts` は同じ定義にする。採用しても一致テストが通るまで main に入れない（`node --experimental-strip-types scripts/ml/parity.ts`、☆は `npx tsx scripts/ml/parity_longshot.ts`）。Python の `sum` は前から順の足し算、相手の平均などは小さい順に並べてから足す、2乗は `d*d`
 - 成績表の results は着順に並んでいる。レース内の順位・同じ値の扱いを並びに頼らない（答えが漏れる）
@@ -142,6 +147,9 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 
 - 血統：2段目のロジスティック回帰・祖先を3代4代・兄弟（母系）の成績・条件別の血統（父母父×7条件）・父母父の本人の競走成績 — どれも基準未満
 - 過去走の中身：netkeiba の戦績の2段目・備考・上がり3F、走行位置の効率性、ラップの形・通過順の動き・隊列の形、ペースと脚質の判定に隊列を使う — 基準未満か悪化
+- 会員向けの備考（過去走の出遅れ・不利、7列）を調教タイム入りの本番に足す — 1年だけ（2024年）
+- 出遅れ・不利で損した分を過去走の能力指数・タイム差に足し戻す（レーティング・レースレベルにも伝える。`trip_fix.py`） — 3年とも基準未満。不利だけの形は 2026年に悪化
+- 出遅れと他の項目の組み合わせ23項目（遅れの大きさ・まともに走れた走だけの力・今回遅れる見込み×先行力や枠・今回の遅れの予測・展開。`slow_cols.py`） — 基準を満たすのは最大で2年。発走前に当てられる遅れやすさは今の項目にほぼ入っている
 - 展開・コース：実際のペースを入力に・画面でペースを選ぶ、競馬場・コースの特徴、展開を考えた成績・トラックバイアス、枠の有利不利、レース別の過去の傾向 — 0〜2年か悪化
 - 能力・相手：近走1走ごとの相対・能力指数の分解・持ちタイム・相手補正の能力指数・能力指数の2番手との差、間接対決、相手のその後の秒差・能力指数 — 基準未満
 - 騎手・その他の項目：重賞成績、騎手×距離帯、騎手・調教師の市場比の腕、斤量÷体重、レース区分・産地・毛色、騎手×馬、ブリンカー・新馬向け・厩舎・季節 — 1年だけか悪化
@@ -159,9 +167,10 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 - 入力データの直し（障害の除外・同じ馬名の別の馬・地方所属と旧名・4回くり返し）— 2024年が基準に 0.000002 足りない。依頼者が採用（2026-12-07）
 - ☆のしきい値 1.2・3連複◎○-☆ — 結果を見て選んだ
 
-## 今やっていること・次の候補（2026-12-18 時点）
+## 今やっていること・次の候補（2026-12-23 時点）
 
-- 再学習の後の決め直し：調教・調教師・馬主生産者の評価の区切り（`training_grade.py`・`.ts`）は 12-18 の再学習の後まだ決め直していない
+- 再学習の後の決め直し：調教・調教師・馬主生産者の評価の区切り（`training_grade.py`・`.ts`）は 2026-12-23 に決め直した。次の再学習の後も決め直す
+- 調教タイムを入れた後の最初の開催（2026-12-26・27）と再学習（12-28）で、調教タイムの取得・一致テスト・実行時間を確かめる
 - 生まれ月（生年月日）を入力に足す検証（作業ブランチ `claude/project-thread-awuc85`）：JRA の競走馬検索で全馬の生年月日を取得中。結果はまだ
 - 確かめる：store の `horseBirth` がアプリの生まれ年の判定に使われているか（12-18 の再学習で一致テストは通った）
 - 12-19 の開催で発走前オッズが全レース取れたか確かめる（odds-snapshot の起動時刻を変えた後の最初の開催）

@@ -25,6 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import features  # noqa: E402
 from dataset_cache import save_rows  # noqa: E402
 from features import FEATURES, build_dataset  # noqa: E402
+from secret_files import write as write_secret, write_side  # noqa: E402
+from training_feats import TT_FEATURES  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data" / "jra-seiseki"
@@ -59,6 +61,16 @@ PARAMS = {
 
 def matrix(rows):
     return np.array([[r[f] for f in FEATURES] for r in rows], dtype=np.float64)
+
+
+def without_training_times(names: list[str], values: list) -> list:
+    """コミットするファイル用：会員向けの中身から作った調教タイムの列を抜く（中身は write_side で暗号化して別に置く）."""
+    return [None if n in TT_FEATURES else v for n, v in zip(names, values)]
+
+
+def training_side(rows) -> dict[str, list]:
+    """write_side の中身：「race_id-馬番」→ TT_FEATURES の並びの値."""
+    return {f"{r['race_id']}-{int(r['umaban'])}": [None if math.isnan(r[c]) else r[c] for c in TT_FEATURES] for r in rows}
 
 
 def race_top3_hit(rows, pred) -> float:
@@ -243,14 +255,15 @@ def best_rounds(fit, val, y_fit, y_val) -> int:
 
 
 # 3着以内のほかに、勝率（1着）・連対率（2着以内）も同じ特徴量で予測する
-EXTRA_TARGETS = {"win": 1, "top2": 2}
+EXTRA_TARGETS = {"model_win": 1, "model_top2": 2}  # ファイル名 → 何着以内
 
 
-def train_extra_targets(rows: list[dict], test_year: str) -> dict:
+def train_extra_targets(rows: list[dict], test_year: str, targets: dict[str, int] | None = None) -> dict:
     """1着・2着以内のモデルを学習して model_<name>.json に書き出し、検証の結果を返す."""
     fit, val, train, test = split_rows(rows, test_year)
     out = {}
-    for name, k in EXTRA_TARGETS.items():
+    for file, k in (targets or EXTRA_TARGETS).items():
+        name = {1: "win", 2: "top2", 3: "top3"}[k]
         label = lambda rs: [1 if r["finish"] is not None and r["finish"] <= k else 0 for r in rs]  # noqa: E731
         best = best_rounds(fit, val, label(fit), label(val))
         booster = lgb.train(PARAMS, lgb.Dataset(matrix(train), label=label(train), feature_name=FEATURES), num_boost_round=best)
@@ -259,12 +272,14 @@ def train_extra_targets(rows: list[dict], test_year: str) -> dict:
         out[name] = {"best_iteration": best, "auc": roc_auc_score(y, pred), "logloss": log_loss(y, pred), "base_rate": sum(y) / len(y)}
         print(name, out[name], file=sys.stderr)
         final = lgb.train(PARAMS, lgb.Dataset(matrix(rows), label=label(rows), feature_name=FEATURES), num_boost_round=max(best, 50))
-        (OUT / f"model_{name}.json").write_text(json.dumps(export_model(final), separators=(",", ":")), encoding="utf-8")
+        (OUT / f"{file}.json").write_text(json.dumps(export_model(final), separators=(",", ":")), encoding="utf-8")
     return out
 
 
 def main() -> None:
     rows, hist = build_dataset(DATA)
+    if not hist.training.past:  # 調教タイムなしのまま学習して本番を置き換えないように止める
+        raise SystemExit("調教タイム（data/training-times/*.jsonl）がない。secret_files.py decrypt で戻してから学習する")
     save_rows(rows, DATA)  # 同じ再学習の中の後の手順が作り直さないように（dataset_cache.py）
     if sys.argv[1:] == ["extra"]:  # 勝率・連対率のモデルだけ学習し直す
         rows = [r for r in rows if r["date"] >= TRAIN_FROM]
@@ -303,6 +318,8 @@ def main() -> None:
     (OUT / "model.json").write_text(json.dumps(export_model(final), separators=(",", ":")), encoding="utf-8")
     store = build_store(hist, max(r["date"] for r in rows))
     (OUT / "store.json").write_text(json.dumps(store, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # 調教タイムの平均・前走の値（アプリが app/lib/ml/training.ts で使う）。会員向けの中身から作った値なので暗号化して置く
+    write_secret(OUT / "training_state.json.gz.enc", json.dumps({"lastDate": store["lastDate"], **hist.training.export()}, ensure_ascii=False, separators=(",", ":")).encode())
     metrics["extra_targets"] = train_extra_targets(rows, test_year)
     (OUT / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -315,10 +332,11 @@ def main() -> None:
     sample = [r for r in rows if r["race_id"] in set(last_races)]
     sample_pred = final.predict(matrix(sample))
     sample_contrib = final.predict(matrix(sample), pred_contrib=True)  # SHAP（LightGBM の TreeSHAP。最後の列は全体の平均）
+    write_side("parity", training_side(sample))
     parity = [{"race_id": r["race_id"], "date": r["date"], "horse": r["horse"], "turn": r["turn"], "sband": r["sband"],
                "owner": r["owner"], "breeder": r["breeder"], "jockey": r["jockey"], "trainer": r["trainer"], "critic": r.get("critic"),
                "sire_id": r.get("sire_id"), "bms_id": r.get("bms_id"),
-               "features": {f: (None if isinstance(r[f], float) and math.isnan(r[f]) else r[f]) for f in FEATURES},
+               "features": {f: (None if f in TT_FEATURES or isinstance(r[f], float) and math.isnan(r[f]) else r[f]) for f in FEATURES},
                "pred": float(p), "shap": [round(float(x), 10) for x in c]} for r, p, c in zip(sample, sample_pred, sample_contrib)]
     (OUT / "parity.json").write_text(json.dumps(parity, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {OUT}", file=sys.stderr)

@@ -39,7 +39,9 @@ import jra_odds  # noqa: E402
 
 EXOTIC_ODDS: dict[str, dict] = {}  # race_id → 券種 → 組み合わせ → 確定オッズ（fetch_day が埋める）
 from features import build_dataset  # noqa: E402
-from train import DATA, OUT  # noqa: E402
+from secret_files import write_side  # noqa: E402
+from train import DATA, OUT, training_side, without_training_times  # noqa: E402
+from training_feats import TT_FEATURES  # noqa: E402
 from tune_params import normalize_sum  # noqa: E402
 
 BASE = "https://www.jra.go.jp"
@@ -300,6 +302,35 @@ def fetch_training(race_ids: list[str]) -> list[dict]:
             out.append({"race_id": rid, "horses": parse(res.text)})
         else:
             print("training HTTP", res.status_code if res is not None else "-", rid, file=sys.stderr)
+        time.sleep(WAIT_SECONDS)
+    return out
+
+
+def fetch_training_times(race_ids: list[str]) -> list[dict]:
+    """調教タイム（会員向けのページ）。cookie か鍵がなければ取らない（調教タイムなしで予測する）."""
+    from collect_training_times import URL, WAIT_SECONDS, parse
+    cookie = os.environ.get("NETKEIBA_COOKIE", "").strip()
+    if not cookie or not os.environ.get("TRAINING_TIMES_KEY"):
+        print("::warning::NETKEIBA_COOKIE・TRAINING_TIMES_KEY がないので調教タイムなしで続ける", flush=True)
+        return []
+    out = []
+    for rid in race_ids:
+        if netkeiba_down("race"):
+            break
+        try:
+            res = requests.get(URL.format(rid), headers={"User-Agent": "data-collector/1.0", "Connection": "close", "Cookie": f"nkauth={cookie}"}, timeout=20)
+        except requests.RequestException:
+            res = None
+        netkeiba_result(res, "調教タイム", rid, "race")
+        if res is not None and res.ok:
+            html = res.content.decode("utf-8", "ignore")
+            if not re.search(r"'memberRank':\s*'SuperPremium'", html):
+                print("::warning::調教ページが会員として見えていない（cookie を作り直す）。調教タイムなしで続ける", flush=True)
+                break
+            try:
+                out.append({"race_id": rid, "horses": parse(html)})
+            except (ValueError, IndexError, StopIteration) as e:
+                print(f"::warning::調教タイムを読めない {rid}: {e!r}", flush=True)
         time.sleep(WAIT_SECONDS)
     return out
 
@@ -647,7 +678,7 @@ def save_bet_inputs(date, days, rows, rid, raw3, extra_raw, model, mpath) -> Non
                            "place": list(h["place_odds"]) if h.get("place_odds") else None,
                            "top3": float(raw3[i]), "top2": float(extra_raw["top2"][i]) if "top2" in extra_raw else None,
                            "win": float(extra_raw["win"][i]) if "win" in extra_raw else None,
-                           "x": [None if (v is None or (isinstance(v, float) and math.isnan(v))) else float(v) for v in x],
+                           "x": without_training_times(model["features"], [None if (v is None or (isinstance(v, float) and math.isnan(v))) else float(v) for v in x]),
                            # 一致テスト（parity_day.ts）用：アプリと同じ入力から TS で計算し直して、項目ごとに比べる
                            "meta": {k: rows[i].get(k) for k in ("jockey", "trainer", "owner", "breeder", "sire_id", "bms_id", "critic")},
                            # 外国馬（海外の厩舎）と、足した海外の走（store.horses と同じ形）。アプリと同じ扱いを TS で確かめるため
@@ -657,13 +688,20 @@ def save_bet_inputs(date, days, rows, rid, raw3, extra_raw, model, mpath) -> Non
         r0 = rows[int(np.flatnonzero(rid == race_id)[0])]
         races.append({"race_id": race_id, "date": date, "turn": r0.get("turn"), "sband": r0.get("sband"), "venue": d["venue_name"], "race_no": info["race_no"], "race_name": info["race_name"], "grade": info.get("grade"),
                       "course": f'{info["surface"]}{info["distance"]}', "payouts": info.get("payouts") or {}, "horses": horses})
+    # 調教タイムの列は会員向けの中身から作った値なので、暗号化して別に置く（読むのは tt_side.ts）
+    has_tt = any(f in TT_FEATURES for f in model["features"])
+    if has_tt and any(not math.isnan(r[c]) for r in rows for c in TT_FEATURES):
+        write_side(f"day_{date}", training_side(rows))
+        tt_side = True
+    else:
+        tt_side = False
     path = OUT / "day_check" / "inputs" / f"{date}.json.gz"
     path.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(path, "wt", encoding="utf-8") as fh:
         # model_dir：モデルのフォルダ（data/ml からの相対。"" は本番、"prev" は 2025年までの一式）。day_bets.ts が同じフォルダの係数を読む
         mdir = Path(mpath).resolve().parent
         rel = "" if mdir == OUT.resolve() else str(mdir.relative_to(OUT.resolve()))
-        fh.write(json.dumps({"date": date, "model": Path(mpath).name, "model_dir": rel, "features": model["features"], "races": races},
+        fh.write(json.dumps({"date": date, "model": Path(mpath).name, "model_dir": rel, "tt_side": tt_side, "features": model["features"], "races": races},
                             ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
@@ -809,6 +847,15 @@ def main() -> None:
     if "--training" in sys.argv:
         tr = fetch_training([r["race_id"] for r in flat])
         (tmp / "training" / "extra.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in tr), encoding="utf-8")
+    # 調教タイム：既存（secret_files.py decrypt で戻したもの）＋当日分。当日分はアプリの計算との一致テスト（parity_day.ts）にも使う（git に入れない）
+    (tmp / "training-times").mkdir()
+    for p in (DATA.parent / "training-times").glob("*.jsonl"):
+        (tmp / "training-times" / p.name).symlink_to(p.resolve())
+    if "--training" in sys.argv:
+        tt = fetch_training_times([r["race_id"] for r in flat])
+        (tmp / "training-times" / "extra.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in tt), encoding="utf-8")
+        (OUT / "cache").mkdir(exist_ok=True)
+        (OUT / "cache" / f"tt_day_{date}.json").write_text(json.dumps(tt, ensure_ascii=False), encoding="utf-8")
     ped_src = DATA.parent / "pedigree" / "all" / "runner_features.csv"
     (tmp / "pedigree" / "all").mkdir(parents=True)
     # 系統（父の父）×コース（features.add_line_features）が読む全馬の血統・重賞の血統表（2026-12-05。無いと bff_* が全頭欠けになっていた）
@@ -840,6 +887,10 @@ def main() -> None:
     # --model=パス：その日より前のデータで学習したモデル（後から予測し直すときは、その日を学習したモデルを使わない）
     mpath = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--model=")), str(OUT / "model.json"))
     model = json.loads(Path(mpath).read_text(encoding="utf-8"))
+    # 調教タイムが1頭も取れなかった日は、アプリと同じく調教タイムなしの一式（pre_models.py）で予測する
+    if "tt_fin_days" in model["features"] and all(math.isnan(r["tt_fin_days"]) for r in rows) and (OUT / "pre" / "model.json").exists():
+        mpath = str(OUT / "pre" / "model.json")
+        model = json.loads(Path(mpath).read_text(encoding="utf-8"))
     print("model", mpath, len(model["features"]), "features", file=sys.stderr, flush=True)
     X = np.array([[r.get(f, float("nan")) for f in model["features"]] for r in rows], dtype=np.float64)
     rid = np.array([r["race_id"] for r in rows])
@@ -896,6 +947,7 @@ def main() -> None:
                     fh.write(f"- {x['feature']}（{'・'.join(x['flags'])}）欠け {x['missing_day']:.0%}（学習 {x['missing_train']:.0%}）平均のずれ {x['mean_z']}\n")
     n = len(races_out)
     out = {"date": date, "races": n, "runners": len(rows), "training": "--training" in sys.argv, "netkeiba": NETKEIBA,
+           "training_times_coverage": round(float(np.mean([not math.isnan(r["tt_fin_days"]) for r in rows])), 3),
            "train_rank_coverage": round(float(np.mean([r.get("train_rank") is not None and not (isinstance(r.get("train_rank"), float) and math.isnan(r["train_rank"])) for r in rows])), 3),
            "ped_coverage": round(float(np.mean([not math.isnan(r.get("ped_top3", float("nan")) or float("nan")) for r in rows])), 3),
            "logloss": round(float(log_loss(y, p)), 4), "auc": round(float(roc_auc_score(y, p)), 4),

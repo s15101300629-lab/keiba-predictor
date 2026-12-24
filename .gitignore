@@ -3,6 +3,7 @@ node_modules/
 *.tsbuildinfo
 data/pedigree/all/runner_features.csv
 data/ml/cache/
+data/ml/pre/cache/
 data/pedigree/all/runner_features_extra.csv
 data/baba/pdf/
 data/ml/prev/cache/
@@ -11,3 +12,5 @@ data/jra-lap/.tmp/
 
 # 会員向けの厩舎コメント（平文はコミットしない）
 data/comments-member/*.jsonl
+data/training-times/*.jsonl
+data/remarks-member/*.jsonl
