@@ -1,0 +1,14 @@
+{
+ "name": "基準",
+ "seed": 1,
+ "dataset": "../../data/ml/cache/dataset_trip.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 283,
+ "params_override": {},
+ "rounds": {
+  "2024": 1159,
+  "2025": 1340,
+  "2026": 1566
+ }
+}

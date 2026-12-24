@@ -60,6 +60,12 @@ jobs:
         run: |
           # 「report TAG 基準 比べる…」の行は、まとめだけ作る
           if [[ "$TASK" == report* ]]; then python seed_compare.py $TASK; exit 0; fi
+          # 「trip TAG 名前 SEED なし|全部|不利」の行は、過去走の出遅れ・不利を足し戻した表で学習（trip_fix.py。調教タイムも表を作るときに入る）
+          if [[ "$TASK" == trip* ]]; then
+            read -r _ tag name seed kind <<< "$TASK"
+            python trip_fix.py "$kind" ../../data/ml/cache/dataset_trip.npz
+            python seed_compare.py fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_trip.npz; exit
+          fi
           python training_cols.py
           # 「mask TAG SEED」の行は、調教なしのときの予測の確かめ
           if [[ "$TASK" == mask* ]]; then read -r _ tag seed <<< "$TASK"; python training_mask.py "$tag" "$seed"; exit 0; fi

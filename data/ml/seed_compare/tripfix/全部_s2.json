@@ -1,0 +1,14 @@
+{
+ "name": "全部",
+ "seed": 2,
+ "dataset": "../../data/ml/cache/dataset_trip.npz",
+ "rows": 408790,
+ "drop": [],
+ "n_features": 283,
+ "params_override": {},
+ "rounds": {
+  "2024": 1232,
+  "2025": 1431,
+  "2026": 1507
+ }
+}
