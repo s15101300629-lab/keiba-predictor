@@ -11,6 +11,9 @@ from features import build_dataset  # noqa: E402
 from train import DATA, OUT  # noqa: E402
 
 RID, DATE = "202606050811", "2026-12-27"
+# 馬場：カンマ区切りなら、同じ日の別のレース（race_id の末尾違い）として1回でまとめて作る。ファイルは _rows_馬場.json
+GOINGS = sys.argv[1].split(",") if len(sys.argv) > 1 else ["良"]
+RIDS = {g: RID if i == 0 else f"{RID[:-2]}{90 + i}" for i, g in enumerate(GOINGS)}
 # 特別登録（JRA 出走馬決定順一覧 2026/12/13 確定）から、ファン投票10頭＋外国馬＋賞金順5頭＝16頭（仮の出走馬）。
 # 馬体重は前走の値（仮）。枠・馬番は仮で、arima_predict.py で決まった馬番に置き換える（決まる前は16通りの平均）
 NAMES = ["ダノンデサイル", "ロブチェン", "クロワデュノール", "メイショウタバル", "レガレイラ", "ジュウリョクピエロ", "マスカレードボール",
@@ -59,16 +62,16 @@ for i, name in enumerate(NAMES):
     print(i + 1, name, hid, full_jockey(JOCKEY[name]), "（前走", prev["jockey"], "）", prev["trainer"], prev.get("body_weight"), dt, file=sys.stderr)
 n = len(out)
 race = {"race_no": 11, "race_name": "有馬記念（ＧⅠ）", "distance": 2500, "course": "芝・右", "surface": "芝",
-        "going": sys.argv[1] if len(sys.argv) > 1 else "良", "weather": "晴", "prize": [500000000], "race_id": RID, "date": DATE, "kai": 5, "day": 8,
+        "going": GOINGS[0], "weather": "晴", "prize": [500000000], "race_id": RID, "date": DATE, "kai": 5, "day": 8,
         "starters": n, "results": out, "conditions": "3歳以上"}
 days = [{"file": "jra-html-2026-12-27-nakayama", "year": 2026, "kai": 5, "venue": "nakayama", "venue_code": "06", "venue_name": "中山",
-         "day": 8, "date": DATE, "races": [race]}]
+         "day": 8, "date": DATE, "races": [{**copy.deepcopy(race), "going": g, "race_id": RIDS[g], "race_no": 11 + i} for i, g in enumerate(GOINGS)]}]
 # ここから check_jra_day.main と同じ
 cj.fill_course_letter(days, DATE)
 # 海外・地方の交流重賞の走（クラウドで netkeiba の戦績から check_jra_day と同じ形で作ったもの。2026-12-23）
 features.EXTRA_RUNS = json.loads((OUT / "probe" / "arima_extra_runs.json").read_text(encoding="utf-8"))
 features.STATS_UNTIL = json.loads((OUT / "store.json").read_text(encoding="utf-8"))["lastDate"]  # アプリと同じ範囲
-features.EXTRA_RUNS_RACES = {RID}
+features.EXTRA_RUNS_RACES = set(RIDS.values())
 features.FOREIGN_FIX = {"rating": True, "people": True}
 ri = DATA.parent / "overseas" / "rating_init.json"
 features.RATING_INIT = json.loads(ri.read_text(encoding="utf-8"))["coef"] if ri.exists() else None
@@ -114,16 +117,19 @@ for h in out:
     cands = [v for v in seen.get(h["horse_id"], []) if meta.get(v[0], (None,))[0] == "芝"]
     if cands:
         best = min(cands, key=lambda v: (abs(meta[v[0]][1] - 2500), "".join(reversed(meta[v[0]][2]))))
-        add.append(",".join([RID, str(h["umaban"])] + best[2:]))
+        add += [",".join([rid, str(h["umaban"])] + best[2:]) for rid in RIDS.values()]
     else:
         print("血統なし", h["horse"], file=sys.stderr)
 (tmp / "pedigree" / "all" / "runner_features.csv").write_text("\n".join(lines + add) + "\n", encoding="utf-8")
 rows_, _ = build_dataset(root)
-rows_ = [r for r in rows_ if r["race_id"] == RID]
 shutil.rmtree(tmp)
 feats = json.loads((OUT / "pre" / "model.json").read_text(encoding="utf-8"))["features"]  # 調教タイムの公開前用（252項目）
-res = {"features": feats, "horses": [r["horse"] for r in rows_], "umaban": [r["umaban"] for r in rows_],
-       "inputRows": [[None if (isinstance(v, float) and math.isnan(v)) else float(v) for v in (r.get(f, float("nan")) for f in feats)] for r in rows_]}
-print("海外の走を足した馬", [(k, len(v)) for k, v in features.EXTRA_RUNS.items() if k in res["horses"]], file=sys.stderr)
-(OUT / "probe" / f"{RID}_rows.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
-print("saved", len(rows_), file=sys.stderr)
+for g, rid in RIDS.items():
+    rs = [r for r in rows_ if r["race_id"] == rid]
+    assert len(rs) == n, (g, len(rs))
+    res = {"features": feats, "horses": [r["horse"] for r in rs], "umaban": [r["umaban"] for r in rs],
+           "inputRows": [[None if (isinstance(v, float) and math.isnan(v)) else float(v) for v in (r.get(f, float("nan")) for f in feats)] for r in rs]}
+    print(g, "海外の走を足した馬", [(k, len(v)) for k, v in features.EXTRA_RUNS.items() if k in res["horses"]], file=sys.stderr)
+    name = f"{RID}_rows.json" if len(GOINGS) == 1 else f"{RID}_rows_{g}.json"
+    (OUT / "probe" / name).write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    print("saved", name, len(rs), file=sys.stderr)
