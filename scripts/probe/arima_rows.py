@@ -66,7 +66,7 @@ days = [{"file": "jra-html-2026-12-27-nakayama", "year": 2026, "kai": 5, "venue"
 # ここから check_jra_day.main と同じ
 cj.fill_course_letter(days, DATE)
 # 海外・地方の交流重賞の走（クラウドで netkeiba の戦績から check_jra_day と同じ形で作ったもの。2026-12-23）
-features.EXTRA_RUNS = json.loads((OUT / "probe" / "arima_extra_runs.json").read_text(encoding="utf-8"))
+features.EXTRA_RUNS = json.loads((OUT / "probe" / f"arima_extra_runs{'_jrapdf' if os.environ.get('JRA_PDF') else ''}.json").read_text(encoding="utf-8"))
 features.STATS_UNTIL = json.loads((OUT / "store.json").read_text(encoding="utf-8"))["lastDate"]  # アプリと同じ範囲
 features.EXTRA_RUNS_RACES = {RID}
 features.FOREIGN_FIX = {"rating": True, "people": True, "rating_all": bool(os.environ.get("RATING_ALL"))}
@@ -125,5 +125,5 @@ feats = json.loads((OUT / "pre" / "model.json").read_text(encoding="utf-8"))["fe
 res = {"features": feats, "horses": [r["horse"] for r in rows_], "umaban": [r["umaban"] for r in rows_],
        "inputRows": [[None if (isinstance(v, float) and math.isnan(v)) else float(v) for v in (r.get(f, float("nan")) for f in feats)] for r in rows_]}
 print("海外の走を足した馬", [(k, len(v)) for k, v in features.EXTRA_RUNS.items() if k in res["horses"]], file=sys.stderr)
-(OUT / "probe" / f"{RID}_rows{'_ratingall' if os.environ.get('RATING_ALL') else ''}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+(OUT / "probe" / f"{RID}_rows{'_ratingall' if os.environ.get('RATING_ALL') else ''}{'_jrapdf' if os.environ.get('JRA_PDF') else ''}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
 print("saved", len(rows_), file=sys.stderr)
