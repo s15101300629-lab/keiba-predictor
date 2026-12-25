@@ -1,0 +1,29 @@
+{
+ "name": "印",
+ "seed": 3,
+ "dataset": "../../data/ml/cache/dataset_cm.npz",
+ "rows": 408790,
+ "drop": [
+  "cm_beat",
+  "cm_beat_rank",
+  "cm_beat_rel",
+  "cm_score",
+  "cm_score_prev_diff",
+  "cm_score_rank",
+  "cm_score_rel",
+  "rm_any_last1",
+  "rm_block_last1",
+  "rm_block_n5",
+  "rm_slow_field",
+  "rm_slow_last1",
+  "rm_slow_n5",
+  "rm_slow_rate"
+ ],
+ "n_features": 287,
+ "params_override": {},
+ "rounds": {
+  "2021": 635,
+  "2022": 798,
+  "2023": 981
+ }
+}

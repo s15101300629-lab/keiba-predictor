@@ -9,5 +9,8 @@ data/baba/pdf/
 data/ml/prev/cache/
 data/jra-lap/.tmp/
 .cache/
+
+# 会員向けの中身（平文はコミットしない）
+data/comments-member/*.jsonl
 data/training-times/*.jsonl
 data/remarks-member/*.jsonl

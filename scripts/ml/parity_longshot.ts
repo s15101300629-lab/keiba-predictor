@@ -1,7 +1,7 @@
 // 人気薄専用の2段目（AI印の☆）：Python（train_longshot.py）と TypeScript（app/lib/longshot.ts）の入力・予測が一致するか.
 //   npx tsx scripts/ml/parity_longshot.ts [pre]   # pre：調教タイムなしの一式（data/ml/pre）
 import { readFileSync } from "node:fs";
-import { TT_FEATURES } from "../../app/lib/ml/training";
+import { MEMBER_FEATURES } from "../../app/lib/ml/training";
 import { loadSide, sideOf } from "./tt_side";
 import { longshotRatios, type LongshotModel } from "../../app/lib/longshot";
 
@@ -10,7 +10,7 @@ const model = JSON.parse(readFileSync(new URL(`../../data/ml/${process.argv[2] ?
   LongshotModel & { parity: { race_id: string; horses: H[] }[] };
 
 // 調教タイムの列は暗号化して別に置いてある
-if (TT_FEATURES.some((c) => model.features.includes(c))) {
+if (MEMBER_FEATURES.some((c) => model.features.includes(c))) {
   const side = loadSide("longshot_parity");
   if (!side) { console.error("調教タイムの列を読めない（TRAINING_TIMES_KEY が要る）"); process.exit(1); }
   for (const race of model.parity) for (const h of race.horses) {

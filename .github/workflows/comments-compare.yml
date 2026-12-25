@@ -1,0 +1,84 @@
+name: 厩舎コメントの比較（作業ブランチ用）
+
+# 会員向けの厩舎コメント・調教タイム・備考を鍵で戻して列を作り（scripts/ml/training_cols.py → comment_cols.py）、
+# .github/comments-compare.txt の1行を1ジョブで学習する。戻した中身・列を足した表はコミットもキャッシュもしない。2026-12-24
+# 行の形：「TAG 名前 SEED 外すまとまり（mark,text・なしは -）」か「report TAG 基準 比べる…」
+on:
+  push:
+    branches: [claude/project-thread-j1uigg]
+    paths: [.github/comments-compare.txt]
+
+permissions:
+  contents: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      tasks: ${{ steps.tasks.outputs.tasks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tasks
+        run: echo "tasks=$(grep -v '^\s*#' .github/comments-compare.txt | grep -v '^\s*$' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: scripts/ml/requirements.txt}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm}
+      - run: pip install -r scripts/ml/requirements.txt
+      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/dataset
+
+  run:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.prep.outputs.tasks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: scripts/ml/requirements.txt}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm}
+      - run: pip install -r scripts/ml/requirements.txt
+      - run: npm ci --no-audit --no-fund
+      - uses: ./.github/actions/dataset
+      - name: Decrypt
+        env:
+          TRAINING_TIMES_KEY: ${{ secrets.TRAINING_TIMES_KEY }}
+        run: |
+          set -eo pipefail
+          for f in data/training-times/*.enc data/remarks-member/*.enc data/comments-member/*.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TRAINING_TIMES_KEY -in "$f" | gunzip > "${f%.gz.enc}"
+          done
+      - name: Fit
+        working-directory: scripts/ml
+        env:
+          TASK: ${{ matrix.task }}
+        run: |
+          if [[ "$TASK" == early-report* ]]; then SEED_COMPARE_YEARS=2021,2022,2023 python seed_compare.py ${TASK#early-}; exit; fi
+          if [[ "$TASK" == report* ]]; then python seed_compare.py $TASK; exit; fi
+          read -r tag name seed drop years <<< "$TASK"
+          python training_cols.py
+          python comment_cols.py
+          # 公開前（印を隠した入力）の確かめ：「mask TAG SEED」
+          if [[ "$TASK" == mask* ]]; then python comment_mask.py ${TASK#mask}; exit; fi
+          # 「grade」の行は、調教・調教師・馬主生産者の評価の区切りを今の本番のモデルで決め直す（data/ml/training_grade.json・pre/）
+          if [[ "$TASK" == grade ]]; then python training_grade.py ../../data/ml/cache/dataset_cm.npz && node --experimental-strip-types training_grade.ts > /dev/null && node --experimental-strip-types training_grade.ts pre > /dev/null; exit; fi
+          # 備考の7列は不採用なので、いつも外す
+          d="$(python training_cols.py drop rm)"
+          [ "$drop" = "-" ] || d="$d,$(python comment_cols.py drop "$drop")"
+          # 名前の後ろに年をカンマで書くと、その年を予測する（TAG 名前 SEED 外すまとまり 年）
+          [ -z "$years" ] || export SEED_COMPARE_YEARS="$years"
+          python seed_compare.py fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_cm.npz --drop "$d"
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ml/seed_compare data/ml/training_grade.json data/ml/training_grade_oos.json data/ml/pre/training_grade.json
+          git commit -q -m "compare: ${{ matrix.task }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 15)); done
+          exit 1

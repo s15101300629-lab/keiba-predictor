@@ -41,7 +41,7 @@ EXOTIC_ODDS: dict[str, dict] = {}  # race_id → 券種 → 組み合わせ → 
 from features import build_dataset  # noqa: E402
 from secret_files import write_side  # noqa: E402
 from train import DATA, OUT, training_side, without_training_times  # noqa: E402
-from training_feats import TT_FEATURES  # noqa: E402
+from comment_feats import MEMBER_FEATURES  # noqa: E402
 from tune_params import normalize_sum  # noqa: E402
 
 BASE = "https://www.jra.go.jp"
@@ -306,33 +306,43 @@ def fetch_training(race_ids: list[str]) -> list[dict]:
     return out
 
 
-def fetch_training_times(race_ids: list[str]) -> list[dict]:
-    """調教タイム（会員向けのページ）。cookie か鍵がなければ取らない（調教タイムなしで予測する）."""
-    from collect_training_times import URL, WAIT_SECONDS, parse
+def fetch_member(race_ids: list[str], url: str, label: str, parse, wait: float) -> list[dict]:
+    """会員向けのページ（調教タイム・厩舎コメント）。cookie か鍵がなければ取らない（その項目なしで予測する）."""
     cookie = os.environ.get("NETKEIBA_COOKIE", "").strip()
     if not cookie or not os.environ.get("TRAINING_TIMES_KEY"):
-        print("::warning::NETKEIBA_COOKIE・TRAINING_TIMES_KEY がないので調教タイムなしで続ける", flush=True)
+        print(f"::warning::NETKEIBA_COOKIE・TRAINING_TIMES_KEY がないので{label}なしで続ける", flush=True)
         return []
     out = []
     for rid in race_ids:
         if netkeiba_down("race"):
             break
         try:
-            res = requests.get(URL.format(rid), headers={"User-Agent": "data-collector/1.0", "Connection": "close", "Cookie": f"nkauth={cookie}"}, timeout=20)
+            res = requests.get(url.format(rid), headers={"User-Agent": "data-collector/1.0", "Connection": "close", "Cookie": f"nkauth={cookie}"}, timeout=20)
         except requests.RequestException:
             res = None
-        netkeiba_result(res, "調教タイム", rid, "race")
+        netkeiba_result(res, label, rid, "race")
         if res is not None and res.ok:
             html = res.content.decode("utf-8", "ignore")
             if not re.search(r"'memberRank':\s*'SuperPremium'", html):
-                print("::warning::調教ページが会員として見えていない（cookie を作り直す）。調教タイムなしで続ける", flush=True)
+                print(f"::warning::{label}のページが会員として見えていない（cookie を作り直す）。{label}なしで続ける", flush=True)
                 break
             try:
                 out.append({"race_id": rid, "horses": parse(html)})
             except (ValueError, IndexError, StopIteration) as e:
-                print(f"::warning::調教タイムを読めない {rid}: {e!r}", flush=True)
-        time.sleep(WAIT_SECONDS)
+                print(f"::warning::{label}を読めない {rid}: {type(e).__name__}", flush=True)
+        time.sleep(wait)
     return out
+
+
+def fetch_training_times(race_ids: list[str]) -> list[dict]:
+    from collect_training_times import URL, WAIT_SECONDS, parse
+    return fetch_member(race_ids, URL, "調教タイム", parse, WAIT_SECONDS)
+
+
+def fetch_comments(races: list[dict]) -> list[dict]:
+    """厩舎コメント（新馬戦と特別レースだけ）."""
+    from collect_comments import URL, WAIT_SECONDS, parse, target
+    return fetch_member([r["race_id"] for r in races if target(r)], URL, "厩舎コメント", parse, WAIT_SECONDS)
 
 
 def predict(model: dict, X: np.ndarray) -> np.ndarray:
@@ -688,9 +698,9 @@ def save_bet_inputs(date, days, rows, rid, raw3, extra_raw, model, mpath) -> Non
         r0 = rows[int(np.flatnonzero(rid == race_id)[0])]
         races.append({"race_id": race_id, "date": date, "turn": r0.get("turn"), "sband": r0.get("sband"), "venue": d["venue_name"], "race_no": info["race_no"], "race_name": info["race_name"], "grade": info.get("grade"),
                       "course": f'{info["surface"]}{info["distance"]}', "payouts": info.get("payouts") or {}, "horses": horses})
-    # 調教タイムの列は会員向けの中身から作った値なので、暗号化して別に置く（読むのは tt_side.ts）
-    has_tt = any(f in TT_FEATURES for f in model["features"])
-    if has_tt and any(not math.isnan(r[c]) for r in rows for c in TT_FEATURES):
+    # 調教タイム・厩舎コメントの印の列は会員向けの中身から作った値なので、暗号化して別に置く（読むのは tt_side.ts）
+    has_tt = any(f in MEMBER_FEATURES for f in model["features"])
+    if has_tt and any(not math.isnan(r[c]) for r in rows for c in MEMBER_FEATURES):
         write_side(f"day_{date}", training_side(rows))
         tt_side = True
     else:
@@ -856,6 +866,14 @@ def main() -> None:
         (tmp / "training-times" / "extra.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in tt), encoding="utf-8")
         (OUT / "cache").mkdir(exist_ok=True)
         (OUT / "cache" / f"tt_day_{date}.json").write_text(json.dumps(tt, ensure_ascii=False), encoding="utf-8")
+    # 厩舎コメントの印：調教タイムと同じ形（既存＋当日分）
+    (tmp / "comments-member").mkdir()
+    for p in (DATA.parent / "comments-member").glob("*.jsonl"):
+        (tmp / "comments-member" / p.name).symlink_to(p.resolve())
+    if "--training" in sys.argv:
+        cm = fetch_comments(flat)
+        (tmp / "comments-member" / "extra.jsonl").write_text("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in cm), encoding="utf-8")
+        (OUT / "cache" / f"cm_day_{date}.json").write_text(json.dumps(cm, ensure_ascii=False), encoding="utf-8")
     ped_src = DATA.parent / "pedigree" / "all" / "runner_features.csv"
     (tmp / "pedigree" / "all").mkdir(parents=True)
     # 系統（父の父）×コース（features.add_line_features）が読む全馬の血統・重賞の血統表（2026-12-05。無いと bff_* が全頭欠けになっていた）
@@ -948,6 +966,7 @@ def main() -> None:
     n = len(races_out)
     out = {"date": date, "races": n, "runners": len(rows), "training": "--training" in sys.argv, "netkeiba": NETKEIBA,
            "training_times_coverage": round(float(np.mean([not math.isnan(r["tt_fin_days"]) for r in rows])), 3),
+           "comment_races": len({r["race_id"] for r in rows if not math.isnan(r["cm_mark_rate"])}),  # 厩舎コメントの印が入ったレースの数
            "train_rank_coverage": round(float(np.mean([r.get("train_rank") is not None and not (isinstance(r.get("train_rank"), float) and math.isnan(r["train_rank"])) for r in rows])), 3),
            "ped_coverage": round(float(np.mean([not math.isnan(r.get("ped_top3", float("nan")) or float("nan")) for r in rows])), 3),
            "logloss": round(float(log_loss(y, p)), 4), "auc": round(float(roc_auc_score(y, p)), 4),
