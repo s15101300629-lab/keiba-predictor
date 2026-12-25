@@ -1,4 +1,2 @@
-# 2026-12-25：公開前（印を隠した入力）の確かめ
-mask comments 1
-mask comments 2
-mask comments 3
+# 2026-12-25：公開前（印を隠した入力）のまとめ
+report comments 本番 印 印隠し
