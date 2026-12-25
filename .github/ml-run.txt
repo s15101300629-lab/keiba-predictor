@@ -1,3 +1,3 @@
-# 有馬記念2026のゴリアットが低く出すぎかの確かめ（2026-12-25）
-python scripts/probe/foreign_check.py
+# 有馬記念2026：ゴリアットのレーティングを能力指数からの値にした場合（2026-12-25）
+mkdir -p data/ml/probe && npx tsx scripts/ml/pedigree_all_features.ts
 RATING_ALL=1 python scripts/probe/arima_rows.py && python scripts/probe/arima_predict.py --rows=data/ml/probe/202606050811_rows_ratingall.json "--gates=クロワデュノール,ダノンデサイル,エコロディノス,アドマイヤテラ,ファミリータイム,ヴェルテンベルク,コスモキュランダ,メイショウタバル,スティンガーグラス,マスカレードボール,レガレイラ,ヘデントール,ロブチェン,ジュウリョクピエロ,バステール,ゴリアット"
