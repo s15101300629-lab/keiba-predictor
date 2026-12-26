@@ -402,7 +402,7 @@ def is_outer(text: str | None) -> int:
 
 
 def course_key(r: dict) -> tuple:
-    """基準タイム・ペースの基準を作る単位：競馬場・芝ダ・距離・内回り／外回り（同じ距離で内と外がある：京都芝1400・1600、新潟芝2000 など）."""
+    """基準タイムを作る単位：競馬場・芝ダ・距離・内回り／外回り（同じ距離で内と外がある：京都芝1400・1600、新潟芝2000 など）."""
     return (r["venue"], r["surface"], r["distance"], r["outer"])
 
 
@@ -446,25 +446,6 @@ def standard_times(races: list[dict]) -> dict[tuple, float]:
 
 def standard_of(standard: dict[tuple, float], r: dict) -> float | None:
     return standard.get((*course_key(r), r["going"])) or standard.get((*course_key(r), None))
-
-
-def pace_cuts(races: list[dict]) -> tuple[dict[tuple, float], dict[str, tuple[float, float]]]:
-    """ペース判定の基準：コースごとの pace_index の中央値と、中央値を引いた後の 芝ダ×距離帯ごとの3等分の区切り.
-    引かないと、坂・直線の長さで決まるラップの形をペースと読む（東京芝1400 はハイ 3%、福島ダ1150 は 92% だった。2026-12-26）."""
-    by_course: dict[tuple, list[float]] = defaultdict(list)
-    for r in races:
-        if r["pace_index"] is not None and in_stats(r):
-            by_course[course_key(r)].append(r["pace_index"])
-    mid = {k: median(v) for k, v in by_course.items()}
-    groups: dict[str, list[float]] = defaultdict(list)
-    for r in races:
-        if r["pace_index"] is not None and in_stats(r):
-            groups[pace_group(r["surface"], r["distance"])].append(r["pace_index"] - mid[course_key(r)])
-    cuts = {}
-    for g, vals in groups.items():
-        vals.sort()
-        cuts[g] = (vals[len(vals) // 3], vals[2 * len(vals) // 3])
-    return mid, cuts
 
 
 def course_info(venue: int, surface: int, text: str | None) -> dict:
@@ -818,12 +799,19 @@ def load_races(data_root: Path) -> list[dict]:
             t = h.get("time_sec") if h["finish"] is not None else None
             h["tidx"] = None if std is None or not t or not r["distance"] else round((std - t) / r["distance"] * 1000, 4)
     add_ability(races, data_root)
-    # ペース判定（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない
-    mid, cuts = pace_cuts(races)
+    # ペース判定: 芝ダ×距離帯ごとに pace_index を3等分（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない。
+    # コースごとの中央値を引く形は精度が上がらず、使っていない（2026-12-26。history.md「タイム指数の基準とペース判定」）
+    groups: dict[str, list[float]] = defaultdict(list)
     for r in races:
-        c, m = cuts.get(pace_group(r["surface"], r["distance"])), mid.get(course_key(r))
-        x = None if r["pace_index"] is None or m is None else r["pace_index"] - m
-        r["pace"] = None if x is None or c is None else (0 if x < c[0] else 2 if x > c[1] else 1)
+        if r["pace_index"] is not None and in_stats(r):
+            groups[pace_group(r["surface"], r["distance"])].append(r["pace_index"])
+    cuts = {}
+    for g, vals in groups.items():
+        vals.sort()
+        cuts[g] = (vals[len(vals) // 3], vals[2 * len(vals) // 3])
+    for r in races:
+        c = cuts.get(pace_group(r["surface"], r["distance"]))
+        r["pace"] = None if r["pace_index"] is None or c is None else (0 if r["pace_index"] < c[0] else 2 if r["pace_index"] > c[1] else 1)
     return races
 
 
