@@ -18,6 +18,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comment_feats import CM_FEATURES, CommentState  # noqa: E402
 from training_feats import TT_FEATURES, TrainingState, TrainingTimes  # noqa: E402
 
 # 追加候補の5グループ
@@ -159,6 +160,8 @@ FEATURES = FEATURES + CRIT_POP_FEATURES
 FEATURES_BEFORE_TT = list(FEATURES)  # 調教タイムを入れる前の252項目
 # 調教タイム（2026-12-23、依頼者の指示。seed 3本の平均で3年とも logloss が 0.0025 以上改善）。計算は training_feats.py・app/lib/ml/training.ts
 FEATURES = FEATURES + TT_FEATURES
+# 厩舎コメントの評価の印（2026-12-25、依頼者の指示。seed 3本の平均で 2021〜2026年の6年とも logloss が 0.0003 以上改善）。計算は comment_feats.py・app/lib/ml/comment.ts
+FEATURES = FEATURES + CM_FEATURES
 CRIT_K = 50.0
 CRIT_PRIOR0 = 0.3  # 短評の集計がまだないときの全体の率
 RL_RUNS = 20
@@ -653,6 +656,17 @@ def baba_features(baba: dict | None, venue: int, surface: int, day: str, letter:
             "course_letter": NAN if letter is None or surface != 0 else float(letter)}
 
 
+def load_member_comments(data_root: Path) -> dict[str, list[dict]]:
+    """data/comments-member/*.jsonl（暗号化を戻したもの）の印 → race_id: [{"umaban", "horse_id", "mark"}]。本文は持たない."""
+    out: dict[str, list[dict]] = {}
+    for path in sorted((data_root.parent / "comments-member").glob("*.jsonl")):
+        for line in path.open(encoding="utf-8"):
+            r = json.loads(line)
+            if r["horses"]:
+                out[r["race_id"]] = [{k: h[k] for k in ("umaban", "horse_id", "mark")} for h in r["horses"]]
+    return out
+
+
 def load_races(data_root: Path) -> list[dict]:
     """平地レースを日付・race_id 順に。各出走馬に time_diff（勝ち馬との差, 秒）と調教評価を付ける."""
     ranks = load_training_ranks(data_root)
@@ -743,6 +757,7 @@ class History:
     def __init__(self):
         self.horses: dict[str, list[dict]] = defaultdict(list)
         self.training = TrainingState()  # 調教タイム（TT_FEATURES）
+        self.comment = CommentState()  # 厩舎コメントの印（CM_FEATURES）
         # レーティング（RATING_FEATURES）：馬 → 点数・更新日数、(馬, 芝ダ) → 点数・更新日数
         self.elom: dict[str, float] = {}
         self.elom_n: dict[str, int] = {}
@@ -1785,6 +1800,9 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
     times = TrainingTimes(data_root.parent / "training-times")
     if not times:
         print("::warning::調教タイム（data/training-times/*.jsonl）がない。tt_* は全部欠けになる（secret_files.py decrypt で戻す）", file=sys.stderr, flush=True)
+    comments = load_member_comments(data_root)
+    if not comments:
+        print("::warning::厩舎コメント（data/comments-member/*.jsonl）がない。cm_* は全部欠けになる（secret_files.py decrypt で戻す）", file=sys.stderr, flush=True)
     rows: list[dict] = []
     i = 0
     while i < len(races):
@@ -1800,6 +1818,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
             jockey_target: list = []
             ctx: list[tuple] = []
             tt = hist.training.field(times.get(race["race_id"]), race["date"])
+            cm = hist.comment.field(comments.get(race["race_id"], []), {h["umaban"]: int(h["finish"] is not None and h["finish"] <= 3) for h in race["runners"]})
             for h in race["runners"]:
                 course = hist.course_waku.get((race["venue"], race["surface"], race["distance"]))
                 runs = hist.horses.get(h["horse"], [])
@@ -1809,6 +1828,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                                     hist.trainers.get(norm_jockey(h.get("trainer")), []), {k: list(v) for k, v in course.items()} if course else None,
                                     hist.people, hist.jockeys)
                 f.update(tt.get(h.get("umaban")) or dict.fromkeys(TT_FEATURES, NAN))
+                f.update(cm.get(h.get("umaban")) or dict.fromkeys(CM_FEATURES, NAN))
                 f.update(c4_features(hist.c4, race, runs))
                 f.update(rl_features(runs, race, h["horse"], hist))
                 f.update(crit_pop_features(runs, h, *crit_rate_of(h.get("critic"), hist.crit.get(h.get("critic") or ""), *hist.crit_all)))
@@ -1870,8 +1890,10 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
         update_ratings(hist, same_day)
         if STATS_UNTIL is None or date <= STATS_UNTIL:
             hist.training.commit(date)
+            hist.comment.commit()
         else:
             hist.training.later = []
+            hist.comment.later = []
     add_jk3_features(rows, hist)
     add_line_features(rows, data_root, hist)
     return rows, hist

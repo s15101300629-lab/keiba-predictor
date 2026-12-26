@@ -1,6 +1,6 @@
 """調教の5段階評価（S〜D）の切り方と過去の成績（2026-12-11、依頼者の指示。作業ブランチ）.
 
-    cd scripts/ml && python training_cols.py && python training_grade.py ../../data/ml/cache/dataset_tt.npz && node --experimental-strip-types training_grade.ts
+    cd scripts/ml && python training_cols.py && python comment_cols.py && python training_grade.py ../../data/ml/cache/dataset_cm.npz && node --experimental-strip-types training_grade.ts
 
 - もと：勝率のモデルの SHAP のうち「調教」の観点（調教評価・短評・前走からの変化。shapGroups.ts の調教）の合計。画面の観点と同じ
 - 割合：調教のデータがある馬の中で S 10%・A 20%・B 40%・C 20%・D 10%（依頼者に示した案）。データがない馬は「－」
@@ -30,7 +30,7 @@ SHARES = list(zip(LABELS, STEP))
 
 
 GROUPS = {  # shapGroups.ts の「調教」のまとまりの中の3つ
-    "調教": lambda f: f.startswith(("train_rank", "crit_", "tt_")) or f == "trank_prev_diff",
+    "調教": lambda f: f.startswith(("train_rank", "crit_", "tt_", "cm_")) or f == "trank_prev_diff",
     "調教師": lambda f: f.startswith("trainer_"),
     "馬主・生産者": lambda f: f.startswith(("owner_", "breeder_")),
 }
@@ -74,7 +74,9 @@ def main() -> None:
     keep = date < HOLDOUT
     X, names = d["X"][keep][:, use], FEATURES
     if np.isnan(X[:, names.index("tt_fin_days")]).all():
-        raise SystemExit("調教タイムが全部欠けている表（training_cols.py の dataset_tt.npz を渡す）")
+        raise SystemExit("調教タイムが全部欠けている表（comment_cols.py の dataset_cm.npz を渡す）")
+    if np.isnan(X[:, names.index("cm_mark_rate")]).all():
+        raise SystemExit("厩舎コメントの印が全部欠けている表（comment_cols.py の dataset_cm.npz を渡す）")
     finish = d["finish"][keep]; year = np.array([s[:4] for s in date[keep]])
     y = (finish == 1).astype(float)
     params = dict(PARAMS, seed=1)

@@ -60,6 +60,7 @@ jobs:
         run: |
           # 「report TAG 基準 比べる…」の行は、まとめだけ作る
           if [[ "$TASK" == report* ]]; then python seed_compare.py $TASK; exit 0; fi
+          if [[ "$TASK" == early-report* ]]; then SEED_COMPARE_YEARS=2021,2022,2023 python seed_compare.py ${TASK#early-}; exit 0; fi
           # 「trip TAG 名前 SEED なし|全部|不利」の行は、過去走の出遅れ・不利を足し戻した表で学習（trip_fix.py。調教タイムも表を作るときに入る）
           if [[ "$TASK" == trip* ]]; then
             read -r _ tag name seed kind <<< "$TASK"
@@ -69,8 +70,20 @@ jobs:
           python training_cols.py
           # 「mask TAG SEED」の行は、調教なしのときの予測の確かめ
           if [[ "$TASK" == mask* ]]; then read -r _ tag seed <<< "$TASK"; python training_mask.py "$tag" "$seed"; exit 0; fi
-          # 「grade」の行は、調教・調教師・馬主生産者の評価の区切りを今の本番のモデルで決め直す（data/ml/training_grade.json）
-          if [[ "$TASK" == grade ]]; then python training_grade.py ../../data/ml/cache/dataset_tt.npz && node --experimental-strip-types training_grade.ts > /dev/null && node --experimental-strip-types training_grade.ts pre > /dev/null; exit; fi
+          # 「early TAG 名前 SEED」の行は、今の本番の形で 2021〜2023年を予測する（案を絞る下調べ用）
+          if [[ "$TASK" == early* ]]; then
+            read -r _ tag name seed <<< "$TASK"
+            SEED_COMPARE_YEARS=2021,2022,2023 python seed_compare.py fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_tt.npz --drop "$(python training_cols.py drop rm)"; exit
+          fi
+          # 「slow TAG 名前 SEED 外すまとまり（slow_cols.py。なしは -）」の行は、出遅れと他の項目の組み合わせ（備考の7列は外す）
+          if [[ "$TASK" == slow\ * ]]; then
+            read -r _ tag name seed drop years <<< "$TASK"
+            [ -z "$years" ] || export SEED_COMPARE_YEARS="$years"  # 最後に年をカンマで書くと、その年を予測する
+            python slow_cols.py
+            d="$(python training_cols.py drop rm)"
+            [ "$drop" = "-" ] || d="$d,$(python slow_cols.py drop "$drop")"
+            python seed_compare.py fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_slow.npz --drop "$d"; exit
+          fi
           # 1行＝「TAG 名前 SEED 外すまとまり（tt,rm・なしは -）」
           read -r tag name seed drop <<< "$TASK"
           args=(fit "$tag" "$name" "$seed" --dataset ../../data/ml/cache/dataset_tt.npz)
