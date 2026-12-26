@@ -1,10 +1,2 @@
-# 2026-12-26
-timeindex 今 1 old
-timeindex 今 2 old
-timeindex 今 3 old
-timeindex 基準 1 time
-timeindex 基準 2 time
-timeindex 基準 3 time
-timeindex 全部 1 new
-timeindex 全部 2 new
-timeindex 全部 3 new
+# 2026-12-26：タイムの基準を直したモデルで、評価の区切りを決め直す
+grade
