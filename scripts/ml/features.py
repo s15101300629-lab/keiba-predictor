@@ -374,12 +374,104 @@ def class_band(prize) -> int:
     return 6
 
 
+def race_class(race_name: str | None, conditions: str | None, prize) -> tuple[str, bool]:
+    """基準タイム・馬場差をそろえるためのクラス（クラスの名前, 2歳か）. 前は1着賞金の区分だけで分けていて、賞金の改定で
+    同じクラスが年によって別の区分になり（1勝クラスは2022年まで新馬と同じ、2023年から別）、2歳と3歳以上も混ざっていた（2026-12-26）."""
+    name = race_name or ""
+    text = name + "|" + (conditions or "").replace("，", ",")
+    if "新馬" in name or "メイクデビュー" in name:
+        c = "新馬"
+    elif "未勝利" in name:
+        c = "未勝利"
+    elif "1勝クラス" in text or "500万" in text:
+        c = "1勝"
+    elif "2勝クラス" in text or "1,000万" in text:
+        c = "2勝"
+    elif "3勝クラス" in text or "1,600万" in text:
+        c = "3勝"
+    else:  # オープンは賞金の区分で分ける。2017〜2018年の成績表はレース名のない未勝利・新馬があるので、賞金で戻す
+        band = class_band(prize)
+        c = "未勝利" if band == 0 else "新馬" if band == 1 else f"オープン{band}"
+    return c, "2歳" in text
+
+
+def is_outer(text: str | None) -> int:
+    """成績表のコース欄が外回りか（外→内と回るコースは内回りとして扱う）."""
+    text = text or ""
+    return 1 if "外" in text.split("・")[-1] and "外内" not in text and "内外" not in text else 0
+
+
+def course_key(r: dict) -> tuple:
+    """基準タイム・ペースの基準を作る単位：競馬場・芝ダ・距離・内回り／外回り（同じ距離で内と外がある：京都芝1400・1600、新潟芝2000 など）."""
+    return (r["venue"], r["surface"], r["distance"], r["outer"])
+
+
+STANDARD_MIN_RACES = 10
+STANDARD_ROUNDS = 3
+
+
+def standard_times(races: list[dict]) -> dict[tuple, float]:
+    """基準タイム：(*course_key, 馬場。None は馬場を問わない) → 勝ちタイムの中央値（10レース以上）.
+
+    コースごとに行われるクラスの割合が違う（未勝利ばかりのコースは中央値が遅くなる）ので、
+    「そのコースの勝ちタイム指数 − クラスの勝ちタイム指数の中央値」の中央値が 0 になるように、基準を3回直す."""
+    wins = []  # (レース, 勝ちタイム)
+    times: dict[tuple, list[float]] = defaultdict(list)
+    for r in races:
+        wt = min((h["time_sec"] for h in r["runners"] if h["finish"] == 1 and h.get("time_sec")), default=None)
+        if wt is not None and r["distance"] and in_stats(r):
+            wins.append((r, wt))
+            times[(*course_key(r), r["going"])].append(wt)
+            times[(*course_key(r), None)].append(wt)
+    standard = {k: median(v) for k, v in times.items() if len(v) >= STANDARD_MIN_RACES}
+    for _ in range(STANDARD_ROUNDS):
+        idx = []  # (レース, 使った基準, 勝ち馬のタイム指数)
+        by_class: dict[tuple, list[float]] = defaultdict(list)
+        for r, wt in wins:
+            std = standard_of(standard, r)
+            if std is not None:
+                z = (std - wt) / r["distance"] * 1000
+                idx.append((r, std, z))
+                by_class[(r["surface"], r["cls"])].append(z)
+        class_med = {k: median(v) for k, v in by_class.items()}
+        bias: dict[tuple, list[float]] = defaultdict(list)
+        for r, std, z in idx:
+            for k in ((*course_key(r), r["going"]), (*course_key(r), None)):
+                if k in standard:
+                    bias[k].append(z * r["distance"] / 1000 + (standard[k] - std) - class_med[(r["surface"], r["cls"])] * r["distance"] / 1000)
+        for k, v in bias.items():
+            standard[k] -= median(v)
+    return standard
+
+
+def standard_of(standard: dict[tuple, float], r: dict) -> float | None:
+    return standard.get((*course_key(r), r["going"])) or standard.get((*course_key(r), None))
+
+
+def pace_cuts(races: list[dict]) -> tuple[dict[tuple, float], dict[str, tuple[float, float]]]:
+    """ペース判定の基準：コースごとの pace_index の中央値と、中央値を引いた後の 芝ダ×距離帯ごとの3等分の区切り.
+    引かないと、坂・直線の長さで決まるラップの形をペースと読む（東京芝1400 はハイ 3%、福島ダ1150 は 92% だった。2026-12-26）."""
+    by_course: dict[tuple, list[float]] = defaultdict(list)
+    for r in races:
+        if r["pace_index"] is not None and in_stats(r):
+            by_course[course_key(r)].append(r["pace_index"])
+    mid = {k: median(v) for k, v in by_course.items()}
+    groups: dict[str, list[float]] = defaultdict(list)
+    for r in races:
+        if r["pace_index"] is not None and in_stats(r):
+            groups[pace_group(r["surface"], r["distance"])].append(r["pace_index"] - mid[course_key(r)])
+    cuts = {}
+    for g, vals in groups.items():
+        vals.sort()
+        cuts[g] = (vals[len(vals) // 3], vals[2 * len(vals) // 3])
+    return mid, cuts
+
+
 def course_info(venue: int, surface: int, text: str | None) -> dict:
     """成績表のコース欄（「芝・右・外」など）→ 回り（0=右 1=左 2=直線）・直線の区分（0=〜300m 1=〜400m 2=400m〜）・直線・高低差・一周."""
     text = text or ""
     turn = 0 if "右" in text else 1 if "左" in text else 2 if "直線" in text else None
-    outer = 1 if "外" in text.split("・")[-1] and "外内" not in text and "内外" not in text else 0
-    layout = 0 if surface == 1 else 2 if "直線" in text else outer
+    layout = 0 if surface == 1 else 2 if "直線" in text else is_outer(text)
     c = COURSE.get((venue, surface, layout)) or COURSE.get((venue, surface, 0))  # 表にない組み合わせ（外回りのない競馬場の「外」など）は内回り
     return {"turn": turn, "sband": None if c is None else straight_band(c[0]),
             "c_straight": None if c is None else c[0], "c_elev": None if c is None else c[1], "c_lap": None if c is None else c[2]}
@@ -421,7 +513,7 @@ def add_ability(races: list[dict], data_root: Path) -> None:
     """各出走馬に 能力指数 ab と推定上がりの指標を付ける（compare_ability.py の ab2・run_agari と同じ定義）.
 
     能力指数 = タイム指数 − その日の馬場差 − 斤量の係数 ×（斤量 − 55）
-    - その日の馬場差：同じ日・同じ競馬場・芝ダのレースで「勝ち馬のタイム指数 − そのクラス（芝ダ×1着賞金の区分）の勝ち馬の中央値」の中央値 × n/(n+2)
+    - その日の馬場差：同じ日・同じ競馬場・芝ダのレースで「勝ち馬のタイム指数 − そのクラス（芝ダ×race_class）の勝ち馬の中央値」の中央値 × n/(n+2)
     - 斤量の係数：同じ馬・同じ芝ダで続けて走ったレースの差分の回帰（原点を通る）
     推定上がり（その馬の上がり3F）= 走破タイム − 先頭がゴール前600m を通った時刻（勝ちタイム − レースの上がり3F）− そのときの先頭との差
     - 先頭との差：最後から2つ目のコーナーの隊列の記号の数 × 秒（data/ml/agari_estimate.json。本物の上がりに合わせて決めた係数）
@@ -436,12 +528,12 @@ def add_ability(races: list[dict], data_root: Path) -> None:
     by_class: dict[tuple, list[float]] = defaultdict(list)
     for r in races:
         if r["race_id"] in winner and in_stats(r):
-            by_class[(r["surface"], class_band(r["prize_1st"]))].append(winner[r["race_id"]])
+            by_class[(r["surface"], r["cls"])].append(winner[r["race_id"]])
     class_med = {k: median(v) for k, v in by_class.items()}
     day: dict[tuple, list[float]] = defaultdict(list)
     for r in races:
-        if r["race_id"] in winner and (r["surface"], class_band(r["prize_1st"])) in class_med:
-            day[(r["date"], r["venue"], r["surface"])].append(winner[r["race_id"]] - class_med[(r["surface"], class_band(r["prize_1st"]))])
+        if r["race_id"] in winner and (r["surface"], r["cls"]) in class_med:
+            day[(r["date"], r["venue"], r["surface"])].append(winner[r["race_id"]] - class_med[(r["surface"], r["cls"])])
     variant = {k: median(v) * len(v) / (len(v) + 2) for k, v in day.items()}
     seq: dict[tuple, list[tuple]] = defaultdict(list)
     for r in races:
@@ -708,6 +800,7 @@ def load_races(data_root: Path) -> list[dict]:
                 "surface": SURFACE[r["surface"]], "distance": r.get("distance"),
                 "going": norm_going(r.get("going")), "prize_1st": (r.get("prize") or [None])[0],
                 "field_size": len(starters), "runners": runners,
+                "outer": is_outer(r.get("course")), "cls": race_class(r.get("race_name"), r.get("conditions"), (r.get("prize") or [None])[0]),
                 "agari_order": (r["corners"][-2 if len(r["corners"]) >= 2 else -1]["order"] if r.get("corners") else None),
                 "agari_ncorners": len(r.get("corners") or []),
                 "last_3f": r.get("last_3f"),
@@ -717,37 +810,20 @@ def load_races(data_root: Path) -> list[dict]:
             })
     races.sort(key=lambda x: (x["date"], x["race_id"]))
     split_reused_names(races)
-    # ペース判定: 芝ダ×距離帯ごとに pace_index を3等分（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない
-    groups: dict[str, list[float]] = defaultdict(list)
+    # タイム指数: 基準タイム（standard_times）との差を1000m あたりの秒に直す。大きいほど速い。基準は全期間の勝ちタイムから作る（着順ラベルは使わない）
+    standard = standard_times(races)
     for r in races:
-        if r["pace_index"] is not None and in_stats(r):
-            groups[pace_group(r["surface"], r["distance"])].append(r["pace_index"])
-    cuts = {}
-    for g, vals in groups.items():
-        vals.sort()
-        cuts[g] = (vals[len(vals) // 3], vals[2 * len(vals) // 3])
-    # タイム指数: 同じ 競馬場・芝ダ・距離・馬場 の勝ちタイムの中央値（10レース未満なら馬場を問わない）との差を
-    # 1000m あたりの秒に直す。大きいほど速い。基準は全期間の勝ちタイムから作る（着順ラベルは使わない）
-    win_times: dict[tuple, list[float]] = defaultdict(list)
-    for r in races:
-        wt = min((h["time_sec"] for h in r["runners"] if h["finish"] == 1 and h.get("time_sec")), default=None)
-        if wt is not None and r["distance"] and in_stats(r):
-            win_times[(r["venue"], r["surface"], r["distance"], r["going"])].append(wt)
-            win_times[(r["venue"], r["surface"], r["distance"], None)].append(wt)
-    def median(xs):
-        xs = sorted(xs)
-        n = len(xs)
-        return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
-    standard = {k: median(v) for k, v in win_times.items() if len(v) >= 10}
-    for r in races:
-        std = standard.get((r["venue"], r["surface"], r["distance"], r["going"])) or standard.get((r["venue"], r["surface"], r["distance"], None))
+        std = standard_of(standard, r)
         for h in r["runners"]:
             t = h.get("time_sec") if h["finish"] is not None else None
             h["tidx"] = None if std is None or not t or not r["distance"] else round((std - t) / r["distance"] * 1000, 4)
     add_ability(races, data_root)
+    # ペース判定（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない
+    mid, cuts = pace_cuts(races)
     for r in races:
-        c = cuts.get(pace_group(r["surface"], r["distance"]))
-        r["pace"] = None if r["pace_index"] is None or c is None else (0 if r["pace_index"] < c[0] else 2 if r["pace_index"] > c[1] else 1)
+        c, m = cuts.get(pace_group(r["surface"], r["distance"])), mid.get(course_key(r))
+        x = None if r["pace_index"] is None or m is None else r["pace_index"] - m
+        r["pace"] = None if x is None or c is None else (0 if x < c[0] else 2 if x > c[1] else 1)
     return races
 
 
