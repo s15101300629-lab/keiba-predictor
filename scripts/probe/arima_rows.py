@@ -1,7 +1,7 @@
 """有馬記念（2026-12-27）の登録馬の入力を、答え合わせ（check_jra_day.py）と同じ作り方で作る（調べもの用）.
 netkeiba の馬ページが取れないため、出馬表（JRA の特別登録）＋成績表から作る。馬番は登録の並び（仮）、オッズなし。"""
 from __future__ import annotations
-import copy, json, math, re, shutil, sys, tempfile
+import copy, json, math, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ml"))
@@ -12,6 +12,10 @@ from train import DATA, OUT  # noqa: E402
 
 RID, DATE = "202606050811", "2026-12-27"
 # 馬場：カンマ区切りなら、同じ日の別のレース（race_id の末尾違い）として1回でまとめて作る。ファイルは _rows_馬場.json
+# --member：調教評価・調教タイム・厩舎コメントの印（netkeiba の会員向け。Actions の secret が要る）も入れ、本番のモデル（287項目）用に作る。
+#   中身は会員向けなので data/ml/cache/arima_rows_member.json（git に入れない）にだけ書き、確率は arima_final.py で出す（2026-12-26）
+MEMBER = "--member" in sys.argv
+sys.argv = [a for a in sys.argv if a != "--member"]
 GOINGS = sys.argv[1].split(",") if len(sys.argv) > 1 else ["良"]
 RIDS = {g: RID if i == 0 else f"{RID[:-2]}{90 + i}" for i, g in enumerate(GOINGS)}
 # 特別登録（JRA 出走馬決定順一覧 2026/12/13 確定）から、ファン投票10頭＋外国馬＋賞金順5頭＝16頭（仮の出走馬）。
@@ -19,6 +23,9 @@ RIDS = {g: RID if i == 0 else f"{RID[:-2]}{90 + i}" for i, g in enumerate(GOINGS
 NAMES = ["ダノンデサイル", "ロブチェン", "クロワデュノール", "メイショウタバル", "レガレイラ", "ジュウリョクピエロ", "マスカレードボール",
          "アドマイヤテラ", "ファミリータイム", "エコロディノス", "ゴリアット（Goliath（GER））（仏）", "ヘデントール", "コスモキュランダ",
          "ヴェルテンベルク", "バステール", "スティンガーグラス"]
+if MEMBER:  # 調教のデータは馬番でつなぐので、決まった馬番の順
+    NAMES = ["クロワデュノール", "ダノンデサイル", "エコロディノス", "アドマイヤテラ", "ファミリータイム", "ヴェルテンベルク", "コスモキュランダ", "メイショウタバル",
+             "スティンガーグラス", "マスカレードボール", "レガレイラ", "ヘデントール", "ロブチェン", "ジュウリョクピエロ", "バステール", "ゴリアット（Goliath（GER））（仏）"]
 if len(sys.argv) > 2:
     NAMES = sys.argv[2].split(",")
 KIN = {"ロブチェン": 56, "レガレイラ": 56, "ジュウリョクピエロ": 54, "バステール": 56, "シートゥサミット": 56, "アクアヴァーナル": 56}
@@ -100,36 +107,55 @@ for d in days:
 if (DATA.parent / "baba").exists(): (tmp / "baba").symlink_to((DATA.parent / "baba").resolve())
 (tmp / "training").mkdir()
 for p in (DATA.parent / "training").glob("*.jsonl"): (tmp / "training" / p.name).symlink_to(p.resolve())
+if MEMBER:
+    got = {"training": cj.fetch_training([RID]), "training-times": cj.fetch_training_times([RID]), "comments-member": cj.fetch_comments([race])}
+    for folder, x in got.items():
+        nh = len(x[0]["horses"]) if x else 0
+        print("取得", folder, nh, "頭", file=sys.stderr)
+        assert nh == n, folder
+        (tmp / folder).mkdir(exist_ok=True)
+        for p in (DATA.parent / folder).glob("*.jsonl"):
+            if not (tmp / folder / p.name).exists(): (tmp / folder / p.name).symlink_to(p.resolve())
+        byn = {int(h["umaban"]): h for h in x[0]["horses"]}
+        assert set(byn) == set(range(1, n + 1)), folder
+        for h in out:  # 馬番のずれの確かめ（馬の ID か馬名）
+            y = byn[h["umaban"]]
+            if y.get("horse_id") and h["horse_id"]: assert str(y["horse_id"]) == str(h["horse_id"]), (folder, h["umaban"])
+        (tmp / folder / "extra.jsonl").write_text("".join(json.dumps({**x[0], "race_id": rid}, ensure_ascii=False) + "\n" for rid in RIDS.values()), encoding="utf-8")
 ped_src = DATA.parent / "pedigree" / "all" / "runner_features.csv"
 (tmp / "pedigree" / "all").mkdir(parents=True)
 for rel in ("all/horses.json", "all/race_horses.json", "horses.json"):
     if (DATA.parent / "pedigree" / rel).exists():
         (tmp / "pedigree" / rel).symlink_to((DATA.parent / "pedigree" / rel).resolve())
 lines = ped_src.read_text(encoding="utf-8").splitlines()
-seen, meta = {}, {}
-for d in (DATA / "json").glob("*/*.json"):
-    for r in json.loads(d.read_text(encoding="utf-8"))["races"]:
-        meta[r.get("race_id")] = (r.get("surface"), r.get("distance") or 0, r.get("date") or "")
-for ln in lines[1:]:
-    v = ln.split(","); seen.setdefault(v[2], []).append(v)
+# 血統は、今回の距離・馬場で計算し直す（前は近い距離の過去走の値を写していて、馬場で変わらなかった。2026-12-26）
+ids = [h["horse_id"] for h in out]
+assert all(ids), ids
+subprocess.run(["npx", "tsx", str(Path(__file__).with_name("arima_pedigree.ts")), ",".join(ids), ",".join(GOINGS), str(tmp / "ped.json")], check=True, cwd=OUT.parents[1])
+ped = json.loads((tmp / "ped.json").read_text(encoding="utf-8"))
+head = lines[0].split(",")
 add = []
-for h in out:
-    cands = [v for v in seen.get(h["horse_id"], []) if meta.get(v[0], (None,))[0] == "芝"]
-    if cands:
-        best = min(cands, key=lambda v: (abs(meta[v[0]][1] - 2500), "".join(reversed(meta[v[0]][2]))))
-        add += [",".join([rid, str(h["umaban"])] + best[2:]) for rid in RIDS.values()]
-    else:
-        print("血統なし", h["horse"], file=sys.stderr)
+for g, rid in RIDS.items():
+    for h in out:
+        v = ped[g][h["horse_id"]]
+        add.append(",".join([rid, str(h["umaban"]), h["horse_id"]] + ["" if v.get(k) is None else str(v[k]) for k in head[3:]]))
 (tmp / "pedigree" / "all" / "runner_features.csv").write_text("\n".join(lines + add) + "\n", encoding="utf-8")
 rows_, _ = build_dataset(root)
 shutil.rmtree(tmp)
-feats = json.loads((OUT / "pre" / "model.json").read_text(encoding="utf-8"))["features"]  # 調教タイムの公開前用（252項目）
+feats = json.loads((OUT / ("" if MEMBER else "pre") / "model.json").read_text(encoding="utf-8"))["features"]  # 調教タイムの公開前用（252項目）
+member_rows = {}
 for g, rid in RIDS.items():
     rs = [r for r in rows_ if r["race_id"] == rid]
     assert len(rs) == n, (g, len(rs))
     res = {"features": feats, "horses": [r["horse"] for r in rs], "umaban": [r["umaban"] for r in rs],
            "inputRows": [[None if (isinstance(v, float) and math.isnan(v)) else float(v) for v in (r.get(f, float("nan")) for f in feats)] for r in rs]}
     print(g, "海外の走を足した馬", [(k, len(v)) for k, v in features.EXTRA_RUNS.items() if k in res["horses"]], file=sys.stderr)
+    if MEMBER:
+        member_rows[g] = res
+        continue
     name = f"{RID}_rows.json" if len(GOINGS) == 1 else f"{RID}_rows_{g}.json"
     (OUT / "probe" / name).write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
     print("saved", name, len(rs), file=sys.stderr)
+if MEMBER:
+    (OUT / "cache").mkdir(exist_ok=True)
+    (OUT / "cache" / "arima_rows_member.json").write_text(json.dumps(member_rows, ensure_ascii=False), encoding="utf-8")

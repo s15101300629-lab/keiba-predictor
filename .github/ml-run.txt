@@ -1,3 +1,4 @@
-# 有馬記念：良・稍重・重の3通りで入力を作り直す（馬場で変わる項目用。2026-12-25）
-mkdir -p data/ml/probe && npx tsx scripts/ml/pedigree_all_features.ts
-python scripts/probe/arima_rows.py 良,稍重,重
+# 有馬記念：調教タイム・厩舎コメントの印・調教評価・馬場ごとの血統まで入れて、本番のモデル（287項目）で計算する（2026-12-26）
+python scripts/ml/secret_files.py decrypt
+npx tsx scripts/ml/pedigree_all_features.ts
+python scripts/probe/arima_rows.py 良,稍重,重 --member && python scripts/probe/arima_final.py

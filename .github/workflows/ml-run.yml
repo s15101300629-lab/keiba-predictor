@@ -32,12 +32,14 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - run: pip install -r scripts/ml/requirements.txt
+      - run: pip install -r scripts/ml/requirements.txt requests
       - run: npm ci --no-audit --no-fund
       - name: Run commands in .github/ml-run.txt
         env:  # AI成績の発走前のオッズ（scripts/odds/pre_odds.py）用。2026-12-16
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NETKEIBA_COOKIE: ${{ secrets.NETKEIBA_COOKIE }}  # 会員向けの調教タイム・厩舎コメント（arima_rows.py --member。中身はログ・平文に出さない。2026-12-26）
+          TRAINING_TIMES_KEY: ${{ secrets.TRAINING_TIMES_KEY }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
