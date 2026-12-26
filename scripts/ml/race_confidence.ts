@@ -49,7 +49,7 @@ for (const y of ["2023", "2024", "2025", "2026"]) {
     const longshot = new Map([...longshotRatios(longshotModel, hs.map((h) => ({ n: h.n, x: h.x, top3: h.top3, win: h.win })),
       new Map(hs.map((h) => [h.n, h.odds])))].map(([n, v]) => [n, v.ratio]));
     const marks = planMarks(plan, odds, values, longshot, horseOdds, valueModel.win ?? null);
-    const plans = planBets(plan, marks, horseOdds, odds, values, valueModel.combined);
+    const plans = planBets(plan, marks, horseOdds, odds, values);
     if (!plans.all) continue;
     const s = plans.p;
     const sum = s.reduce((a, b) => a + b, 0);

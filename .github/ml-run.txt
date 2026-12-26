@@ -1,4 +1,4 @@
-# 有馬記念：調教タイム・厩舎コメントの印・調教評価・馬場ごとの血統まで入れて、本番のモデル（287項目）で計算する（2026-12-26）
+# 有馬記念：タイムの基準を直した新しいモデルと、12-26 の結果を入れて計算し直す（2026-12-26 夕方）
 python scripts/ml/secret_files.py decrypt
 npx tsx scripts/ml/pedigree_all_features.ts
 python scripts/probe/arima_rows.py 良,稍重,重 --member && python scripts/probe/arima_final.py

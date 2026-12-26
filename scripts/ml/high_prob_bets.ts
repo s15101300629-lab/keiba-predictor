@@ -45,7 +45,7 @@ for (const y of ["2023", "2024", "2025", "2026"]) {
     const longshot = new Map([...longshotRatios(longshotModel, hs.map((h) => ({ n: h.n, x: h.x, top3: h.top3, win: h.win })),
       new Map(hs.map((h) => [h.n, h.odds])))].map(([n, v]) => [n, v.ratio]));
     const marks = planMarks(plan, odds, values, longshot, horseOdds, valueModel.win ?? null);
-    const plans = planBets(plan, marks, horseOdds, odds, values, valueModel.combined);
+    const plans = planBets(plan, marks, horseOdds, odds, values);
     const grade = r.grade ?? null;
     if (grade) gradedRaces.push({ race: r.race_id, date: r.date, grade });
     for (const mode of ["high", "prob", "high_g"] as const) {

@@ -117,7 +117,7 @@ function runDay(date: string) {
         ? new Map([...longshotRatios(longshotModel!, hs.filter((h, i) => baseWin[i] != null).map((h) => ({ n: h.n, x: h.x, top3: base3[hs.indexOf(h)], win: baseWin[hs.indexOf(h)]! })),
           new Map(hs.map((h) => [h.n, winOf(h.n)!])))].map(([n, v]) => [n, v.ratio])) : null;
       const marks = planMarks(plan, odds, values, longshot, horseOdds, valueModel.win ?? null);
-      const plans = planBets(plan, marks, horseOdds, odds, values, valueModel.combined);
+      const plans = planBets(plan, marks, horseOdds, odds, values);
       // high：画面の初期表示「確率が高い」（重賞は、しきい値以上の組がない券種だけ確率順の一番上の1点を below 付きで。2026-12-16 から）
       const grade = (mode: "prob" | "ev" | "high") => Object.fromEntries(betLists(plans, odds, mode, { graded: !!raceGrade }).map((l) => [l.type, l.tickets.map((t): Ticket => ({
         key: t.key, marks: t.marks.map((m) => m ?? ""), prob: Math.round(t.prob * 10000) / 10000, odds: ticketOdds(l.type, t.key),
