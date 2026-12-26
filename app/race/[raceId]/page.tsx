@@ -848,13 +848,12 @@ const MARK_LEGEND = "◎本命（AIの勝率1位）・○対抗（勝率2位）�
   + "◎○▲△はAIだけの意見で、オッズは見ていない（☆・消・「割高」だけオッズと比べる）。"
   + "◎○▲が割高（オッズの割に来にくい）なら「割高」と添える。△の中で3着以内確率が一番高い馬が「推奨」（5〜9番人気なら「推奨・中穴」）。☆△消は複数頭に付くことがある。";
 
-function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, winCoef, evidence, betsEvidence, valueCoef, raceClass, skipClasses, extras, graded, highProbEvidence }: {
+function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, winCoef, evidence, betsEvidence, raceClass, skipClasses, extras, graded, highProbEvidence }: {
   horses: Horse[]; inTraining: boolean; odds: OddsData | null; values: Map<number, ValueResult> | null;
   longshot: Map<number, number> | null;
   horseOdds: Map<string, HorseOdds>; winCoef: { ai: number; market: number } | null;
   evidence: MarksEvidence | null;
   betsEvidence: BetsEvidence | null;
-  valueCoef: { ai: number; market: number } | null; // 3着以内の合わせ方（value_combine の combined）。案2で組み合わせの確率を合わせる重み
   raceClass: string | null; skipClasses: string[]; // 案3：買い目の見送りを勧めるクラス（backtest_bets2.py）
   extras: Record<string, Record<string, { points: number; hit_rate: number; roi: number }>> | null; // 案5の過去の成績
   graded: boolean; // 重賞（G1・G2・G3）。「確率が高い」で該当なしの券種も、確率順の一番上の1点を出す（2026-12-05）
@@ -880,7 +879,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
   // 同じ印の中では推奨を先頭に、あとは馬番の順
   const marked = AI_MARK_ORDER.flatMap((m) => horses.filter((h) => marks.get(h.horseId)?.mark === m)
     .sort((a, b) => Number(!!marks.get(b.horseId)?.recommend) - Number(!!marks.get(a.horseId)?.recommend)));
-  const betPlans = useMemo(() => planBets(planHorses, marks, horseOdds, odds, values, valueCoef), [planHorses, marks, horseOdds, odds, values, valueCoef]);
+  const betPlans = useMemo(() => planBets(planHorses, marks, horseOdds, odds, values), [planHorses, marks, horseOdds, odds, values]);
   const [betMode, setBetMode] = useState<"prob" | "ev" | "high">("high");
   const betOdds = (t: MarkBetType, key: string): string | null => {
     const o = comboOdds(odds, t, key);
@@ -932,7 +931,7 @@ function MarksPanel({ horses, inTraining, odds, values, longshot, horseOdds, win
         </div>
         <p className="bet-note">印の付いた馬（消を除く）の組み合わせから、{betMode === "high" ? `券種ごとに、当たる確率が次の値以上の組だけ（ワイド40%・馬連15%・馬単8.5%・3連複10%・3連単5%。点数はレース次第で、ない券種は該当なし${graded ? "。重賞なので、該当なしの券種は確率順の一番上の1点を「基準未満」として出す" : ""}）` : betMode === "prob" ? "当たる確率の高い順" : "期待値（当たる確率×オッズ。ワイドは下限のオッズ）の高い順。確率がとても低い組は除く（確率順の最後の買い目の 1/3 未満）"}。1点100円。
           {betPlans.usedCombined ? "確率は AI と市場を合わせた3着以内確率から計算。" : <b className="bet-warn">オッズがないので、AI の3着以内確率だけで計算。</b>}
-          {betPlans.pooled.length > 0 && <b className="bet-warn">{betPlans.pooled.join("・")}は、その券種のオッズとも合わせた確率（未検証）。</b>}</p>
+          {betPlans.pooled.length > 0 && `${betPlans.pooled.join("・")}は、その券種のオッズから計算。`}</p>
         {betListsNow.map((plan) => <details key={plan.type} className="mark-bet-card">
           <summary><b>{plan.type}</b><span>{plan.tickets.length}点</span><span className="mark-bet-hit">どれか当たる確率 <b>{plan.tickets.length ? pct(plan.hitProb) : "-"}</b></span></summary>
           {plan.tickets.length === 0 ? <p className="bet-note">{betMode === "high" ? `該当なし（確率が${Math.round(HIGH_PROB[plan.type].min * 1000) / 10}%以上の組がない）。` : plan.type === "馬単" ? "馬単はオッズを取っていないので、期待値の順は出せない。" : "オッズのある買い目がない。"}</p> :
@@ -1233,7 +1232,7 @@ export default function RaceDetailPage() {
     const ph = horses.filter((h) => h.prediction?.probability != null && h.raceEntry?.horseNumber != null)
       .map((h) => ({ id: h.horseId, num: h.raceEntry!.horseNumber!, top3: h.prediction!.probability, baseWin: h.prediction!.baseWinProbability ?? null }));
     const mk = planMarks(ph, odds, values, longshot, horseOdds, data?.ml?.valueModel?.win ?? null);
-    return raceConfidence(ph, mk, planBets(ph, mk, horseOdds, odds, values, data?.ml?.valueModel?.combined ?? null));
+    return raceConfidence(ph, mk, planBets(ph, mk, horseOdds, odds, values));
   }, [horses, odds, values, longshot, horseOdds, data?.ml?.valueModel]);
   useEffect(() => { saveConfidence(raceId, confidence); }, [raceId, confidence]);
   const predictedCount = horses.filter((h) => h.prediction).length;
@@ -1300,7 +1299,7 @@ export default function RaceDetailPage() {
       </div>}
       {activeTab === "marks" && <div role="tabpanel"><MarksPanel horses={horses} inTraining={!!data.ml?.raceInTraining} odds={odds}
         values={values} longshot={longshot} horseOdds={horseOdds} winCoef={data.ml?.valueModel?.win ?? null} evidence={data.ml?.marksEvidence ?? null} betsEvidence={data.ml?.betsEvidence ?? null}
-        valueCoef={data.ml?.valueModel?.combined ?? null} raceClass={data.raceConditions?.raceClass ?? null} skipClasses={data.ml?.betsSkipClasses ?? ["新馬"]} extras={data.ml?.betsExtras ?? null}
+        raceClass={data.raceConditions?.raceClass ?? null} skipClasses={data.ml?.betsSkipClasses ?? ["新馬"]} extras={data.ml?.betsExtras ?? null}
         graded={isGradedRace(data.raceConditions?.grade)} highProbEvidence={data.ml?.highProbEvidence ?? null} /></div>}
       {activeTab === "prediction" && <section className="prediction-panel" role="tabpanel">
         {data.ml?.status === "available" ? <>

@@ -3,7 +3,7 @@
 // 同じ入力なら画面と同じ印・買い目になる。
 
 import { assignAiMarks, type AiMark, type MarkInput, type MarkResult } from "./marks";
-import { evPlan, hitProbOf, MARK_BET_POINTS, MARK_BET_TYPES, markBetCandidates, poolWithComboOdds, strengthsFromTop3,
+import { evPlan, hitProbOf, MARK_BET_POINTS, MARK_BET_TYPES, markBetCandidates, comboProbFromOdds, strengthsFromTop3,
   type MarkBetTicket, type MarkBetType } from "./markBets";
 import type { OddsTable, ValueResult } from "./market";
 import { normalizeSum } from "./ml/model";
@@ -49,9 +49,9 @@ export function planMarks(hs: PlanHorse[], odds: PlanOdds | null, values: Map<nu
 
 export type BetPlans = { all: Record<MarkBetType, MarkBetTicket[]> | null; p: number[]; usedCombined: boolean; pooled: MarkBetType[] };
 
-/** 印から作る買い目の候補（確率の高い順）. 案1：合わせた3着以内確率から強さを逆算。案2（未検証）：馬連・3連複のオッズとも合わせる. */
+/** 印から作る買い目の候補（確率の高い順）. 案1：合わせた3着以内確率から強さを逆算。馬連・3連複は、その券種のオッズが取れていればオッズから出す（comboProbFromOdds）. */
 export function planBets(hs: PlanHorse[], marks: Map<string, MarkResult>, horseOdds: Map<string, HorseOddsInfo>, odds: PlanOdds | null,
-  values: Map<number, ValueResult> | null, valueCoef: { ai: number; market: number } | null): BetPlans {
+  values: Map<number, ValueResult> | null): BetPlans {
   if (hs.length < 3) return { all: null, p: [], usedCombined: false, pooled: [] };
   const bh = hs.map((h) => ({ id: h.id, num: h.num, mark: marks.get(h.id)?.mark ?? null, aiWin: h.baseWin ?? h.top3, odds: horseOdds.get(h.id)?.win ?? null }));
   const aiT3 = hs.map((h) => h.top3);
@@ -60,12 +60,11 @@ export function planBets(hs: PlanHorse[], marks: Map<string, MarkResult>, horseO
   const s = strengthsFromTop3(comb ?? aiT3);
   const all = markBetCandidates(bh, s);
   const pooled: MarkBetType[] = [];
-  if (all && odds && valueCoef) {
-    const sAi = comb ? strengthsFromTop3(aiT3) : s;
+  if (all && odds) {
     for (const t of ["馬連", "3連複"] as const) {
       const table = odds[t === "馬連" ? "umaren" : "trio"] ?? {};
       if (!Object.keys(table).length) continue;
-      const pm = poolWithComboOdds(t, sAi, bh.map((h) => h.num), table, valueCoef);
+      const pm = comboProbFromOdds(t, bh.map((h) => h.num), table);
       if (!pm) continue;
       all[t] = all[t].map((c) => ({ ...c, prob: pm.get(c.key) ?? c.prob })).sort((a, b) => b.prob - a.prob);
       pooled.push(t);
