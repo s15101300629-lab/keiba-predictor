@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-26",
+ "storeLastDate": "2026-12-20",
+ "trainingTimes": {
+  "columns": 35,
+  "checked": 12320,
+  "failures": 0,
+  "examples": []
+ },
+ "races": 23,
+ "rows": 352,
+ "failures": 0,
+ "worstFeature": 4.547473508864641e-13,
+ "worstPred": 1.1102230246251565e-16,
+ "byFeature": [],
+ "examples": []
+}
