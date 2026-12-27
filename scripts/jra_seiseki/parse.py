@@ -668,6 +668,9 @@ def parse_pdf(path: str | Path, source_url: str | None = None) -> dict:
 
 def validate(day: dict) -> list[str]:
     warns = []
+    nos = [r["race_no"] for r in day["races"] if r.get("race_no")]
+    if nos and sorted(nos) != list(range(1, max(nos) + 1)):  # レースが丸ごと読めていない・2回読んだ
+        warns.append(f"race numbers not 1..{max(nos)}: {nos}")
     for race in day["races"]:
         rid = race.get("race_id") or race.get("serial")
         if not race.get("race_no"):
