@@ -9,15 +9,9 @@ import time
 import requests
 
 UA = {"User-Agent": "data-collector/1.0"}
-URLS = [
-    "https://race.netkeiba.com/race/oikiri.html?race_id=202606040611",
-    "https://race.netkeiba.com/race/shutuba.html?race_id=202606050811",
-    "https://race.sp.netkeiba.com/?pid=race_result&race_id=202606040611",
-    "https://db.netkeiba.com/race/202606040611/",
-    "https://db.sp.netkeiba.com/race/202606040611/",
-    "https://db.netkeiba.com/horse/2022105102/",
-    "https://regist.netkeiba.com/account/?pid=login",
-    "https://www.netkeiba.com/",
+URLS = [  # 2026-12-27：JRA の成績表の一覧も Actions から 403 になった（12-27 1:55）ので JRA だけを見る。netkeiba の一覧は前の版
+    "https://www.jra.go.jp/datafile/seiseki/report/2026.html",
+    "https://www.jra.go.jp/keiba/baba/",
 ]
 
 try:
@@ -29,7 +23,7 @@ except Exception as e:  # noqa: BLE001
 for u in URLS:
     try:
         r = requests.get(u, headers=UA, timeout=30, allow_redirects=False)
-        h = {k: v for k, v in r.headers.items() if k.lower() in ("server", "x-cache", "x-amz-cf-pop", "x-amz-cf-id", "location", "set-cookie") or k.lower().startswith("x-amzn")}
+        h = {k: v for k, v in r.headers.items() if k.lower() in ("server", "x-cache", "x-amz-cf-pop", "x-amz-cf-id", "location", "set-cookie", "via") or k.lower().startswith("x-amzn")}
         if "set-cookie" in {k.lower() for k in h}:
             h = {k: (v if k.lower() != "set-cookie" else "(あり)") for k, v in h.items()}
         print(f"{r.status_code} {u}\n   {h}")
