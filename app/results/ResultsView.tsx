@@ -6,8 +6,7 @@ export type RaceDetail = {
   race_id: string; venue: string; race_no: number; race_name: string; course: string; going: string | null;
   ai_top3: Pick[]; result_top3: Pick[]; ai_hits: number; pop_hits: number;
 };
-export type Drift = { feature: string; flags: string[]; missing_day: number; missing_train: number; mean_z: number | null };
-export type Day = { date: string; detail: RaceDetail[]; drift?: Drift[] | null };
+export type Day = { date: string; detail: RaceDetail[] };
 type BetTicket = { key: string; marks: string[]; prob: number; odds: number | null; hit: boolean; pay: number; below?: boolean };
 type BetMode = "high" | "prob" | "ev";
 export type BetRace = {
@@ -123,7 +122,7 @@ function BetSummary({ races, label, basis }: { races: BetRace[]; label: string; 
     </section>
     <p className="check-note">1点100円・確定の払戻。印と買い目は画面と同じ計算で、{basis === "pre" ? "発走5分前のオッズ（取れなかったレースは15分前）で決めた。12/16 より前は馬連・3連複のオッズを取っていないので、その部分だけ画面と少し違う。"
       : "オッズは確定オッズで決めた（レース前に見た印・買い目と違うことがある）。"}
-      期待値順も同じオッズ。的中したレース＝その券種の買い目のどれかが当たったレースの割合。確率が高いは 12/12 の分から（重賞の「基準未満」の1点も含む）</p>
+      期待値順も同じオッズ。的中したレース＝その券種の買い目のどれかが当たったレースの割合。確率が高いは 12/12 の分から（重賞の「基準未満」の1点も含む）。馬連・3連複の確率は 12/20 の分までは前の計算（AIとオッズを混ぜる）、その後はオッズから</p>
   </div>;
 }
 
@@ -279,12 +278,6 @@ export default function ResultsView({ days, betDays = [], view = "daily" }: { da
         {venues.map((x) => <button key={x} type="button" role="tab" aria-selected={x === v}
           className={x === v ? "venue-tab active" : "venue-tab"} onClick={() => setVenue(x)}>{x}</button>)}
       </div>
-      {day.drift && day.drift.length > 0 && <details className="check-drift">
-        <summary>入力の見張り：学習データとずれが大きい項目 {day.drift.length}</summary>
-        <p className="check-note">その日の全レースの入力を、学習データの直近1年と比べた（欠けの割合・平均）。不具合で入力がおかしくなっていないかの目安</p>
-        <ul>{day.drift.slice(0, 20).map((x) => <li key={x.feature}><b>{x.feature}</b>（{x.flags.join("・")}）欠け {pct(x.missing_day)}（学習 {pct(x.missing_train)}）
-          {x.mean_z != null ? `・平均のずれ ${x.mean_z}` : ""}</li>)}</ul>
-      </details>}
       <Summary races={races} label={`${fmtDate(day.date)} ${v}`} />
       {(betDay?.races ?? []).length > 0 && basisToggle}
       {betRaces.length > 0 && <BetSummary key={basis} races={betRaces} label={`${fmtDate(day.date)} ${v}`} basis={basis} />}

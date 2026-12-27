@@ -5,7 +5,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { decryptJson } from "../../app/lib/ml/secret.ts";
-import { TT_FEATURES, trainingFeatures, type TrainingHorse, type TrainingState } from "../../app/lib/ml/training.ts";
+import { commentFeatures, type CommentMark, type CommentState } from "../../app/lib/ml/comment.ts";
+import { MEMBER_FEATURES, trainingFeatures, type TrainingHorse, type TrainingState } from "../../app/lib/ml/training.ts";
 import { loadSide, sideOf } from "./tt_side.ts";
 import type { Store } from "../../app/lib/ml/features.ts";
 import { predictProbability, type Model } from "../../app/lib/ml/model.ts";
@@ -33,24 +34,28 @@ if (((inp.model_dir ?? "") !== "" && !isPre) || date <= store.lastDate || inp.fe
     sire_id: h.meta?.sire_id ?? null, bms_id: h.meta?.bms_id ?? null, critic: h.meta?.critic ?? null,
     features: Object.fromEntries(inp.features.map((f, k) => [f, h.x[k]])), pred: h.top3,
   })));
-  // 調教タイム：アプリと同じ計算（training_state.json.gz.enc と当日の調教ページ）を Python の値と比べる
+  // 調教タイム・厩舎コメントの印：アプリと同じ計算（training_state.json.gz.enc と当日のページ）を Python の値と比べる
   const side = inp.tt_side ? loadSide(`day_${date}`) : null;
   if (inp.tt_side && !side) throw new Error("調教タイムの列を読めない（TRAINING_TIMES_KEY が要る）");
   if (side) for (const row of rows) Object.assign(row.features, sideOf(side, row.race_id, row.features.umaban!));
-  const statePath = new URL("training_state.json.gz.enc", root), pagePath = new URL(`cache/tt_day_${date}.json`, root);
+  const statePath = new URL("training_state.json.gz.enc", root), pagePath = new URL(`cache/tt_day_${date}.json`, root), commentPath = new URL(`cache/cm_day_${date}.json`, root);
   if (side && existsSync(statePath) && existsSync(pagePath)) {
-    const state = decryptJson<TrainingState>(readFileSync(statePath), process.env.TRAINING_TIMES_KEY!.trim());
+    const state = decryptJson<TrainingState & { comment?: CommentState }>(readFileSync(statePath), process.env.TRAINING_TIMES_KEY!.trim());
     const pages = new Map((JSON.parse(readFileSync(pagePath, "utf8")) as { race_id: string; horses: TrainingHorse[] }[]).map((p) => [p.race_id, p.horses]));
+    const comments = new Map((existsSync(commentPath) ? JSON.parse(readFileSync(commentPath, "utf8")) as { race_id: string; horses: CommentMark[] }[] : []).map((p) => [p.race_id, p.horses]));
+    const used = MEMBER_FEATURES.filter((c) => model.features.includes(c));
     let checked = 0; const bad: unknown[] = [];
     for (const race of inp.races) {
       const got = trainingFeatures(state, pages.get(race.race_id) ?? [], date);
-      for (const h of race.horses) for (const [c, e] of Object.entries(sideOf(side, race.race_id, h.n))) {
-        const a = got.get(h.n)?.[c] ?? NaN;
+      const marks = state.comment ? commentFeatures(state.comment, comments.get(race.race_id) ?? [], race.horses.map((h) => h.n)) : new Map<number, Record<string, number>>();
+      for (const h of race.horses) for (const c of used) {
+        const e = sideOf(side, race.race_id, h.n)[c];
+        const a = got.get(h.n)?.[c] ?? marks.get(h.n)?.[c] ?? NaN;
         checked++;
         if (!(e === null ? Number.isNaN(a) : Math.abs(a - e) <= 1e-9)) bad.push({ race_id: race.race_id, umaban: h.n, name: c }); // 値は出さない（会員向け）
       }
     }
-    out.trainingTimes = { columns: TT_FEATURES.length, checked, failures: bad.length, examples: bad.slice(0, 20) };
+    out.trainingTimes = { columns: used.length, checked, failures: bad.length, examples: bad.slice(0, 20) };
     if (bad.length) process.exitCode = 1;
   }
   // レーティングは store の最終日の点数（その日は store より後なので、Python の値と同じはず。外国馬の初めの値も TS で計算して比べる）

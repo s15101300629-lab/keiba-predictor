@@ -2,7 +2,7 @@
 
     cd scripts/ml && python pre_models.py   # → data/ml/pre/（train.py のあと。学習用の表は train.py が作った rows.pkl を使う）
 
-- 入力は調教タイム（TT_FEATURES）を除いた項目。作り方は本番と同じ（train.py・train_longshot.py・backtest_value.py をそのまま使う）
+- 入力は会員向けの列（MEMBER_FEATURES：調教タイム・厩舎コメントの印）を除いた項目。作り方は本番と同じ（train.py・train_longshot.py・backtest_value.py をそのまま使う）
 - 1つのモデルで兼ねる形（学習データの一部で調教タイムを欠けにする）は、先に決めた基準に届かなかった
   （training_mask.py、docs/history.md「調教タイムを本番に入れる」）
 - 履歴（store.json）は本番と共通
@@ -20,14 +20,14 @@ import train  # noqa: E402
 import train_longshot as tl  # noqa: E402
 from dataset_cache import build_dataset_cached  # noqa: E402
 from features import FEATURES  # noqa: E402
-from training_feats import TT_FEATURES  # noqa: E402
+from comment_feats import MEMBER_FEATURES  # noqa: E402
 
 PRE = train.OUT / "pre"
 
 
 def main() -> None:
     PRE.mkdir(parents=True, exist_ok=True)
-    feats = [f for f in FEATURES if f not in TT_FEATURES]
+    feats = [f for f in FEATURES if f not in MEMBER_FEATURES]
     for mod in (train, bv, tl):
         mod.FEATURES, mod.OUT = feats, PRE
     rows = [r for r in build_dataset_cached(train.DATA) if r["date"] >= train.TRAIN_FROM]

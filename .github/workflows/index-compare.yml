@@ -1,0 +1,70 @@
+name: タイム指数・ペースの直しの比較（作業ブランチ用）
+
+# 能力指数の基準（内回り・外回り、クラス）とペース判定（コースごと）の直しを、今の本番と同じ287項目で比べる。2026-12-26
+# .github/index-compare.txt の1行を1ジョブで：「TAG 名前 SEED 版」（版：old＝直す前の features.py、time＝基準だけ直す、new＝全部）
+# か「report TAG 基準 比べる…」か「grade」。会員向けの中身を戻した表は、コミットもキャッシュもしない
+on:
+  push:
+    branches: [claude/project-thread-gu65fd]
+    paths: [.github/index-compare.txt]
+
+permissions:
+  contents: write
+
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    outputs:
+      tasks: ${{ steps.tasks.outputs.tasks }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tasks
+        run: echo "tasks=$(grep -v '^\s*#' .github/index-compare.txt | grep -v '^\s*$' | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  run:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        task: ${{ fromJSON(needs.prep.outputs.tasks) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip, cache-dependency-path: scripts/ml/requirements.txt}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm}
+      - run: pip install -r scripts/ml/requirements.txt
+      - run: npm ci --no-audit --no-fund
+      - name: Decrypt
+        env:
+          TRAINING_TIMES_KEY: ${{ secrets.TRAINING_TIMES_KEY }}
+        run: |
+          set -eo pipefail
+          for f in data/training-times/*.enc data/comments-member/*.enc; do
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:TRAINING_TIMES_KEY -in "$f" | gunzip > "${f%.gz.enc}"
+          done
+      - name: Fit
+        env:
+          TASK: ${{ matrix.task }}
+        run: |
+          set -eo pipefail
+          read -r tag name seed ver <<< "$TASK"
+          if [ "$ver" = old ]; then git fetch -q --depth=1 origin main; git show FETCH_HEAD:scripts/ml/features.py > scripts/ml/features.py; fi
+          if [ "$ver" = time ]; then sed -i 's/    mid = {k: median(v) for k, v in by_course.items()}/    mid = {k: 0.0 for k in by_course}/' scripts/ml/features.py; grep -q 'mid = {k: 0.0' scripts/ml/features.py; fi
+          npx tsx scripts/ml/pedigree_all_features.ts
+          cd scripts/ml && python cache_dataset.py
+          if [[ "$TASK" == report* ]]; then python seed_compare.py $TASK; exit; fi
+          # 「grade」：調教・調教師・馬主生産者の評価の区切りを、今の本番・pre のモデルで決め直す
+          if [ "$TASK" = grade ]; then python training_grade.py ../../data/ml/cache/dataset.npz && node --experimental-strip-types training_grade.ts > /dev/null && node --experimental-strip-types training_grade.ts pre > /dev/null; exit; fi
+          python seed_compare.py fit "$tag" "$name" "$seed"
+      - name: Commit
+        run: |
+          git checkout -q -- scripts/ml/features.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ml/seed_compare data/ml/training_grade.json data/ml/training_grade_oos.json data/ml/pre/training_grade.json
+          git commit -q -m "compare: ${{ matrix.task }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase --autostash origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0; sleep $((i * 15)); done
+          exit 1

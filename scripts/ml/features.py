@@ -18,6 +18,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from comment_feats import CM_FEATURES, CommentState  # noqa: E402
 from training_feats import TT_FEATURES, TrainingState, TrainingTimes  # noqa: E402
 
 # 追加候補の5グループ
@@ -159,6 +160,8 @@ FEATURES = FEATURES + CRIT_POP_FEATURES
 FEATURES_BEFORE_TT = list(FEATURES)  # 調教タイムを入れる前の252項目
 # 調教タイム（2026-12-23、依頼者の指示。seed 3本の平均で3年とも logloss が 0.0025 以上改善）。計算は training_feats.py・app/lib/ml/training.ts
 FEATURES = FEATURES + TT_FEATURES
+# 厩舎コメントの評価の印（2026-12-25、依頼者の指示。seed 3本の平均で 2021〜2026年の6年とも logloss が 0.0003 以上改善）。計算は comment_feats.py・app/lib/ml/comment.ts
+FEATURES = FEATURES + CM_FEATURES
 CRIT_K = 50.0
 CRIT_PRIOR0 = 0.3  # 短評の集計がまだないときの全体の率
 RL_RUNS = 20
@@ -371,12 +374,85 @@ def class_band(prize) -> int:
     return 6
 
 
+def race_class(race_name: str | None, conditions: str | None, prize) -> tuple[str, bool]:
+    """基準タイム・馬場差をそろえるためのクラス（クラスの名前, 2歳か）. 前は1着賞金の区分だけで分けていて、賞金の改定で
+    同じクラスが年によって別の区分になり（1勝クラスは2022年まで新馬と同じ、2023年から別）、2歳と3歳以上も混ざっていた（2026-12-26）."""
+    name = race_name or ""
+    text = name + "|" + (conditions or "").replace("，", ",")
+    if "新馬" in name or "メイクデビュー" in name:
+        c = "新馬"
+    elif "未勝利" in name:
+        c = "未勝利"
+    elif "1勝クラス" in text or "500万" in text:
+        c = "1勝"
+    elif "2勝クラス" in text or "1,000万" in text:
+        c = "2勝"
+    elif "3勝クラス" in text or "1,600万" in text:
+        c = "3勝"
+    else:  # オープンは賞金の区分で分ける。2017〜2018年の成績表はレース名のない未勝利・新馬があるので、賞金で戻す
+        band = class_band(prize)
+        c = "未勝利" if band == 0 else "新馬" if band == 1 else f"オープン{band}"
+    return c, "2歳" in text
+
+
+def is_outer(text: str | None) -> int:
+    """成績表のコース欄が外回りか（外→内と回るコースは内回りとして扱う）."""
+    text = text or ""
+    return 1 if "外" in text.split("・")[-1] and "外内" not in text and "内外" not in text else 0
+
+
+def course_key(r: dict) -> tuple:
+    """基準タイムを作る単位：競馬場・芝ダ・距離・内回り／外回り（同じ距離で内と外がある：京都芝1400・1600、新潟芝2000 など）."""
+    return (r["venue"], r["surface"], r["distance"], r["outer"])
+
+
+STANDARD_MIN_RACES = 10
+STANDARD_ROUNDS = 3
+
+
+def standard_times(races: list[dict]) -> dict[tuple, float]:
+    """基準タイム：(*course_key, 馬場。None は馬場を問わない) → 勝ちタイムの中央値（10レース以上）.
+
+    コースごとに行われるクラスの割合が違う（未勝利ばかりのコースは中央値が遅くなる）ので、
+    「そのコースの勝ちタイム指数 − クラスの勝ちタイム指数の中央値」の中央値が 0 になるように、基準を3回直す."""
+    wins = []  # (レース, 勝ちタイム)
+    times: dict[tuple, list[float]] = defaultdict(list)
+    for r in races:
+        wt = min((h["time_sec"] for h in r["runners"] if h["finish"] == 1 and h.get("time_sec")), default=None)
+        if wt is not None and r["distance"] and in_stats(r):
+            wins.append((r, wt))
+            times[(*course_key(r), r["going"])].append(wt)
+            times[(*course_key(r), None)].append(wt)
+    standard = {k: median(v) for k, v in times.items() if len(v) >= STANDARD_MIN_RACES}
+    for _ in range(STANDARD_ROUNDS):
+        idx = []  # (レース, 使った基準, 勝ち馬のタイム指数)
+        by_class: dict[tuple, list[float]] = defaultdict(list)
+        for r, wt in wins:
+            std = standard_of(standard, r)
+            if std is not None:
+                z = (std - wt) / r["distance"] * 1000
+                idx.append((r, std, z))
+                by_class[(r["surface"], r["cls"])].append(z)
+        class_med = {k: median(v) for k, v in by_class.items()}
+        bias: dict[tuple, list[float]] = defaultdict(list)
+        for r, std, z in idx:
+            for k in ((*course_key(r), r["going"]), (*course_key(r), None)):
+                if k in standard:
+                    bias[k].append(z * r["distance"] / 1000 + (standard[k] - std) - class_med[(r["surface"], r["cls"])] * r["distance"] / 1000)
+        for k, v in bias.items():
+            standard[k] -= median(v)
+    return standard
+
+
+def standard_of(standard: dict[tuple, float], r: dict) -> float | None:
+    return standard.get((*course_key(r), r["going"])) or standard.get((*course_key(r), None))
+
+
 def course_info(venue: int, surface: int, text: str | None) -> dict:
     """成績表のコース欄（「芝・右・外」など）→ 回り（0=右 1=左 2=直線）・直線の区分（0=〜300m 1=〜400m 2=400m〜）・直線・高低差・一周."""
     text = text or ""
     turn = 0 if "右" in text else 1 if "左" in text else 2 if "直線" in text else None
-    outer = 1 if "外" in text.split("・")[-1] and "外内" not in text and "内外" not in text else 0
-    layout = 0 if surface == 1 else 2 if "直線" in text else outer
+    layout = 0 if surface == 1 else 2 if "直線" in text else is_outer(text)
     c = COURSE.get((venue, surface, layout)) or COURSE.get((venue, surface, 0))  # 表にない組み合わせ（外回りのない競馬場の「外」など）は内回り
     return {"turn": turn, "sband": None if c is None else straight_band(c[0]),
             "c_straight": None if c is None else c[0], "c_elev": None if c is None else c[1], "c_lap": None if c is None else c[2]}
@@ -418,7 +494,7 @@ def add_ability(races: list[dict], data_root: Path) -> None:
     """各出走馬に 能力指数 ab と推定上がりの指標を付ける（compare_ability.py の ab2・run_agari と同じ定義）.
 
     能力指数 = タイム指数 − その日の馬場差 − 斤量の係数 ×（斤量 − 55）
-    - その日の馬場差：同じ日・同じ競馬場・芝ダのレースで「勝ち馬のタイム指数 − そのクラス（芝ダ×1着賞金の区分）の勝ち馬の中央値」の中央値 × n/(n+2)
+    - その日の馬場差：同じ日・同じ競馬場・芝ダのレースで「勝ち馬のタイム指数 − そのクラス（芝ダ×race_class）の勝ち馬の中央値」の中央値 × n/(n+2)
     - 斤量の係数：同じ馬・同じ芝ダで続けて走ったレースの差分の回帰（原点を通る）
     推定上がり（その馬の上がり3F）= 走破タイム − 先頭がゴール前600m を通った時刻（勝ちタイム − レースの上がり3F）− そのときの先頭との差
     - 先頭との差：最後から2つ目のコーナーの隊列の記号の数 × 秒（data/ml/agari_estimate.json。本物の上がりに合わせて決めた係数）
@@ -433,12 +509,12 @@ def add_ability(races: list[dict], data_root: Path) -> None:
     by_class: dict[tuple, list[float]] = defaultdict(list)
     for r in races:
         if r["race_id"] in winner and in_stats(r):
-            by_class[(r["surface"], class_band(r["prize_1st"]))].append(winner[r["race_id"]])
+            by_class[(r["surface"], r["cls"])].append(winner[r["race_id"]])
     class_med = {k: median(v) for k, v in by_class.items()}
     day: dict[tuple, list[float]] = defaultdict(list)
     for r in races:
-        if r["race_id"] in winner and (r["surface"], class_band(r["prize_1st"])) in class_med:
-            day[(r["date"], r["venue"], r["surface"])].append(winner[r["race_id"]] - class_med[(r["surface"], class_band(r["prize_1st"]))])
+        if r["race_id"] in winner and (r["surface"], r["cls"]) in class_med:
+            day[(r["date"], r["venue"], r["surface"])].append(winner[r["race_id"]] - class_med[(r["surface"], r["cls"])])
     variant = {k: median(v) * len(v) / (len(v) + 2) for k, v in day.items()}
     seq: dict[tuple, list[tuple]] = defaultdict(list)
     for r in races:
@@ -653,6 +729,17 @@ def baba_features(baba: dict | None, venue: int, surface: int, day: str, letter:
             "course_letter": NAN if letter is None or surface != 0 else float(letter)}
 
 
+def load_member_comments(data_root: Path) -> dict[str, list[dict]]:
+    """data/comments-member/*.jsonl（暗号化を戻したもの）の印 → race_id: [{"umaban", "horse_id", "mark"}]。本文は持たない."""
+    out: dict[str, list[dict]] = {}
+    for path in sorted((data_root.parent / "comments-member").glob("*.jsonl")):
+        for line in path.open(encoding="utf-8"):
+            r = json.loads(line)
+            if r["horses"]:
+                out[r["race_id"]] = [{k: h[k] for k in ("umaban", "horse_id", "mark")} for h in r["horses"]]
+    return out
+
+
 def load_races(data_root: Path) -> list[dict]:
     """平地レースを日付・race_id 順に。各出走馬に time_diff（勝ち馬との差, 秒）と調教評価を付ける."""
     ranks = load_training_ranks(data_root)
@@ -694,6 +781,7 @@ def load_races(data_root: Path) -> list[dict]:
                 "surface": SURFACE[r["surface"]], "distance": r.get("distance"),
                 "going": norm_going(r.get("going")), "prize_1st": (r.get("prize") or [None])[0],
                 "field_size": len(starters), "runners": runners,
+                "outer": is_outer(r.get("course")), "cls": race_class(r.get("race_name"), r.get("conditions"), (r.get("prize") or [None])[0]),
                 "agari_order": (r["corners"][-2 if len(r["corners"]) >= 2 else -1]["order"] if r.get("corners") else None),
                 "agari_ncorners": len(r.get("corners") or []),
                 "last_3f": r.get("last_3f"),
@@ -703,7 +791,16 @@ def load_races(data_root: Path) -> list[dict]:
             })
     races.sort(key=lambda x: (x["date"], x["race_id"]))
     split_reused_names(races)
-    # ペース判定: 芝ダ×距離帯ごとに pace_index を3等分（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない
+    # タイム指数: 基準タイム（standard_times）との差を1000m あたりの秒に直す。大きいほど速い。基準は全期間の勝ちタイムから作る（着順ラベルは使わない）
+    standard = standard_times(races)
+    for r in races:
+        std = standard_of(standard, r)
+        for h in r["runners"]:
+            t = h.get("time_sec") if h["finish"] is not None else None
+            h["tidx"] = None if std is None or not t or not r["distance"] else round((std - t) / r["distance"] * 1000, 4)
+    add_ability(races, data_root)
+    # ペース判定: 芝ダ×距離帯ごとに pace_index を3等分（0=スロー 1=ミドル 2=ハイ）。結果(着順)は使わない。
+    # コースごとの中央値を引く形は精度が上がらず、使っていない（2026-12-26。history.md「タイム指数の基準とペース判定」）
     groups: dict[str, list[float]] = defaultdict(list)
     for r in races:
         if r["pace_index"] is not None and in_stats(r):
@@ -712,25 +809,6 @@ def load_races(data_root: Path) -> list[dict]:
     for g, vals in groups.items():
         vals.sort()
         cuts[g] = (vals[len(vals) // 3], vals[2 * len(vals) // 3])
-    # タイム指数: 同じ 競馬場・芝ダ・距離・馬場 の勝ちタイムの中央値（10レース未満なら馬場を問わない）との差を
-    # 1000m あたりの秒に直す。大きいほど速い。基準は全期間の勝ちタイムから作る（着順ラベルは使わない）
-    win_times: dict[tuple, list[float]] = defaultdict(list)
-    for r in races:
-        wt = min((h["time_sec"] for h in r["runners"] if h["finish"] == 1 and h.get("time_sec")), default=None)
-        if wt is not None and r["distance"] and in_stats(r):
-            win_times[(r["venue"], r["surface"], r["distance"], r["going"])].append(wt)
-            win_times[(r["venue"], r["surface"], r["distance"], None)].append(wt)
-    def median(xs):
-        xs = sorted(xs)
-        n = len(xs)
-        return xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
-    standard = {k: median(v) for k, v in win_times.items() if len(v) >= 10}
-    for r in races:
-        std = standard.get((r["venue"], r["surface"], r["distance"], r["going"])) or standard.get((r["venue"], r["surface"], r["distance"], None))
-        for h in r["runners"]:
-            t = h.get("time_sec") if h["finish"] is not None else None
-            h["tidx"] = None if std is None or not t or not r["distance"] else round((std - t) / r["distance"] * 1000, 4)
-    add_ability(races, data_root)
     for r in races:
         c = cuts.get(pace_group(r["surface"], r["distance"]))
         r["pace"] = None if r["pace_index"] is None or c is None else (0 if r["pace_index"] < c[0] else 2 if r["pace_index"] > c[1] else 1)
@@ -743,6 +821,7 @@ class History:
     def __init__(self):
         self.horses: dict[str, list[dict]] = defaultdict(list)
         self.training = TrainingState()  # 調教タイム（TT_FEATURES）
+        self.comment = CommentState()  # 厩舎コメントの印（CM_FEATURES）
         # レーティング（RATING_FEATURES）：馬 → 点数・更新日数、(馬, 芝ダ) → 点数・更新日数
         self.elom: dict[str, float] = {}
         self.elom_n: dict[str, int] = {}
@@ -1785,6 +1864,9 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
     times = TrainingTimes(data_root.parent / "training-times")
     if not times:
         print("::warning::調教タイム（data/training-times/*.jsonl）がない。tt_* は全部欠けになる（secret_files.py decrypt で戻す）", file=sys.stderr, flush=True)
+    comments = load_member_comments(data_root)
+    if not comments:
+        print("::warning::厩舎コメント（data/comments-member/*.jsonl）がない。cm_* は全部欠けになる（secret_files.py decrypt で戻す）", file=sys.stderr, flush=True)
     rows: list[dict] = []
     i = 0
     while i < len(races):
@@ -1800,6 +1882,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
             jockey_target: list = []
             ctx: list[tuple] = []
             tt = hist.training.field(times.get(race["race_id"]), race["date"])
+            cm = hist.comment.field(comments.get(race["race_id"], []), {h["umaban"]: int(h["finish"] is not None and h["finish"] <= 3) for h in race["runners"]})
             for h in race["runners"]:
                 course = hist.course_waku.get((race["venue"], race["surface"], race["distance"]))
                 runs = hist.horses.get(h["horse"], [])
@@ -1809,6 +1892,7 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
                                     hist.trainers.get(norm_jockey(h.get("trainer")), []), {k: list(v) for k, v in course.items()} if course else None,
                                     hist.people, hist.jockeys)
                 f.update(tt.get(h.get("umaban")) or dict.fromkeys(TT_FEATURES, NAN))
+                f.update(cm.get(h.get("umaban")) or dict.fromkeys(CM_FEATURES, NAN))
                 f.update(c4_features(hist.c4, race, runs))
                 f.update(rl_features(runs, race, h["horse"], hist))
                 f.update(crit_pop_features(runs, h, *crit_rate_of(h.get("critic"), hist.crit.get(h.get("critic") or ""), *hist.crit_all)))
@@ -1870,8 +1954,10 @@ def build_dataset(data_root: Path) -> tuple[list[dict], History]:
         update_ratings(hist, same_day)
         if STATS_UNTIL is None or date <= STATS_UNTIL:
             hist.training.commit(date)
+            hist.comment.commit()
         else:
             hist.training.later = []
+            hist.comment.later = []
     add_jk3_features(rows, hist)
     add_line_features(rows, data_root, hist)
     return rows, hist

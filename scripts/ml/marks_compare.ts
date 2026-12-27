@@ -64,7 +64,7 @@ for (const y of YEARS) {
     const oldM = assignAiMarksOld(markInputs(plan, values, longshot, horseOdds), values ? valueModel.win ?? null : null);
     const bets = { old: {}, now: {} } as RaceRec["bets"];
     for (const [k, m] of [["old", oldM], ["now", nowM]] as const) {
-      const plans = planBets(plan, m, horseOdds, odds, values, valueModel.combined);
+      const plans = planBets(plan, m, horseOdds, odds, values);
       for (const mode of ["high", "prob"] as const) {
         const byType: Record<string, { points: number; hits: number; pay: number }> = {};
         for (const l of betLists(plans, odds, mode)) {

@@ -181,31 +181,20 @@ export function variablePlan(t: MarkBetType, p: number[], all: MarkBetTicket[]):
 }
 
 /**
- * 案2（未検証）：馬連・3連複のオッズが取れているとき、市場の組み合わせの確率をそのオッズの逆数（合計1）にし、
- * AI だけの強さから出した組み合わせの確率と、3着以内の合わせ方と同じ重み（value_combine の combined の ai・market）で
- * 掛け合わせて（対数で足して）合計1にそろえる。全部の組の過去のオッズがまだないので確かめていない（data/jra-odds がたまったら確かめる）
+ * 馬連・3連複の確率は、その券種のオッズから出す：オッズの逆数を合計1にし、COMBO_ODDS_POWER 乗して合計1にそろえる（人気の組ほど、オッズの見込みより当たるため）。
+ * 前は AI だけの強さの確率も 3着以内の合わせ方の重み（0.285・0.624）で混ぜていたが、オッズだけより悪かった（2026-12-26 に確かめた。馬連 823・3連複 820レース、
+ * AI の重みは当てはめると 0。history.md「馬連・3連複の確率をオッズから出す」）
  */
-export function poolWithComboOdds(t: "馬連" | "3連複", sAi: number[], nums: number[], odds: Record<string, { min: number }>,
-  coef: { ai: number; market: number }): Map<string, number> | null {
-  const n = sAi.length;
-  const combos: { key: string; ai: number; mkt: number }[] = [];
-  if (t === "馬連") {
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-      const key = [nums[i], nums[j]].sort((a, b) => a - b).join("-");
-      const o = odds[key]?.min;
-      if (!o) return null;
-      combos.push({ key, ai: exacta(sAi, i, j) + exacta(sAi, j, i), mkt: 1 / o });
-    }
-  } else {
-    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) for (let k = j + 1; k < n; k++) {
-      const key = [nums[i], nums[j], nums[k]].sort((a, b) => a - b).join("-");
-      const o = odds[key]?.min;
-      if (!o) return null;
-      combos.push({ key, ai: trioProb(sAi, i, j, k), mkt: 1 / o });
-    }
+export const COMBO_ODDS_POWER = 1.09;
+export function comboProbFromOdds(t: "馬連" | "3連複", nums: number[], odds: Record<string, { min: number }>): Map<string, number> | null {
+  const keys: string[] = [];
+  const n = nums.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (t === "馬連") keys.push([nums[i], nums[j]].sort((a, b) => a - b).join("-"));
+    else for (let k = j + 1; k < n; k++) keys.push([nums[i], nums[j], nums[k]].sort((a, b) => a - b).join("-"));
   }
-  const mSum = combos.reduce((a, c) => a + c.mkt, 0);
-  const w = combos.map((c) => Math.exp(coef.ai * Math.log(Math.max(c.ai, 1e-12)) + coef.market * Math.log(c.mkt / mSum)));
-  const wSum = w.reduce((a, b) => a + b, 0);
-  return new Map(combos.map((c, i) => [c.key, w[i] / wSum]));
+  if (keys.some((k) => !odds[k]?.min)) return null;
+  const w = keys.map((k) => Math.pow(1 / odds[k].min, COMBO_ODDS_POWER));
+  const sum = w.reduce((a, b) => a + b, 0);
+  return new Map(keys.map((k, i) => [k, w[i] / sum]));
 }

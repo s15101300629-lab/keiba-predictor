@@ -20,6 +20,10 @@ export const TT_FEATURES = [
   "tt_hard_n", "tt_fast_n", "tt_awase_n", "tt_awase_win", "tt_fin_vs_last", "tt_fin_vs_mean5", "tt_n_vs_last",
   ...REL.flatMap((c) => [`${c}_rel`, `${c}_rank`]),
 ];
+/** 厩舎コメントの評価の印（計算は comment.ts） */
+export const CM_FEATURES = ["cm_mark_rate", "cm_mark_rel", "cm_mark_rank", "cm_mark_prev_diff"];
+/** 会員向けの中身から作った列（平文でコミットしない。data/ml/pre のモデルには入れない） */
+export const MEMBER_FEATURES = [...TT_FEATURES, ...CM_FEATURES];
 const LOAD: Record<string, number> = { 馬也: 0, 仕掛: 1, 強め: 1, Ｇ強: 1, 直強: 1, 一杯: 2, Ｇ一: 2, 直一: 2 };
 
 // ---- 読み取り ----

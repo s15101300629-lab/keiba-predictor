@@ -23,10 +23,10 @@ from sklearn.metrics import log_loss, roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import features  # noqa: E402
+from comment_feats import MEMBER_FEATURES  # noqa: E402
 from dataset_cache import save_rows  # noqa: E402
 from features import FEATURES, build_dataset  # noqa: E402
 from secret_files import write as write_secret, write_side  # noqa: E402
-from training_feats import TT_FEATURES  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data" / "jra-seiseki"
@@ -64,13 +64,13 @@ def matrix(rows):
 
 
 def without_training_times(names: list[str], values: list) -> list:
-    """コミットするファイル用：会員向けの中身から作った調教タイムの列を抜く（中身は write_side で暗号化して別に置く）."""
-    return [None if n in TT_FEATURES else v for n, v in zip(names, values)]
+    """コミットするファイル用：会員向けの中身から作った列（調教タイム・厩舎コメントの印）を抜く（中身は write_side で暗号化して別に置く）."""
+    return [None if n in MEMBER_FEATURES else v for n, v in zip(names, values)]
 
 
 def training_side(rows) -> dict[str, list]:
-    """write_side の中身：「race_id-馬番」→ TT_FEATURES の並びの値."""
-    return {f"{r['race_id']}-{int(r['umaban'])}": [None if math.isnan(r[c]) else r[c] for c in TT_FEATURES] for r in rows}
+    """write_side の中身：「race_id-馬番」→ MEMBER_FEATURES の並びの値."""
+    return {f"{r['race_id']}-{int(r['umaban'])}": [None if math.isnan(r[c]) else r[c] for c in MEMBER_FEATURES] for r in rows}
 
 
 def race_top3_hit(rows, pred) -> float:
@@ -280,6 +280,8 @@ def main() -> None:
     rows, hist = build_dataset(DATA)
     if not hist.training.past:  # 調教タイムなしのまま学習して本番を置き換えないように止める
         raise SystemExit("調教タイム（data/training-times/*.jsonl）がない。secret_files.py decrypt で戻してから学習する")
+    if not hist.comment.marks:
+        raise SystemExit("厩舎コメント（data/comments-member/*.jsonl）がない。secret_files.py decrypt で戻してから学習する")
     save_rows(rows, DATA)  # 同じ再学習の中の後の手順が作り直さないように（dataset_cache.py）
     if sys.argv[1:] == ["extra"]:  # 勝率・連対率のモデルだけ学習し直す
         rows = [r for r in rows if r["date"] >= TRAIN_FROM]
@@ -318,8 +320,8 @@ def main() -> None:
     (OUT / "model.json").write_text(json.dumps(export_model(final), separators=(",", ":")), encoding="utf-8")
     store = build_store(hist, max(r["date"] for r in rows))
     (OUT / "store.json").write_text(json.dumps(store, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    # 調教タイムの平均・前走の値（アプリが app/lib/ml/training.ts で使う）。会員向けの中身から作った値なので暗号化して置く
-    write_secret(OUT / "training_state.json.gz.enc", json.dumps({"lastDate": store["lastDate"], **hist.training.export()}, ensure_ascii=False, separators=(",", ":")).encode())
+    # 調教タイムの平均・前走の値（アプリが app/lib/ml/training.ts で使う）と、厩舎コメントの印の集計（comment.ts）。会員向けの中身から作った値なので暗号化して置く
+    write_secret(OUT / "training_state.json.gz.enc", json.dumps({"lastDate": store["lastDate"], **hist.training.export(), "comment": hist.comment.export()}, ensure_ascii=False, separators=(",", ":")).encode())
     metrics["extra_targets"] = train_extra_targets(rows, test_year)
     (OUT / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -336,7 +338,7 @@ def main() -> None:
     parity = [{"race_id": r["race_id"], "date": r["date"], "horse": r["horse"], "turn": r["turn"], "sband": r["sband"],
                "owner": r["owner"], "breeder": r["breeder"], "jockey": r["jockey"], "trainer": r["trainer"], "critic": r.get("critic"),
                "sire_id": r.get("sire_id"), "bms_id": r.get("bms_id"),
-               "features": {f: (None if f in TT_FEATURES or isinstance(r[f], float) and math.isnan(r[f]) else r[f]) for f in FEATURES},
+               "features": {f: (None if f in MEMBER_FEATURES or isinstance(r[f], float) and math.isnan(r[f]) else r[f]) for f in FEATURES},
                "pred": float(p), "shap": [round(float(x), 10) for x in c]} for r, p, c in zip(sample, sample_pred, sample_contrib)]
     (OUT / "parity.json").write_text(json.dumps(parity, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"wrote {OUT}", file=sys.stderr)

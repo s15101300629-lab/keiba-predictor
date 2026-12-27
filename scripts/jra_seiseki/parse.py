@@ -684,4 +684,7 @@ def validate(day: dict) -> list[str]:
                 warns.append(f"{rid}: unknown glyph in #{r['umaban']} {r['horse']}/{r['jockey']}/{r['trainer']}")
         if not any(p["type"] == "単勝" for p in race["payouts"]):
             warns.append(f"{rid}: no 単勝 payout")
+        for p in race["payouts"]:
+            if p["payout"] is not None and p["type"] != "5重勝" and (not p["combo"] or None in p["combo"]):
+                warns.append(f"{rid}: payout without horse number: {p['type']} {p['combo']} {p['payout']}")
     return warns

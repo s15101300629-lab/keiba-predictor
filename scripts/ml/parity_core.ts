@@ -1,7 +1,7 @@
 // 一致テストの中身（parity.ts・parity_day.ts で共通）
 import { addCritField, addFieldFeatures, addFormDeviation, addOpponentFeatures, addSimilarCondFeatures, fillForeignLevel, fillForeignPeople, LINE_FEATURES, normJockey, runnerFeatures, storeHorseKey, type RunnerInput, type Store } from "../../app/lib/ml/features.ts";
 import { predictProbability, type Model } from "../../app/lib/ml/model.ts";
-import { TT_FEATURES } from "../../app/lib/ml/training.ts";
+import { MEMBER_FEATURES } from "../../app/lib/ml/training.ts";
 import { treeShap } from "../../app/lib/ml/shap.ts";
 
 export type Row = { race_id: string; date: string; horse: string; foreign?: boolean; extra?: Store["horses"][string]; shap?: number[]; owner?: string | null; breeder?: string | null; critic?: string | null; sire_id?: string | null; bms_id?: string | null; turn?: number | null; sband?: number | null; jockey: string | null; trainer: string | null; features: Record<string, number | null>; pred: number };
@@ -63,9 +63,9 @@ for (const raceRows of byRace.values()) {
   addOpponentFeatures(raceStore, race, computed, keys);
   fillForeignLevel(computed, runners);
   addSimilarCondFeatures(raceStore, race, computed, keys);
-  // 調教タイムは store の外（training_state.json.gz.enc）で計算するので、ここでは Python の値を入れて予測・SHAP だけ比べる。
-  // 計算の一致は parity_training.ts（再学習）と parity_day.ts（答え合わせ）で確かめる
-  raceRows.forEach((row, i) => { for (const c of TT_FEATURES) computed[i][c] = row.features[c] ?? NaN; });
+  // 調教タイム・厩舎コメントの印は store の外（training_state.json.gz.enc）で計算するので、ここでは Python の値を入れて予測・SHAP だけ比べる。
+  // 計算の一致は parity_training.ts・parity_comment.ts（再学習）と parity_day.ts（答え合わせ）で確かめる
+  raceRows.forEach((row, i) => { for (const c of MEMBER_FEATURES) computed[i][c] = row.features[c] ?? NaN; });
   // 前走が store の範囲（最終日の 1,100日前）より古い馬（何年も休んでいた馬）は、前走の相手が store に入っていないので、
   // 前走レベル（lv_*）はアプリでも計算できない（2026-12-02 に見つかった、前からある限界）。その馬は lv_* と予測・SHAP を比べない
   const oldLimit = new Date(Date.parse(store.lastDate) - 1100 * 86400000).toISOString().slice(0, 10);

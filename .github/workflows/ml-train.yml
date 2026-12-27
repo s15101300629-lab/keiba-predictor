@@ -56,6 +56,17 @@ jobs:
           python collect_training_times.py "$y" || echo "::warning::調教タイムを取り切れない（次の再学習で続きから）"
           [ -f "$f" ] && python secret_files.py encrypt-year "$y" "$n"
 
+      # 新しいレースの厩舎コメント（会員向け。新馬戦と特別レースだけ。1ページ4秒間隔）。取れなくても、その分を欠けにして続ける
+      - name: Collect stable comments
+        working-directory: scripts/ml
+        env:
+          NETKEIBA_COOKIE: ${{ secrets.NETKEIBA_COOKIE }}
+        run: |
+          y=$(TZ=Asia/Tokyo date +%Y); f=../../data/comments-member/$y.jsonl
+          n=$( [ -f "$f" ] && wc -l < "$f" || echo 0 )
+          python collect_comments.py "$y" || echo "::warning::厩舎コメントを取り切れない（次の再学習で続きから）"
+          [ ! -f "$f" ] || python secret_files.py encrypt-year "$y" "$n" comments-member
+
       # クッション値・含水率（JRA の馬場情報のページの直近の分。過去の PDF は data/baba/baba.csv に入っている）
       - name: Collect baba
         run: python scripts/ml/collect_baba_live.py || true
@@ -82,6 +93,9 @@ jobs:
           # 調教タイムの計算（app/lib/ml/training.ts）
           (cd scripts/ml && python parity_training.py)
           node --experimental-strip-types scripts/ml/parity_training.ts
+          # 厩舎コメントの印の計算（app/lib/ml/comment.ts）
+          (cd scripts/ml && python parity_comment.py)
+          node --experimental-strip-types scripts/ml/parity_comment.ts
 
       # 外国馬の扱い：短期免許の外国人騎手の JRA での通算（アプリが読む。2026-11-26）
       - name: Foreign jockeys' JRA career
@@ -101,7 +115,7 @@ jobs:
 
       - name: Commit model
         run: |
-          git add data/ml data/pedigree data/training data/training-times data/baba data/overseas
+          git add data/ml data/pedigree data/training data/training-times data/comments-member data/baba data/overseas
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0
