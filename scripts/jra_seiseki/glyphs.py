@@ -69,7 +69,8 @@ class GlyphResolver:
         seen: set[int] = set()
         for page in doc:
             for xref, _ext, ftype, basefont, *_ in page.get_fonts(full=True):
-                if ftype != "Type1" or not is_symbol_font(basefont) or xref in seen:
+                # ふつうは Type1。1ページで使う字が多いと Type0（CID フォント）で入ることがある（2026-12-26 の中山5R が初）
+                if ftype not in ("Type1", "Type0") or not is_symbol_font(basefont) or xref in seen:
                     continue
                 seen.add(xref)
                 font = self._load(doc, xref, self.outlines)

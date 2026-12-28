@@ -70,6 +70,8 @@ def cmd_update(args: argparse.Namespace) -> int:
             done += 1
             flag = f" ({len(day['warnings'])} warnings)" if day["warnings"] else ""
             print(f"  + {link.name}: {len(day['races'])} races{flag}", file=sys.stderr)
+            for w in [*day["warnings"], *([f"読めない字 {day['unknown_glyphs']}"] if day["unknown_glyphs"] else [])]:
+                print(f"::warning::{link.name}: {w}")  # Actions の画面に出す（2026-12-27：中山5R の丸ごと抜けに気づけなかった）
             if not args.pdf_dir:
                 pdf.unlink(missing_ok=True)
     for year in sorted(touched):
