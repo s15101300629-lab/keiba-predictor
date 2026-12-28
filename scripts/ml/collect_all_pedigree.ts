@@ -29,14 +29,24 @@ const maxMinutesArg = process.argv.indexOf("--max-minutes");
 const deadline = maxMinutesArg > 0 ? Date.now() + Number(process.argv[maxMinutesArg + 1]) * 60000 : Infinity;
 let requests = 0;
 
+let refused = 0; // 続けて断られた回数
+let stopped = false;
+
 async function get(url: string): Promise<string | null> {
+  if (stopped) return null;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       await sleep(WAIT_MS);
-      const res = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(20000) });
+      const res = await fetch(url, { headers: { "User-Agent": "data-collector/1.0" }, signal: AbortSignal.timeout(20000) });
       requests++;
       if (res.status === 404) return null;
+      if (res.status === 400 || res.status === 403) { // 断られたらやり直さない。続けて5回なら止める（CLAUDE.md「外部取得と403」）
+        console.error("  ! " + url + ": HTTP " + res.status);
+        if (++refused >= 5 && !stopped) { stopped = true; console.error(`::warning::netkeiba に続けて ${refused} 回断られた（HTTP ${res.status}）。残りは取らない`); }
+        return null;
+      }
       if (!res.ok) throw new Error("HTTP " + res.status);
+      refused = 0;
       return await res.text();
     } catch (error) {
       if (attempt === 2) { console.error("  ! " + url + ": " + error); return null; }

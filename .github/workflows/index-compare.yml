@@ -5,7 +5,7 @@ name: タイム指数・ペースの直しの比較（作業ブランチ用）
 # か「report TAG 基準 比べる…」か「grade」。会員向けの中身を戻した表は、コミットもキャッシュもしない
 on:
   push:
-    branches: [claude/project-thread-gu65fd]
+    branches: [claude/project-thread-gu65fd, claude/project-thread-eg1woc]
     paths: [.github/index-compare.txt]
 
 permissions:
