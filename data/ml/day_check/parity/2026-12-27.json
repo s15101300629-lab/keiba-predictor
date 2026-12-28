@@ -1,0 +1,173 @@
+{
+ "date": "2026-12-27",
+ "storeLastDate": "2026-12-20",
+ "trainingTimes": {
+  "columns": 35,
+  "checked": 11655,
+  "failures": 0,
+  "examples": []
+ },
+ "races": 23,
+ "rows": 333,
+ "failures": 14,
+ "worstFeature": 4.547473508864641e-13,
+ "worstPred": 0.0016140531470588103,
+ "byFeature": [
+  [
+   "n_prior",
+   1
+  ],
+  [
+   "surface_n",
+   1
+  ],
+  [
+   "surface_top3",
+   1
+  ],
+  [
+   "venue_n",
+   1
+  ],
+  [
+   "hp_n",
+   1
+  ],
+  [
+   "hp_top3",
+   1
+  ],
+  [
+   "sp_n",
+   1
+  ],
+  [
+   "sp_top3",
+   1
+  ],
+  [
+   "fit_change",
+   1
+  ],
+  [
+   "fit_change_n",
+   1
+  ],
+  [
+   "sim_straight_n",
+   1
+  ],
+  [
+   "band_straight_n",
+   1
+  ],
+  [
+   "band_elev_n",
+   1
+  ],
+  [
+   "band_both_n",
+   1
+  ]
+ ],
+ "examples": [
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "n_prior",
+   "python": 23,
+   "ts": 20
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "surface_n",
+   "python": 23,
+   "ts": 20
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "surface_top3",
+   "python": 0.21739130434782608,
+   "ts": 0.2
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "venue_n",
+   "python": 4,
+   "ts": 3
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "hp_n",
+   "python": 7,
+   "ts": 6
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "hp_top3",
+   "python": 0.14285714285714285,
+   "ts": 0.16666666666666666
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "sp_n",
+   "python": 7,
+   "ts": 6
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "sp_top3",
+   "python": 0.14285714285714285,
+   "ts": 0.16666666666666666
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "fit_change",
+   "python": -0.064135,
+   "ts": -0.0024642857142857127
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "fit_change_n",
+   "python": 6,
+   "ts": 5
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "sim_straight_n",
+   "python": 5,
+   "ts": 4
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "band_straight_n",
+   "python": 5,
+   "ts": 4
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "band_elev_n",
+   "python": 4,
+   "ts": 3
+  },
+  {
+   "race_id": "202606050810",
+   "horse": "タイセイジャスパー",
+   "name": "band_both_n",
+   "python": 4,
+   "ts": 3
+  }
+ ]
+}
