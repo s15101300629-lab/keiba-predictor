@@ -31,7 +31,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 | `app/lib/courseTendency.ts`・`distanceCategory.ts`・`grade.ts` | コース傾向（表示だけ）、距離区分、重賞の格 |
 | `app/lib/jraBaba.ts`・`jraLap.ts`・`oddsMove.ts`・`netkeiba.ts` | JRA の馬場（クッション値・含水率・使用コース）、JRA の各馬ラップ（G1）、人気の急な変化、netkeiba の解析 |
 | `app/components/LoadingScreen.tsx` | 読み込み中のスピナー・`BusyOverlay` |
-| `scripts/jra_seiseki/` | JRA 成績表 PDF → JSON/CSV（`data/jra-seiseki`、2017年〜）。2026-12-12 分から字の形で読む（`glyph_match.py`・`glyph_ref.npz`・`glyph_map.json`。読めない字は manifest の `unknown_glyphs` → `glyph_tool.py` で登録） |
+| `scripts/jra_seiseki/` | JRA 成績表 PDF → JSON/CSV（`data/jra-seiseki`、2017年〜）。2026-12-12 分から字の形で読む（`glyph_match.py`・`glyph_ref.npz`・`glyph_map.json`。読めない字は manifest の `unknown_glyphs` → `glyph_tool.py` で登録）。数字が輪郭の線で描かれたページは `outlines.py` |
 | `scripts/ml/` | 学習 `train.py`・特徴量 `features.py`・一致テスト `parity*.ts`・☆ `train_longshot.py`・合わせる係数 `backtest_value.py`・印の過去成績 `backtest_marks.py`・答え合わせ `check_jra_day.py`・比較 `seed_compare.py`・`compare_*.py` |
 | `data/ml/` | `model.json`（3着以内）・`model_win.json`・`model_top2.json`・`model_longshot.json`・`store.json`（アプリ用の履歴）・`calibration.json`・`value_combine.json`・`metrics.json`・各評価の区切り（`training_grade.json`・`pedigree_grade.json`）・検証結果。`pre/` は調教タイムなしのモデル一式、`training_state.json.gz.enc`・`tt_side/` は暗号化した調教タイムの平均・厩舎コメントの印の集計・一致テスト用の値 |
 | `data/` のほか | `training-times`・`remarks-member`・`comments-member`（会員向けの調教タイム・備考・厩舎コメント。暗号化）、`training`（調教評価 2020年〜）、`pedigree`（重賞の4代血統・`all/` 全馬の父・母父・母母父・`stallions.json`）、`baba`、`nar`・`overseas`（地方・海外の走）、`jra-odds`、`jra-results`、`jra-lap` |
@@ -175,7 +175,7 @@ JRA の競馬予想アプリ（Racehorse Insight Analytics）。Next.js（App Ro
 
 - 再学習の後の決め直し：調教・調教師・馬主生産者の評価の区切り（`training_grade.py`・`.ts`）は 2026-12-26 に決め直した（`index-compare.yml` の `grade`）。次の再学習の後も決め直す
 - 調教タイム・厩舎コメントの印を入れた後の最初の開催（2026-12-26・27）の答え合わせと、main の再学習（12-28、201分）は通った（history.md「調教タイム・厩舎コメントを入れた後の最初の開催と再学習」）。残り：一致テストの1頭のずれ（タイセイジャスパー。障害から平地に戻った馬）の原因は調べていない
-- 成績表の読み落とし：過去の18日・66レース（2017〜2023年）が抜けている。直すかは依頼者（history.md「成績表の取り込みの失敗（JRA の 403）と中山5R の抜け」）
+- 成績表の過去の読み落とし：23日・76レース（2017〜2023年）を直した（2026-12-29。学習に入るのは次の再学習から。history.md「成績表の過去の読み落とし76レースを直す」）
 - 生まれ月（生年月日）を入力に足す検証（作業ブランチ `claude/project-thread-awuc85`）：JRA の競走馬検索で全馬の生年月日を取得中。結果はまだ
 - 確かめる：store の `horseBirth` がアプリの生まれ年の判定に使われているか（12-18 の再学習で一致テストは通った）
 - 12-19 の開催で発走前オッズが全レース取れたか確かめる（odds-snapshot の起動時刻を変えた後の最初の開催）

@@ -9,6 +9,7 @@ from pathlib import Path
 import pymupdf
 
 from .glyphs import UNKNOWN, GlyphResolver
+from .outlines import OutlineReader, is_outlined
 from .pdftext import Char, Line, chars_text, group_lines, page_chars
 
 VENUES = {
@@ -124,11 +125,15 @@ def _is_race_header(line: Line) -> re.Match | None:
     return re.match(r"\s*(\d{5})\s*(\d{1,2})月\s*(\d{1,2})日\s*(.*)", line.text())
 
 
-def split_races(doc: pymupdf.Document, resolver: GlyphResolver) -> list[list[Segment]]:
+def split_races(doc: pymupdf.Document, resolver: GlyphResolver, refs: list[str] | None = None) -> list[list[Segment]]:
     """Cut the two-column page flow into per-race lists of segments."""
     races: list[list[Segment]] = []
+    reader: OutlineReader | None = None
     for pno, page in enumerate(doc):
-        for half, chars in zip("LR", page_chars(page, resolver)):
+        outlined = is_outlined(page)
+        if outlined and reader is None:
+            reader = OutlineReader(doc, resolver, refs)
+        for half, chars in zip("LR", page_chars(page, resolver, reader.read if outlined else None)):
             if not chars:
                 continue
             lines = group_lines(chars)
@@ -219,7 +224,7 @@ def find_anchors(seg: Segment, top: float, bottom: float) -> list[Char]:
     anchors = [
         c
         for c in seg.chars
-        if 19 <= c.cx <= 27 and c.t.isdigit() and c.size >= 5.5 and top <= c.oy < bottom
+        if 19 <= c.cx <= 27 and c.t.isdigit() and c.size >= 5.3 and top <= c.oy < bottom
     ]
     # A real row has the horse number right next to the frame number.
     nums = [c for c in seg.chars if 28 <= c.cx <= 42 and c.t.isdigit()]
@@ -258,6 +263,8 @@ def parse_row(chars: list[Char]) -> dict:
 
     mark = "".join(c.t for c in cols["umaban"] + cols["name"] if c.t in HORSE_MARKS)
     name = join_name(cell_text([c for c in cols["name"] if c.t not in HORSE_MARKS]))
+    if m := re.fullmatch(r"([^（）]+)）([^（）]+)（", name):  # 2017-02-11 東京11R: 「（川崎）」 is drawn from right to left
+        name = f"{m[1]}（{m[2][::-1]}）"
     row["horse"] = name
     row["horse_mark"] = mark or None
 
@@ -625,7 +632,7 @@ def fill_times_from_notes(rows: list[dict], notes: list[str]) -> None:
                 break
 
 
-def parse_pdf(path: str | Path, source_url: str | None = None) -> dict:
+def parse_pdf(path: str | Path, source_url: str | None = None, refs: list[str] | None = None) -> dict:
     path = Path(path)
     doc = pymupdf.open(path)
     resolver = GlyphResolver(doc)
@@ -642,7 +649,7 @@ def parse_pdf(path: str | Path, source_url: str | None = None) -> dict:
             day=int(fm.group("day")),
         )
     races = []
-    for race in split_races(doc, resolver):
+    for race in split_races(doc, resolver, refs):
         rows, info = parse_table(race)
         if "障害" in (info.get("race_name") or "") + (info.get("conditions") or ""):
             info["surface"] = "障害"  # course stays e.g. "芝・ダート"
@@ -664,6 +671,9 @@ def parse_pdf(path: str | Path, source_url: str | None = None) -> dict:
     meta["unknown_glyphs"] = resolver.unknown
     meta["warnings"] = validate(meta)
     return meta
+
+
+COMBO_SIZE = {"単勝": 1, "複勝": 1, "枠連": 2, "馬連": 2, "馬単": 2, "ワイド": 2, "3連複": 3, "3連単": 3}
 
 
 def validate(day: dict) -> list[str]:
@@ -688,6 +698,8 @@ def validate(day: dict) -> list[str]:
         if not any(p["type"] == "単勝" for p in race["payouts"]):
             warns.append(f"{rid}: no 単勝 payout")
         for p in race["payouts"]:
-            if p["payout"] is not None and p["type"] != "5重勝" and (not p["combo"] or None in p["combo"]):
+            if p["payout"] is not None and p["type"] != "5重勝" and (
+                None in (p["combo"] or [None]) or len(p["combo"]) != COMBO_SIZE.get(p["type"], len(p["combo"]))
+            ):
                 warns.append(f"{rid}: payout without horse number: {p['type']} {p['combo']} {p['payout']}")
     return warns

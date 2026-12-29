@@ -66,6 +66,8 @@ class GlyphResolver:
         self.matched: dict[str, str | None] = {}  # hash -> text read from the shape (glyph_match)
         self._matcher = None
         self._match_shapes = match_shapes
+        self._doc = doc
+        self._codes: dict[tuple[str, int], str] | None = None
         seen: set[int] = set()
         for page in doc:
             for xref, _ext, ftype, basefont, *_ in page.get_fonts(full=True):
@@ -126,6 +128,8 @@ class GlyphResolver:
         h = self.glyph_hash(font, code, gid)
         if keep_tall and h is not None and self.glyph_map.get(h):
             return self.glyph_map[h]
+        if keep_tall and h is not None and height < 2 * DIAGRAM_MIN_HEIGHT and (t := self._match(h)) and t.isdigit():
+            return t  # 2020-05-09 (same kind of PDF): the race number is a glyph without a label
         if height >= DIAGRAM_MIN_HEIGHT:
             return ""
         if h is not None and h in self.glyph_map:
@@ -137,6 +141,20 @@ class GlyphResolver:
         key = h or f"ambiguous:{font}:{gid}"
         self.unknown[key] = self.unknown.get(key, 0) + 1
         return UNKNOWN
+
+    def text_of_gid(self, font: str, gid: int) -> str:
+        """Text of a CID glyph whose code has no Unicode on this page (U+FFFD), taken from the other pages.
+
+        One page of 2020-1fukushima1 lost the Unicode of its digits; the CIDs are the same everywhere.
+        """
+        if self._codes is None:
+            self._codes = {}
+            for page in self._doc:
+                for span in page.get_texttrace():
+                    for code, g, _o, _b in span["chars"]:
+                        if code > 0 and code != 0xFFFD:
+                            self._codes[(span["font"], g)] = chr(code)
+        return self._codes.get((font, gid), chr(0xFFFD))
 
     def _match(self, h: str) -> str | None:
         """Read an unlabelled glyph by its shape (see glyph_match)."""
