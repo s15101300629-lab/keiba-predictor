@@ -1,0 +1,53 @@
+--- app/api/races/[raceId]/route.ts	2026-12-28 23:44:24.446540277 +0000
++++ app/api/races/[raceId]/probe_route.ts	2026-12-29 00:05:28.927919354 +0000
+@@ -303,7 +303,8 @@
+     if (!isOverseasVenue(v["開催"] ?? "")) continue;
+     const date = (v["日付"] ?? "").replace(/\//g, "-");
+     const course = (v["距離"] ?? "").match(/^(芝|ダ)(\d+)/);
+-    const field = Number(v["頭数"]);
++    const field = date === "2026-11-01" && v["着順"] === "5" ? 7 : Number(v["頭数"]); // BCクラシックの頭数が netkeiba で空欄（地方競馬の出馬表では7頭）
++    if (process.env.PROBE_DROP && date === process.env.PROBE_DROP) continue;
+     const finish = Number(v["着順"]);
+     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !course || !(field > 1)) continue;
+     const ok = Number.isInteger(finish) && finish > 0;
+@@ -359,7 +360,7 @@
+   ag_rank: number | null; early_gap: number | null; fade: number | null; pos_first: number | null; pos_last: number | null }>>;
+ let narEnrichData: Promise<NarEnrich> | null = null;
+ function loadNarEnrich(): Promise<NarEnrich> {
+-  narEnrichData ??= readFile(path.join(process.cwd(), "data", "nar", "runs.json"), "utf8")
++  narEnrichData ??= readFile(process.env.PROBE_NAR ?? path.join(process.cwd(), "data", "nar", "runs.json"), "utf8")
+     .then((t) => (JSON.parse(t) as { runs: NarEnrich }).runs).catch(() => ({}));
+   return narEnrichData;
+ }
+@@ -368,9 +369,9 @@
+   for (const p of performances) {
+     const v = p.values;
+     if (!isNarVenue(v["開催"] ?? "")) continue;
+-    const prize = NAR_GRADE.find(([re]) => re.test(v["レース名"] ?? ""))?.[1];
+-    if (prize === undefined) continue;
+     const date = (v["日付"] ?? "").replace(/\//g, "-");
++    const prize = NAR_GRADE.find(([re]) => re.test(v["レース名"] ?? ""))?.[1] ?? (enrich[horseId]?.[date] as unknown as { prize?: number } | undefined)?.prize;
++    if (prize === undefined) continue;
+     const course = (v["距離"] ?? "").match(/^(芝|ダ)(\d+)/);
+     const field = Number(v["頭数"]);
+     const fin = (v["着順"] ?? "").trim();
+@@ -1505,9 +1506,9 @@
+     const predictions: (Record<string, unknown> | null)[] = horses.map(() => null);
+     if (ml && surfaceName && raceConditions.date) {
+       const goingAssumed = raceConditions.going === null;
+-      const venueCode = Number(raceId.slice(4, 6));
++      const venueCode = Number(process.env.PROBE_VENUE ?? 0);
+       const surfaceCode = surfaceName === "芝" ? 0 : 1;
+-      const course = courseInfo(venueCode, surfaceCode, raceConditions.direction, raceConditions.courseLayout === "外回り");
++      const course = { turn: 0, sband: 1, cStraight: 386, cElev: 0, cLap: 1600 }; // 大井 外回り
+       // クッション値・含水率・使用コース（JRA の馬場情報。features.py の BABA_FEATURES）
+       const tBaba = performance.now();
+       const babaDetail = raceConditions.venue && raceConditions.date
+@@ -1528,6 +1529,7 @@
+         fieldSize: activeIdx.length,
+         prize1stMan: extractFirstPrize(race.html),
+       };
++      if (process.env.PROBE_STORE) { const inj = JSON.parse(await readFile(process.env.PROBE_STORE, "utf8")); Object.assign(ml.store.horses, inj.horses); Object.assign(ml.store.ratings!, inj.ratings); }
+       const [overseasInfo, narEnrich] = await Promise.all([loadOverseas(), loadNarEnrich()]);
+       const tFeat = performance.now();
+       // 海外の走（香港の区間タイムをその場で取ることがあるので、先にまとめて作る）
