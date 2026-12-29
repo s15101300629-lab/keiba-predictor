@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import pymupdf
@@ -83,7 +84,7 @@ def group_lines(chars: list[Char], tol: float = 1.0) -> list[Line]:
     return lines
 
 
-def page_chars(page: pymupdf.Page, resolver: GlyphResolver) -> tuple[list[Char], list[Char]]:
+def page_chars(page: pymupdf.Page, resolver: GlyphResolver, outlines: Callable[[pymupdf.Page], list] | None = None) -> tuple[list[Char], list[Char]]:
     """Return (left_half, right_half) characters; right half x is shifted to align."""
     trace = page.get_texttrace()
     # PDFs from 2026-12-12 on (creator "DIGI/EW") draw nearly all text with the EdiF fonts.
@@ -127,6 +128,8 @@ def page_chars(page: pymupdf.Page, resolver: GlyphResolver) -> tuple[list[Char],
                 t = resolver.text(font, codes.get(key), gid, y1 - y0, keep_tall=new_format)
             else:
                 t = chr(unicode) if unicode > 0 else ""
+                if unicode == 0xFFFD:
+                    t = resolver.text_of_gid(font, gid)
             if not t or t.isspace():
                 continue
             target, dx = (left, 0.0) if (x0 + x1) / 2 < mid else (right, RIGHT_HALF_OFFSET)
@@ -135,6 +138,14 @@ def page_chars(page: pymupdf.Page, resolver: GlyphResolver) -> tuple[list[Char],
             span_chars.append((c, target))
         if new_format:
             _left_to_right([c for c, _t in span_chars])
+    if outlines:  # digits and symbols drawn as paths (outlines.py)
+        sidx = len(trace)
+        for run in outlines(page):
+            sidx += 1
+            for o in run:
+                idx += 1
+                target, dx = (left, 0.0) if (o.x0 + o.x1) / 2 < mid else (right, RIGHT_HALF_OFFSET)
+                target.append(Char(o.x0 - dx, o.y0, o.x1 - dx, o.y1, o.oy, o.text, o.size, sidx, idx))
     if new_format:
         left, right = _drop_overdrawn(left), _drop_overdrawn(right)
     return left, right
