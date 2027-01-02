@@ -11,14 +11,15 @@ globalThis.fetch = (async (input: any, init?: any) => {
   const f = `/tmp/nk/${createHash("md5").update(url + String(init?.body ?? "")).digest("hex")}`;
   const mk = (b: Buffer, s: number, ct: string) => new Response(new Uint8Array(b), { status: s, headers: { "content-type": ct } });
   const cut = (b: Buffer) => url.includes("/race/shutuba.html") && drop ? Buffer.from(b.toString("utf8").replace(/<tr[^>]*HorseList[\s\S]*?<\/tr>/g, (tr) => drop.split(",").some((id) => tr.includes("/horse/" + id)) ? "" : tr)) : b;
-  if (existsSync(f)) { const m = JSON.parse(readFileSync(f + ".m", "utf8")); return mk(cut(readFileSync(f)), m.s, m.c); }
+  const keep = url.includes("db."); // 出馬表・調教・JRA の馬場は毎回取り直す
+  if (keep && existsSync(f)) { const m = JSON.parse(readFileSync(f + ".m", "utf8")); return mk(cut(readFileSync(f)), m.s, m.c); }
   const run = queue.then(async () => {
     const { signal, cache, next, ...rest } = init ?? {};
     const r = await real(url, rest);
     const b = Buffer.from(await r.arrayBuffer());
     const k = new URL(url).host + " " + r.status; log[k] = (log[k] ?? 0) + 1;
     if (!r.ok) console.error("NG", r.status, url, b.toString("latin1").replace(/\s+/g, " ").slice(0, 200));
-    if (r.ok) { writeFileSync(f, b); writeFileSync(f + ".m", JSON.stringify({ s: r.status, c: r.headers.get("content-type") })); }
+    if (r.ok && keep) { writeFileSync(f, b); writeFileSync(f + ".m", JSON.stringify({ s: r.status, c: r.headers.get("content-type") })); }
     await new Promise((ok) => setTimeout(ok, url.includes("netkeiba") ? 2000 : 500));
     return mk(b, r.status, r.headers.get("content-type") ?? "text/html");
   });
